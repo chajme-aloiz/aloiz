@@ -17,7 +17,7 @@ body{color:var(--ink);font-family:var(--font);font-size:16px;-webkit-font-smooth
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--rasp);outline-offset:2px;border-radius:8px}
-.app{max-width:480px;margin:0 auto;padding-block:20px 140px;min-height:100%}
+.app{max-width:480px;margin:0 auto;padding-block:20px 140px;min-height:100%;overflow-x:clip}
 .top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
 .iconbtn{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;padding:0}
 .iconbtn.bare{border:none;background:transparent}
@@ -126,6 +126,12 @@ label.f .info svg{display:block}
 .month span:first-child{width:28px;height:28px;line-height:28px;border-radius:14px;display:block}
 .month .dots{display:flex;gap:2px;height:6px}
 .month .dots i{width:5px;height:5px;border-radius:3px;display:block}
+.month{touch-action:pan-y}
+.month.sliden{animation:cal-n .25s ease-out}
+.month.slidep{animation:cal-p .25s ease-out}
+@keyframes cal-n{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes cal-p{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.toplink{display:flex;align-items:center;gap:2px;color:var(--muted);font-size:16px;min-height:40px}
 .monthnav{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
 .danger{color:#B3261E}
 .prep{background:var(--card);border-radius:20px;padding:16px 20px;margin-top:28px}
