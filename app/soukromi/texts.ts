@@ -14,12 +14,12 @@ export type PrivacyText = {
 export const PRIVACY: Record<Lang, PrivacyText> = {
   cs: {
     title: "Ochrana soukromí", back: "← Zpět do Aloizu", valid: "Platí od 27. listopadu 2026.",
-    intro: "Aloiz pomáhá rodičům mít přehled o školních akcích, úkolech a věcech, které mají děti donést. Tady najdeš, jaká data Aloiz ukládá, k čemu je používá a kdo je může vidět.",
+    intro: "Aloiz pomáhá rodičům mít přehled o událostech a úkolech ve škole, na kroužcích a při dalších aktivitách. Tady najdeš, jaká data Aloiz ukládá, k čemu je používá a kdo je může vidět.",
     dataH: "Jaká data ukládáme",
     data: [
       "E-mailovou adresu, se kterou se přihlásíš (e-mailem nebo přes Google). Z účtu Google získáme jen jméno a e-mail, nic dalšího.",
       "Členy rodiny, které zadáš: jméno, případně třídu a školu.",
-      "Události, úkoly a věci k donesení, včetně poznámek.",
+      "Události a úkoly, včetně poznámek.",
       "Zdroje, ze kterých položky vznikly: nahrané fotky a PDF, vložený nebo namluvený text a přeposlané e-maily.",
       "Pokud zapneš upozornění, technický údaj o zařízení, na které je posíláme, a nastavení upozornění.",
     ],
@@ -44,12 +44,12 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
   },
   en: {
     title: "Privacy", back: "← Back to Aloiz", valid: "Effective from 27 November 2026.",
-    intro: "Aloiz helps parents keep track of school events, tasks and things children need to bring. Here you can find out what data Aloiz stores, what it uses it for and who can see it.",
+    intro: "Aloiz helps parents keep track of events and tasks at school, clubs and other activities. Here you can find out what data Aloiz stores, what it uses it for and who can see it.",
     dataH: "What data we store",
     data: [
       "The email address you sign in with (by email or with Google). From your Google account we only get your name and email, nothing else.",
       "The family members you enter: name, and optionally class and school.",
-      "Events, tasks and things to bring, including notes.",
+      "Events and tasks, including notes.",
       "The sources the items came from: uploaded photos and PDFs, pasted or spoken text, and forwarded emails.",
       "If you turn on notifications, a technical identifier of the device we send them to, and your notification settings.",
     ],
@@ -74,12 +74,12 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
   },
   sk: {
     title: "Ochrana súkromia", back: "← Späť do Aloizu", valid: "Platí od 27. novembra 2026.",
-    intro: "Aloiz pomáha rodičom mať prehľad o školských akciách, úlohách a veciach, ktoré majú deti doniesť. Tu nájdeš, aké dáta Aloiz ukladá, na čo ich používa a kto ich môže vidieť.",
+    intro: "Aloiz pomáha rodičom mať prehľad o udalostiach a úlohách v škole, na krúžkoch a pri ďalších aktivitách. Tu nájdeš, aké dáta Aloiz ukladá, na čo ich používa a kto ich môže vidieť.",
     dataH: "Aké dáta ukladáme",
     data: [
       "E-mailovú adresu, s ktorou sa prihlásiš (e-mailom alebo cez Google). Z účtu Google získame len meno a e-mail, nič ďalšie.",
       "Členov rodiny, ktorých zadáš: meno, prípadne triedu a školu.",
-      "Udalosti, úlohy a veci na donesenie vrátane poznámok.",
+      "Udalosti a úlohy vrátane poznámok.",
       "Zdroje, z ktorých položky vznikli: nahrané fotky a PDF, vložený alebo nahovorený text a preposlané e-maily.",
       "Ak zapneš upozornenia, technický údaj o zariadení, na ktoré ich posielame, a nastavenia upozornení.",
     ],
@@ -104,12 +104,12 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
   },
   pl: {
     title: "Prywatność", back: "← Wróć do Aloiza", valid: "Obowiązuje od 27 listopada 2026 r.",
-    intro: "Aloiz pomaga rodzicom mieć przegląd szkolnych wydarzeń, zadań i rzeczy, które dzieci mają przynieść. Tutaj dowiesz się, jakie dane Aloiz przechowuje, do czego ich używa i kto może je zobaczyć.",
+    intro: "Aloiz pomaga rodzicom mieć przegląd wydarzeń i zadań w szkole, na zajęciach dodatkowych i podczas innych aktywności. Tutaj dowiesz się, jakie dane Aloiz przechowuje, do czego ich używa i kto może je zobaczyć.",
     dataH: "Jakie dane przechowujemy",
     data: [
       "Adres e-mail, którym się logujesz (e-mailem lub przez Google). Z konta Google otrzymujemy tylko imię i e-mail, nic więcej.",
       "Członków rodziny, których wpiszesz: imię, ewentualnie klasę i szkołę.",
-      "Wydarzenia, zadania i rzeczy do przyniesienia, łącznie z notatkami.",
+      "Wydarzenia i zadania, łącznie z notatkami.",
       "Źródła, z których powstały pozycje: przesłane zdjęcia i PDF, wklejony lub nagrany tekst oraz przesłane e-maile.",
       "Jeśli włączysz powiadomienia, techniczny identyfikator urządzenia, na które je wysyłamy, oraz ustawienia powiadomień.",
     ],
@@ -134,12 +134,12 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
   },
   de: {
     title: "Datenschutz", back: "← Zurück zu Aloiz", valid: "Gültig ab 27. November 2026.",
-    intro: "Aloiz hilft Eltern, den Überblick über Schulveranstaltungen, Aufgaben und Dinge zu behalten, die Kinder mitbringen sollen. Hier erfährst du, welche Daten Aloiz speichert, wofür sie genutzt werden und wer sie sehen kann.",
+    intro: "Aloiz hilft Eltern, den Überblick über Termine und Aufgaben in der Schule, bei Kursen und anderen Aktivitäten zu behalten. Hier erfährst du, welche Daten Aloiz speichert, wofür sie genutzt werden und wer sie sehen kann.",
     dataH: "Welche Daten wir speichern",
     data: [
       "Die E-Mail-Adresse, mit der du dich anmeldest (per E-Mail oder über Google). Aus dem Google-Konto erhalten wir nur Name und E-Mail, sonst nichts.",
       "Die Familienmitglieder, die du einträgst: Name, gegebenenfalls Klasse und Schule.",
-      "Termine, Aufgaben und Dinge zum Mitbringen, einschließlich Notizen.",
+      "Termine und Aufgaben, einschließlich Notizen.",
       "Die Quellen, aus denen Einträge entstanden sind: hochgeladene Fotos und PDFs, eingefügter oder gesprochener Text und weitergeleitete E-Mails.",
       "Wenn du Benachrichtigungen einschaltest, eine technische Kennung des Geräts, an das wir sie senden, und deine Benachrichtigungseinstellungen.",
     ],
@@ -164,12 +164,12 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
   },
   es: {
     title: "Privacidad", back: "← Volver a Aloiz", valid: "Vigente desde el 27 de noviembre de 2026.",
-    intro: "Aloiz ayuda a madres y padres a tener controlados los eventos escolares, las tareas y las cosas que los niños tienen que llevar. Aquí puedes ver qué datos guarda Aloiz, para qué los usa y quién puede verlos.",
+    intro: "Aloiz ayuda a madres y padres a tener controlados los eventos y las tareas del colegio, las extraescolares y otras actividades. Aquí puedes ver qué datos guarda Aloiz, para qué los usa y quién puede verlos.",
     dataH: "Qué datos guardamos",
     data: [
       "La dirección de correo con la que inicias sesión (por correo o con Google). De la cuenta de Google solo obtenemos el nombre y el correo, nada más.",
       "Los miembros de la familia que añadas: nombre y, si quieres, clase y colegio.",
-      "Eventos, tareas y cosas que llevar, incluidas las notas.",
+      "Eventos y tareas, incluidas las notas.",
       "Los orígenes de los elementos: fotos y PDF subidos, texto pegado o dictado y correos reenviados.",
       "Si activas los avisos, un identificador técnico del dispositivo al que los enviamos y tus ajustes de avisos.",
     ],
@@ -194,12 +194,12 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
   },
   fr: {
     title: "Confidentialité", back: "← Retour à Aloiz", valid: "En vigueur depuis le 27 novembre 2026.",
-    intro: "Aloiz aide les parents à suivre les événements scolaires, les tâches et les affaires que les enfants doivent apporter. Tu trouveras ici quelles données Aloiz enregistre, à quoi elles servent et qui peut les voir.",
+    intro: "Aloiz aide les parents à suivre les événements et les tâches de l’école, des activités extrascolaires et des loisirs. Tu trouveras ici quelles données Aloiz enregistre, à quoi elles servent et qui peut les voir.",
     dataH: "Quelles données nous enregistrons",
     data: [
       "L’adresse e-mail avec laquelle tu te connectes (par e-mail ou avec Google). Du compte Google, nous ne recevons que le nom et l’e-mail, rien d’autre.",
       "Les membres de la famille que tu saisis : prénom, et éventuellement classe et école.",
-      "Les événements, tâches et affaires à apporter, notes comprises.",
+      "Les événements et tâches, notes comprises.",
       "Les sources dont proviennent les éléments : photos et PDF importés, texte collé ou dicté et e-mails transférés.",
       "Si tu actives les notifications, un identifiant technique de l’appareil auquel nous les envoyons et tes réglages de notification.",
     ],
@@ -224,12 +224,12 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
   },
   zh: {
     title: "隐私", back: "← 返回 Aloiz", valid: "自 2026 年 11 月 27 日起生效。",
-    intro: "Aloiz 帮助家长掌握学校活动、任务和孩子需要带的东西。这里说明 Aloiz 保存哪些数据、用途是什么以及谁可以看到。",
+    intro: "Aloiz 帮助家长掌握学校、兴趣班和其他活动中的日程和任务。这里说明 Aloiz 保存哪些数据、用途是什么以及谁可以看到。",
     dataH: "我们保存哪些数据",
     data: [
       "你用于登录的电子邮件地址（通过邮件或 Google 登录）。我们只从 Google 账户获取姓名和邮箱，其他一概不取。",
       "你填写的家庭成员：姓名，以及可选的班级和学校。",
-      "活动、任务和要带的东西，包括备注。",
+      "日程和任务，包括备注。",
       "内容的来源：上传的照片和 PDF、粘贴或口述的文字以及转发的邮件。",
       "如果你开启通知：接收通知的设备的技术标识以及通知设置。",
     ],
@@ -254,12 +254,12 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
   },
   hi: {
     title: "गोपनीयता", back: "← Aloiz पर वापस", valid: "27 नवंबर 2026 से लागू।",
-    intro: "Aloiz माता-पिता को स्कूल के कार्यक्रमों, कामों और बच्चों को लाने वाली चीज़ों का हिसाब रखने में मदद करता है। यहाँ बताया गया है कि Aloiz कौन-सा डेटा रखता है, किसलिए इस्तेमाल करता है और उसे कौन देख सकता है।",
+    intro: "Aloiz माता-पिता को स्कूल, क्लब और दूसरी गतिविधियों के कार्यक्रमों और कामों का हिसाब रखने में मदद करता है। यहाँ बताया गया है कि Aloiz कौन-सा डेटा रखता है, किसलिए इस्तेमाल करता है और उसे कौन देख सकता है।",
     dataH: "हम कौन-सा डेटा रखते हैं",
     data: [
       "वह ईमेल पता जिससे आप लॉगिन करते हैं (ईमेल से या Google से)। Google खाते से हमें सिर्फ़ नाम और ईमेल मिलता है, और कुछ नहीं।",
       "परिवार के सदस्य जिन्हें आप जोड़ते हैं: नाम, और चाहें तो कक्षा और स्कूल।",
-      "कार्यक्रम, काम और लाने वाली चीज़ें, नोट्स सहित।",
+      "कार्यक्रम और काम, नोट्स सहित।",
       "वे स्रोत जिनसे आइटम बने: अपलोड की गई फ़ोटो और PDF, पेस्ट किया या बोला गया टेक्स्ट और फ़ॉरवर्ड किए गए ईमेल।",
       "अगर आप सूचनाएँ चालू करते हैं, तो उस डिवाइस की तकनीकी पहचान जिस पर हम उन्हें भेजते हैं, और आपकी सूचना सेटिंग्स।",
     ],
