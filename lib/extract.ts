@@ -56,7 +56,7 @@ Pravidla:
 - type: "udalost" (akce s časem nebo místem), "ukol" (cokoli udělat, podepsat, zaplatit, odevzdat nebo donést, např. věc nebo peníze).
 - date ve tvaru YYYY-MM-DD nebo null, time "HH:MM" nebo null. U "ukol" je date termín, do kdy.
 - childId: id člena rodiny podle jména, třídy, učitele nebo školy. Jméno porovnávej i se zdrobnělinami, domáckými a skloňovanými tvary a s přezdívkami u člena (např. Alži, Bětka, Alžbětka = Alžběta; Kuba, Kubík = Jakub; Emičce = Ema). Člen s "ja": true je rodič, který zprávu nahrává. Když je v rodině jediný člen, použij jeho id. Když to nejde určit, null.
-- Poznámka rodiče ke zprávě má přednost před vším ostatním: když říká, pro koho položky jsou, použij to. "Já", "mě", "mně", "pro mě", "moje" a totéž v jiných jazycích (I, me, my, ich, mich, yo, moi, ja, mnie, 我, मैं...) znamená člena s "ja": true. Jména, zdrobněliny a přezdívky v poznámce porovnávej stejně jako ve zprávě.
+- Poznámka rodiče ke zprávě je důležité doplnění kontextu od rodiče a vždy ji zohledni: může upřesnit nebo opravit pro koho, datum, čas, místo, typ, název, co připravit, opakování nebo co z dokumentu vynechat. Když je v rozporu s obsahem zprávy, platí poznámka. "Já", "mě", "mně", "pro mě", "moje" a totéž v jiných jazycích (I, me, my, ich, mich, yo, moi, ja, mnie, 我, मैं...) znamená člena s "ja": true. Jména, zdrobněliny a přezdívky v poznámce porovnávej stejně jako ve zprávě.
 - key: krátké označení položky v rámci této odpovědi ("a", "b", "c"...).
 - eventKey: když se úkol nebo věc k donesení týká konkrétní akce (např. donést kytku na besídku, kostým na karneval), dej sem key té události z této odpovědi, nebo id už uložené události. U událostí a nesouvisejících položek null.
 - Když je u zprávy poznámka rodiče, ber ji jako důležitý kontext (např. pro koho to je nebo co platí).
@@ -90,7 +90,7 @@ export async function extractItems(input: {
   content.push({
     type: "text",
     text: (text.trim() ? "Zpráva:\n" + text.slice(0, 40000) : "Zpráva je v přiložených souborech.") +
-      (note.trim() ? "\n\nPoznámka rodiče ke zprávě (má přednost, platí pro všechny položky, pokud neříká jinak):\n" + note.slice(0, 2000) : ""),
+      (note.trim() ? "\n\nPoznámka rodiče ke zprávě (důležitý kontext, má přednost před obsahem zprávy a platí pro všechny položky, pokud neříká jinak):\n" + note.slice(0, 2000) : ""),
   });
 
   let res;
