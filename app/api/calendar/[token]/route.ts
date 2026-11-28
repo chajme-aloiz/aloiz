@@ -7,7 +7,7 @@ type Row = {
   place: string; note: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[]; remind?: string;
 };
 
-const esc = (s: string) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const esc = (s: string) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 const pad = (n: number) => String(n).padStart(2, "0");
 const compact = (d: string) => d.replace(/-/g, "");
 function nextDay(d: string) { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); }
