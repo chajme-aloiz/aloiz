@@ -4,6 +4,7 @@ import { extractItems, isCertain, type Found, type ImageInput, type Kid, type Pd
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
 import { namesOf, scopeOf } from "@/lib/family";
+import { findDup } from "@/lib/dup.js";
 
 type Db = ReturnType<typeof adminClient>;
 export type SourceFile = { data: Buffer; type: string; name: string };
@@ -40,7 +41,13 @@ export async function ingest(db: Db, profile: Profile, input: {
   // Co má rodič v nastavení povolené ukládat rovnou, uloží se hned. Zbytek čeká na kontrolu.
   const auto: string[] = Array.isArray(profile.auto_types) ? profile.auto_types : [];
   const now = Date.now();
-  let direct = items.filter((i) => auto.includes(i.type) && isCertain(i));
+  // Co už v kalendáři je, se samo neuloží: počká na kontrolu, kde se rodič ukáže varování
+  const dates = [...new Set(items.map((i) => i.date).filter(Boolean))];
+  const { data: oldRows } = dates.length
+    ? await db.from("items").select("child_id,due_date,title,type").eq(scope.col, scope.val).in("due_date", dates)
+    : { data: [] };
+  const existing = (oldRows || []).map((r) => ({ childId: r.child_id || "", date: r.due_date || "", title: r.title || "", type: r.type }));
+  let direct = items.filter((i) => auto.includes(i.type) && isCertain(i) && !findDup(i, existing));
   let review = items.filter((i) => !direct.includes(i));
   if (direct.length) {
     const r = await db.from("items").insert(direct.map((i) => toRow(i, profile.id, input.label, sourceId, now, L.untitled)));
