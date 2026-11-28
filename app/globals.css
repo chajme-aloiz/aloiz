@@ -344,3 +344,4 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 .navcard svg:first-child{color:var(--rasp)}
 .navcard svg:last-child{width:15px;height:15px;color:var(--muted)}
 .ddrow{margin-top:16px}
+.subhead + .sec > .dayhead:first-child{margin-top:10px}
