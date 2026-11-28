@@ -1,6 +1,8 @@
 // GET /api/push/cron: volá ho každých 5 minut plánovač v Supabase (pg_cron).
 // Pošle ranní a večerní souhrn a připomínky položek, každé jen jednou.
 import { adminClient } from "@/lib/supabase-server";
+import { selfIdOf, withMe } from "@/lib/self-name";
+import { normLang } from "@/lib/i18n-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { addDays, dueNotes, localNow, type Item, type Kid, type Settings } from "@/lib/notify";
 
@@ -30,9 +32,13 @@ export async function GET(req: Request) {
   let sent = 0;
   for (const p of profiles || []) {
     const s = p as Settings & { id: string };
-    const notes = dueNotes(now, s, ((items || []) as (Item & { user_id: string })[]).filter((i) => i.user_id === p.id),
-      ((kids || []) as (Kid & { user_id: string })[]).filter((k) => k.user_id === p.id));
+    const mine = ((kids || []) as (Kid & { user_id: string })[]).filter((k) => k.user_id === p.id);
+    const userItems = ((items || []) as (Item & { user_id: string })[]).filter((i) => i.user_id === p.id);
+    let notes = dueNotes(now, s, userItems, mine);
     if (!notes.length) continue;
+    // Až když je co poslat, zjistíme, kdo je „já“ (jedno volání na uživatele)
+    const self = await selfIdOf(db, p.id);
+    if (self && mine.some((k) => k.id === self)) notes = dueNotes(now, s, userItems, withMe(mine, self, normLang((p as { lang?: string }).lang)));
     // Zapsat do deníku; vrátí jen ty, které tam ještě nebyly
     const { data: fresh } = await db.from("notify_log")
       .upsert(notes.map((n) => ({ user_id: p.id, key: n.key })), { onConflict: "user_id,key", ignoreDuplicates: true })
