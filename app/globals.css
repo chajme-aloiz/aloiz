@@ -34,7 +34,7 @@ h1{font-weight:300;letter-spacing:-.04em;margin:0;text-wrap:balance}
 .sec{margin-top:28px}
 .row{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:none}
-.row{touch-action:pan-y;transition:background .15s}
+.row{touch-action:pan-y;transition:background .15s;overflow-x:clip}
 .row.swiping{border-radius:12px}
 .row > *{transition:transform .2s ease}
 .row.swiping > *{transform:translateX(var(--dx,0));transition:none}
