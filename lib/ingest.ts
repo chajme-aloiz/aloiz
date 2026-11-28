@@ -3,6 +3,7 @@
 import { extractItems, isCertain, type Found, type ImageInput, type Kid, type PdfInput } from "@/lib/extract";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
+import { namesOf, scopeOf } from "@/lib/family";
 
 type Db = ReturnType<typeof adminClient>;
 export type SourceFile = { data: Buffer; type: string; name: string };
@@ -17,10 +18,18 @@ export async function ingest(db: Db, profile: Profile, input: {
 }): Promise<IngestResult> {
   const lang = normLang(profile.lang);
   const L = S[lang];
-  const { data: kidRows } = await db.from("children").select("id,name,cls,school,nicks").eq("user_id", profile.id);
-  const kids: Kid[] = kidRows || [];
+  const scope = await scopeOf(db, profile.id);
+  const [{ data: kidRows }, names] = await Promise.all([
+    db.from("children").select("id,name,cls,school,nicks").eq(scope.col, scope.val),
+    namesOf(db, profile.id),
+  ]);
+  // Vlastní pojmenování rodiče (např. „Bětka“) dostane AI jako další přezdívku
+  const kids: Kid[] = (kidRows || []).map((k) => {
+    const own = names.get(k.id);
+    return own && own !== k.name ? { ...k, nicks: [k.nicks, own].filter(Boolean).join(", ") } : k;
+  });
   const today = new Date().toISOString().slice(0, 10);
-  const { data: evRows } = await db.from("items").select("id,title,due_date,child_id").eq("user_id", profile.id)
+  const { data: evRows } = await db.from("items").select("id,title,due_date,child_id").eq(scope.col, scope.val)
     .eq("type", "udalost").gte("due_date", today).order("due_date").limit(60);
   const events = (evRows || []).map((e) => ({ id: e.id, title: e.title, date: e.due_date, childId: e.child_id || "" }));
 

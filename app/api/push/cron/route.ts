@@ -1,7 +1,7 @@
 // GET /api/push/cron: volá ho každých 5 minut plánovač v Supabase (pg_cron).
 // Pošle ranní a večerní souhrn a připomínky položek, každé jen jednou.
 import { adminClient } from "@/lib/supabase-server";
-import { selfIdOf, withMe } from "@/lib/self-name";
+import { familiesOf, kidsAsSeenBy } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { addDays, dueNotes, localNow, type Item, type Kid, type Settings } from "@/lib/notify";
@@ -23,22 +23,34 @@ export async function GET(req: Request) {
   const ids = [...byUser.keys()];
   if (!ids.length) return Response.json({ ok: true, users: 0, sent: 0 });
 
-  const [{ data: profiles }, { data: kids }, { data: items }] = await Promise.all([
+  // Každý rodič dostává souhrn a připomínky z celé své rodiny
+  const fams = await familiesOf(db, ids);
+  const keyOf = (id: string) => fams.get(id) || id;
+  const famIds = [...new Set(ids.filter((id) => fams.has(id)).map((id) => fams.get(id)!))];
+  const soloIds = ids.filter((id) => !fams.has(id));
+  type K = Kid & { user_id: string; family_id?: string };
+  type I = Item & { user_id: string; family_id?: string };
+  const [{ data: profiles }, kidsF, itemsF, kidsU, itemsU] = await Promise.all([
     db.from("profiles").select("*").in("id", ids),
-    db.from("children").select("id,name,user_id").in("user_id", ids),
-    db.from("items").select("*").in("user_id", ids).neq("due_date", ""),
+    famIds.length ? db.from("children").select("id,name,user_id,family_id").in("family_id", famIds) : Promise.resolve({ data: [] }),
+    famIds.length ? db.from("items").select("*").in("family_id", famIds).neq("due_date", "") : Promise.resolve({ data: [] }),
+    soloIds.length ? db.from("children").select("id,name,user_id").in("user_id", soloIds) : Promise.resolve({ data: [] }),
+    soloIds.length ? db.from("items").select("*").in("user_id", soloIds).neq("due_date", "") : Promise.resolve({ data: [] }),
   ]);
+  const kids = [...((kidsF.data || []) as K[]), ...((kidsU.data || []) as K[])];
+  const items = [...((itemsF.data || []) as I[]), ...((itemsU.data || []) as I[])];
+  const owner = (r: { user_id: string; family_id?: string }) => (r.family_id && famIds.includes(r.family_id) ? r.family_id : r.user_id);
   const now = new Date();
   let sent = 0;
   for (const p of profiles || []) {
     const s = p as Settings & { id: string };
-    const mine = ((kids || []) as (Kid & { user_id: string })[]).filter((k) => k.user_id === p.id);
-    const userItems = ((items || []) as (Item & { user_id: string })[]).filter((i) => i.user_id === p.id);
+    const key = keyOf(p.id);
+    const mine = kids.filter((k) => owner(k) === key);
+    const userItems = items.filter((i) => owner(i) === key);
     let notes = dueNotes(now, s, userItems, mine);
     if (!notes.length) continue;
-    // Až když je co poslat, zjistíme, kdo je „já“ (jedno volání na uživatele)
-    const self = await selfIdOf(db, p.id);
-    if (self && mine.some((k) => k.id === self)) notes = dueNotes(now, s, userItems, withMe(mine, self, normLang((p as { lang?: string }).lang)));
+    // Až když je co poslat, zjistíme, jak členy rodiny vidí tento rodič („Já“, vlastní pojmenování)
+    notes = dueNotes(now, s, userItems, await kidsAsSeenBy(db, p.id, mine, normLang((p as { lang?: string }).lang)));
     // Zapsat do deníku; vrátí jen ty, které tam ještě nebyly
     const { data: fresh } = await db.from("notify_log")
       .upsert(notes.map((n) => ({ user_id: p.id, key: n.key })), { onConflict: "user_id,key", ignoreDuplicates: true })
