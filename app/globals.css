@@ -250,13 +250,8 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 /* Zadat ručně: bílé pozadí, text, ikona i linka malinové jako Vložit */
 .btn.ghost.manual{background:#FFFFFF;color:var(--rasp-btn);border-color:var(--rasp-btn)}
 /* Úvod: jeden výběr člena + odkaz na celý přehled, nadpisy Dnes / Další 2 týdny */
-.whorow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
 .chip.who svg{width:16px;height:16px;transform:rotate(90deg);margin-left:2px;margin-right:-4px;transition:transform .15s}
 .chip.who[aria-expanded="true"] svg{transform:rotate(-90deg)}
-.whorow .linkbtn{display:inline-flex;align-items:center;gap:2px;font-size:15px;color:var(--muted);min-height:40px}
-.whorow .linkbtn svg{width:16px;height:16px}
-.wholinks{display:flex;flex-direction:column;align-items:flex-end}
-.wholinks .linkbtn{min-height:32px}
 .subhead{font-size:22px;font-weight:400;line-height:1.2;margin:34px 0 0;letter-spacing:-.01em}
 .subhead + .sec{margin-top:6px}
 
@@ -329,3 +324,22 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 /* QR kód pozvánky do rodiny: vždy černá na bílé, aby šel naskenovat i v tmavém režimu */
 .qrbox{width:min(240px,70vw);margin:16px auto 0;padding:10px;background:#fff;border-radius:16px;line-height:0}
 .qrbox svg{width:100%;height:auto;display:block}
+
+.whorow{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.whodd{position:relative;align-self:flex-start}
+.whomenu{position:absolute;top:calc(100% + 8px);left:0;z-index:40;min-width:230px;max-height:60vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.14);animation:menu-in .18s cubic-bezier(.2,.8,.2,1);transform-origin:top left}
+.whoitem{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:none;background:transparent;border-radius:12px;font:inherit;font-size:16px;color:var(--ink);text-align:left;cursor:pointer}
+.whoitem:hover{background:var(--soft)}
+.whoitem[aria-checked="true"]{background:var(--soft);font-weight:600}
+.whoitem .whoname{flex:1}
+.whoitem svg{width:18px;height:18px}
+.whoitem svg path{stroke:var(--rasp)}
+.dot.all{background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)}
+@keyframes menu-in{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.navpair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.navcard{display:flex;align-items:center;gap:10px;height:52px;padding:0 12px 0 14px;border:1px solid var(--line);background:var(--card);border-radius:16px;font:inherit;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+.navcard:active{background:var(--soft)}
+.navcard span{flex:1;text-align:left}
+.navcard svg{width:18px;height:18px;flex:none}
+.navcard svg:first-child{color:var(--rasp)}
+.navcard svg:last-child{width:15px;height:15px;color:var(--muted)}
