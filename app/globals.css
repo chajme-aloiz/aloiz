@@ -299,3 +299,7 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 @media (prefers-reduced-motion:reduce){
   .tslide,.tfound,.tway,.tnote,.tdot,.ttype,.logo.draw *,.tscan,.tmic::after{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important;clip-path:none!important}
 }
+
+/* QR kód pozvánky do rodiny: vždy černá na bílé, aby šel naskenovat i v tmavém režimu */
+.qrbox{width:min(240px,70vw);margin:16px auto 0;padding:10px;background:#fff;border-radius:16px;line-height:0}
+.qrbox svg{width:100%;height:auto;display:block}
