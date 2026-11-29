@@ -1,5 +1,6 @@
 // POST /api/feedback: rodič nahlásí chybu nebo pošle nápad (Nastavení > Nahlásit chybu / nápad).
-// Zpráva se uloží do tabulky feedback. Provozovatel (ADMIN_EMAILS) dostane upozornění do telefonu, má-li ho zapnuté.
+// Zpráva se uloží do tabulky feedback. Provozovatel (ADMIN_EMAILS) dostane upozornění do telefonu, má-li ho zapnuté,
+// a e-mail na FEEDBACK_EMAIL (odesílá Postmark přes POSTMARK_SERVER_TOKEN).
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 
@@ -32,6 +33,25 @@ export async function POST(req: Request) {
     const { data: rows } = await db.from("profiles").select("id,email").in("email", admins);
     const text = message.length > 140 ? message.slice(0, 137) + "…" : message;
     await Promise.all((rows || []).map((r) => sendToUser(db, r.id, { title: "Aloiz · " + LABEL[kind] + " od " + (user.email || "rodiče"), body: text, tag: "feedback" }).catch(() => 0)));
+  }
+
+  // E-mail provozovateli (adresa jde změnit ve Vercelu bez zásahu do kódu)
+  const to = (process.env.FEEDBACK_EMAIL || "").trim(), token = process.env.POSTMARK_SERVER_TOKEN;
+  if (to && token) {
+    try {
+      const r = await fetch("https://api.postmarkapp.com/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json", "X-Postmark-Server-Token": token },
+        body: JSON.stringify({
+          From: (process.env.FEEDBACK_FROM || to).trim(), To: to, ReplyTo: user.email || undefined,
+          Subject: "Aloiz · " + LABEL[kind] + " od " + (user.email || "rodiče"),
+          TextBody: message + "\n\n---\nOd: " + (user.email || "?") + "\nJazyk: " + String(body.lang || "?").slice(0, 8)
+            + "\nZařízení: " + (req.headers.get("user-agent") || "?").slice(0, 300),
+          MessageStream: "outbound",
+        }),
+      });
+      if (!r.ok) console.error("feedback email failed", r.status, (await r.text()).slice(0, 200));
+    } catch (e) { console.error("feedback email failed", e instanceof Error ? e.message : e); }
   }
   return Response.json({ ok: true });
 }
