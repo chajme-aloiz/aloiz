@@ -37,9 +37,9 @@ export async function GET(req: Request) {
   const [{ data: profiles }, kidsF, itemsF, kidsU, itemsU] = await Promise.all([
     db.from("profiles").select("*").in("id", ids),
     famIds.length ? db.from("children").select("id,name,user_id,family_id").in("family_id", famIds) : Promise.resolve({ data: [] }),
-    famIds.length ? db.from("items").select("*").in("family_id", famIds).neq("due_date", "") : Promise.resolve({ data: [] }),
+    famIds.length ? db.from("items").select("*").in("family_id", famIds) : Promise.resolve({ data: [] }),
     soloIds.length ? db.from("children").select("id,name,user_id").in("user_id", soloIds) : Promise.resolve({ data: [] }),
-    soloIds.length ? db.from("items").select("*").in("user_id", soloIds).neq("due_date", "") : Promise.resolve({ data: [] }),
+    soloIds.length ? db.from("items").select("*").in("user_id", soloIds) : Promise.resolve({ data: [] }),
   ]);
   const kids = [...((kidsF.data || []) as K[]), ...((kidsU.data || []) as K[])];
   const items = [...((itemsF.data || []) as I[]), ...((itemsU.data || []) as I[])];

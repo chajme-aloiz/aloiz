@@ -1,17 +1,18 @@
 // Ranní souhrn, večerní „připravit na zítra“ a připomínky položek.
 // Čisté funkce bez databáze, aby šly snadno vyzkoušet. Texty podle jazyka rodiče (lib/i18n-server.ts).
-import { S, dayLabel, normLang, typePrefix, type Lang } from "./i18n-server";
+import { S, dayLabel, dayShort, normLang, typePrefix, type Lang } from "./i18n-server";
 import { money } from "./pay.js";
 
 export type Kid = { id: string; name: string };
 export type Item = {
   id: string; child_id: string | null; type: string; title: string; due_date: string; due_time: string;
   place: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[] | null; remind?: string | null;
-  kind?: string | null; pay?: { amount?: number; currency?: string } | null; done_dates?: string[] | null;
+  kind?: string | null; pay?: { amount?: number; currency?: string } | null; done_dates?: string[] | null; parent_id?: string | null;
 };
 export type Settings = {
   morning_on?: boolean; morning_time?: string; evening_on?: boolean; evening_time?: string;
   event_lead?: number; tz?: string; lang?: string | null;
+  pending_on?: boolean; pending_time?: string; weekly_on?: boolean; weekly_time?: string;
 };
 export type Note = { key: string; title: string; body: string; tag: string; url?: string };
 
@@ -119,6 +120,50 @@ export function eveningDigest(items: Item[], kidList: Kid[], day: string, lang: 
   return parts.length ? parts.join("\n") : null;
 }
 
+/**
+ * Hlídání nevyřízeného: akce zítra, ke které patří úkol, který ještě není hotový
+ * („Zítra Výlet: ještě nevyřízeno“ – Zaplatit (350 Kč), Podepsat souhlas). Jedno upozornění na akci.
+ */
+export function pendingNotes(items: Item[], kidList: Kid[], day: string, lang: Lang = "cs"): Note[] {
+  const L = S[lang];
+  const kids = new Map(kidList.map((k) => [k.id, k.name]));
+  const tm = addDays(day, 1);
+  const events = expand(items.filter((i) => i.type === "udalost"), tm, tm).sort(byTime);
+  const notes: Note[] = [];
+  for (const ev of events) {
+    // Opakované úkoly se odškrtávají po termínech, tady hlídáme jen jednorázové
+    const todo = items.filter((t) => t.type !== "udalost" && t.parent_id === ev.id && !t.done && t.repeat_rule !== "weekly"
+      && (!t.due_date || t.due_date <= tm));
+    if (!todo.length) continue;
+    const kid = ev.child_id ? kids.get(ev.child_id) : "";
+    notes.push({
+      key: `pending:${ev.id}:${ev.occ}`,
+      title: (kid ? kid + ": " : "") + L.pending(ev.title),
+      body: todo.map((t) => t.title + amountOf(t, lang)).join(", "),
+      tag: "pending-" + ev.id + "-" + ev.occ,
+    });
+  }
+  return notes;
+}
+
+/** Nedělní přehled: co čeká od pondělí do neděle, po dnech. Vrací null, když se nic neděje. */
+export function weekDigest(items: Item[], kidList: Kid[], day: string, lang: Lang = "cs", perDay = 4) {
+  const L = S[lang];
+  const kids = new Map(kidList.map((k) => [k.id, k.name]));
+  const multi = kidList.length > 1;
+  const list = expand(items, addDays(day, 1), addDays(day, 7)).filter(open);
+  const parts: string[] = [];
+  for (let n = 1; n <= 7; n++) {
+    const d = addDays(day, n);
+    const mine = list.filter((i) => i.due_date === d).sort(byTime);
+    if (!mine.length) continue;
+    const shown = mine.slice(0, perDay).map((i) => line({ ...i, title: typePrefix(i.type, lang) + i.title }, kids, multi, lang));
+    if (mine.length > perDay) shown.push(L.more(mine.length - perDay));
+    parts.push(dayShort(d, lang) + ": " + shown.join(", "));
+  }
+  return parts.length ? parts.join("\n") : null;
+}
+
 /** Kolik minut před začátkem připomenout položku, nebo null (nepřipomínat). */
 export function leadFor(it: Item, s: Settings): number | null {
   const r = (it.remind || "").trim();
@@ -171,6 +216,13 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
   if (s.evening_on && inSlot(s.evening_time || "19:00", 90)) {
     const body = eveningDigest(items, kidList, local.date, lang);
     notes.push({ key: "evening:" + local.date, title: L.evening + " · " + dayLabel(addDays(local.date, 1), lang), body: body || "", tag: "evening", url: "/?zabalit=1" });
+  }
+
+  if (s.pending_on !== false && inSlot(s.pending_time || "18:00", 90)) notes.push(...pendingNotes(items, kidList, local.date, lang));
+  // Neděle (v místním čase): přehled týdne
+  if (s.weekly_on !== false && new Date(local.date + "T12:00:00Z").getUTCDay() === 0 && inSlot(s.weekly_time || "18:00", 90)) {
+    const body = weekDigest(items, kidList, local.date, lang);
+    notes.push({ key: "weekly:" + local.date, title: L.week + " · " + dayShort(addDays(local.date, 1), lang) + " – " + dayShort(addDays(local.date, 7), lang), body: body || "", tag: "weekly" });
   }
 
   const t = now.getTime();
