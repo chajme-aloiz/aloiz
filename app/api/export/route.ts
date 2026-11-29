@@ -1,0 +1,76 @@
+// GET /api/export: stažení všech dat přihlášeného rodiče a jeho rodiny jako jeden soubor JSON
+// (Nastavení > Účet > Stáhnout moje data). Slouží jako záloha a pro přenos dat jinam (GDPR, přenositelnost).
+import { adminClient, userFromRequest } from "@/lib/supabase-server";
+import { kidsAsSeenBy, scopeOf } from "@/lib/family";
+import { normLang } from "@/lib/i18n-server";
+
+const DAYS = 7; // jak dlouho platí odkazy na stažení fotek a PDF
+
+export async function GET(req: Request) {
+  const user = await userFromRequest(req);
+  if (!user) return Response.json({ error: "login" }, { status: 401 });
+  const db = adminClient();
+  const scope = await scopeOf(db, user.id);
+
+  const [{ data: profile }, { data: kids }, { data: items }, { data: sources }, inbox, adults, fb] = await Promise.all([
+    db.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+    db.from("children").select("*").eq(scope.col, scope.val).order("created_at"),
+    db.from("items").select("*").eq(scope.col, scope.val).order("created_ms"),
+    db.from("sources").select("*").eq(scope.col, scope.val).order("created_at"),
+    db.from("inbox").select("source,items,created_at").eq("user_id", user.id),
+    scope.col === "family_id" ? db.from("family_members").select("display_name,joined_at").eq("family_id", scope.val) : Promise.resolve({ data: [] }),
+    db.from("feedback").select("kind,message,created_at").eq("user_id", user.id),
+  ]);
+  // Propojené školní systémy (bez zašifrovaného klíče). Bez tabulky school_links prostě prázdné.
+  const schools = await db.from("school_links").select("system,school_name,school_url,username,student_name,child_id,last_sync,created_at").eq("user_id", user.id);
+  const p = (profile || {}) as Record<string, unknown>;
+  const members = await kidsAsSeenBy(db, user.id, (kids || []) as { id: string; name: string }[], normLang(p.lang));
+
+  // Fotky a PDF: odkazy na stažení platí jen pár dní, proto je u nich uvedeno datum
+  const until = new Date(Date.now() + DAYS * 86400 * 1000).toISOString();
+  const outSources = [];
+  for (const s of sources || []) {
+    const files = [];
+    for (const f of (s.files || []) as { path?: string; type?: string; name?: string }[]) {
+      let link = "";
+      if (f.path) { const r = await db.storage.from("sources").createSignedUrl(f.path, DAYS * 86400); link = r.data?.signedUrl || ""; }
+      files.push({ name: f.name || f.path?.split("/").pop() || "", type: f.type || "", download_link: link, link_valid_until: link ? until : "" });
+    }
+    outSources.push({ id: s.id, kind: s.kind, label: s.label, note: s.note, text: s.body, files, created_at: s.created_at });
+  }
+
+  const data = {
+    app: "Aloiz",
+    exported_at: new Date().toISOString(),
+    account: {
+      email: user.email, signed_up: user.created_at, language: p.lang || "",
+      calendar_link: p.feed_token ? new URL("/api/calendar/" + p.feed_token + ".ics", req.url).toString() : "",
+      forwarding_senders: p.sender_emails || [], save_without_review: p.auto_types || [],
+      notifications: { morning: p.morning_on, morning_time: p.morning_time, evening: p.evening_on, evening_time: p.evening_time, minutes_before_event: p.event_lead, time_zone: p.tz },
+      whatsapp_number: p.wa_phone || "",
+    },
+    family_adults: (adults.data || []).map((a: { display_name: string; joined_at: string }) => ({ name: a.display_name, joined: a.joined_at })),
+    family_members: members.map((k) => {
+      const c = k as Record<string, unknown>;
+      return { id: c.id, name: c.name, class: c.cls, school: c.school, nicknames: c.nicks, color: c.color, created_at: c.created_at };
+    }),
+    items: (items || []).map((i) => ({
+      id: i.id, type: i.type, title: i.title, member_id: i.child_id, date: i.due_date, time: i.due_time, place: i.place, note: i.note,
+      done: i.done, kind: i.kind || "", payment: i.pay && Object.keys(i.pay).length ? i.pay : null, done_dates: i.done_dates || [], repeat: i.repeat_rule, repeat_until: i.repeat_until, skipped_dates: i.skip_dates, reminder: i.remind ?? "",
+      parent_event_id: i.parent_id || "", source_id: i.source_id || "", created_at: new Date(Number(i.created_ms)).toISOString(),
+    })),
+    sources: outSources,
+    waiting_for_review: inbox.data || [],
+    school_links: schools.error ? [] : (schools.data || []).map((x) => ({ system: x.system, school: x.school_name, school_url: x.school_url, username: x.username, student: x.student_name, member_id: x.child_id, last_sync: x.last_sync, linked: x.created_at })),
+    feedback_sent: fb.data || [],
+  };
+
+  const day = new Date().toISOString().slice(0, 10);
+  return new Response(JSON.stringify(data, null, 2), {
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "content-disposition": `attachment; filename="aloiz-data-${day}.json"`,
+      "cache-control": "no-store",
+    },
+  });
+}

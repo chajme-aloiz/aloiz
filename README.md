@@ -29,6 +29,12 @@
 9. **Bakaláři**: v Supabase spusťte `supabase/skola.sql`. Otevřete `https://<adresa-aplikace>/api/school/setup`, vygenerovaný klíč vložte do Vercelu jako `SCHOOL_SECRET` (typ Secret) a udělejte Redeploy. V Aloizu se pak v *Nastavení* objeví *Školní systémy*: rodič najde školu podle obce, zadá jméno a heslo do Bakalářů a vybere člena rodiny. Heslo se nikam neukládá, jen zašifrovaný obnovovací klíč. Stahuje se samo každé 4 hodiny (přes plánovač upozornění, takže musí být hotový krok 5), nebo tlačítkem *Stáhnout teď*. Klíč `SCHOOL_SECRET` už neměňte, jinak se všechna propojení musí přihlásit znovu.
 10. **Spolupráce v rodině**: v Supabase spusťte `supabase/spoluprace.sql`. U položky je pak vidět, kdo ji vyřeší (tlačítko *Vezmu si to*), pozvánka může být pro chůvu nebo babičku jen ke čtení a jen k vybraným dětem, a událost jde sdílet odkazem `/akce/<kód>` i lidem bez účtu.
 
+9. **Důvěra a provoz**: v Supabase spusťte `supabase/zpetna-vazba.sql`. Ve Vercelu volitelně vyplňte `OPERATOR_INFO` (údaje provozovatele na stránkách `/soukromi` a `/podminky`), `CONTACT_EMAIL` a `ADMIN_EMAILS` (komu přijde upozornění o nové zprávě). Zprávy z *Nastavení > Nahlásit chybu / nápad* najdete v Supabase > *Table Editor* > `feedback` (sloupec `done` si zaškrtněte, až je vyřešíte). Rodič si v *Nastavení > Moje data* stáhne všechna data (`/api/export`, JSON) a kalendář (.ics). *Účet > Zrušit účet* smaže vše včetně souborů (`/api/account`).
+
+### Zálohy
+
+Bezplatný plán Supabase automatické zálohy nedělá. Než do Aloizu pustíte víc rodin, zvažte plán Pro (denní zálohy na 7 dní). Do té doby je zálohou export, který si každý rodič stáhne v *Nastavení > Moje data*. Ruční záloha celé databáze: Supabase > *Database > Backups* (u placeného plánu), nebo na počítači `pg_dump` s adresou z *Project Settings > Database*. Záloha obsahuje osobní data, nikdy ji nedávejte do GitHubu.
+
 ## Vývoj na počítači
 
 ```bash
