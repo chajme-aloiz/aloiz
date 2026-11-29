@@ -32,6 +32,7 @@
 
 9. **Důvěra a provoz**: v Supabase spusťte `supabase/zpetna-vazba.sql`. Ve Vercelu volitelně vyplňte `OPERATOR_INFO` (údaje provozovatele na stránkách `/soukromi` a `/podminky`), `CONTACT_EMAIL` a `ADMIN_EMAILS` (komu přijde upozornění o nové zprávě). Zprávy z *Nastavení > Nahlásit chybu / nápad* najdete v Supabase > *Table Editor* > `feedback` (sloupec `done` si zaškrtněte, až je vyřešíte). Rodič si v *Nastavení > Moje data* stáhne všechna data (`/api/export`, JSON) a kalendář (.ics). *Účet > Zrušit účet* smaže vše včetně souborů (`/api/account`).
 11. **Do kdy (konec akce)**: v Supabase spusťte `supabase/do-kdy.sql` (jde spustit i opakovaně). U událostí se pak v úpravě i při kontrole objeví *Do kdy* (poslední den) a *Čas konce*. AI konec vyčte ze zprávy (škola v přírodě, výlet, „od 9 do 11“). Vícedenní akce je v každém dni rozsahu v Dnes a v Kalendáři, v odběru kalendáře (.ics) jako jeden rozsah a kolize počítají se skutečným koncem (`lib/span.js`, `lib/clash.js`). Bez spuštěného SQL aplikace funguje po staru a vícedenní akce z e-mailu nebo WhatsAppu čekají na kontrolu.
+12. **Střídavá péče**: v Supabase spusťte `supabase/stridava-pece.sql` (jde spustit i opakovaně, potřebuje `rodina.sql` a `spoluprace.sql`). V *Nastavení > Sdílet rodinu > Pozvat* je volba *Druhého rodiče z jiné domácnosti*: rodič vybere společné děti a pošle odkaz. Druhý rodič zůstane ve své rodině, jen k ní přibudou společné děti (tabulka `child_shares`); jejich události a úkoly vidí a mění obě domácnosti, ostatní členové a úkoly zůstanou každému zvlášť. V *Rodině* u dítěte jde sdílení ukončit: druhá domácnost si nechá kopii dítěte se vším, co sama zapsala.
 
 ### Zálohy
 
@@ -56,6 +57,7 @@ npm run dev
 - `app/api/push/cron`: každých 5 minut (volá ho pg_cron v Supabase) pošle ranní a večerní souhrn a připomínky (`lib/notify.ts`, `lib/push.ts`, `public/sw.js`).
 - `supabase/schema.sql`: tabulky a pravidla, aby každý viděl jen data své rodiny.
 - `supabase/rodina.sql`: společná rodina pro víc účtů, pozvánky, vlastní pojmenování členů. V novém projektu už je obsažené ve `schema.sql`.
+- `supabase/stridava-pece.sql`: střídavá péče, společné děti dvou rodin. V novém projektu už je obsažené ve `schema.sql`.
 - `supabase/spoluprace.sql`: přístup jen ke čtení (role a vybrané děti), sdílení jedné akce odkazem. V novém projektu už je obsažené ve `schema.sql`.
 - `supabase/jazyk.sql`: sloupec `lang` v profilu (jazyk upozornění, kalendáře a přeposlaných e-mailů). V novém projektu už je obsažené ve `schema.sql`.
 - `supabase/zdroje-a-nastaveni.sql`: doplnění pro už běžící databázi (zdroje s fotkami, úkoly u událostí, ukládání bez kontroly). V novém projektu už je obsažené ve `schema.sql`.

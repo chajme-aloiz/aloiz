@@ -3,7 +3,7 @@
 import { extractItems, isCertain, type Found, type ImageInput, type Kid, type PdfInput } from "@/lib/extract";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
-import { accessFor, namesOf, scopeOf } from "@/lib/family";
+import { accessFor, namesOf, inScope, scopeOf } from "@/lib/family";
 import { findDup } from "@/lib/dup.js";
 import { planChange } from "@/lib/change.js";
 
@@ -38,7 +38,7 @@ export async function ingest(db: Db, profile: Profile, input: {
   // Kdo má v rodině jen čtení (chůva, babička), nic nepřidává
   if (!(await accessFor(db, profile.id)).full) return { items: [], direct: [], review: [], same: [], updated: [], kids: [] };
   const [{ data: kidRows }, names] = await Promise.all([
-    db.from("children").select("id,name,cls,school,nicks").eq(scope.col, scope.val),
+    inScope(db.from("children").select("id,name,cls,school,nicks"), scope, "id"),
     namesOf(db, profile.id),
   ]);
   // Vlastní pojmenování rodiče (např. „Bětka“) dostane AI jako další přezdívku
@@ -49,7 +49,7 @@ export async function ingest(db: Db, profile: Profile, input: {
   // Uložené položky, které může zpráva zopakovat, změnit nebo zrušit (a události, ke kterým může patřit nový úkol)
   const since = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   const known = async (cols: string, ends: boolean) => {
-    const r = await db.from("items").select(cols).eq(scope.col, scope.val)
+    const r = await inScope(db.from("items").select(cols), scope, "child_id")
       .or(`due_date.gte.${since},repeat_rule.eq.weekly,due_date.eq.""${ends ? `,end_date.gte.${since}` : ""}`).order("due_date").limit(150);
     return { rows: (r.data || []) as unknown as Row[], error: r.error };
   };
@@ -87,7 +87,7 @@ export async function ingest(db: Db, profile: Profile, input: {
   // Co už v kalendáři je, se samo neuloží: počká na kontrolu, kde se rodič ukáže varování
   const dates = [...new Set(rest.map((i) => i.date).filter(Boolean))];
   const { data: oldRows } = dates.length
-    ? await db.from("items").select("child_id,due_date,title,type").eq(scope.col, scope.val).in("due_date", dates)
+    ? await inScope(db.from("items").select("child_id,due_date,title,type"), scope, "child_id").in("due_date", dates)
     : { data: [] };
   const existing = (oldRows || []).map((r) => ({ childId: r.child_id || "", date: r.due_date || "", title: r.title || "", type: r.type }));
   const fresh = rest.filter((i) => i.action === "new" || !byId.has(i.matchId));

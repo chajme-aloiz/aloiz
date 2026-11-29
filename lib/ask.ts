@@ -5,7 +5,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AI_LANG, type Lang } from "./i18n-server";
-import { kidsAsSeenBy, scopeOf } from "./family";
+import { kidsAsSeenBy, inScope, scopeOf } from "./family";
 import { addDays, expand, localNow, type Item } from "./notify";
 
 let client: Anthropic | null = null;
@@ -53,8 +53,8 @@ function payText(p: unknown) {
 async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz: string) {
   const scope = await scopeOf(db, userId);
   const [{ data: kidRows }, { data: itemRows }] = await Promise.all([
-    db.from("children").select("id,name,nicks").eq(scope.col, scope.val),
-    db.from("items").select("*").eq(scope.col, scope.val).limit(3000),
+    inScope(db.from("children").select("id,name,nicks"), scope, "id"),
+    inScope(db.from("items").select("*"), scope, "child_id").limit(3000),
   ]);
   const kids = await kidsAsSeenBy(db, userId, (kidRows || []) as { id: string; name: string; nicks?: string }[], lang);
   const nameOf = new Map(kids.map((k) => [k.id, k.name]));

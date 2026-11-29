@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import { adminClient } from "@/lib/supabase-server";
 import { syncDue } from "@/lib/school-sync";
-import { accessOf, familiesOf, kidsAsSeenBy, seesMember } from "@/lib/family";
+import { accessOf, familiesOf, kidsAsSeenBy, seesMember, sharedKidsOf } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { addDays, dueNotes, localNow, type Item, type Kid, type Settings } from "@/lib/notify";
@@ -32,18 +32,26 @@ export async function GET(req: Request) {
   const keyOf = (id: string) => fams.get(id) || id;
   const famIds = [...new Set(ids.filter((id) => fams.has(id)).map((id) => fams.get(id)!))];
   const soloIds = ids.filter((id) => !fams.has(id));
+  // Střídavá péče: společné děti s jinou domácností a jejich položky patří i k této rodině
+  const shared = await sharedKidsOf(db, famIds);
+  const sharedIds = [...new Set([...shared.values()].flat())];
   type K = Kid & { user_id: string; family_id?: string };
   type I = Item & { user_id: string; family_id?: string };
-  const [{ data: profiles }, kidsF, itemsF, kidsU, itemsU] = await Promise.all([
+  const [{ data: profiles }, kidsF, itemsF, kidsU, itemsU, kidsS, itemsS] = await Promise.all([
     db.from("profiles").select("*").in("id", ids),
     famIds.length ? db.from("children").select("id,name,user_id,family_id").in("family_id", famIds) : Promise.resolve({ data: [] }),
     famIds.length ? db.from("items").select("*").in("family_id", famIds).neq("due_date", "") : Promise.resolve({ data: [] }),
     soloIds.length ? db.from("children").select("id,name,user_id").in("user_id", soloIds) : Promise.resolve({ data: [] }),
     soloIds.length ? db.from("items").select("*").in("user_id", soloIds).neq("due_date", "") : Promise.resolve({ data: [] }),
+    sharedIds.length ? db.from("children").select("id,name,user_id,family_id").in("id", sharedIds) : Promise.resolve({ data: [] }),
+    sharedIds.length ? db.from("items").select("*").in("child_id", sharedIds).neq("due_date", "") : Promise.resolve({ data: [] }),
   ]);
-  const kids = [...((kidsF.data || []) as K[]), ...((kidsU.data || []) as K[])];
-  const items = [...((itemsF.data || []) as I[]), ...((itemsU.data || []) as I[])];
+  const uniq = <T extends { id: string }>(l: T[]) => [...new Map(l.map((x) => [x.id, x])).values()];
+  const kids = uniq([...((kidsF.data || []) as K[]), ...((kidsU.data || []) as K[]), ...((kidsS.data || []) as K[])]);
+  const items = uniq([...((itemsF.data || []) as I[]), ...((itemsU.data || []) as I[]), ...((itemsS.data || []) as I[])]);
   const owner = (r: { user_id: string; family_id?: string }) => (r.family_id && famIds.includes(r.family_id) ? r.family_id : r.user_id);
+  const kidOf = (k: K, key: string) => owner(k) === key || !!shared.get(key)?.includes(k.id);
+  const itemOf = (i: I, key: string) => owner(i) === key || (!!i.child_id && !!shared.get(key)?.includes(i.child_id));
   const now = new Date();
   let sent = 0;
   for (const p of profiles || []) {
@@ -51,8 +59,8 @@ export async function GET(req: Request) {
     const key = keyOf(p.id);
     // Chůva nebo babička s přístupem jen k vybraným dětem dostává jen jejich věci
     const acc = access.get(p.id);
-    const mine = kids.filter((k) => owner(k) === key);
-    const userItems = items.filter((i) => owner(i) === key && seesMember(acc, i.child_id));
+    const mine = kids.filter((k) => kidOf(k, key));
+    const userItems = items.filter((i) => itemOf(i, key) && seesMember(acc, i.child_id));
     let notes = dueNotes(now, s, userItems, mine);
     if (!notes.length) continue;
     // Až když je co poslat, zjistíme, jak členy rodiny vidí tento rodič („Já“, vlastní pojmenování)

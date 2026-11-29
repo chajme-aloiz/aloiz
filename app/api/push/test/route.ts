@@ -1,6 +1,6 @@
 // POST /api/push/test: pošle přihlášenému rodiči zkušební upozornění s dnešním souhrnem.
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
-import { accessFor, kidsAsSeenBy, scopeOf, seesMember } from "@/lib/family";
+import { accessFor, kidsAsSeenBy, inScope, scopeOf, seesMember } from "@/lib/family";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { dayDigest, localNow, type Item, type Kid } from "@/lib/notify";
 import { S, normLang } from "@/lib/i18n-server";
@@ -13,8 +13,8 @@ export async function POST(req: Request) {
   const scope = await scopeOf(db, user.id);
   const [{ data: profile }, { data: kids }, { data: all }, acc] = await Promise.all([
     db.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-    db.from("children").select("id,name").eq(scope.col, scope.val),
-    db.from("items").select("*").eq(scope.col, scope.val).neq("due_date", ""),
+    inScope(db.from("children").select("id,name"), scope, "id"),
+    inScope(db.from("items").select("*"), scope, "child_id").neq("due_date", ""),
     accessFor(db, user.id),
   ]);
   const items = (all || []).filter((i) => seesMember(acc, i.child_id));

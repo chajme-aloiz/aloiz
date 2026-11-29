@@ -1,7 +1,7 @@
 // GET /api/export: stažení všech dat přihlášeného rodiče a jeho rodiny jako jeden soubor JSON
 // (Nastavení > Účet > Stáhnout moje data). Slouží jako záloha a pro přenos dat jinam (GDPR, přenositelnost).
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
-import { kidsAsSeenBy, scopeOf } from "@/lib/family";
+import { kidsAsSeenBy, inScope, scopeOf } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
 
 const DAYS = 7; // jak dlouho platí odkazy na stažení fotek a PDF
@@ -14,8 +14,8 @@ export async function GET(req: Request) {
 
   const [{ data: profile }, { data: kids }, { data: items }, { data: sources }, inbox, adults, fb] = await Promise.all([
     db.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-    db.from("children").select("*").eq(scope.col, scope.val).order("created_at"),
-    db.from("items").select("*").eq(scope.col, scope.val).order("created_ms"),
+    inScope(db.from("children").select("*"), scope, "id").order("created_at"),
+    inScope(db.from("items").select("*"), scope, "child_id").order("created_ms"),
     db.from("sources").select("*").eq(scope.col, scope.val).order("created_at"),
     db.from("inbox").select("source,items,created_at").eq("user_id", user.id),
     scope.col === "family_id" ? db.from("family_members").select("display_name,joined_at").eq("family_id", scope.val) : Promise.resolve({ data: [] }),
