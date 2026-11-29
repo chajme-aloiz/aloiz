@@ -16,6 +16,8 @@ export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; k
 export async function ingest(db: Db, profile: Profile, input: {
   text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[];
   label: string; kind: string; files?: SourceFile[];
+  /** Člen rodiny, kterého se zpráva určitě týká (např. propojený účet Bakalářů dítěte). */
+  childId?: string;
 }): Promise<IngestResult> {
   const lang = normLang(profile.lang);
   const L = S[lang];
@@ -35,6 +37,7 @@ export async function ingest(db: Db, profile: Profile, input: {
   const events = (evRows || []).map((e) => ({ id: e.id, title: e.title, date: e.due_date, childId: e.child_id || "" }));
 
   const items = await extractItems({ kids, text: input.text, note: input.note, images: input.images, pdfs: input.pdfs, events, lang });
+  if (input.childId && kids.some((k) => k.id === input.childId)) for (const i of items) i.childId = input.childId;
   if (!items.length) return { items, direct: [], review: [], kids };
 
   const sourceId = await saveSource(db, profile.id, input.kind, input.label, input.text || "", input.note || "", input.files || []);
