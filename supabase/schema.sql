@@ -482,4 +482,13 @@ create index if not exists feedback_created_idx on public.feedback (created_at d
 alter table public.feedback enable row level security;
 grant all on public.feedback to service_role;
 
+-- ===== Platby, podpisy a odškrtávání opakovaných úkolů (stejné jako platby-podpisy.sql) =====
+-- Druh úkolu: '' obecný, 'pay' platba, 'sign' podepsat a vrátit
+alter table public.items add column if not exists kind text not null default '';
+-- Platba: {amount, currency, account, vs, msg}
+alter table public.items add column if not exists pay jsonb not null default '{}';
+-- Opakovaný úkol (např. plavky každé úterý): termíny, které jsou už hotové / sbalené
+alter table public.items add column if not exists done_dates text[] not null default '{}';
+
+-- Ať Data API hned ví o nových sloupcích
 notify pgrst, 'reload schema';
