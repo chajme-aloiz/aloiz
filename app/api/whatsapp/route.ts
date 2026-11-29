@@ -7,6 +7,9 @@ import { ingest, type IngestResult, type Profile, type SourceFile } from "@/lib/
 import { adminClient, emailAllowed } from "@/lib/supabase-server";
 import { WA, dayLabel, langFromPhone, normLang, type Lang } from "@/lib/i18n-server";
 import { downloadMedia, markRead, sendText, validSignature } from "@/lib/whatsapp";
+import { MAX_AUDIO_BYTES, transcribe, transcribeOn } from "@/lib/transcribe";
+import { answerQuestion, intentOf } from "@/lib/ask";
+import { scopeOf } from "@/lib/family";
 
 export const maxDuration = 60;
 
@@ -47,7 +50,7 @@ async function handle(m: WaMessage, origin: string) {
   if (seen.error) { if (seen.error.code === "23505") return; console.error("wa_seen failed", seen.error.message); }
 
   const from = String(m.from || "").replace(/\D/g, "");
-  const text = (m.text?.body || "").trim();
+  let text = (m.text?.body || "").trim();
 
   // Propojení čísla s účtem: zpráva s kódem z aplikace
   const code = text.match(CODE_RE)?.[1]?.toUpperCase();
@@ -67,8 +70,30 @@ async function handle(m: WaMessage, origin: string) {
     let note = "";
     let kind = "text";
     const media = m.image || m.document;
-    if (m.type === "audio") return sendText(from, L.voice, m.id);
-    if (m.type === "text") { if (!text) return; }
+    let heard = "";
+    if (m.type === "audio") {
+      // Hlasovka: přepsat na text a dál pokračovat stejně jako u textové zprávy
+      if (!transcribeOn() || !m.audio) return sendText(from, L.voice, m.id);
+      const got = await downloadMedia(m.audio.id, MAX_AUDIO_BYTES);
+      if (got === "too_big") return sendText(from, L.tooBig, m.id);
+      if (!got) return sendText(from, L.error, m.id);
+      const scope = await scopeOf(db, profile.id);
+      const { data: kids } = await db.from("children").select("name,nicks").eq(scope.col, scope.val);
+      const hints = (kids || []).flatMap((k) => [k.name, ...String(k.nicks || "").split(",")]);
+      heard = await transcribe(got.data, got.type || m.audio.mime_type || "audio/ogg", lang, hints);
+      if (!heard) return sendText(from, L.voiceEmpty, m.id);
+      text = heard;
+      kind = "hlas";
+    }
+    const echo = heard ? L.heard + " „" + heard.slice(0, 300) + "“\n\n" : "";
+    if (m.type === "text" || heard) {
+      if (!text) return;
+      // Dotaz na kalendář („Kdy má Ema příště tělocvik?“) dostane odpověď místo ukládání
+      if ((await intentOf(text)) === "question") {
+        const answer = await answerQuestion(db, profile as Profile, text, lang);
+        return sendText(from, echo + answer, m.id);
+      }
+    }
     else if (media && (m.type === "image" || m.type === "document")) {
       note = (media.caption || "").trim();
       const got = await downloadMedia(media.id, MAX_BYTES);
@@ -82,9 +107,9 @@ async function handle(m: WaMessage, origin: string) {
     } else return sendText(from, L.unsupported, m.id);
 
     const about = (text || note).replace(/\s+/g, " ").slice(0, 80);
-    const label = L.source + (about ? ": " + about : "");
+    const label = (heard ? L.voiceSource : L.source) + (about ? ": " + about : "");
     const r = await ingest(db, profile as Profile, { text, note, images, pdfs, files, label, kind });
-    await sendText(from, reply(r, lang, origin), m.id);
+    await sendText(from, echo + reply(r, lang, origin), m.id);
   } catch (e) {
     console.error("whatsapp handle failed", e instanceof Error ? e.message : e);
     await sendText(from, L.error, m.id);
