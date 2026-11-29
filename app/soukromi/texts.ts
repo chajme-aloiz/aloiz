@@ -13,7 +13,7 @@ export type PrivacyText = {
 
 export const PRIVACY: Record<Lang, PrivacyText> = {
   cs: {
-    title: "Ochrana soukromí", back: "← Zpět do Aloizu", valid: "Platí od 27. listopadu 2026.",
+    title: "Ochrana soukromí", back: "← Zpět do Aloizu", valid: "Platí od 29. listopadu 2026.",
     intro: "Aloiz pomáhá rodičům mít přehled o událostech a úkolech ve škole, na kroužcích a při dalších aktivitách. Tady najdeš, jaká data Aloiz ukládá, k čemu je používá a kdo je může vidět.",
     dataH: "Jaká data ukládáme",
     data: [
@@ -35,7 +35,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     ],
     whoNote: "Upozornění doručuje služba výrobce tvého prohlížeče (např. Google nebo Apple).",
     seeH: "Kdo data vidí",
-    see: "Svá data vidíš jen ty po přihlášení. Odkaz na kalendář k odběru je tajný: kdo ho zná, uvidí tvoje události, proto ho sdílej jen s blízkými.",
+    see: "Svá data vidíš po přihlášení jen ty a dospělí, které pozveš do rodiny. Odkaz na kalendář k odběru je tajný: kdo ho zná, uvidí tvoje události, proto ho sdílej jen s blízkými.",
     delH: "Smazání dat",
     del: ["Položky i členy rodiny můžeš kdykoli smazat přímo v aplikaci. Upozornění vypneš v Nastavení. Celý účet se všemi daty (včetně nahraných fotek a e-mailů) zrušíš v Nastavení tlačítkem ", "Zrušit účet", ". Smaže se hned a nejde obnovit."],
     cookiesH: "Cookies",
@@ -43,7 +43,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Kontakt",
   },
   en: {
-    title: "Privacy", back: "← Back to Aloiz", valid: "Effective from 27 November 2026.",
+    title: "Privacy", back: "← Back to Aloiz", valid: "Effective from 29 November 2026.",
     intro: "Aloiz helps parents keep track of events and tasks at school, clubs and other activities. Here you can find out what data Aloiz stores, what it uses it for and who can see it.",
     dataH: "What data we store",
     data: [
@@ -65,7 +65,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     ],
     whoNote: "Notifications are delivered by your browser maker’s service (e.g. Google or Apple).",
     seeH: "Who can see the data",
-    see: "Only you can see your data after signing in. The calendar subscription link is secret: anyone who knows it can see your events, so share it only with people close to you.",
+    see: "After signing in, only you and the adults you invite to your family can see your data. The calendar subscription link is secret: anyone who knows it can see your events, so share it only with people close to you.",
     delH: "Deleting data",
     del: ["You can delete items and family members at any time directly in the app. You can turn off notifications in Settings. You can delete your whole account with all data (including uploaded photos and emails) in Settings with the ", "Delete account", " button. It is deleted immediately and cannot be restored."],
     cookiesH: "Cookies",
@@ -73,7 +73,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Contact",
   },
   sk: {
-    title: "Ochrana súkromia", back: "← Späť do Aloizu", valid: "Platí od 27. novembra 2026.",
+    title: "Ochrana súkromia", back: "← Späť do Aloizu", valid: "Platí od 29. novembra 2026.",
     intro: "Aloiz pomáha rodičom mať prehľad o udalostiach a úlohách v škole, na krúžkoch a pri ďalších aktivitách. Tu nájdeš, aké dáta Aloiz ukladá, na čo ich používa a kto ich môže vidieť.",
     dataH: "Aké dáta ukladáme",
     data: [
@@ -95,7 +95,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     ],
     whoNote: "Upozornenia doručuje služba výrobcu tvojho prehliadača (napr. Google alebo Apple).",
     seeH: "Kto dáta vidí",
-    see: "Svoje dáta vidíš len ty po prihlásení. Odkaz na kalendár na odber je tajný: kto ho pozná, uvidí tvoje udalosti, preto ho zdieľaj len s blízkymi.",
+    see: "Svoje dáta vidíš po prihlásení len ty a dospelí, ktorých pozveš do rodiny. Odkaz na kalendár na odber je tajný: kto ho pozná, uvidí tvoje udalosti, preto ho zdieľaj len s blízkymi.",
     delH: "Zmazanie dát",
     del: ["Položky aj členov rodiny môžeš kedykoľvek zmazať priamo v aplikácii. Upozornenia vypneš v Nastaveniach. Celý účet so všetkými dátami (vrátane nahraných fotiek a e-mailov) zrušíš v Nastaveniach tlačidlom ", "Zrušiť účet", ". Zmaže sa hneď a nedá sa obnoviť."],
     cookiesH: "Cookies",
@@ -103,7 +103,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Kontakt",
   },
   pl: {
-    title: "Prywatność", back: "← Wróć do Aloiza", valid: "Obowiązuje od 27 listopada 2026 r.",
+    title: "Prywatność", back: "← Wróć do Aloiza", valid: "Obowiązuje od 29 listopada 2026 r.",
     intro: "Aloiz pomaga rodzicom mieć przegląd wydarzeń i zadań w szkole, na zajęciach dodatkowych i podczas innych aktywności. Tutaj dowiesz się, jakie dane Aloiz przechowuje, do czego ich używa i kto może je zobaczyć.",
     dataH: "Jakie dane przechowujemy",
     data: [
@@ -125,7 +125,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     ],
     whoNote: "Powiadomienia dostarcza usługa producenta twojej przeglądarki (np. Google lub Apple).",
     seeH: "Kto widzi dane",
-    see: "Swoje dane widzisz tylko ty po zalogowaniu. Link do subskrypcji kalendarza jest tajny: kto go zna, zobaczy twoje wydarzenia, dlatego udostępniaj go tylko bliskim.",
+    see: "Po zalogowaniu swoje dane widzisz tylko ty i dorośli, których zaprosisz do rodziny. Link do subskrypcji kalendarza jest tajny: kto go zna, zobaczy twoje wydarzenia, dlatego udostępniaj go tylko bliskim.",
     delH: "Usuwanie danych",
     del: ["Pozycje i członków rodziny możesz w każdej chwili usunąć bezpośrednio w aplikacji. Powiadomienia wyłączysz w Ustawieniach. Całe konto ze wszystkimi danymi (w tym przesłanymi zdjęciami i e-mailami) usuniesz w Ustawieniach przyciskiem ", "Usuń konto", ". Zostanie usunięte od razu i nie da się go przywrócić."],
     cookiesH: "Pliki cookie",
@@ -133,7 +133,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Kontakt",
   },
   de: {
-    title: "Datenschutz", back: "← Zurück zu Aloiz", valid: "Gültig ab 27. November 2026.",
+    title: "Datenschutz", back: "← Zurück zu Aloiz", valid: "Gültig ab 29. November 2026.",
     intro: "Aloiz hilft Eltern, den Überblick über Termine und Aufgaben in der Schule, bei Kursen und anderen Aktivitäten zu behalten. Hier erfährst du, welche Daten Aloiz speichert, wofür sie genutzt werden und wer sie sehen kann.",
     dataH: "Welche Daten wir speichern",
     data: [
@@ -155,7 +155,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     ],
     whoNote: "Benachrichtigungen werden über den Dienst deines Browserherstellers zugestellt (z. B. Google oder Apple).",
     seeH: "Wer die Daten sieht",
-    see: "Deine Daten siehst nur du nach der Anmeldung. Der Link zum Kalender-Abo ist geheim: Wer ihn kennt, sieht deine Termine. Teile ihn daher nur mit nahestehenden Personen.",
+    see: "Deine Daten sehen nach der Anmeldung nur du und die Erwachsenen, die du in deine Familie einlädst. Der Link zum Kalender-Abo ist geheim: Wer ihn kennt, sieht deine Termine. Teile ihn daher nur mit nahestehenden Personen.",
     delH: "Daten löschen",
     del: ["Einträge und Familienmitglieder kannst du jederzeit direkt in der App löschen. Benachrichtigungen schaltest du in den Einstellungen aus. Dein ganzes Konto mit allen Daten (einschließlich hochgeladener Fotos und E-Mails) löschst du in den Einstellungen mit der Schaltfläche ", "Konto löschen", ". Es wird sofort gelöscht und kann nicht wiederhergestellt werden."],
     cookiesH: "Cookies",
@@ -163,7 +163,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Kontakt",
   },
   es: {
-    title: "Privacidad", back: "← Volver a Aloiz", valid: "Vigente desde el 27 de noviembre de 2026.",
+    title: "Privacidad", back: "← Volver a Aloiz", valid: "Vigente desde el 29 de noviembre de 2026.",
     intro: "Aloiz ayuda a madres y padres a tener controlados los eventos y las tareas del colegio, las extraescolares y otras actividades. Aquí puedes ver qué datos guarda Aloiz, para qué los usa y quién puede verlos.",
     dataH: "Qué datos guardamos",
     data: [
@@ -185,7 +185,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     ],
     whoNote: "Los avisos los entrega el servicio del fabricante de tu navegador (p. ej. Google o Apple).",
     seeH: "Quién ve los datos",
-    see: "Solo tú ves tus datos tras iniciar sesión. El enlace de suscripción al calendario es secreto: quien lo conozca verá tus eventos, así que compártelo solo con personas cercanas.",
+    see: "Tras iniciar sesión, solo tú y los adultos que invites a tu familia veis tus datos. El enlace de suscripción al calendario es secreto: quien lo conozca verá tus eventos, así que compártelo solo con personas cercanas.",
     delH: "Eliminar datos",
     del: ["Puedes eliminar elementos y miembros de la familia en cualquier momento directamente en la app. Los avisos se desactivan en Ajustes. Toda la cuenta con todos los datos (incluidas las fotos y correos subidos) se elimina en Ajustes con el botón ", "Eliminar cuenta", ". Se borra al instante y no se puede recuperar."],
     cookiesH: "Cookies",
@@ -193,7 +193,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Contacto",
   },
   fr: {
-    title: "Confidentialité", back: "← Retour à Aloiz", valid: "En vigueur depuis le 27 novembre 2026.",
+    title: "Confidentialité", back: "← Retour à Aloiz", valid: "En vigueur depuis le 29 novembre 2026.",
     intro: "Aloiz aide les parents à suivre les événements et les tâches de l’école, des activités extrascolaires et des loisirs. Tu trouveras ici quelles données Aloiz enregistre, à quoi elles servent et qui peut les voir.",
     dataH: "Quelles données nous enregistrons",
     data: [
@@ -215,7 +215,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     ],
     whoNote: "Les notifications sont distribuées par le service de l’éditeur de ton navigateur (p. ex. Google ou Apple).",
     seeH: "Qui voit les données",
-    see: "Toi seul vois tes données après connexion. Le lien d’abonnement au calendrier est secret : quiconque le connaît verra tes événements, ne le partage donc qu’avec tes proches.",
+    see: "Après connexion, seuls toi et les adultes que tu invites dans ta famille voient tes données. Le lien d’abonnement au calendrier est secret : quiconque le connaît verra tes événements, ne le partage donc qu’avec tes proches.",
     delH: "Suppression des données",
     del: ["Tu peux supprimer les éléments et les membres de la famille à tout moment directement dans l’application. Les notifications se désactivent dans les Réglages. Le compte entier avec toutes les données (y compris les photos et e-mails importés) se supprime dans les Réglages avec le bouton ", "Supprimer le compte", ". Il est supprimé immédiatement et ne peut pas être restauré."],
     cookiesH: "Cookies",
@@ -223,7 +223,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Contact",
   },
   zh: {
-    title: "隐私", back: "← 返回 Aloiz", valid: "自 2026 年 11 月 27 日起生效。",
+    title: "隐私", back: "← 返回 Aloiz", valid: "自 2026 年 11 月 29 日起生效。",
     intro: "Aloiz 帮助家长掌握学校、兴趣班和其他活动中的日程和任务。这里说明 Aloiz 保存哪些数据、用途是什么以及谁可以看到。",
     dataH: "我们保存哪些数据",
     data: [
@@ -245,7 +245,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     ],
     whoNote: "通知由你的浏览器厂商的服务送达（例如 Google 或 Apple）。",
     seeH: "谁能看到数据",
-    see: "登录后只有你能看到自己的数据。日历订阅链接是保密的：知道链接的人可以看到你的活动，所以只分享给亲近的人。",
+    see: "登录后，只有你和你邀请加入家庭的成年人能看到你的数据。日历订阅链接是保密的：知道链接的人可以看到你的活动，所以只分享给亲近的人。",
     delH: "删除数据",
     del: ["你可以随时在应用中直接删除项目和家庭成员。通知可以在设置中关闭。在设置中点击", "注销账户", "按钮，即可删除整个账户及所有数据（包括上传的照片和邮件）。删除会立即生效，无法恢复。"],
     cookiesH: "Cookie",
@@ -253,7 +253,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "联系方式",
   },
   hi: {
-    title: "गोपनीयता", back: "← Aloiz पर वापस", valid: "27 नवंबर 2026 से लागू।",
+    title: "गोपनीयता", back: "← Aloiz पर वापस", valid: "29 नवंबर 2026 से लागू।",
     intro: "Aloiz माता-पिता को स्कूल, क्लब और दूसरी गतिविधियों के कार्यक्रमों और कामों का हिसाब रखने में मदद करता है। यहाँ बताया गया है कि Aloiz कौन-सा डेटा रखता है, किसलिए इस्तेमाल करता है और उसे कौन देख सकता है।",
     dataH: "हम कौन-सा डेटा रखते हैं",
     data: [
@@ -275,7 +275,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     ],
     whoNote: "सूचनाएँ आपके ब्राउज़र बनाने वाली कंपनी की सेवा (जैसे Google या Apple) पहुँचाती है।",
     seeH: "डेटा कौन देखता है",
-    see: "लॉगिन के बाद अपना डेटा सिर्फ़ आप देखते हैं। कैलेंडर सब्सक्रिप्शन का लिंक गुप्त है: जिसे यह पता है वह आपके कार्यक्रम देख सकता है, इसलिए इसे सिर्फ़ करीबी लोगों से साझा करें।",
+    see: "लॉगिन के बाद आपका डेटा सिर्फ़ आप और वे वयस्क देखते हैं जिन्हें आप परिवार में आमंत्रित करते हैं। कैलेंडर सब्सक्रिप्शन का लिंक गुप्त है: जिसे यह पता है वह आपके कार्यक्रम देख सकता है, इसलिए इसे सिर्फ़ करीबी लोगों से साझा करें।",
     delH: "डेटा हटाना",
     del: ["आप आइटम और परिवार के सदस्य कभी भी सीधे ऐप में हटा सकते हैं। सूचनाएँ सेटिंग्स में बंद होती हैं। पूरा खाता सारे डेटा (अपलोड की गई फ़ोटो और ईमेल सहित) के साथ सेटिंग्स में ", "खाता हटाएँ", " बटन से हटाया जाता है। यह तुरंत हट जाता है और वापस नहीं आ सकता।"],
     cookiesH: "कुकीज़",

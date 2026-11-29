@@ -28,6 +28,13 @@
 8. **Hlasovky a dotazy**: na console.groq.com si založte účet (zdarma, bez karty) a v *API Keys* vytvořte klíč. Do Vercelu ho vložte jako `TRANSCRIBE_API_KEY` (Secret) a udělejte Redeploy. Pak Aloiz přepíše hlasovku z WhatsAppu i nahrávku z tlačítka mikrofonu v aplikaci (Whisper, zvládne češtinu i ostatní jazyky). Dotazy typu „Kdy má Ema příště tělocvik?“ fungují bez dalšího nastavení: v aplikaci přes ikonu bubliny vedle Nastavení nebo prostým napsáním či namluvením otázky, na WhatsAppu stačí otázku poslat.
 8. **Společná rodina**: v Supabase spusťte `supabase/rodina.sql` (jde spustit i opakovaně). Každý účet pak patří do rodiny, členové rodiny, události, úkoly a zdroje vidí všichni její dospělí. V *Nastavení > Sdílet rodinu* se vytvoří pozvánka (odkaz platí 7 dní, jednou). Každý si může členy pojmenovat po svém (tabulka `member_names`). Přidělení položky jinému dospělému mu pošle upozornění (`/api/push/assign`).
 9. **Bakaláři**: v Supabase spusťte `supabase/skola.sql`. Otevřete `https://<adresa-aplikace>/api/school/setup`, vygenerovaný klíč vložte do Vercelu jako `SCHOOL_SECRET` (typ Secret) a udělejte Redeploy. V Aloizu se pak v *Nastavení* objeví *Školní systémy*: rodič najde školu podle obce, zadá jméno a heslo do Bakalářů a vybere člena rodiny. Heslo se nikam neukládá, jen zašifrovaný obnovovací klíč. Stahuje se samo každé 4 hodiny (přes plánovač upozornění, takže musí být hotový krok 5), nebo tlačítkem *Stáhnout teď*. Klíč `SCHOOL_SECRET` už neměňte, jinak se všechna propojení musí přihlásit znovu.
+10. **Spolupráce v rodině**: v Supabase spusťte `supabase/spoluprace.sql`. U položky je pak vidět, kdo ji vyřeší (tlačítko *Vezmu si to*), pozvánka může být pro chůvu nebo babičku jen ke čtení a jen k vybraným dětem, a událost jde sdílet odkazem `/akce/<kód>` i lidem bez účtu.
+
+9. **Důvěra a provoz**: v Supabase spusťte `supabase/zpetna-vazba.sql`. Ve Vercelu volitelně vyplňte `OPERATOR_INFO` (údaje provozovatele na stránkách `/soukromi` a `/podminky`), `CONTACT_EMAIL` a `ADMIN_EMAILS` (komu přijde upozornění o nové zprávě). Zprávy z *Nastavení > Nahlásit chybu / nápad* najdete v Supabase > *Table Editor* > `feedback` (sloupec `done` si zaškrtněte, až je vyřešíte). Rodič si v *Nastavení > Moje data* stáhne všechna data (`/api/export`, JSON) a kalendář (.ics). *Účet > Zrušit účet* smaže vše včetně souborů (`/api/account`).
+
+### Zálohy
+
+Bezplatný plán Supabase automatické zálohy nedělá. Než do Aloizu pustíte víc rodin, zvažte plán Pro (denní zálohy na 7 dní). Do té doby je zálohou export, který si každý rodič stáhne v *Nastavení > Moje data*. Ruční záloha celé databáze: Supabase > *Database > Backups* (u placeného plánu), nebo na počítači `pg_dump` s adresou z *Project Settings > Database*. Záloha obsahuje osobní data, nikdy ji nedávejte do GitHubu.
 
 ## Vývoj na počítači
 
@@ -48,6 +55,7 @@ npm run dev
 - `app/api/push/cron`: každých 5 minut (volá ho pg_cron v Supabase) pošle ranní a večerní souhrn a připomínky (`lib/notify.ts`, `lib/push.ts`, `public/sw.js`).
 - `supabase/schema.sql`: tabulky a pravidla, aby každý viděl jen data své rodiny.
 - `supabase/rodina.sql`: společná rodina pro víc účtů, pozvánky, vlastní pojmenování členů. V novém projektu už je obsažené ve `schema.sql`.
+- `supabase/spoluprace.sql`: kdo co vyřeší, přístup jen ke čtení (role a vybrané děti), sdílení jedné akce odkazem. V novém projektu už je obsažené ve `schema.sql`.
 - `supabase/jazyk.sql`: sloupec `lang` v profilu (jazyk upozornění, kalendáře a přeposlaných e-mailů). V novém projektu už je obsažené ve `schema.sql`.
 - `supabase/zdroje-a-nastaveni.sql`: doplnění pro už běžící databázi (zdroje s fotkami, úkoly u událostí, ukládání bez kontroly). V novém projektu už je obsažené ve `schema.sql`.
 

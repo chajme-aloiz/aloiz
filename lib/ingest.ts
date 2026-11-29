@@ -3,7 +3,7 @@
 import { extractItems, isCertain, type Found, type ImageInput, type Kid, type PdfInput } from "@/lib/extract";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
-import { namesOf, scopeOf } from "@/lib/family";
+import { accessFor, namesOf, scopeOf } from "@/lib/family";
 import { findDup } from "@/lib/dup.js";
 import { planChange } from "@/lib/change.js";
 
@@ -32,6 +32,8 @@ export async function ingest(db: Db, profile: Profile, input: {
   const lang = normLang(profile.lang);
   const L = S[lang];
   const scope = await scopeOf(db, profile.id);
+  // Kdo má v rodině jen čtení (chůva, babička), nic nepřidává
+  if (!(await accessFor(db, profile.id)).full) return { items: [], direct: [], review: [], same: [], updated: [], kids: [] };
   const [{ data: kidRows }, names] = await Promise.all([
     db.from("children").select("id,name,cls,school,nicks").eq(scope.col, scope.val),
     namesOf(db, profile.id),
@@ -127,6 +129,8 @@ function toRow(i: Found, userId: string, label: string, sourceId: string | null,
     id: i.id, user_id: userId, child_id: i.childId || null, type: i.type, title: i.title || untitled,
     due_date: i.date, due_time: i.time, place: i.place, note: i.note, done: false, source: label,
     repeat_rule: i.repeat, repeat_until: i.until, skip_dates: [], created_ms: now, parent_id: i.parentId, source_id: sourceId,
+    // Platba a podpis jen když jsou: bez spuštěného platby-podpisy.sql se položka uloží ke kontrole
+    ...(i.kind ? { kind: i.kind } : {}), ...(i.pay ? { pay: i.pay } : {}),
   };
 }
 
