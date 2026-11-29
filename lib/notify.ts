@@ -1,17 +1,19 @@
 // Ranní souhrn, večerní „připravit na zítra“ a připomínky položek.
 // Čisté funkce bez databáze, aby šly snadno vyzkoušet. Texty podle jazyka rodiče (lib/i18n-server.ts).
 import { S, dayLabel, normLang, typePrefix, type Lang } from "./i18n-server";
+import { money } from "./pay.js";
 
 export type Kid = { id: string; name: string };
 export type Item = {
   id: string; child_id: string | null; type: string; title: string; due_date: string; due_time: string;
   place: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[] | null; remind?: string | null;
+  kind?: string | null; pay?: { amount?: number; currency?: string } | null; done_dates?: string[] | null;
 };
 export type Settings = {
   morning_on?: boolean; morning_time?: string; evening_on?: boolean; evening_time?: string;
   event_lead?: number; tz?: string; lang?: string | null;
 };
-export type Note = { key: string; title: string; body: string; tag: string };
+export type Note = { key: string; title: string; body: string; tag: string; url?: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -51,7 +53,11 @@ export function expand(items: Item[], from: string, to: string) {
       const end = it.repeat_until && it.repeat_until < to ? it.repeat_until : to;
       let d = it.due_date; let guard = 0;
       while (d < from && guard++ < 1040) d = addDays(d, 7);
-      while (d <= end && guard++ < 2080) { if (!(it.skip_dates || []).includes(d)) out.push({ ...it, due_date: d, occ: d }); d = addDays(d, 7); }
+      while (d <= end && guard++ < 2080) {
+        // Opakovaný úkol se odškrtává zvlášť pro každý termín (done_dates)
+        if (!(it.skip_dates || []).includes(d)) out.push({ ...it, due_date: d, occ: d, done: !!it.done || (it.done_dates || []).includes(d) });
+        d = addDays(d, 7);
+      }
     } else if (it.due_date >= from && it.due_date <= to) out.push({ ...it, occ: it.due_date });
   }
   return out;
@@ -60,9 +66,16 @@ export function expand(items: Item[], from: string, to: string) {
 const open = (it: Item) => it.type === "udalost" || !it.done;
 const byTime = (a: Item, b: Item) => (a.due_time || "99").localeCompare(b.due_time || "99");
 
-function line(it: Item, kids: Map<string, string>, multi: boolean) {
+const LOCALE: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", zh: "zh-CN", hi: "hi-IN" };
+/** Částka u platby, např. „ (350 Kč)“ */
+function amountOf(it: Item, lang: Lang) {
+  const m = it.kind === "pay" && it.pay ? money(it.pay.amount, it.pay.currency, LOCALE[lang]) : "";
+  return m ? " (" + m + ")" : "";
+}
+
+function line(it: Item, kids: Map<string, string>, multi: boolean, lang: Lang = "cs") {
   const kid = multi && it.child_id ? kids.get(it.child_id) : "";
-  return (it.due_time ? it.due_time + " " : "") + (kid ? kid + ": " : "") + it.title + (it.place ? " (" + it.place + ")" : "");
+  return (it.due_time ? it.due_time + " " : "") + (kid ? kid + ": " : "") + it.title + amountOf(it, lang) + (it.place ? " (" + it.place + ")" : "");
 }
 
 /** Text souhrnu pro jeden den a výhled na další. Vrací null, když není co hlásit. */
@@ -74,15 +87,15 @@ export function dayDigest(items: Item[], kidList: Kid[], day: string, lang: Lang
   const today = occ.filter((i) => i.due_date === day).sort(byTime);
   const tomorrow = occ.filter((i) => i.due_date === addDays(day, 1)).sort(byTime);
   const parts: string[] = [];
-  if (today.length) parts.push(L.todayL + today.map((i) => line(i, kids, multi)).join(", "));
+  if (today.length) parts.push(L.todayL + today.map((i) => line(i, kids, multi, lang)).join(", "));
   const prep = tomorrow.filter((i) => i.type !== "udalost");
   const ev = tomorrow.filter((i) => i.type === "udalost");
-  if (prep.length) parts.push(L.prepTomorrow + prep.map((i) => line(i, kids, multi)).join(", "));
-  if (ev.length) parts.push(L.tomorrowL + ev.map((i) => line(i, kids, multi)).join(", "));
+  if (prep.length) parts.push(L.prepTomorrow + prep.map((i) => line(i, kids, multi, lang)).join(", "));
+  if (ev.length) parts.push(L.tomorrowL + ev.map((i) => line(i, kids, multi, lang)).join(", "));
   return parts.length ? parts.join("\n") : null;
 }
 
-/** Večer: co připravit a co se děje zítra. */
+/** Večer: co zabalit na zítra, po členech rodiny („Ema: plavky, Divadlo (350 Kč)“), a co se zítra děje. */
 export function eveningDigest(items: Item[], kidList: Kid[], day: string, lang: Lang = "cs") {
   const L = S[lang];
   const kids = new Map(kidList.map((k) => [k.id, k.name]));
@@ -92,8 +105,17 @@ export function eveningDigest(items: Item[], kidList: Kid[], day: string, lang: 
   const prep = list.filter((i) => i.type !== "udalost");
   const ev = list.filter((i) => i.type === "udalost");
   const parts: string[] = [];
-  if (prep.length) parts.push(L.prep + prep.map((i) => line(i, kids, multi)).join(", "));
-  if (ev.length) parts.push(L.tomorrowL + ev.map((i) => line(i, kids, multi)).join(", "));
+  if (prep.length) {
+    if (!multi) parts.push(L.prep + prep.map((i) => i.title + amountOf(i, lang)).join(", "));
+    else {
+      const order = [...kidList.map((k) => k.id), ""];
+      for (const id of order) {
+        const mine = prep.filter((i) => (id ? i.child_id === id : !kids.has(i.child_id || "")));
+        if (mine.length) parts.push((id ? kids.get(id) + ": " : L.prep) + mine.map((i) => i.title + amountOf(i, lang)).join(", "));
+      }
+    }
+  }
+  if (ev.length) parts.push(L.tomorrowL + ev.map((i) => line(i, kids, multi, lang)).join(", "));
   return parts.length ? parts.join("\n") : null;
 }
 
@@ -148,7 +170,7 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
   }
   if (s.evening_on && inSlot(s.evening_time || "19:00", 90)) {
     const body = eveningDigest(items, kidList, local.date, lang);
-    notes.push({ key: "evening:" + local.date, title: L.evening + " · " + dayLabel(addDays(local.date, 1), lang), body: body || "", tag: "evening" });
+    notes.push({ key: "evening:" + local.date, title: L.evening + " · " + dayLabel(addDays(local.date, 1), lang), body: body || "", tag: "evening", url: "/?zabalit=1" });
   }
 
   const t = now.getTime();
@@ -167,7 +189,7 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
     const prefix = typePrefix(it.type, lang);
     notes.push({
       key: `item:${it.id}:${it.occ}:${lead}`,
-      title: (kid ? kid + ": " : "") + prefix + it.title,
+      title: (kid ? kid + ": " : "") + prefix + it.title + amountOf(it, lang),
       body: [when, it.place].filter(Boolean).join(" · "),
       tag: "item-" + it.id + "-" + it.occ,
     });

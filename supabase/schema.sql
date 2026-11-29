@@ -697,4 +697,13 @@ grant execute on function public.my_role(), public.can_see_member(text), public.
   public.leave_family(), public.set_member_access(uuid, text, text[]), public.remove_member(uuid),
   public.share_item(text), public.unshare_item(text) to authenticated;
 
+-- ===== Platby, podpisy a odškrtávání opakovaných úkolů (stejné jako platby-podpisy.sql) =====
+-- Druh úkolu: '' obecný, 'pay' platba, 'sign' podepsat a vrátit
+alter table public.items add column if not exists kind text not null default '';
+-- Platba: {amount, currency, account, vs, msg}
+alter table public.items add column if not exists pay jsonb not null default '{}';
+-- Opakovaný úkol (např. plavky každé úterý): termíny, které jsou už hotové / sbalené
+alter table public.items add column if not exists done_dates text[] not null default '{}';
+
+-- Ať Data API hned ví o nových sloupcích
 notify pgrst, 'reload schema';

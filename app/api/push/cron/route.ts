@@ -64,7 +64,7 @@ export async function GET(req: Request) {
     const freshKeys = new Set((fresh || []).map((r) => r.key));
     for (const n of notes) {
       if (!freshKeys.has(n.key) || !n.body) continue; // prázdný souhrn se neposílá
-      sent += await sendToUser(db, p.id, { title: n.title, body: n.body, tag: n.tag }, byUser.get(p.id));
+      sent += await sendToUser(db, p.id, { title: n.title, body: n.body, tag: n.tag, url: n.url }, byUser.get(p.id));
     }
   }
   // Úklid deníku staršího dvou týdnů
