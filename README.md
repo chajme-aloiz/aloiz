@@ -26,6 +26,12 @@
 7. **WhatsApp**: v Supabase spusťte `supabase/whatsapp.sql`. Na developers.facebook.com vytvořte aplikaci typu *Business* s produktem *WhatsApp*. V *WhatsApp > API Setup* je testovací číslo, jeho *Phone number ID* a seznam až 5 ověřených telefonů, kterým smí odpovídat. V *Configuration > Webhook* zadejte `https://<adresa-aplikace>/api/whatsapp`, *Verify token* = `WHATSAPP_VERIFY_TOKEN` a odebírejte pole `messages`. Trvalý token vyrobte v Business Settings > System users (oprávnění `whatsapp_business_messaging`, `whatsapp_business_management`). Do Vercelu: `NEXT_PUBLIC_WHATSAPP_NUMBER`, `WHATSAPP_PHONE_ID`, `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`. Rodič pak v *Nastavení > WhatsApp* klepne na *Propojit* a odešle připravenou zprávu s kódem.
 8. **Společná rodina**: v Supabase spusťte `supabase/rodina.sql` (jde spustit i opakovaně). Každý účet pak patří do rodiny, členové rodiny, události, úkoly a zdroje vidí všichni její dospělí. V *Nastavení > Sdílet rodinu* se vytvoří pozvánka (odkaz platí 7 dní, jednou). Každý si může členy pojmenovat po svém (tabulka `member_names`). Přidělení položky jinému dospělému mu pošle upozornění (`/api/push/assign`).
 
+9. **Důvěra a provoz**: v Supabase spusťte `supabase/zpetna-vazba.sql`. Ve Vercelu volitelně vyplňte `OPERATOR_INFO` (údaje provozovatele na stránkách `/soukromi` a `/podminky`), `CONTACT_EMAIL` a `ADMIN_EMAILS` (komu přijde upozornění o nové zprávě). Zprávy z *Nastavení > Nahlásit chybu / nápad* najdete v Supabase > *Table Editor* > `feedback` (sloupec `done` si zaškrtněte, až je vyřešíte). Rodič si v *Nastavení > Moje data* stáhne všechna data (`/api/export`, JSON) a kalendář (.ics). *Účet > Zrušit účet* smaže vše včetně souborů (`/api/account`).
+
+### Zálohy
+
+Bezplatný plán Supabase automatické zálohy nedělá. Než do Aloizu pustíte víc rodin, zvažte plán Pro (denní zálohy na 7 dní). Do té doby je zálohou export, který si každý rodič stáhne v *Nastavení > Moje data*. Ruční záloha celé databáze: Supabase > *Database > Backups* (u placeného plánu), nebo na počítači `pg_dump` s adresou z *Project Settings > Database*. Záloha obsahuje osobní data, nikdy ji nedávejte do GitHubu.
+
 ## Vývoj na počítači
 
 ```bash
