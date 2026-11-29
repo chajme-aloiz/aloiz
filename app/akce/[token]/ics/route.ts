@@ -28,7 +28,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     ...(ev.time ? TZ_BLOCK : []),
     "BEGIN:VEVENT", "UID:share-" + ev.id + "@aloiz", "DTSTAMP:" + stamp];
   lines.push(...icsWhen(ev.date, ev.time, ev.endDate, ev.endTime));
-  if (ev.weekly) lines.push("RRULE:FREQ=WEEKLY" + (ev.until ? ";UNTIL=" + compact(ev.until) + (ev.time ? "T225959Z" : "") : ""));
+  if (ev.weekly) lines.push("RRULE:" + ev.rrule + (ev.until ? ";UNTIL=" + compact(ev.until) + (ev.time ? "T225959Z" : "") : ""));
   lines.push("SUMMARY:" + esc(ev.title));
   if (ev.place) lines.push("LOCATION:" + esc(ev.place));
   const desc = [ev.note, ...ev.tasks.map((t) => "• " + t)].filter(Boolean).join("\n");

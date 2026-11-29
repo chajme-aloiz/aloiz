@@ -3,6 +3,7 @@ import { adminClient } from "@/lib/supabase-server";
 import { normLang, typePrefix } from "@/lib/i18n-server";
 import { accessFor, kidsAsSeenBy, scopeOf, seesMember } from "@/lib/family";
 import { icsWhen } from "@/lib/span.js";
+import { isRepeat, rrule } from "@/lib/repeat.js";
 
 type Row = {
   id: string; child_id: string | null; type: string; title: string; due_date: string; due_time: string;
@@ -52,8 +53,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     // Vícedenní akce (škola v přírodě) jako jeden rozsah od–do, úkoly jen v den termínu
     const ev = it.type === "udalost";
     lines.push(...icsWhen(it.due_date, it.due_time, ev ? it.end_date || "" : "", ev ? it.end_time || "" : ""));
-    if (it.repeat_rule === "weekly") {
-      lines.push("RRULE:FREQ=WEEKLY" + (it.repeat_until ? ";UNTIL=" + compact(it.repeat_until) + (it.due_time ? "T225959Z" : "") : ""));
+    if (isRepeat(it.repeat_rule)) {
+      lines.push("RRULE:" + rrule(it.repeat_rule, it.due_date) + (it.repeat_until ? ";UNTIL=" + compact(it.repeat_until) + (it.due_time ? "T225959Z" : "") : ""));
       for (const s of it.skip_dates || []) {
         lines.push(it.due_time ? "EXDATE;TZID=Europe/Prague:" + compact(s) + "T" + it.due_time.replace(":", "") + "00" : "EXDATE;VALUE=DATE:" + compact(s));
       }
