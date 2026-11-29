@@ -54,7 +54,7 @@ function googleLink(ev: SharedEvent) {
   if (ev.place) q.set("location", ev.place);
   const details = [ev.note, ...ev.tasks.map((t) => "• " + t)].filter(Boolean).join("\n");
   if (details) q.set("details", details);
-  if (ev.weekly) q.set("recur", "RRULE:FREQ=WEEKLY" + (ev.until ? ";UNTIL=" + c(ev.until) : ""));
+  if (ev.weekly) q.set("recur", "RRULE:" + ev.rrule + (ev.until ? ";UNTIL=" + c(ev.until) : ""));
   return "https://calendar.google.com/calendar/render?" + q.toString();
 }
 
@@ -102,7 +102,7 @@ export default async function SharedEventPage({ params }: { params: Promise<{ to
       <div className="card" style={{ marginTop: 24, paddingTop: 6, paddingBottom: 6 }}>
         {when ? (
           <div style={st.row}>
-            <span style={st.lab}>{ev.weekly ? T.weekly : ""}</span>
+            <span style={st.lab}>{ev.weekly ? T.rep[ev.rule] || T.weekly : ""}</span>
             <span style={{ flex: 1, minWidth: 0 }}>
               <b style={{ fontWeight: 500 }}>{longDate(when, lang)}{last ? " – " + longDate(last, lang) : ""}</b>
               {ev.weekly && ev.until ? <span className="muted"> · {T.until(shortDate(ev.until, lang))}</span> : null}

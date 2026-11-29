@@ -6,6 +6,7 @@ import { S, normLang } from "@/lib/i18n-server";
 import { accessFor, namesOf, inScope, scopeOf } from "@/lib/family";
 import { findDup } from "@/lib/dup.js";
 import { planChange } from "@/lib/change.js";
+import { isRepeat } from "@/lib/repeat.js";
 
 type Db = ReturnType<typeof adminClient>;
 export type SourceFile = { data: Buffer; type: string; name: string };
@@ -50,14 +51,14 @@ export async function ingest(db: Db, profile: Profile, input: {
   const since = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   const known = async (cols: string, ends: boolean) => {
     const r = await inScope(db.from("items").select(cols), scope, "child_id")
-      .or(`due_date.gte.${since},repeat_rule.eq.weekly,due_date.eq.""${ends ? `,end_date.gte.${since}` : ""}`).order("due_date").limit(150);
+      .or(`due_date.gte.${since},repeat_rule.neq."",due_date.eq.""${ends ? `,end_date.gte.${since}` : ""}`).order("due_date").limit(150);
     return { rows: (r.data || []) as unknown as Row[], error: r.error };
   };
   let res = await known(END_COLS, true);
   if (res.error) res = await known(ITEM_COLS, false);
   const knownRows = res.rows;
   const rows: Row[] = (knownRows || []).filter((r) => !(r.type !== "udalost" && r.done)
-    && !(r.repeat_rule === "weekly" && r.repeat_until && r.repeat_until < since)).slice(0, 100);
+    && !(isRepeat(r.repeat_rule) && r.repeat_until && r.repeat_until < since)).slice(0, 100);
   const byId = new Map(rows.map((r) => [r.id as string, r]));
   const events = rows.map((r) => ({
     id: r.id, title: r.title, date: r.due_date || "", childId: r.child_id || "", type: r.type === "donest" ? "ukol" : r.type,
