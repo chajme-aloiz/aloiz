@@ -41,7 +41,13 @@ Když si nejsi jistý, zvol "add".`,
 
 // Sloupce položky, které AI k odpovědi nepotřebuje
 const HIDDEN = new Set(["id", "user_id", "family_id", "child_id", "source_id", "parent_id", "created_ms", "created_at", "updated_at",
-  "skip_dates", "remind", "type", "title", "due_date", "due_time", "place", "note", "done", "repeat_rule", "repeat_until", "source", "occ"]);
+  "skip_dates", "remind", "pay", "kind", "handler_id", "type", "title", "due_date", "due_time", "place", "note", "done", "repeat_rule", "repeat_until", "source", "occ"]);
+
+function payText(p: unknown) {
+  if (!p || typeof p !== "object") return "";
+  const x = p as { amount?: number; currency?: string; account?: string; vs?: string };
+  return [x.amount ? "částka " + x.amount + " " + (x.currency || "CZK") : "", x.account ? "účet " + x.account : "", x.vs ? "VS " + x.vs : ""].filter(Boolean).join(", ");
+}
 
 /** Načte rodinu a její položky (opakované rozbalené na jednotlivé termíny) jako krátké řádky pro AI. */
 async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz: string) {
@@ -75,6 +81,9 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
       (i as Record<string, unknown>).note ? "pozn.: " + String((i as Record<string, unknown>).note).slice(0, 200) : "",
       i.repeat_rule === "weekly" ? "každý týden" : "",
       i.type !== "udalost" ? (i.done ? "HOTOVO" : "nesplněno") : "",
+      i.kind === "pay" ? "platba" : i.kind === "sign" ? "podepsat a vrátit" : "",
+      payText(i.pay),
+      (i as Record<string, unknown>).handler_id ? "vyřeší: " + (nameOf.get(String((i as Record<string, unknown>).handler_id)) || "někdo z rodiny") : "",
       ...extra,
     ].filter(Boolean).join(" | ");
   });
