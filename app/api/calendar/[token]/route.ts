@@ -3,11 +3,12 @@ import { adminClient } from "@/lib/supabase-server";
 import { normLang, typePrefix } from "@/lib/i18n-server";
 import { accessFor, kidsAsSeenBy, scopeOf, seesMember } from "@/lib/family";
 import { icsWhen } from "@/lib/span.js";
+import { holidayName, holidaySkips, holidaysBetween } from "@/lib/holidays.js";
 
 type Row = {
   id: string; child_id: string | null; type: string; title: string; due_date: string; due_time: string;
   place: string; note: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[]; remind?: string;
-  end_date?: string; end_time?: string;
+  end_date?: string; end_time?: string; parent_id?: string | null;
 };
 
 const esc = (s: string) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
@@ -44,6 +45,20 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
   const lang = normLang(profile.lang);
   const name = new Map((await kidsAsSeenBy(db, profile.id, (kids || []) as { id: string; name: string }[], lang)).map((k) => [k.id, k.name]));
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  // Prázdniny a svátky podle okresu školy; rozvrh v ty dny odpadá (přidá se do vynechaných termínů)
+  const district = String(profile.district || "");
+  const today = new Date().toISOString().slice(0, 10);
+  const shift = (d: string, n: number) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const [from, to] = [shift(today, -60), shift(today, 400)];
+  const titleOf = new Map(((items || []) as Row[]).map((i) => [i.id, i.title]));
+  for (const it of (items || []) as Row[]) {
+    const off = holidaySkips({ date: it.due_date, repeat: it.repeat_rule, until: it.repeat_until, title: it.title },
+      it.parent_id ? titleOf.get(it.parent_id) || "" : "", district, from, to);
+    if (off.length) it.skip_dates = [...new Set([...(it.skip_dates || []), ...off])];
+  }
+  const holidays = holidaysBetween(shift(today, -30), to, district).map((x) => [
+    "BEGIN:VEVENT", "UID:" + x.id + "@aloiz", "DTSTAMP:" + stamp, ...icsWhen(x.date, "", x.endDate, ""),
+    fold("SUMMARY:" + esc(holidayName(x.key, lang))), "TRANSP:TRANSPARENT", "END:VEVENT"].join("\r\n"));
 
   const events = ((items || []) as Row[]).filter((it) => !(it.type !== "udalost" && it.done)).map((it) => {
     const kid = it.child_id ? name.get(it.child_id) : "";
@@ -74,7 +89,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
 
   const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Aloiz//CS", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "X-WR-CALNAME:Aloiz", "X-WR-TIMEZONE:Europe/Prague", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
-    ...TZ_BLOCK, ...events, "END:VCALENDAR"].join("\r\n") + "\r\n";
+    ...TZ_BLOCK, ...events, ...holidays, "END:VCALENDAR"].join("\r\n") + "\r\n";
 
   return new Response(body, {
     headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-store", "Content-Disposition": 'inline; filename="aloiz.ics"' },
