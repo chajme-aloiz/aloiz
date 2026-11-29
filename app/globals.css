@@ -376,3 +376,8 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 /* Kroky v Nastavení */
 .steps{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.5}
 .steps li + li{margin-top:6px}
+/* Kolize v kalendáři */
+.clashcard{box-shadow:inset 0 0 0 1.5px var(--warn)}
+.clashcard .clash{margin-top:12px}
+.clashcard .clash + .clash{border-top:1px solid var(--line);padding-top:12px}
+.clashrow{display:block;text-align:left;font-size:14px;padding:4px 0;color:inherit}
