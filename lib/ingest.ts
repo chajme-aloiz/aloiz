@@ -5,13 +5,23 @@ import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
 import { namesOf, scopeOf } from "@/lib/family";
 import { findDup } from "@/lib/dup.js";
+import { planChange } from "@/lib/change.js";
 
 type Db = ReturnType<typeof adminClient>;
 export type SourceFile = { data: Buffer; type: string; name: string };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Profile = Record<string, any> & { id: string };
 
-export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; kids: Kid[] };
+/** direct = uloženo rovnou, review = čeká na kontrolu, same = už v kalendáři bylo, updated = upravená uložená položka */
+export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; same: Found[]; updated: Found[]; kids: Kid[] };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = Record<string, any>;
+const ITEM_COLS = "id,title,type,due_date,due_time,place,note,child_id,done,repeat_rule,repeat_until,skip_dates,parent_id,source_id";
+const rowShape = (r: Row) => ({
+  id: r.id, title: r.title || "", type: r.type, date: r.due_date || "", time: r.due_time || "", place: r.place || "", note: r.note || "",
+  childId: r.child_id || "", repeat: r.repeat_rule || "", until: r.repeat_until || "", skip: r.skip_dates || [], parentId: r.parent_id || "",
+});
 
 export async function ingest(db: Db, profile: Profile, input: {
   text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[];
@@ -29,26 +39,52 @@ export async function ingest(db: Db, profile: Profile, input: {
     const own = names.get(k.id);
     return own && own !== k.name ? { ...k, nicks: [k.nicks, own].filter(Boolean).join(", ") } : k;
   });
-  const today = new Date().toISOString().slice(0, 10);
-  const { data: evRows } = await db.from("items").select("id,title,due_date,child_id").eq(scope.col, scope.val)
-    .eq("type", "udalost").gte("due_date", today).order("due_date").limit(60);
-  const events = (evRows || []).map((e) => ({ id: e.id, title: e.title, date: e.due_date, childId: e.child_id || "" }));
+  // Uložené položky, které může zpráva zopakovat, změnit nebo zrušit (a události, ke kterým může patřit nový úkol)
+  const since = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const { data: knownRows } = await db.from("items").select(ITEM_COLS).eq(scope.col, scope.val)
+    .or(`due_date.gte.${since},repeat_rule.eq.weekly,due_date.eq.""`).order("due_date").limit(150);
+  const rows: Row[] = (knownRows || []).filter((r) => !(r.type !== "udalost" && r.done)
+    && !(r.repeat_rule === "weekly" && r.repeat_until && r.repeat_until < since)).slice(0, 100);
+  const byId = new Map(rows.map((r) => [r.id as string, r]));
+  const events = rows.map((r) => ({
+    id: r.id, title: r.title, date: r.due_date || "", childId: r.child_id || "", type: r.type === "donest" ? "ukol" : r.type,
+    time: r.due_time || "", place: r.place || "", repeat: r.repeat_rule || "", until: r.repeat_until || "",
+  }));
 
   const items = await extractItems({ kids, text: input.text, note: input.note, images: input.images, pdfs: input.pdfs, events, lang });
-  if (!items.length) return { items, direct: [], review: [], kids };
+  const empty = { items, direct: [], review: [], same: [], updated: [], kids };
+  if (!items.length) return empty;
 
-  const sourceId = await saveSource(db, profile.id, input.kind, input.label, input.text || "", input.note || "", input.files || []);
+  // Co už v kalendáři je, se neuloží znovu. Uložené položce jen doplníme odkaz na zdroj, když ho nemá.
+  const same = items.filter((i) => i.action === "same" && byId.has(i.matchId));
+  const rest = items.filter((i) => !same.includes(i));
+  const needSource = rest.length > 0 || same.some((i) => !byId.get(i.matchId)?.source_id);
+  const sourceId = needSource ? await saveSource(db, profile.id, input.kind, input.label, input.text || "", input.note || "", input.files || []) : null;
+  if (sourceId) {
+    const ids = same.filter((i) => !byId.get(i.matchId)?.source_id).map((i) => i.matchId);
+    if (ids.length) await db.from("items").update({ source_id: sourceId }).in("id", ids);
+  }
+  if (!rest.length) return { ...empty, same };
+
   // Co má rodič v nastavení povolené ukládat rovnou, uloží se hned. Zbytek čeká na kontrolu.
   const auto: string[] = Array.isArray(profile.auto_types) ? profile.auto_types : [];
   const now = Date.now();
   // Co už v kalendáři je, se samo neuloží: počká na kontrolu, kde se rodič ukáže varování
-  const dates = [...new Set(items.map((i) => i.date).filter(Boolean))];
+  const dates = [...new Set(rest.map((i) => i.date).filter(Boolean))];
   const { data: oldRows } = dates.length
     ? await db.from("items").select("child_id,due_date,title,type").eq(scope.col, scope.val).in("due_date", dates)
     : { data: [] };
   const existing = (oldRows || []).map((r) => ({ childId: r.child_id || "", date: r.due_date || "", title: r.title || "", type: r.type }));
-  let direct = items.filter((i) => auto.includes(i.type) && isCertain(i) && !findDup(i, existing));
-  let review = items.filter((i) => !direct.includes(i));
+  const fresh = rest.filter((i) => i.action === "new" || !byId.has(i.matchId));
+  fresh.forEach((i) => { i.action = "new"; i.matchId = ""; });
+  let direct = fresh.filter((i) => auto.includes(i.type) && isCertain(i) && !findDup(i, existing));
+  // Změnu uložené položky provedeme rovnou za stejných podmínek. Zrušení vždy potvrdí rodič.
+  const updated: Found[] = [];
+  for (const i of rest.filter((x) => x.action === "update" && byId.has(x.matchId))) {
+    if (!auto.includes(i.type) || !isCertain(i)) continue;
+    if (await applyUpdate(db, i, byId.get(i.matchId)!, profile.id, input.label, sourceId, now, L.untitled)) updated.push(i);
+  }
+  let review = rest.filter((i) => !direct.includes(i) && !updated.includes(i));
   if (direct.length) {
     const r = await db.from("items").insert(direct.map((i) => toRow(i, profile.id, input.label, sourceId, now, L.untitled)));
     if (r.error) { console.error("ingest auto save failed", r.error.message); review = [...direct, ...review]; direct = []; }
@@ -57,7 +93,30 @@ export async function ingest(db: Db, profile: Profile, input: {
     const r = await db.from("inbox").insert({ user_id: profile.id, source: input.label, items: review, ...(sourceId ? { source_id: sourceId } : {}) });
     if (r.error) throw new Error("inbox insert failed: " + r.error.message);
   }
-  return { items, direct, review, kids };
+  return { items, direct, review, same, updated, kids };
+}
+
+/** Provede změnu uložené položky (přesun, jiné místo...). U jednoho termínu opakované akce ho vynechá a založí samostatnou položku. */
+async function applyUpdate(db: Db, i: Found, row: Row, userId: string, label: string, sourceId: string | null, now: number, untitled: string) {
+  const plan = planChange(i, rowShape(row));
+  if (plan.patch) {
+    const p = plan.patch;
+    const r = await db.from("items").update({
+      title: p.title, due_date: p.date, due_time: p.time, place: p.place, note: p.note, child_id: p.childId || null,
+      ...(p.until ? { repeat_until: p.until } : {}), ...(sourceId ? { source_id: sourceId } : {}),
+    }).eq("id", row.id);
+    if (r.error) { console.error("ingest update failed", r.error.message); return false; }
+  }
+  if (plan.skip) {
+    const r = await db.from("items").update({ skip_dates: [...new Set([...(row.skip_dates || []), plan.skip])] }).eq("id", row.id);
+    if (r.error) { console.error("ingest skip failed", r.error.message); return false; }
+  }
+  if (plan.add) {
+    const a = plan.add;
+    const r = await db.from("items").insert(toRow({ ...i, ...a, id: i.id, type: row.type === "donest" ? "ukol" : row.type, repeat: "", until: "" }, userId, label, sourceId, now, untitled));
+    if (r.error) { console.error("ingest add failed", r.error.message); return false; }
+  }
+  return true;
 }
 
 function toRow(i: Found, userId: string, label: string, sourceId: string | null, now: number, untitled: string) {
