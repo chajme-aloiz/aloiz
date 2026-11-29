@@ -25,6 +25,7 @@
 6. **Jazyky**: v Supabase spusťte `supabase/jazyk.sql`. Aplikace je v 9 jazycích (cs, en, sk, pl, de, es, fr, zh, hi), výchozí podle zařízení, přepínač na přihlášení a v *Nastavení > Jazyk*. Texty jsou v `lib/i18n/`, serverové (upozornění, kalendář, e-maily) v `lib/i18n-server.ts`.
 7. **WhatsApp**: v Supabase spusťte `supabase/whatsapp.sql`. Na developers.facebook.com vytvořte aplikaci typu *Business* s produktem *WhatsApp*. V *WhatsApp > API Setup* je testovací číslo, jeho *Phone number ID* a seznam až 5 ověřených telefonů, kterým smí odpovídat. V *Configuration > Webhook* zadejte `https://<adresa-aplikace>/api/whatsapp`, *Verify token* = `WHATSAPP_VERIFY_TOKEN` a odebírejte pole `messages`. Trvalý token vyrobte v Business Settings > System users (oprávnění `whatsapp_business_messaging`, `whatsapp_business_management`). Do Vercelu: `NEXT_PUBLIC_WHATSAPP_NUMBER`, `WHATSAPP_PHONE_ID`, `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`. Rodič pak v *Nastavení > WhatsApp* klepne na *Propojit* a odešle připravenou zprávu s kódem.
 8. **Společná rodina**: v Supabase spusťte `supabase/rodina.sql` (jde spustit i opakovaně). Každý účet pak patří do rodiny, členové rodiny, události, úkoly a zdroje vidí všichni její dospělí. V *Nastavení > Sdílet rodinu* se vytvoří pozvánka (odkaz platí 7 dní, jednou). Každý si může členy pojmenovat po svém (tabulka `member_names`). Přidělení položky jinému dospělému mu pošle upozornění (`/api/push/assign`).
+9. **Spolupráce v rodině**: v Supabase spusťte `supabase/spoluprace.sql`. U položky je pak vidět, kdo ji vyřeší (tlačítko *Vezmu si to*), pozvánka může být pro chůvu nebo babičku jen ke čtení a jen k vybraným dětem, a událost jde sdílet odkazem `/akce/<kód>` i lidem bez účtu.
 
 ## Vývoj na počítači
 
@@ -44,6 +45,7 @@ npm run dev
 - `app/api/push/cron`: každých 5 minut (volá ho pg_cron v Supabase) pošle ranní a večerní souhrn a připomínky (`lib/notify.ts`, `lib/push.ts`, `public/sw.js`).
 - `supabase/schema.sql`: tabulky a pravidla, aby každý viděl jen data své rodiny.
 - `supabase/rodina.sql`: společná rodina pro víc účtů, pozvánky, vlastní pojmenování členů. V novém projektu už je obsažené ve `schema.sql`.
+- `supabase/spoluprace.sql`: kdo co vyřeší, přístup jen ke čtení (role a vybrané děti), sdílení jedné akce odkazem. V novém projektu už je obsažené ve `schema.sql`.
 - `supabase/jazyk.sql`: sloupec `lang` v profilu (jazyk upozornění, kalendáře a přeposlaných e-mailů). V novém projektu už je obsažené ve `schema.sql`.
 - `supabase/zdroje-a-nastaveni.sql`: doplnění pro už běžící databázi (zdroje s fotkami, úkoly u událostí, ukládání bez kontroly). V novém projektu už je obsažené ve `schema.sql`.
 

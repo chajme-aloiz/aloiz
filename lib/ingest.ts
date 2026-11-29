@@ -3,7 +3,7 @@
 import { extractItems, isCertain, type Found, type ImageInput, type Kid, type PdfInput } from "@/lib/extract";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
-import { namesOf, scopeOf } from "@/lib/family";
+import { accessFor, namesOf, scopeOf } from "@/lib/family";
 import { findDup } from "@/lib/dup.js";
 
 type Db = ReturnType<typeof adminClient>;
@@ -20,6 +20,8 @@ export async function ingest(db: Db, profile: Profile, input: {
   const lang = normLang(profile.lang);
   const L = S[lang];
   const scope = await scopeOf(db, profile.id);
+  // Kdo má v rodině jen čtení (chůva, babička), nic nepřidává
+  if (!(await accessFor(db, profile.id)).full) return { items: [], direct: [], review: [], kids: [] };
   const [{ data: kidRows }, names] = await Promise.all([
     db.from("children").select("id,name,cls,school,nicks").eq(scope.col, scope.val),
     namesOf(db, profile.id),

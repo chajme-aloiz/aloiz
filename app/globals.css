@@ -349,3 +349,24 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 .subhead + .sec > .dayhead:first-child{margin-top:10px}
 
 body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(--rasp);border-radius:24px;background:color-mix(in srgb,var(--rasp) 6%,transparent);pointer-events:none;z-index:80}
+/* Kdo to vyřeší: „Vezmu si to“ jedním klepnutím */
+.handrow{margin-top:8px}
+.handchip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border-radius:15px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:13px;font-weight:500}
+.handchip svg{flex:none}
+.handchip.mine{border:1px solid color-mix(in srgb,var(--rasp) 35%,transparent);background:color-mix(in srgb,var(--rasp) 9%,transparent);color:var(--ink)}
+.handchip.other{border-style:solid;background:var(--soft);color:var(--ink)}
+.row.done .handrow{display:none}
+.check.static{cursor:default}
+/* Jen ke čtení: podrobnosti položky */
+.detrow{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline;line-height:1.4}
+.detrow:last-child{border-bottom:none}
+.detrow .f{flex:none;width:96px;margin:0}
+.detrow > span:last-child{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+/* Dospělí v rodině a jejich přístup */
+.members{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.memrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.memrow b{display:block;font-weight:500}
+.memrow small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.memedit,.invitecard{background:var(--soft);margin-top:10px}
+.kidpick{cursor:pointer}
+.kidpick input{width:16px;height:16px;margin:0;accent-color:var(--rasp-btn)}
