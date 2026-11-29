@@ -4,6 +4,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { AI_LANG, type Lang } from "./i18n-server";
 import { parseAmount, termEnd } from "./pay.js";
+import { cleanEnd } from "./span.js";
 
 export type Kid = { id: string; name: string; cls?: string; school?: string; nicks?: string; self?: boolean };
 export type ImageInput = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
@@ -11,12 +12,14 @@ export type PdfInput = { data: string };
 /** Už uložená položka rodiny: k události může patřit nový úkol (např. besídka), a zpráva ji může měnit, rušit nebo opakovat. */
 export type KnownEvent = {
   id: string; title: string; date: string; childId: string;
-  type?: string; time?: string; place?: string; repeat?: string; until?: string;
+  type?: string; time?: string; place?: string; repeat?: string; until?: string; endDate?: string; endTime?: string;
 };
 /** new = nová věc, same = už uložená (stejná akce z e-mailu i z fotky), update = mění uloženou, cancel = ruší uloženou */
 export type Action = "new" | "same" | "update" | "cancel";
 export type Found = {
   id: string; type: "udalost" | "ukol"; title: string; date: string; time: string; place: string;
+  /** Konec akce („Do kdy“): poslední den (prázdné = stejný den) a čas konce */
+  endDate: string; endTime: string;
   childId: string; note: string; uncertain: string; repeat: "" | "weekly"; until: string; parentId: string;
   action: Action; matchId: string; change: string; occurrence: string;
   /** Druh úkolu: "" obecný, "pay" platba, "sign" podepsat a vrátit */
@@ -31,6 +34,8 @@ const ItemSchema = z.object({
   title: z.string(),
   date: z.string().nullable(),
   time: z.string().nullable(),
+  endDate: z.string().nullable(),
+  endTime: z.string().nullable(),
   place: z.string(),
   childId: z.string().nullable(),
   note: z.string(),
@@ -69,7 +74,7 @@ function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang): string {
   const list = kids.map((c) => ({ id: c.id, jmeno: c.name, prezdivky: c.nicks || "", trida: c.cls || "", skola: c.school || "", ...(c.self ? { ja: true } : {}) }));
   const known = events.map((e) => ({
     id: e.id, typ: e.type || "udalost", nazev: e.title, datum: e.date, clen: e.childId,
-    ...(e.time ? { cas: e.time } : {}), ...(e.place ? { misto: e.place } : {}),
+    ...(e.time ? { cas: e.time } : {}), ...(e.endDate ? { do_dne: e.endDate } : {}), ...(e.endTime ? { konec: e.endTime } : {}), ...(e.place ? { misto: e.place } : {}),
     ...(e.repeat === "weekly" ? { opakovani: "kazdy tyden", do: e.until || "" } : {}),
   }));
   return `Jsi Aloiz, pomocník rodin. Ze zprávy (nejčastěji ze školy) vytáhni všechno, co mají členové rodiny udělat, donést, odevzdat nebo kam a kdy mají přijít.
@@ -79,6 +84,7 @@ Už uložené položky rodiny (JSON, události i úkoly): ${JSON.stringify(known
 Pravidla:
 - type: "udalost" (akce s časem nebo místem), "ukol" (cokoli udělat, podepsat, zaplatit, odevzdat nebo donést, např. věc nebo peníze).
 - date ve tvaru YYYY-MM-DD nebo null, time "HH:MM" nebo null. U "ukol" je date termín, do kdy.
+- endDate a endTime: konec události („do kdy“). U vícedenní akce (výlet na tři dny, škola v přírodě, tábor, lyžák, soustředění, "od pondělí do pátku", "návrat v pátek ve 14:00") je date první den a endDate poslední den (YYYY-MM-DD), endTime čas návratu nebo konce ("HH:MM"), když je uveden. U jednodenní akce s uvedeným koncem ("od 9 do 11", "konec ve 12:30") je endDate null a endTime čas konce. Když konec není ze zprávy jasný, obojí null, nic neodhaduj. Vícedenní akce je jedna položka, ne položka na každý den. U úkolů vždy null.
 - childId: id člena rodiny podle jména, třídy, učitele nebo školy. Jméno porovnávej i se zdrobnělinami, domáckými a skloňovanými tvary a s přezdívkami u člena (např. Alži, Bětka, Alžbětka = Alžběta; Kuba, Kubík = Jakub; Emičce = Ema). Člen s "ja": true je rodič, který zprávu nahrává. Když je v rodině jediný člen, použij jeho id. Když to nejde určit, null.
 - Poznámka rodiče ke zprávě je důležité doplnění kontextu od rodiče a vždy ji zohledni: může upřesnit nebo opravit pro koho, datum, čas, místo, typ, název, co připravit, opakování nebo co z dokumentu vynechat. Když je v rozporu s obsahem zprávy, platí poznámka. "Já", "mě", "mně", "pro mě", "moje" a totéž v jiných jazycích (I, me, my, ich, mich, yo, moi, ja, mnie, 我, मैं...) znamená člena s "ja": true. Jména, zdrobněliny a přezdívky v poznámce porovnávej stejně jako ve zprávě.
 - key: krátké označení položky v rámci této odpovědi ("a", "b", "c"...).
@@ -96,7 +102,7 @@ Pravidla:
 - action a matchId: každou položku porovnej s už uloženými položkami rodiny.
   - "new": nová věc, mezi uloženými není. matchId null.
   - "same": přesně tahle věc už uložená je (např. stejná akce přišla e-mailem a teď na fotce, jen jinými slovy) a zpráva na ní nic nemění. matchId = id uložené položky.
-  - "update": zpráva mění uloženou věc (přesun na jiný den nebo čas, jiné místo, nový název) nebo k ní doplňuje chybějící údaj (čas, místo). matchId = id uložené položky. Ostatní pole vyplň celá tak, jak mají platit po změně.
+  - "update": zpráva mění uloženou věc (přesun na jiný den nebo čas, jiné místo, nový název) nebo k ní doplňuje chybějící údaj (čas, místo, konec akce). matchId = id uložené položky. Ostatní pole vyplň celá tak, jak mají platit po změně.
   - "cancel": zpráva uloženou věc ruší (např. "výlet se ruší", "kroužek tento týden odpadá"). matchId = id uložené položky, title její název.
   - Za tutéž věc ber jen stejnou akci nebo úkol stejného člena. Podobný název v jiný den, který se zjevně týká jiné akce (např. další tělocvik), je "new".
   - Když se mění nebo ruší něco, co mezi uloženými není, a nejde o novou akci, položku vůbec nevracej.
@@ -166,6 +172,7 @@ export async function extractItems(input: {
       title: x.title.slice(0, 140),
       date: isDate(x.date) ? x.date! : "",
       time: isTime(x.time) ? x.time! : "",
+      ...(x.type === "udalost" ? cleanEnd({ date: isDate(x.date) ? x.date! : "", time: isTime(x.time) ? x.time! : "", endDate: x.endDate || "", endTime: x.endTime || "" }) : { endDate: "", endTime: "" }),
       place: x.place.slice(0, 140),
       childId: x.childId && ids.has(x.childId) ? x.childId : kids.length === 1 ? kids[0].id : "",
       note: x.note.slice(0, 240),

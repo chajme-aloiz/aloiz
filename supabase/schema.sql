@@ -30,6 +30,8 @@ create table if not exists public.items (
   title text not null,
   due_date text not null default '',      -- YYYY-MM-DD nebo prázdné
   due_time text not null default '',      -- HH:MM nebo prázdné
+  end_date text not null default '',      -- konec akce YYYY-MM-DD nebo prázdné (= stejný den)
+  end_time text not null default '',      -- konec akce HH:MM nebo prázdné
   place text not null default '',
   note text not null default '',
   done boolean not null default false,

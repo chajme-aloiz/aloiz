@@ -2,17 +2,16 @@
 import { adminClient } from "@/lib/supabase-server";
 import { normLang, typePrefix } from "@/lib/i18n-server";
 import { accessFor, kidsAsSeenBy, scopeOf, seesMember } from "@/lib/family";
+import { icsWhen } from "@/lib/span.js";
 
 type Row = {
   id: string; child_id: string | null; type: string; title: string; due_date: string; due_time: string;
   place: string; note: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[]; remind?: string;
+  end_date?: string; end_time?: string;
 };
 
 const esc = (s: string) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
-const pad = (n: number) => String(n).padStart(2, "0");
 const compact = (d: string) => d.replace(/-/g, "");
-function nextDay(d: string) { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); }
-function plusHour(t: string) { const [h, m] = t.split(":").map(Number); return pad(Math.min(h + 1, 23)) + pad(m); }
 // Řádky delší než 75 bajtů se podle normy zalamují
 function fold(line: string) {
   const out: string[] = []; let cur = "";
@@ -50,12 +49,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     const kid = it.child_id ? name.get(it.child_id) : "";
     const prefix = typePrefix(it.type, lang);
     const lines = ["BEGIN:VEVENT", "UID:" + it.id + "@aloiz", "DTSTAMP:" + stamp];
-    if (it.due_time) {
-      lines.push("DTSTART;TZID=Europe/Prague:" + compact(it.due_date) + "T" + it.due_time.replace(":", "") + "00");
-      lines.push("DTEND;TZID=Europe/Prague:" + compact(it.due_date) + "T" + plusHour(it.due_time) + "00");
-    } else {
-      lines.push("DTSTART;VALUE=DATE:" + compact(it.due_date), "DTEND;VALUE=DATE:" + compact(nextDay(it.due_date)));
-    }
+    // Vícedenní akce (škola v přírodě) jako jeden rozsah od–do, úkoly jen v den termínu
+    const ev = it.type === "udalost";
+    lines.push(...icsWhen(it.due_date, it.due_time, ev ? it.end_date || "" : "", ev ? it.end_time || "" : ""));
     if (it.repeat_rule === "weekly") {
       lines.push("RRULE:FREQ=WEEKLY" + (it.repeat_until ? ";UNTIL=" + compact(it.repeat_until) + (it.due_time ? "T225959Z" : "") : ""));
       for (const s of it.skip_dates || []) {

@@ -18,8 +18,11 @@ export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; s
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 const ITEM_COLS = "id,title,type,due_date,due_time,place,note,child_id,done,repeat_rule,repeat_until,skip_dates,parent_id,source_id";
+// Konec akce („Do kdy“) jen když je spuštěné supabase/do-kdy.sql
+const END_COLS = ITEM_COLS + ",end_date,end_time";
 const rowShape = (r: Row) => ({
   id: r.id, title: r.title || "", type: r.type, date: r.due_date || "", time: r.due_time || "", place: r.place || "", note: r.note || "",
+  endDate: r.end_date || "", endTime: r.end_time || "",
   childId: r.child_id || "", repeat: r.repeat_rule || "", until: r.repeat_until || "", skip: r.skip_dates || [], parentId: r.parent_id || "",
 });
 
@@ -45,14 +48,21 @@ export async function ingest(db: Db, profile: Profile, input: {
   });
   // Uložené položky, které může zpráva zopakovat, změnit nebo zrušit (a události, ke kterým může patřit nový úkol)
   const since = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-  const { data: knownRows } = await db.from("items").select(ITEM_COLS).eq(scope.col, scope.val)
-    .or(`due_date.gte.${since},repeat_rule.eq.weekly,due_date.eq.""`).order("due_date").limit(150);
+  const known = async (cols: string, ends: boolean) => {
+    const r = await db.from("items").select(cols).eq(scope.col, scope.val)
+      .or(`due_date.gte.${since},repeat_rule.eq.weekly,due_date.eq.""${ends ? `,end_date.gte.${since}` : ""}`).order("due_date").limit(150);
+    return { rows: (r.data || []) as unknown as Row[], error: r.error };
+  };
+  let res = await known(END_COLS, true);
+  if (res.error) res = await known(ITEM_COLS, false);
+  const knownRows = res.rows;
   const rows: Row[] = (knownRows || []).filter((r) => !(r.type !== "udalost" && r.done)
     && !(r.repeat_rule === "weekly" && r.repeat_until && r.repeat_until < since)).slice(0, 100);
   const byId = new Map(rows.map((r) => [r.id as string, r]));
   const events = rows.map((r) => ({
     id: r.id, title: r.title, date: r.due_date || "", childId: r.child_id || "", type: r.type === "donest" ? "ukol" : r.type,
     time: r.due_time || "", place: r.place || "", repeat: r.repeat_rule || "", until: r.repeat_until || "",
+    endDate: r.end_date || "", endTime: r.end_time || "",
   }));
 
   const items = await extractItems({ kids, text: input.text, note: input.note, images: input.images, pdfs: input.pdfs, events, lang });
@@ -108,6 +118,7 @@ async function applyUpdate(db: Db, i: Found, row: Row, userId: string, label: st
     const p = plan.patch;
     const r = await db.from("items").update({
       title: p.title, due_date: p.date, due_time: p.time, place: p.place, note: p.note, child_id: p.childId || null,
+      ...(p.endDate || p.endTime || row.end_date || row.end_time ? { end_date: p.endDate, end_time: p.endTime } : {}),
       ...(p.until ? { repeat_until: p.until } : {}), ...(sourceId ? { source_id: sourceId } : {}),
     }).eq("id", row.id);
     if (r.error) { console.error("ingest update failed", r.error.message); return false; }
@@ -131,6 +142,8 @@ function toRow(i: Found, userId: string, label: string, sourceId: string | null,
     repeat_rule: i.repeat, repeat_until: i.until, skip_dates: [], created_ms: now, parent_id: i.parentId, source_id: sourceId,
     // Platba a podpis jen když jsou: bez spuštěného platby-podpisy.sql se položka uloží ke kontrole
     ...(i.kind ? { kind: i.kind } : {}), ...(i.pay ? { pay: i.pay } : {}),
+    // Konec akce jen když je: bez spuštěného do-kdy.sql se vícedenní akce uloží ke kontrole
+    ...(i.endDate || i.endTime ? { end_date: i.endDate || "", end_time: i.endTime || "" } : {}),
   };
 }
 
