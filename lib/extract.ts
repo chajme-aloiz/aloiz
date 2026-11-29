@@ -51,6 +51,7 @@ const ItemSchema = z.object({
   currency: z.string(),
   account: z.string(),
   vs: z.string(),
+  msg: z.string(),
 });
 const ResultSchema = z.object({ items: z.array(ItemSchema) });
 
@@ -95,7 +96,7 @@ Pravidla:
 - title krátký a výstižný, place nebo "", note jedna krátká věta nebo "".
 - repeat: "weekly", když se akce opakuje každý týden (kroužek, "každé úterý"), jinak "". U opakované akce je date první výskyt a until poslední den (YYYY-MM-DD) nebo null, když konec není uveden.
 - kind: u úkolu "pay", když se má něco zaplatit (peníze na výlet, divadlo, obědy, kroužek), "sign", když se má něco podepsat a vrátit nebo odevzdat podepsané (přihláška, souhlas, formulář, omluvenka), jinak "". U událostí vždy "".
-- U platby: amount částka jako číslo (např. 350), currency kód měny ("CZK", "EUR"...), account číslo účtu přesně jak je ve zprávě (např. "123-4567890/0100" nebo IBAN) nebo "", vs variabilní symbol (jen číslice) nebo "". Title platby začni slovesem, např. "Zaplatit divadlo". Když jde o peníze, které má dítě donést v hotovosti, je to taky "pay" bez účtu. Mimo platby amount null a currency, account, vs "".
+- U platby: amount částka jako číslo (např. 350), currency kód měny ("CZK", "EUR"...), account číslo účtu přesně jak je ve zprávě (např. "123-4567890/0100" nebo IBAN) nebo "", vs variabilní symbol (jen číslice) nebo "", msg zpráva pro příjemce, když ji zpráva předepisuje (např. "do zprávy uveďte jméno a třídu žáka" = jméno a třída dítěte, např. "Ema Nováková 3.B"), jinak "". Platební údaje opisuj pečlivě znak po znaku, z nich vznikne QR kód pro banku. Title platby začni slovesem, např. "Zaplatit divadlo". Když jde o peníze, které má dítě donést v hotovosti, je to taky "pay" bez účtu. Mimo platby amount null a currency, account, vs, msg "".
 - Rozvrh hodin (tabulka předmětů po dnech): pro každý vyučovací den vytvoř jednu událost s repeat "weekly", date nejbližší takový den od dneška (v červenci a srpnu od 1. 9.), time začátek první hodiny, title slovo „Škola“ v jazyce výstupu, dvojtečka a zkratky předmětů toho dne (česky např. "Škola: ČJ, M, AJ, TV"), note předměty s časy, until ${term} (konec pololetí), pokud zpráva neříká jinak. Ke dnům s tělocvikem, plaváním, výtvarnou výchovou nebo pracovními činnostmi přidej opakovaný úkol (repeat "weekly", stejné date a until, eventKey toho dne), co zabalit, např. "Cvičební úbor na TV", s uncertain "Navrženo podle rozvrhu".
 - Kroužky a pravidelné akce: každý den v týdnu je samostatná položka (úterý a čtvrtek = dvě položky).
 - U přeposlaného e-mailu ignoruj podpisy, patičky a historii odpovědí, která se netýká rodiny.
@@ -186,7 +187,7 @@ export async function extractItems(input: {
       kind: x.type === "ukol" ? x.kind : "",
       ...(x.type === "ukol" && x.kind === "pay" ? { pay: {
         amount: parseAmount(x.amount ?? 0), currency: /^[A-Z]{3}$/.test(x.currency) ? x.currency : "CZK",
-        account: x.account.slice(0, 60), vs: x.vs.replace(/\D/g, "").slice(0, 10), msg: "",
+        account: x.account.slice(0, 60), vs: x.vs.replace(/\D/g, "").slice(0, 10), msg: x.msg.replace(/\*/g, "").slice(0, 60),
       } } : {}),
     };
   });
