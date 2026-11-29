@@ -461,3 +461,6 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .holrow.day{padding:10px 14px;margin-top:10px;border-radius:12px;background:var(--soft);border:none}
 .month button.hol{background:color-mix(in srgb, var(--warn) 9%, transparent)}
 .month button.hol[aria-pressed="true"]{background:var(--soft)}
+/* Nakoupit */
+.shopcard{width:100%;margin-top:16px}
+.shopcard span.muted{flex:none;font-weight:400}
