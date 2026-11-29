@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import { adminClient } from "@/lib/supabase-server";
 import { syncDue } from "@/lib/school-sync";
-import { familiesOf, kidsAsSeenBy } from "@/lib/family";
+import { accessOf, familiesOf, kidsAsSeenBy, seesMember } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { addDays, dueNotes, localNow, type Item, type Kid, type Settings } from "@/lib/notify";
@@ -28,7 +28,7 @@ export async function GET(req: Request) {
   if (!ids.length) return Response.json({ ok: true, users: 0, sent: 0 });
 
   // Každý rodič dostává souhrn a připomínky z celé své rodiny
-  const fams = await familiesOf(db, ids);
+  const [fams, access] = await Promise.all([familiesOf(db, ids), accessOf(db, ids)]);
   const keyOf = (id: string) => fams.get(id) || id;
   const famIds = [...new Set(ids.filter((id) => fams.has(id)).map((id) => fams.get(id)!))];
   const soloIds = ids.filter((id) => !fams.has(id));
@@ -49,8 +49,10 @@ export async function GET(req: Request) {
   for (const p of profiles || []) {
     const s = p as Settings & { id: string };
     const key = keyOf(p.id);
+    // Chůva nebo babička s přístupem jen k vybraným dětem dostává jen jejich věci
+    const acc = access.get(p.id);
     const mine = kids.filter((k) => owner(k) === key);
-    const userItems = items.filter((i) => owner(i) === key);
+    const userItems = items.filter((i) => owner(i) === key && seesMember(acc, i.child_id));
     let notes = dueNotes(now, s, userItems, mine);
     if (!notes.length) continue;
     // Až když je co poslat, zjistíme, jak členy rodiny vidí tento rodič („Já“, vlastní pojmenování)
