@@ -5,6 +5,7 @@ import { z } from "zod";
 import { AI_LANG, type Lang } from "./i18n-server";
 import { parseAmount, termEnd } from "./pay.js";
 import { cleanEnd } from "./span.js";
+import { isRepeat, ruleCs } from "./repeat.js";
 
 export type Kid = { id: string; name: string; cls?: string; school?: string; nicks?: string; self?: boolean };
 export type ImageInput = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
@@ -20,7 +21,7 @@ export type Found = {
   id: string; type: "udalost" | "ukol"; title: string; date: string; time: string; place: string;
   /** Konec akce („Do kdy“): poslední den (prázdné = stejný den) a čas konce */
   endDate: string; endTime: string;
-  childId: string; note: string; uncertain: string; repeat: "" | "weekly"; until: string; parentId: string;
+  childId: string; note: string; uncertain: string; repeat: "" | "daily" | "weekly" | "biweekly" | "monthly" | "monthwd" | "yearly"; until: string; parentId: string;
   action: Action; matchId: string; change: string; occurrence: string;
   /** Druh úkolu: "" obecný, "pay" platba, "sign" podepsat a vrátit */
   kind: "" | "pay" | "sign";
@@ -40,7 +41,7 @@ const ItemSchema = z.object({
   childId: z.string().nullable(),
   note: z.string(),
   uncertain: z.string(),
-  repeat: z.enum(["", "weekly"]),
+  repeat: z.enum(["", "daily", "weekly", "biweekly", "monthly", "monthwd", "yearly"]),
   until: z.string().nullable(),
   action: z.enum(["new", "same", "update", "cancel"]),
   matchId: z.string().nullable(),
@@ -76,7 +77,7 @@ function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang): string {
   const known = events.map((e) => ({
     id: e.id, typ: e.type || "udalost", nazev: e.title, datum: e.date, clen: e.childId,
     ...(e.time ? { cas: e.time } : {}), ...(e.endDate ? { do_dne: e.endDate } : {}), ...(e.endTime ? { konec: e.endTime } : {}), ...(e.place ? { misto: e.place } : {}),
-    ...(e.repeat === "weekly" ? { opakovani: "kazdy tyden", do: e.until || "" } : {}),
+    ...(isRepeat(e.repeat || "") ? { opakovani: ruleCs(e.repeat || "", e.date), do: e.until || "" } : {}),
   }));
   return `Jsi Aloiz, pomocník rodin. Ze zprávy (nejčastěji ze školy) vytáhni všechno, co mají členové rodiny udělat, donést, odevzdat nebo kam a kdy mají přijít.
 Dnešní datum: ${t.iso} (${t.weekday}). Relativní výrazy jako "zítra" nebo "ve středu" převeď na konkrétní datum vzhledem k dnešku.
@@ -89,6 +90,7 @@ Pravidla:
 - Čas nikdy neodhaduj. Když zdroj u události čas neuvádí, time je null (událost je celodenní, rodič si čas případně doplní).
 - date ve tvaru YYYY-MM-DD nebo null, time "HH:MM" nebo null. U "ukol" je date termín, do kdy. Když rodič chce mít úkol předem ("3 dny předem připomeň", "týden před tím", "den předem", "ve středu před tím"), date úkolu je o tolik dřív než datum akce, ke které patří (např. oslava v neděli a "3 dny předem" = čtvrtek), a title říká, co zařídit (např. "Sehnat dárek na oslavu").
 - endDate a endTime: konec události („do kdy“). U vícedenní akce (výlet na tři dny, škola v přírodě, tábor, lyžák, soustředění, "od pondělí do pátku", "návrat v pátek ve 14:00") je date první den a endDate poslední den (YYYY-MM-DD), endTime čas návratu nebo konce ("HH:MM"), když je uveden. U jednodenní akce s uvedeným koncem ("od 9 do 11", "konec ve 12:30") je endDate null a endTime čas konce. Když konec není ze zprávy jasný, obojí null, nic neodhaduj. Vícedenní akce je jedna položka, ne položka na každý den. U úkolů vždy null.
+- Odhlášení obědu: když dítě kvůli celodenní nebo vícedenní akci nebude ve škole na obědě (celodenní výlet, exkurze na celý den, škola v přírodě, lyžák, tábor se školou, ředitelské volno, vyučování odpadá), přidej k té akci úkol "Odhlásit oběd" (v jazyce výstupu) u člena s "ja": true (když v rodině není, u dítěte), propojený přes eventKey nebo id uložené akce. date je den před prvním dnem akce, a když ten den vychází na sobotu nebo neděli, předchozí pátek. note: pro koho a na které dny (např. "Kubík, 3.–5. 6."). uncertain: krátce, že je to návrh (česky "Navrženo: smaž, pokud obědy nemáte"). Nepřidávej ho, když zpráva říká, že škola obědy odhlásí sama nebo že oběd bude, u akce jen na pár hodin, u víkendu a prázdnin, a když už takový úkol k té akci mezi uloženými je.
 - childId: id člena rodiny podle jména, třídy, učitele nebo školy. Jméno porovnávej i se zdrobnělinami, domáckými a skloňovanými tvary a s přezdívkami u člena (např. Alži, Bětka, Alžbětka = Alžběta; Kuba, Kubík = Jakub; Emičce = Ema). Člen s "ja": true je rodič, který zprávu nahrává. Když je v rodině jediný člen, použij jeho id. Když to nejde určit, null.
 - Poznámka rodiče ke zprávě je důležité doplnění kontextu od rodiče a vždy ji zohledni: může upřesnit nebo opravit pro koho, datum, čas, místo, typ, název, co připravit, opakování nebo co z dokumentu vynechat. Když je v rozporu s obsahem zprávy, platí poznámka. "Já", "mě", "mně", "pro mě", "moje" a totéž v jiných jazycích (I, me, my, ich, mich, yo, moi, ja, mnie, 我, मैं...) znamená člena s "ja": true. Jména, zdrobněliny a přezdívky v poznámce porovnávej stejně jako ve zprávě.
 - key: krátké označení položky v rámci této odpovědi ("a", "b", "c"...).
@@ -98,7 +100,7 @@ Pravidla:
 - uncertain: krátký popis toho, co chybí nebo je nejisté (česky např. "Chybí termín"), jinak "".
 - title krátký a výstižný, place nebo "", note jedna krátká věta nebo "".
 - Úkol, ve kterém se má něco koupit (sešity, plavky, dárek, potraviny na oslavu), pojmenuj slovesem "koupit" v jazyce výstupu a tím, co koupit, např. česky "Koupit plavky", anglicky "Buy swimsuit", německy "Badehose kaufen". Takové úkoly se samy sběhnou do seznamu Nakoupit. Věc, kterou rodina doma má a jen se má zabalit nebo donést, "koupit" nepiš.
-- repeat: "weekly", když se akce opakuje každý týden (kroužek, "každé úterý"), jinak "". U opakované akce je date první výskyt a until poslední den (YYYY-MM-DD) nebo null, když konec není uveden.
+- repeat: jak často se akce opakuje, jinak "". "weekly" každý týden (kroužek, "každé úterý"), "biweekly" každé 2 týdny ("každé druhé pondělí", "jednou za 14 dní"), "monthly" každý měsíc ve stejný den ("vždy 15. v měsíci"), "monthwd" každý měsíc ve stejný den v týdnu ("každé první pondělí v měsíci", "poslední pátek v měsíci"; date je pak takový den), "daily" každý den, "yearly" každý rok (narozeniny). U opakované akce je date první výskyt a until poslední den (YYYY-MM-DD) nebo null, když konec není uveden.
 - kind: u úkolu "pay", když se má něco zaplatit (peníze na výlet, divadlo, obědy, kroužek), "sign", když se má něco podepsat a vrátit nebo odevzdat podepsané (přihláška, souhlas, formulář, omluvenka), jinak "". U událostí vždy "".
 - U platby: amount částka jako číslo (např. 350), currency kód měny ("CZK", "EUR"...), account číslo účtu přesně jak je ve zprávě (např. "123-4567890/0100" nebo IBAN) nebo "", vs variabilní symbol (jen číslice) nebo "", msg zpráva pro příjemce, když ji zpráva předepisuje (např. "do zprávy uveďte jméno a třídu žáka" = jméno a třída dítěte, např. "Ema Nováková 3.B"), jinak "". Platební údaje opisuj pečlivě znak po znaku, z nich vznikne QR kód pro banku. Title platby začni slovesem, např. "Zaplatit divadlo". Když jde o peníze, které má dítě donést v hotovosti, je to taky "pay" bez účtu. Mimo platby amount null a currency, account, vs, msg "".
 - Rozvrh hodin (tabulka předmětů po dnech): pro každý vyučovací den vytvoř jednu událost s repeat "weekly", date nejbližší takový den od dneška (v červenci a srpnu od 1. 9.), time začátek první hodiny, title slovo „Škola“ v jazyce výstupu, dvojtečka a zkratky předmětů toho dne (česky např. "Škola: ČJ, M, AJ, TV"), note předměty s časy, until ${term} (konec pololetí), pokud zpráva neříká jinak. Ke dnům s tělocvikem, plaváním, výtvarnou výchovou nebo pracovními činnostmi přidej opakovaný úkol (repeat "weekly", stejné date a until, eventKey toho dne), co zabalit, např. "Cvičební úbor na TV", s uncertain "Navrženo podle rozvrhu".
