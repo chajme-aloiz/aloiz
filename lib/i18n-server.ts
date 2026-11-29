@@ -19,6 +19,7 @@ type Pack = {
   testTitle: string; testBody: string; testEmpty: string;
   subject: string; email: string; noSubject: string; untitled: string;
   assignTask: (who: string) => string; assignEvent: (who: string) => string; someone: string;
+  handleYou: (who: string) => string; handleTook: (who: string) => string;
 };
 
 const csPl = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
@@ -38,6 +39,7 @@ export const S: Record<Lang, Pack> = {
     testTitle: "Aloiz: zkušební upozornění", testBody: "Takhle bude vypadat ranní souhrn:\n", testEmpty: "Funguje to. Na dnešek a zítřek zatím nic nemáš.",
     subject: "Předmět: ", email: "E-mail: ", noSubject: "bez předmětu", untitled: "Bez názvu",
     assignTask: (who) => who + " ti posílá úkol", assignEvent: (who) => who + " ti posílá událost", someone: "Někdo z rodiny",
+    handleYou: (who) => who + " ti dává na starost", handleTook: (who) => who + " to vyřeší",
   },
   sk: {
     bring: "Doniesť: ", todayL: "Dnes: ", prepTomorrow: "Na zajtra pripraviť: ", tomorrowL: "Zajtra: ", prep: "Pripraviť: ",
@@ -49,6 +51,7 @@ export const S: Record<Lang, Pack> = {
     testTitle: "Aloiz: skúšobné upozornenie", testBody: "Takto bude vyzerať ranný súhrn:\n", testEmpty: "Funguje to. Na dnes a zajtra zatiaľ nič nemáš.",
     subject: "Predmet: ", email: "E-mail: ", noSubject: "bez predmetu", untitled: "Bez názvu",
     assignTask: (who) => who + " ti posiela úlohu", assignEvent: (who) => who + " ti posiela udalosť", someone: "Niekto z rodiny",
+    handleYou: (who) => who + " ti dáva na starosť", handleTook: (who) => who + " to vybaví",
   },
   en: {
     bring: "Bring: ", todayL: "Today: ", prepTomorrow: "Get ready for tomorrow: ", tomorrowL: "Tomorrow: ", prep: "Get ready: ",
@@ -60,6 +63,7 @@ export const S: Record<Lang, Pack> = {
     testTitle: "Aloiz: test notification", testBody: "This is what your morning summary will look like:\n", testEmpty: "It works. Nothing planned for today or tomorrow yet.",
     subject: "Subject: ", email: "Email: ", noSubject: "no subject", untitled: "Untitled",
     assignTask: (who) => who + " assigned you a task", assignEvent: (who) => who + " added you to an event", someone: "Someone in your family",
+    handleYou: (who) => who + " asked you to handle this", handleTook: (who) => who + " will handle this",
   },
   pl: {
     bring: "Przynieść: ", todayL: "Dziś: ", prepTomorrow: "Przygotować na jutro: ", tomorrowL: "Jutro: ", prep: "Przygotować: ",
@@ -71,6 +75,7 @@ export const S: Record<Lang, Pack> = {
     testTitle: "Aloiz: powiadomienie testowe", testBody: "Tak będzie wyglądać poranne podsumowanie:\n", testEmpty: "Działa. Na dziś i jutro nic jeszcze nie masz.",
     subject: "Temat: ", email: "E-mail: ", noSubject: "bez tematu", untitled: "Bez nazwy",
     assignTask: (who) => who + " przekazuje ci zadanie", assignEvent: (who) => who + " przekazuje ci wydarzenie", someone: "Ktoś z rodziny",
+    handleYou: (who) => who + " prosi, żebyś się tym zajął(-ęła)", handleTook: (who) => who + " się tym zajmie",
   },
   de: {
     bring: "Mitbringen: ", todayL: "Heute: ", prepTomorrow: "Für morgen vorbereiten: ", tomorrowL: "Morgen: ", prep: "Vorbereiten: ",
@@ -82,6 +87,7 @@ export const S: Record<Lang, Pack> = {
     testTitle: "Aloiz: Testbenachrichtigung", testBody: "So sieht die Morgenübersicht aus:\n", testEmpty: "Es funktioniert. Für heute und morgen ist noch nichts geplant.",
     subject: "Betreff: ", email: "E-Mail: ", noSubject: "ohne Betreff", untitled: "Ohne Titel",
     assignTask: (who) => who + " hat dir eine Aufgabe zugewiesen", assignEvent: (who) => who + " hat dir einen Termin zugewiesen", someone: "Jemand aus der Familie",
+    handleYou: (who) => who + " bittet dich, dich darum zu kümmern", handleTook: (who) => who + " kümmert sich darum",
   },
   es: {
     bring: "Llevar: ", todayL: "Hoy: ", prepTomorrow: "Preparar para mañana: ", tomorrowL: "Mañana: ", prep: "Preparar: ",
@@ -93,6 +99,7 @@ export const S: Record<Lang, Pack> = {
     testTitle: "Aloiz: aviso de prueba", testBody: "Así se verá el resumen de la mañana:\n", testEmpty: "Funciona. Todavía no tienes nada para hoy ni mañana.",
     subject: "Asunto: ", email: "Correo: ", noSubject: "sin asunto", untitled: "Sin título",
     assignTask: (who) => who + " te ha asignado una tarea", assignEvent: (who) => who + " te ha asignado un evento", someone: "Alguien de tu familia",
+    handleYou: (who) => who + " te pide que te encargues", handleTook: (who) => who + " se encarga",
   },
   fr: {
     bring: "À apporter : ", todayL: "Aujourd’hui : ", prepTomorrow: "À préparer pour demain : ", tomorrowL: "Demain : ", prep: "À préparer : ",
@@ -104,6 +111,7 @@ export const S: Record<Lang, Pack> = {
     testTitle: "Aloiz : notification de test", testBody: "Voici à quoi ressemblera le résumé du matin :\n", testEmpty: "Ça marche. Rien de prévu pour aujourd’hui ni demain pour l’instant.",
     subject: "Objet : ", email: "E-mail : ", noSubject: "sans objet", untitled: "Sans titre",
     assignTask: (who) => who + " t’a confié une tâche", assignEvent: (who) => who + " t’a ajouté à un événement", someone: "Quelqu’un de ta famille",
+    handleYou: (who) => who + " te demande de t’en occuper", handleTook: (who) => who + " s’en occupe",
   },
   zh: {
     bring: "要带：", todayL: "今天：", prepTomorrow: "为明天准备：", tomorrowL: "明天：", prep: "要准备：",
@@ -115,6 +123,7 @@ export const S: Record<Lang, Pack> = {
     testTitle: "Aloiz：测试通知", testBody: "早间摘要会是这样：\n", testEmpty: "一切正常。今天和明天还没有安排。",
     subject: "主题：", email: "邮件：", noSubject: "无主题", untitled: "未命名",
     assignTask: (who) => who + " 给你分配了一项任务", assignEvent: (who) => who + " 给你安排了一个活动", someone: "家人",
+    handleYou: (who) => who + " 请你负责这件事", handleTook: (who) => who + " 会负责这件事",
   },
   hi: {
     bring: "लाना है: ", todayL: "आज: ", prepTomorrow: "कल के लिए तैयारी: ", tomorrowL: "कल: ", prep: "तैयारी: ",
@@ -126,6 +135,7 @@ export const S: Record<Lang, Pack> = {
     testTitle: "Aloiz: परीक्षण सूचना", testBody: "सुबह का सारांश ऐसा दिखेगा:\n", testEmpty: "यह काम कर रहा है। आज और कल के लिए अभी कुछ नहीं है।",
     subject: "विषय: ", email: "ईमेल: ", noSubject: "बिना विषय", untitled: "बिना नाम",
     assignTask: (who) => who + " ने आपको एक काम सौंपा", assignEvent: (who) => who + " ने आपको एक कार्यक्रम में जोड़ा", someone: "परिवार का कोई सदस्य",
+    handleYou: (who) => who + " ने यह काम आपको सौंपा", handleTook: (who) => who + " यह संभालेंगे",
   },
 };
 

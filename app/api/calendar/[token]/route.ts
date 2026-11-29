@@ -1,7 +1,7 @@
 // GET /api/calendar/<tajný-kód>: kalendář k odběru (Google, Apple, Outlook se k němu přihlásí a samy ho obnovují).
 import { adminClient } from "@/lib/supabase-server";
 import { normLang, typePrefix } from "@/lib/i18n-server";
-import { kidsAsSeenBy, scopeOf } from "@/lib/family";
+import { accessFor, kidsAsSeenBy, scopeOf, seesMember } from "@/lib/family";
 
 type Row = {
   id: string; child_id: string | null; type: string; title: string; due_date: string; due_time: string;
@@ -36,10 +36,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
   if (!profile) return new Response("not found", { status: 404 });
 
   const scope = await scopeOf(db, profile.id);
-  const [{ data: kids }, { data: items }] = await Promise.all([
+  const [{ data: kids }, { data: all }, acc] = await Promise.all([
     db.from("children").select("id,name").eq(scope.col, scope.val),
     db.from("items").select("*").eq(scope.col, scope.val).neq("due_date", ""),
+    accessFor(db, profile.id),
   ]);
+  const items = (all || []).filter((i) => seesMember(acc, i.child_id));
   const lang = normLang(profile.lang);
   const name = new Map((await kidsAsSeenBy(db, profile.id, (kids || []) as { id: string; name: string }[], lang)).map((k) => [k.id, k.name]));
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";

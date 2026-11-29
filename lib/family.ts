@@ -38,3 +38,22 @@ export async function kidsAsSeenBy<T extends { id: string; name: string }>(db: S
   const named = kids.map((k) => (names.has(k.id) ? { ...k, name: names.get(k.id)! } : k));
   return withMe(named, self, lang);
 }
+
+/** Přístup účtu v rodině: plný, nebo jen ke čtení (chůva, babička), případně jen k vybraným členům. */
+export type Access = { full: boolean; kids: string[]; self: string };
+const FULL: Access = { full: true, kids: [], self: "" };
+
+/** Přístup víc účtů najednou. Bez spuštěného spoluprace.sql mají všichni plný přístup. */
+export async function accessOf(db: SupabaseClient, userIds: string[]) {
+  const map = new Map<string, Access>();
+  if (!userIds.length) return map;
+  const { data, error } = await db.from("family_members").select("user_id,role,kids,self_child_id").in("user_id", userIds);
+  if (error) return map;
+  for (const r of data || []) map.set(r.user_id, { full: r.role !== "read", kids: r.role === "read" ? r.kids || [] : [], self: r.self_child_id || "" });
+  return map;
+}
+export const accessFor = async (db: SupabaseClient, userId: string) => (await accessOf(db, [userId])).get(userId) || FULL;
+
+/** Vidí účet položky tohoto člena rodiny? */
+export const seesMember = (a: Access | undefined, childId: string | null | undefined) =>
+  !a || a.full || !a.kids.length || (!!childId && (a.kids.includes(childId) || childId === a.self));
