@@ -2,8 +2,8 @@
 // GET  = jednorázové ověření adresy z Meta (hub.challenge).
 // POST = nová zpráva. Rodič se pozná podle propojeného čísla, Aloiz zprávu přečte, uloží a krátce odpoví.
 import { after } from "next/server";
-import type { Found, ImageInput, Kid, PdfInput } from "@/lib/extract";
-import { ingest, type Profile, type SourceFile } from "@/lib/ingest";
+import type { Found, ImageInput, PdfInput } from "@/lib/extract";
+import { ingest, type IngestResult, type Profile, type SourceFile } from "@/lib/ingest";
 import { adminClient, emailAllowed } from "@/lib/supabase-server";
 import { WA, dayLabel, langFromPhone, normLang, type Lang } from "@/lib/i18n-server";
 import { downloadMedia, markRead, sendText, validSignature } from "@/lib/whatsapp";
@@ -109,7 +109,7 @@ async function handle(m: WaMessage, origin: string) {
     const about = (text || note).replace(/\s+/g, " ").slice(0, 80);
     const label = (heard ? L.voiceSource : L.source) + (about ? ": " + about : "");
     const r = await ingest(db, profile as Profile, { text, note, images, pdfs, files, label, kind });
-    await sendText(from, echo + reply(r.direct, r.review, r.kids, lang, origin), m.id);
+    await sendText(from, echo + reply(r, lang, origin), m.id);
   } catch (e) {
     console.error("whatsapp handle failed", e instanceof Error ? e.message : e);
     await sendText(from, L.error, m.id);
@@ -127,13 +127,16 @@ async function link(db: ReturnType<typeof adminClient>, from: string, code: stri
   return sendText(from, WA[normLang(p.lang)].linked, msgId);
 }
 
-function reply(direct: Found[], review: Found[], kids: Kid[], lang: Lang, origin: string) {
+function reply({ direct, review, same, updated, kids }: IngestResult, lang: Lang, origin: string) {
   const L = WA[lang];
-  if (!direct.length && !review.length) return L.nothing;
-  const line = (i: Found) => "• " + [i.title, i.date ? dayLabel(i.date, lang) : "", i.time, kids.find((k) => k.id === i.childId)?.name || ""]
-    .filter(Boolean).join(", ");
+  if (!direct.length && !review.length && !same.length && !updated.length) return L.nothing;
+  const line = (i: Found) => "• " + (i.action === "cancel" ? L.cancelled + " " : "") +
+    [i.title, i.date ? dayLabel(i.date, lang) : "", i.time, kids.find((k) => k.id === i.childId)?.name || ""].filter(Boolean).join(", ") +
+    (i.change && i.action === "update" ? " (" + i.change + ")" : "");
   const parts: string[] = [];
   if (direct.length) parts.push(L.saved + "\n" + direct.map(line).join("\n"));
+  if (updated.length) parts.push(L.updated + "\n" + updated.map(line).join("\n"));
+  if (same.length) parts.push(L.same + "\n" + same.map(line).join("\n"));
   if (review.length) parts.push(L.review + "\n" + review.map(line).join("\n") + "\n" + origin);
   return parts.join("\n\n");
 }

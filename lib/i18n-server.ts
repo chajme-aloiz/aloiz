@@ -148,6 +148,7 @@ type WaPack = {
   saved: string; review: string; nothing: string; unknown: string; linked: string; badCode: string;
   voice: string; unsupported: string; tooBig: string; error: string; source: string;
   heard: string; voiceEmpty: string; voiceSource: string;
+  updated: string; same: string; cancelled: string;
 };
 export const WA: Record<Lang, WaPack> = {
   cs: {
@@ -160,6 +161,7 @@ export const WA: Record<Lang, WaPack> = {
     tooBig: "Soubor je moc velký. Pošli prosím menší fotku nebo PDF.",
     error: "Něco se pokazilo, zkus to prosím za chvíli znovu.", source: "WhatsApp",
     heard: "Slyšel jsem:", voiceEmpty: "Z hlasovky jsem nic nerozuměl. Zkus to prosím znovu, nebo mi to napiš.", voiceSource: "WhatsApp, hlasovka",
+    updated: "Upraveno v kalendáři:", same: "Už v kalendáři máš, znovu jsem to nepřidal:", cancelled: "Zrušit:",
   },
   sk: {
     saved: "Uložené:", review: "Čaká na kontrolu v aplikácii:", nothing: "Nenašiel som v tom nič na uloženie. Pošli obrázok, dokument, text alebo hlasovú správu, alebo sa opýtaj, napríklad „Kedy má Ema najbližšie telocvik?“",
@@ -171,6 +173,7 @@ export const WA: Record<Lang, WaPack> = {
     tooBig: "Súbor je príliš veľký. Pošli menšiu fotku alebo PDF.",
     error: "Niečo sa pokazilo, skús to o chvíľu znova.", source: "WhatsApp",
     heard: "Počul som:", voiceEmpty: "Z hlasovej správy som nič nerozumel. Skús to znova, alebo mi to napíš.", voiceSource: "WhatsApp, hlasová správa",
+    updated: "Upravené v kalendári:", same: "Už to v kalendári máš, znova som to nepridal:", cancelled: "Zrušiť:",
   },
   en: {
     saved: "Saved:", review: "Waiting for your review in the app:", nothing: "I didn’t find anything to save. Send an image, document, text or voice message, or ask me something, like “When is Emma’s next PE class?”",
@@ -182,6 +185,7 @@ export const WA: Record<Lang, WaPack> = {
     tooBig: "The file is too large. Please send a smaller photo or PDF.",
     error: "Something went wrong, please try again in a moment.", source: "WhatsApp",
     heard: "I heard:", voiceEmpty: "I couldn’t make out the voice message. Please try again, or type it.", voiceSource: "WhatsApp, voice message",
+    updated: "Updated in your calendar:", same: "Already in your calendar, so I didn’t add it again:", cancelled: "Cancel:",
   },
   pl: {
     saved: "Zapisano:", review: "Czeka na sprawdzenie w aplikacji:", nothing: "Nie znalazłem tu nic do zapisania. Wyślij obraz, dokument, tekst lub wiadomość głosową albo zapytaj, np. „Kiedy Ema ma następny WF?”",
@@ -193,6 +197,7 @@ export const WA: Record<Lang, WaPack> = {
     tooBig: "Plik jest za duży. Wyślij proszę mniejsze zdjęcie lub PDF.",
     error: "Coś poszło nie tak, spróbuj ponownie za chwilę.", source: "WhatsApp",
     heard: "Usłyszałem:", voiceEmpty: "Nie zrozumiałem wiadomości głosowej. Spróbuj ponownie albo napisz to.", voiceSource: "WhatsApp, wiadomość głosowa",
+    updated: "Zmieniono w kalendarzu:", same: "Masz to już w kalendarzu, więc nie dodałem ponownie:", cancelled: "Odwołać:",
   },
   de: {
     saved: "Gespeichert:", review: "Wartet in der App auf deine Prüfung:", nothing: "Ich habe nichts zum Speichern gefunden. Schick ein Bild, ein Dokument, einen Text oder eine Sprachnachricht, oder frag mich, z. B. „Wann hat Ema wieder Sport?“",
@@ -204,6 +209,7 @@ export const WA: Record<Lang, WaPack> = {
     tooBig: "Die Datei ist zu groß. Schick bitte ein kleineres Foto oder PDF.",
     error: "Etwas ist schiefgelaufen, bitte versuch es gleich noch einmal.", source: "WhatsApp",
     heard: "Ich habe verstanden:", voiceEmpty: "Die Sprachnachricht konnte ich nicht verstehen. Versuch es bitte noch einmal oder schreib es.", voiceSource: "WhatsApp, Sprachnachricht",
+    updated: "Im Kalender geändert:", same: "Steht schon in deinem Kalender, deshalb nicht noch einmal eingetragen:", cancelled: "Absagen:",
   },
   es: {
     saved: "Guardado:", review: "Pendiente de revisar en la app:", nothing: "No he encontrado nada que guardar. Envía una imagen, un documento, un texto o un mensaje de voz, o pregúntame, por ejemplo «¿Cuándo tiene Ema educación física?»",
@@ -215,6 +221,7 @@ export const WA: Record<Lang, WaPack> = {
     tooBig: "El archivo es demasiado grande. Envía una foto o PDF más pequeño.",
     error: "Algo ha fallado, inténtalo de nuevo en un momento.", source: "WhatsApp",
     heard: "He entendido:", voiceEmpty: "No he entendido el mensaje de voz. Inténtalo de nuevo o escríbelo.", voiceSource: "WhatsApp, mensaje de voz",
+    updated: "Cambiado en tu calendario:", same: "Ya lo tienes en el calendario, no lo he añadido otra vez:", cancelled: "Cancelar:",
   },
   fr: {
     saved: "Enregistré :", review: "À vérifier dans l’app :", nothing: "Je n’ai rien trouvé à enregistrer. Envoie une image, un document, un texte ou un message vocal, ou pose-moi une question, par exemple « Quand Ema a-t-elle sport ? »",
@@ -226,6 +233,7 @@ export const WA: Record<Lang, WaPack> = {
     tooBig: "Le fichier est trop volumineux. Envoie une photo ou un PDF plus petit.",
     error: "Un problème est survenu, réessaie dans un instant.", source: "WhatsApp",
     heard: "J’ai compris :", voiceEmpty: "Je n’ai pas compris le message vocal. Réessaie, ou écris-le.", voiceSource: "WhatsApp, message vocal",
+    updated: "Modifié dans ton agenda :", same: "Déjà dans ton agenda, je ne l’ai pas ajouté une deuxième fois :", cancelled: "Annuler :",
   },
   zh: {
     saved: "已保存：", review: "等待在应用中确认：", nothing: "没有找到需要保存的内容。请发送图片、文档、文字或语音消息，或者问我，例如“Ema 下次体育课是什么时候？”",
@@ -237,6 +245,7 @@ export const WA: Record<Lang, WaPack> = {
     tooBig: "文件太大。请发送更小的照片或 PDF。",
     error: "出了点问题，请稍后再试。", source: "WhatsApp",
     heard: "我听到的是：", voiceEmpty: "没听清这条语音消息。请再试一次，或者打字发送。", voiceSource: "WhatsApp 语音消息",
+    updated: "已在日历中更新：", same: "日历里已经有了，没有重复添加：", cancelled: "取消：",
   },
   hi: {
     saved: "सेव किया:", review: "ऐप में जाँच का इंतज़ार:", nothing: "मुझे सेव करने लायक कुछ नहीं मिला। चित्र, दस्तावेज़, टेक्स्ट या वॉइस मैसेज भेजें, या पूछें, जैसे “Ema की अगली PE क्लास कब है?”",
@@ -248,6 +257,7 @@ export const WA: Record<Lang, WaPack> = {
     tooBig: "फ़ाइल बहुत बड़ी है। कृपया छोटी फ़ोटो या PDF भेजें।",
     error: "कुछ गड़बड़ हो गई, कृपया थोड़ी देर में फिर कोशिश करें।", source: "WhatsApp",
     heard: "मैंने सुना:", voiceEmpty: "वॉइस मैसेज समझ नहीं आया। कृपया फिर से कोशिश करें, या लिखकर भेजें।", voiceSource: "WhatsApp, वॉइस मैसेज",
+    updated: "कैलेंडर में बदला गया:", same: "यह पहले से आपके कैलेंडर में है, इसलिए दोबारा नहीं जोड़ा:", cancelled: "रद्द करें:",
   },
 };
 

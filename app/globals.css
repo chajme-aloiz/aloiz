@@ -356,3 +356,8 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .qa .q{align-self:flex-end;max-width:85%;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:18px 18px 4px 18px;font-size:15px;line-height:1.4}
 .qa .a{align-self:flex-start;max-width:92%;background:var(--card);border:1px solid var(--line);padding:12px 14px;border-radius:18px 18px 18px 4px;font-size:15px;line-height:1.5;white-space:pre-line}
 .chips .chip.ask{height:auto;min-height:36px;padding:8px 14px;text-align:left;line-height:1.3}
+/* Kolize v kalendáři */
+.clashcard{box-shadow:inset 0 0 0 1.5px var(--warn)}
+.clashcard .clash{margin-top:12px}
+.clashcard .clash + .clash{border-top:1px solid var(--line);padding-top:12px}
+.clashrow{display:block;text-align:left;font-size:14px;padding:4px 0;color:inherit}
