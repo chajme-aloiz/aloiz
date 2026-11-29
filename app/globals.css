@@ -370,6 +370,33 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .memedit,.invitecard{background:var(--soft);margin-top:10px}
 .kidpick{cursor:pointer}
 .kidpick input{width:16px;height:16px;margin:0;accent-color:var(--rasp-btn)}
+
+/* Hledání a archiv */
+.searchbox{display:flex;align-items:center;gap:10px;margin-top:18px;padding:0 14px;height:52px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--muted)}
+.searchbox:focus-within{border-color:var(--rasp)}
+.searchbox input{flex:1;min-width:0;border:none;background:transparent;font-size:16px;color:var(--ink);padding:0;height:100%;outline:none}
+.searchbox input::-webkit-search-cancel-button{opacity:.5}
+.srcrow{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border:none;border-bottom:1px solid var(--line);background:transparent;text-align:left;color:var(--ink)}
+.srcrow:last-child{border-bottom:none}
+.srcrow > svg:last-child{color:var(--muted);flex:none}
+.srcthumb{flex:none;width:52px;height:52px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted)}
+.srcthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.srcmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.srcmeta b{font-weight:500;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srcmeta small{font-size:13px;color:var(--muted)}
+.srcmeta .snip{line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.srclink{display:inline-flex;align-items:center;gap:6px;margin:-6px 0 10px 60px;padding:4px 0;border:none;background:transparent;color:var(--rasp);font-size:13px;font-weight:500}
+.srclink svg{width:15px;height:15px}
+.row:has(+ .srclink){border-bottom:none}
+.srclink + .row{border-top:1px solid var(--line)}
+
+/* Bez signálu */
+.offbar{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:var(--soft);color:var(--muted);font-size:13px;line-height:1.35}
+.offbar svg{flex:none}
+
+/* Kroky v Nastavení */
+.steps{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.5}
+.steps li + li{margin-top:6px}
 /* Kolize v kalendáři */
 .clashcard{box-shadow:inset 0 0 0 1.5px var(--warn)}
 .clashcard .clash{margin-top:12px}

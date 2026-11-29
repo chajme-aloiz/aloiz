@@ -1,6 +1,8 @@
 // GET /api/push/cron: volá ho každých 5 minut plánovač v Supabase (pg_cron).
 // Pošle ranní a večerní souhrn a připomínky položek, každé jen jednou.
+import { after } from "next/server";
 import { adminClient } from "@/lib/supabase-server";
+import { syncDue } from "@/lib/school-sync";
 import { accessOf, familiesOf, kidsAsSeenBy, seesMember } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
@@ -13,9 +15,11 @@ export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   const given = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "") || new URL(req.url).searchParams.get("key");
   if (!secret || given !== secret) return new Response("forbidden", { status: 403 });
+  const db = adminClient();
+  // Školní systémy (Bakaláři): stáhnout propojení, na která přišla řada. Běží až po odpovědi plánovači.
+  after(() => syncDue(db).then(() => undefined, (e) => console.error("school sync failed", e)));
   if (!pushConfigured()) return Response.json({ ok: false, error: "not_configured" });
 
-  const db = adminClient();
   const { data: subs, error } = await db.from("push_subs").select("endpoint,p256dh,auth,user_id");
   if (error) return Response.json({ ok: false, error: error.message }, { status: 500 });
   const byUser = new Map<string, { endpoint: string; p256dh: string; auth: string }[]>();

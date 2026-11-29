@@ -26,6 +26,8 @@ const rowShape = (r: Row) => ({
 export async function ingest(db: Db, profile: Profile, input: {
   text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[];
   label: string; kind: string; files?: SourceFile[];
+  /** Člen rodiny, kterého se zpráva určitě týká (např. propojený účet Bakalářů dítěte). */
+  childId?: string;
 }): Promise<IngestResult> {
   const lang = normLang(profile.lang);
   const L = S[lang];
@@ -54,6 +56,7 @@ export async function ingest(db: Db, profile: Profile, input: {
   }));
 
   const items = await extractItems({ kids, text: input.text, note: input.note, images: input.images, pdfs: input.pdfs, events, lang });
+  if (input.childId && kids.some((k) => k.id === input.childId)) for (const i of items) i.childId = input.childId;
   const empty = { items, direct: [], review: [], same: [], updated: [], kids };
   if (!items.length) return empty;
 
