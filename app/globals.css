@@ -58,6 +58,8 @@ h1{font-weight:300;letter-spacing:-.04em;margin:0;text-wrap:balance}
 .eyebrow + .dayhead{margin-top:12px}
 .row:has(+ .dayhead){border-bottom:none}
 .time{width:46px;flex:none;font-size:14px;color:var(--muted);padding-top:2px;font-variant-numeric:tabular-nums}
+.allday{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;padding:2px 0}
+.allday input{width:20px;height:20px;margin:0;accent-color:var(--rasp-btn);flex:none}
 .time small{display:block;font-size:12px;margin-top:1px}
 .ttl{font-size:16px;font-weight:500}
 .sub{font-size:14px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
