@@ -1,10 +1,10 @@
 // POST /api/push/assign { ids: [...] }: rodič přidělil položky jinému dospělému z rodiny,
-// dal někomu na starost, kdo to vyřeší, nebo si to vzal sám. Upozornění dostanou ti, koho se to týká
+// Upozornění dostanou ti, koho se to týká
 // (každé jen jednou).
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { S, normLang } from "@/lib/i18n-server";
-import { scopeOf, seesMember, type Access } from "@/lib/family";
+import { scopeOf } from "@/lib/family";
 
 type Member = { user_id: string; self_child_id: string | null; display_name: string | null; role?: string; kids?: string[] };
 
@@ -33,7 +33,6 @@ export async function POST(req: Request) {
   const me = members.find((m) => m.user_id === user.id);
   const others = members.filter((m) => m.user_id !== user.id);
   const byChild = new Map(others.filter((m) => m.self_child_id).map((m) => [m.self_child_id as string, m.user_id]));
-  const access = (m: Member): Access => ({ full: m.role !== "read", kids: m.role === "read" ? m.kids || [] : [], self: m.self_child_id || "" });
   const langs = new Map<string, ReturnType<typeof normLang>>();
   const langOf = async (id: string) => {
     if (!langs.has(id)) { const { data: p } = await db.from("profiles").select("lang").eq("id", id).maybeSingle(); langs.set(id, normLang(p?.lang)); }
@@ -54,16 +53,6 @@ export async function POST(req: Request) {
     // Položka patří jinému dospělému
     const owner = it.child_id ? byChild.get(it.child_id) : undefined;
     if (owner) await notify(owner, "assign:" + it.id + ":" + it.child_id, it, (L, who) => (it.type === "udalost" ? L.assignEvent(who) : L.assignTask(who)));
-    const h = it.handler_id || "";
-    if (!h) continue;
-    if (h === me?.self_child_id) {
-      // Vzal si to sám: ať to ostatní dospělí, kteří položku vidí, už neřeší
-      for (const m of others) if (seesMember(access(m), it.child_id)) await notify(m.user_id, "took:" + it.id + ":" + h, it, (L, who) => L.handleTook(who));
-    } else {
-      // Dal to na starost někomu jinému s účtem
-      const target = byChild.get(h);
-      if (target && target !== owner) await notify(target, "handle:" + it.id + ":" + h, it, (L, who) => L.handleYou(who));
-    }
   }
   return Response.json({ sent });
 }

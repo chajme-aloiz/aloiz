@@ -83,7 +83,6 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
       i.type !== "udalost" ? (i.done ? "HOTOVO" : "nesplněno") : "",
       i.kind === "pay" ? "platba" : i.kind === "sign" ? "podepsat a vrátit" : "",
       payText(i.pay),
-      (i as Record<string, unknown>).handler_id ? "vyřeší: " + (nameOf.get(String((i as Record<string, unknown>).handler_id)) || "někdo z rodiny") : "",
       ...extra,
     ].filter(Boolean).join(" | ");
   });
