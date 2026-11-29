@@ -21,6 +21,8 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Kdo Aloiz provozuje",
     opNone: "Aloiz je ve zkušebním provozu a provozuje ho soukromá osoba, která je správcem tvých údajů. Spojit se s ní můžeš přes Nastavení > Nahlásit chybu / nápad.",
     dataMore: [
+      "Pokud propojíš školní systém (např. Bakaláře): adresu školy, přihlašovací jméno a zašifrovaný přístupový klíč. Heslo neukládáme. Zprávy, úkoly a akce ze školy čte Aloiz stejně jako ostatní zdroje.",
+      "Kopii tvého přehledu přímo v telefonu nebo počítači, aby Aloiz fungoval i bez signálu. Po odhlášení se smaže.",
       "Telefonní číslo, pokud si propojíš WhatsApp, a zprávy, které Aloizovi na WhatsApp pošleš.",
       "Zprávy, které pošleš přes Nahlásit chybu / nápad, spolu s tvým e-mailem a typem zařízení.",
     ],
@@ -42,6 +44,8 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Who runs Aloiz",
     opNone: "Aloiz is in a trial phase and is run by a private individual who is the controller of your data. You can get in touch via Settings > Report a bug / idea.",
     dataMore: [
+      "If you link a school system (such as Bakaláři): the school address, your username and an encrypted access key. We don’t store your password. Aloiz reads school messages, homework and events like any other source.",
+      "A copy of your overview on your phone or computer, so Aloiz works without a signal. It is deleted when you sign out.",
       "Your phone number, if you link WhatsApp, and the messages you send to Aloiz on WhatsApp.",
       "Messages you send via Report a bug / idea, together with your email and device type.",
     ],
@@ -63,6 +67,8 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Kto Aloiz prevádzkuje",
     opNone: "Aloiz je v skúšobnej prevádzke a prevádzkuje ho súkromná osoba, ktorá je prevádzkovateľom tvojich údajov. Spojiť sa s ňou môžeš cez Nastavenia > Nahlásiť chybu / nápad.",
     dataMore: [
+      "Ak prepojíš školský systém (napr. Bakaláre): adresu školy, prihlasovacie meno a zašifrovaný prístupový kľúč. Heslo neukladáme. Správy, úlohy a akcie zo školy číta Aloiz rovnako ako ostatné zdroje.",
+      "Kópiu tvojho prehľadu priamo v telefóne alebo počítači, aby Aloiz fungoval aj bez signálu. Po odhlásení sa zmaže.",
       "Telefónne číslo, ak si prepojíš WhatsApp, a správy, ktoré Aloizovi na WhatsApp pošleš.",
       "Správy, ktoré pošleš cez Nahlásiť chybu / nápad, spolu s tvojím e-mailom a typom zariadenia.",
     ],
@@ -84,6 +90,8 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Kto prowadzi Aloiz",
     opNone: "Aloiz jest w fazie testów i prowadzi go osoba prywatna, która jest administratorem twoich danych. Możesz się z nią skontaktować przez Ustawienia > Zgłoś błąd / pomysł.",
     dataMore: [
+      "Jeśli połączysz system szkolny (np. Bakaláři): adres szkoły, nazwę użytkownika i zaszyfrowany klucz dostępu. Nie zapisujemy hasła. Wiadomości, zadania i wydarzenia ze szkoły Aloiz odczytuje tak jak inne źródła.",
+      "Kopię twojego przeglądu w telefonie lub komputerze, żeby Aloiz działał bez zasięgu. Usuwa się po wylogowaniu.",
       "Numer telefonu, jeśli połączysz WhatsApp, oraz wiadomości, które wyślesz do Aloiza na WhatsAppie.",
       "Wiadomości wysłane przez Zgłoś błąd / pomysł, razem z twoim e-mailem i typem urządzenia.",
     ],
@@ -105,6 +113,8 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Wer Aloiz betreibt",
     opNone: "Aloiz ist in der Testphase und wird von einer Privatperson betrieben, die Verantwortliche für deine Daten ist. Du erreichst sie über Einstellungen > Fehler / Idee melden.",
     dataMore: [
+      "Wenn du ein Schulsystem verbindest (z. B. Bakaláři): die Adresse der Schule, deinen Benutzernamen und einen verschlüsselten Zugangsschlüssel. Dein Passwort speichern wir nicht. Nachrichten, Hausaufgaben und Termine der Schule liest Aloiz wie jede andere Quelle.",
+      "Eine Kopie deiner Übersicht auf deinem Handy oder Computer, damit Aloiz auch ohne Netz funktioniert. Sie wird beim Abmelden gelöscht.",
       "Deine Telefonnummer, wenn du WhatsApp verbindest, und die Nachrichten, die du Aloiz per WhatsApp schickst.",
       "Nachrichten, die du über Fehler / Idee melden sendest, zusammen mit deiner E-Mail und deinem Gerätetyp.",
     ],
@@ -126,6 +136,8 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Quién gestiona Aloiz",
     opNone: "Aloiz está en fase de prueba y lo gestiona una persona particular, que es la responsable de tus datos. Puedes contactar con ella en Ajustes > Informar de un error / idea.",
     dataMore: [
+      "Si vinculas un sistema escolar (como Bakaláři): la dirección del colegio, tu usuario y una clave de acceso cifrada. No guardamos tu contraseña. Aloiz lee los mensajes, deberes y eventos del colegio como cualquier otra fuente.",
+      "Una copia de tu resumen en el móvil o el ordenador, para que Aloiz funcione sin cobertura. Se borra al cerrar sesión.",
       "Tu número de teléfono, si vinculas WhatsApp, y los mensajes que envíes a Aloiz por WhatsApp.",
       "Los mensajes que envíes con Informar de un error / idea, junto con tu correo y el tipo de dispositivo.",
     ],
@@ -147,6 +159,8 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Qui gère Aloiz",
     opNone: "Aloiz est en phase de test et est géré par une personne privée, responsable du traitement de tes données. Tu peux la contacter via Réglages > Signaler un bug / une idée.",
     dataMore: [
+      "Si tu relies un système scolaire (par exemple Bakaláři) : l’adresse de l’école, ton identifiant et une clé d’accès chiffrée. Nous n’enregistrons pas ton mot de passe. Aloiz lit les messages, devoirs et événements de l’école comme toute autre source.",
+      "Une copie de ta vue d’ensemble sur ton téléphone ou ordinateur, pour qu’Aloiz fonctionne sans réseau. Elle est supprimée à la déconnexion.",
       "Ton numéro de téléphone, si tu relies WhatsApp, et les messages que tu envoies à Aloiz sur WhatsApp.",
       "Les messages envoyés via Signaler un bug / une idée, avec ton e-mail et le type d’appareil.",
     ],
@@ -168,6 +182,8 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "谁在运营 Aloiz",
     opNone: "Aloiz 目前处于试运行阶段，由一位个人运营，此人是你数据的控制者。你可以通过“设置 > 报告问题 / 提建议”联系对方。",
     dataMore: [
+      "如果你关联了学校系统（例如 Bakaláři）：学校地址、用户名和加密的访问密钥。我们不保存你的密码。Aloiz 会像读取其他来源一样读取学校的消息、作业和活动。",
+      "在你的手机或电脑上保存一份日程副本，让 Aloiz 在没有网络时也能使用。退出登录后会删除。",
       "如果你关联了 WhatsApp：你的电话号码，以及你通过 WhatsApp 发给 Aloiz 的消息。",
       "你通过“报告问题 / 提建议”发送的消息，以及你的邮箱和设备类型。",
     ],
@@ -189,6 +205,8 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Aloiz कौन चलाता है",
     opNone: "Aloiz अभी परीक्षण चरण में है और इसे एक निजी व्यक्ति चलाते हैं, जो आपके डेटा के नियंत्रक हैं। आप सेटिंग्स > गड़बड़ी / सुझाव भेजें के ज़रिए उनसे संपर्क कर सकते हैं।",
     dataMore: [
+      "अगर आप स्कूल सिस्टम (जैसे Bakaláři) जोड़ते हैं: स्कूल का पता, आपका यूज़रनेम और एन्क्रिप्ट किया गया एक्सेस की। हम आपका पासवर्ड नहीं सहेजते। स्कूल के संदेश, होमवर्क और कार्यक्रम Aloiz बाकी स्रोतों की तरह ही पढ़ता है।",
+      "आपके फ़ोन या कंप्यूटर पर आपके अवलोकन की एक कॉपी, ताकि Aloiz बिना सिग्नल के भी चले। लॉग आउट करने पर यह मिट जाती है।",
       "अगर आप WhatsApp जोड़ते हैं, तो आपका फ़ोन नंबर और WhatsApp पर Aloiz को भेजे गए संदेश।",
       "गड़बड़ी / सुझाव भेजें के ज़रिए भेजे गए संदेश, आपके ईमेल और डिवाइस के प्रकार के साथ।",
     ],

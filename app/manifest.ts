@@ -17,6 +17,12 @@ export default function manifest(): MetadataRoute.Manifest {
       enctype: "multipart/form-data",
       params: { title: "title", text: "text", url: "url", files: [{ name: "files", accept: ["image/*", "application/pdf", ".pdf"] }] },
     },
+    // Podržením ikony na ploše (Android): rychlé zkratky
+    shortcuts: [
+      { name: "Přidat", short_name: "Přidat", url: "/?go=add", icons: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }] },
+      { name: "Hledat", short_name: "Hledat", url: "/?go=search", icons: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }] },
+      { name: "Agenda", short_name: "Agenda", url: "/?go=agenda", icons: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }] },
+    ],
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

@@ -21,6 +21,8 @@ export async function GET(req: Request) {
     scope.col === "family_id" ? db.from("family_members").select("display_name,joined_at").eq("family_id", scope.val) : Promise.resolve({ data: [] }),
     db.from("feedback").select("kind,message,created_at").eq("user_id", user.id),
   ]);
+  // Propojené školní systémy (bez zašifrovaného klíče). Bez tabulky school_links prostě prázdné.
+  const schools = await db.from("school_links").select("system,school_name,school_url,username,student_name,child_id,last_sync,created_at").eq("user_id", user.id);
   const p = (profile || {}) as Record<string, unknown>;
   const members = await kidsAsSeenBy(db, user.id, (kids || []) as { id: string; name: string }[], normLang(p.lang));
 
@@ -59,6 +61,7 @@ export async function GET(req: Request) {
     })),
     sources: outSources,
     waiting_for_review: inbox.data || [],
+    school_links: schools.error ? [] : (schools.data || []).map((x) => ({ system: x.system, school: x.school_name, school_url: x.school_url, username: x.username, student: x.student_name, member_id: x.child_id, last_sync: x.last_sync, linked: x.created_at })),
     feedback_sent: fb.data || [],
   };
 

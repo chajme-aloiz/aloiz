@@ -12,6 +12,7 @@
 | Čtení zpráv | Claude API (Anthropic) | platí se za použití, řádově desetníky za zprávu |
 | Přeposílání e-mailů | Postmark Inbound | zdarma do 100 e-mailů měsíčně |
 | WhatsApp | WhatsApp Business Cloud API (Meta) | zdarma: odpovědi na zprávy rodičů se neplatí, testovací číslo až pro 5 telefonů |
+| Bakaláři (školní systém) | rozhraní mobilní aplikace Bakaláři OnLine | zdarma (platí se jen čtení přes Claude) |
 | Upozornění a ranní souhrn | Web Push v prohlížeči + plánovač pg_cron v Supabase | zdarma |
 
 ## Nastavení krok za krokem
@@ -25,6 +26,7 @@
 6. **Jazyky**: v Supabase spusťte `supabase/jazyk.sql`. Aplikace je v 9 jazycích (cs, en, sk, pl, de, es, fr, zh, hi), výchozí podle zařízení, přepínač na přihlášení a v *Nastavení > Jazyk*. Texty jsou v `lib/i18n/`, serverové (upozornění, kalendář, e-maily) v `lib/i18n-server.ts`.
 7. **WhatsApp**: v Supabase spusťte `supabase/whatsapp.sql`. Na developers.facebook.com vytvořte aplikaci typu *Business* s produktem *WhatsApp*. V *WhatsApp > API Setup* je testovací číslo, jeho *Phone number ID* a seznam až 5 ověřených telefonů, kterým smí odpovídat. V *Configuration > Webhook* zadejte `https://<adresa-aplikace>/api/whatsapp`, *Verify token* = `WHATSAPP_VERIFY_TOKEN` a odebírejte pole `messages`. Trvalý token vyrobte v Business Settings > System users (oprávnění `whatsapp_business_messaging`, `whatsapp_business_management`). Do Vercelu: `NEXT_PUBLIC_WHATSAPP_NUMBER`, `WHATSAPP_PHONE_ID`, `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`. Rodič pak v *Nastavení > WhatsApp* klepne na *Propojit* a odešle připravenou zprávu s kódem.
 8. **Společná rodina**: v Supabase spusťte `supabase/rodina.sql` (jde spustit i opakovaně). Každý účet pak patří do rodiny, členové rodiny, události, úkoly a zdroje vidí všichni její dospělí. V *Nastavení > Sdílet rodinu* se vytvoří pozvánka (odkaz platí 7 dní, jednou). Každý si může členy pojmenovat po svém (tabulka `member_names`). Přidělení položky jinému dospělému mu pošle upozornění (`/api/push/assign`).
+9. **Bakaláři**: v Supabase spusťte `supabase/skola.sql`. Otevřete `https://<adresa-aplikace>/api/school/setup`, vygenerovaný klíč vložte do Vercelu jako `SCHOOL_SECRET` (typ Secret) a udělejte Redeploy. V Aloizu se pak v *Nastavení* objeví *Školní systémy*: rodič najde školu podle obce, zadá jméno a heslo do Bakalářů a vybere člena rodiny. Heslo se nikam neukládá, jen zašifrovaný obnovovací klíč. Stahuje se samo každé 4 hodiny (přes plánovač upozornění, takže musí být hotový krok 5), nebo tlačítkem *Stáhnout teď*. Klíč `SCHOOL_SECRET` už neměňte, jinak se všechna propojení musí přihlásit znovu.
 
 9. **Důvěra a provoz**: v Supabase spusťte `supabase/zpetna-vazba.sql`. Ve Vercelu volitelně vyplňte `OPERATOR_INFO` (údaje provozovatele na stránkách `/soukromi` a `/podminky`), `CONTACT_EMAIL` a `ADMIN_EMAILS` (komu přijde upozornění o nové zprávě). Zprávy z *Nastavení > Nahlásit chybu / nápad* najdete v Supabase > *Table Editor* > `feedback` (sloupec `done` si zaškrtněte, až je vyřešíte). Rodič si v *Nastavení > Moje data* stáhne všechna data (`/api/export`, JSON) a kalendář (.ics). *Účet > Zrušit účet* smaže vše včetně souborů (`/api/account`).
 
@@ -46,6 +48,7 @@ npm run dev
 - `app/api/extract`: přijme text, fotky nebo PDF a pošle je Claude (`lib/extract.ts`).
 - `app/api/inbound`: přijme přeposlaný e-mail z Postmarku, rodiče pozná podle adresy odesílatele a návrhy uloží ke kontrole.
 - `app/api/whatsapp`: webhook WhatsAppu. Rodiče pozná podle propojeného čísla, fotku, PDF nebo text přečte (společná cesta s e-maily v `lib/ingest.ts`), uloží a odpoví, co našel. Hlasovky zatím neumí (Claude neposlouchá zvuk), poradí psaní nebo diktování.
+- `app/api/school`: propojení s Bakaláři (`lib/bakalari.ts`). Přihlásí se heslem jen jednou, obnovovací klíč uloží zašifrovaný (`lib/secret-box.ts`, AES-256-GCM, klíč `SCHOOL_SECRET`). Stahování (`lib/school-sync.ts`) bere nové zprávy Komens, domácí úkoly a akce a pouští je stejnou cestou jako e-maily (`lib/ingest.ts`). Co už přečetl, si pamatuje v tabulce `school_seen`. Běží z `/api/push/cron`. Rozhraní Bakalářů není pro cizí aplikace oficiálně podporované, může se změnit.
 - `app/api/calendar/[token]`: tajný odkaz na kalendář pro Google, Apple a Outlook, s připomínkami.
 - `app/api/push/cron`: každých 5 minut (volá ho pg_cron v Supabase) pošle ranní a večerní souhrn a připomínky (`lib/notify.ts`, `lib/push.ts`, `public/sw.js`).
 - `supabase/schema.sql`: tabulky a pravidla, aby každý viděl jen data své rodiny.

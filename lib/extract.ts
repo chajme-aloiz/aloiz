@@ -7,11 +7,17 @@ import { AI_LANG, type Lang } from "./i18n-server";
 export type Kid = { id: string; name: string; cls?: string; school?: string; nicks?: string; self?: boolean };
 export type ImageInput = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
 export type PdfInput = { data: string };
-/** Už uložená událost, ke které může nový úkol patřit (např. besídka). */
-export type KnownEvent = { id: string; title: string; date: string; childId: string };
+/** Už uložená položka rodiny: k události může patřit nový úkol (např. besídka), a zpráva ji může měnit, rušit nebo opakovat. */
+export type KnownEvent = {
+  id: string; title: string; date: string; childId: string;
+  type?: string; time?: string; place?: string; repeat?: string; until?: string;
+};
+/** new = nová věc, same = už uložená (stejná akce z e-mailu i z fotky), update = mění uloženou, cancel = ruší uloženou */
+export type Action = "new" | "same" | "update" | "cancel";
 export type Found = {
   id: string; type: "udalost" | "ukol"; title: string; date: string; time: string; place: string;
   childId: string; note: string; uncertain: string; repeat: "" | "weekly"; until: string; parentId: string;
+  action: Action; matchId: string; change: string; occurrence: string;
 };
 
 const ItemSchema = z.object({
@@ -27,6 +33,10 @@ const ItemSchema = z.object({
   uncertain: z.string(),
   repeat: z.enum(["", "weekly"]),
   until: z.string().nullable(),
+  action: z.enum(["new", "same", "update", "cancel"]),
+  matchId: z.string().nullable(),
+  change: z.string(),
+  occurrence: z.string().nullable(),
 });
 const ResultSchema = z.object({ items: z.array(ItemSchema) });
 
@@ -47,11 +57,15 @@ function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang): string {
   const out = AI_LANG[lang];
   const t = pragueToday();
   const list = kids.map((c) => ({ id: c.id, jmeno: c.name, prezdivky: c.nicks || "", trida: c.cls || "", skola: c.school || "", ...(c.self ? { ja: true } : {}) }));
-  const known = events.map((e) => ({ id: e.id, nazev: e.title, datum: e.date, clen: e.childId }));
+  const known = events.map((e) => ({
+    id: e.id, typ: e.type || "udalost", nazev: e.title, datum: e.date, clen: e.childId,
+    ...(e.time ? { cas: e.time } : {}), ...(e.place ? { misto: e.place } : {}),
+    ...(e.repeat === "weekly" ? { opakovani: "kazdy tyden", do: e.until || "" } : {}),
+  }));
   return `Jsi Aloiz, pomocník rodin. Ze zprávy (nejčastěji ze školy) vytáhni všechno, co mají členové rodiny udělat, donést, odevzdat nebo kam a kdy mají přijít.
 Dnešní datum: ${t.iso} (${t.weekday}). Relativní výrazy jako "zítra" nebo "ve středu" převeď na konkrétní datum vzhledem k dnešku.
 Členové rodiny (JSON, děti i dospělí): ${JSON.stringify(list)}
-Už uložené události rodiny (JSON): ${JSON.stringify(known)}
+Už uložené položky rodiny (JSON, události i úkoly): ${JSON.stringify(known)}
 Pravidla:
 - type: "udalost" (akce s časem nebo místem), "ukol" (cokoli udělat, podepsat, zaplatit, odevzdat nebo donést, např. věc nebo peníze).
 - date ve tvaru YYYY-MM-DD nebo null, time "HH:MM" nebo null. U "ukol" je date termín, do kdy.
@@ -65,6 +79,15 @@ Pravidla:
 - title krátký a výstižný, place nebo "", note jedna krátká věta nebo "".
 - repeat: "weekly", když se akce opakuje každý týden (kroužek, "každé úterý"), jinak "". U opakované akce je date první výskyt a until poslední den (YYYY-MM-DD) nebo null, když konec není uveden.
 - U přeposlaného e-mailu ignoruj podpisy, patičky a historii odpovědí, která se netýká rodiny.
+- action a matchId: každou položku porovnej s už uloženými položkami rodiny.
+  - "new": nová věc, mezi uloženými není. matchId null.
+  - "same": přesně tahle věc už uložená je (např. stejná akce přišla e-mailem a teď na fotce, jen jinými slovy) a zpráva na ní nic nemění. matchId = id uložené položky.
+  - "update": zpráva mění uloženou věc (přesun na jiný den nebo čas, jiné místo, nový název) nebo k ní doplňuje chybějící údaj (čas, místo). matchId = id uložené položky. Ostatní pole vyplň celá tak, jak mají platit po změně.
+  - "cancel": zpráva uloženou věc ruší (např. "výlet se ruší", "kroužek tento týden odpadá"). matchId = id uložené položky, title její název.
+  - Za tutéž věc ber jen stejnou akci nebo úkol stejného člena. Podobný název v jiný den, který se zjevně týká jiné akce (např. další tělocvik), je "new".
+  - Když se mění nebo ruší něco, co mezi uloženými není, a nejde o novou akci, položku vůbec nevracej.
+- change: u "update" a "cancel" krátce co se mění (česky např. "Přesunuto z úterý na čtvrtek", "Zrušeno"), jinak "".
+- occurrence: když se změna nebo zrušení týká jen jednoho termínu opakované uložené akce (opakovani), datum toho termínu (YYYY-MM-DD). Jinak null. U "update" s occurrence je date nový termín.
 - Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.`;
 }
 
@@ -98,7 +121,7 @@ export async function extractItems(input: {
     res = await anthropic().messages.parse({
       model: process.env.CLAUDE_MODEL || "claude-sonnet-5-5",
       max_tokens: 16000,
-      system: systemPrompt(kids, events.slice(0, 60), lang),
+      system: systemPrompt(kids, events.slice(0, 100), lang),
       messages: [{ role: "user", content }],
       output_config: { effort: "medium", format: zodOutputFormat(ResultSchema) },
     });
@@ -113,23 +136,34 @@ export async function extractItems(input: {
 
   const ids = new Set(kids.map((k) => k.id));
   const known = new Set(events.map((e) => e.id));
-  const newIds = parsed.items.map(() => uid());
+  const knownEvents = new Set(events.filter((e) => (e.type || "udalost") === "udalost").map((e) => e.id));
+  // Změna nebo zrušení musí mířit na uloženou položku. Zrušení neznámé věci se zahodí, ostatní je nová položka.
+  const items = parsed.items.filter((x) => x.action !== "cancel" || (x.matchId && known.has(x.matchId)));
+  const newIds = items.map(() => uid());
   const byKey = new Map<string, string>();
-  parsed.items.forEach((x, k) => { if (x.type === "udalost" && x.key) byKey.set(x.key, newIds[k]); });
-  return parsed.items.map((x, k) => ({
-    id: newIds[k],
-    parentId: x.type === "udalost" || !x.eventKey ? "" : byKey.get(x.eventKey) || (known.has(x.eventKey) ? x.eventKey : ""),
-    type: x.type,
-    title: x.title.slice(0, 140),
-    date: isDate(x.date) ? x.date! : "",
-    time: isTime(x.time) ? x.time! : "",
-    place: x.place.slice(0, 140),
-    childId: x.childId && ids.has(x.childId) ? x.childId : kids.length === 1 ? kids[0].id : "",
-    note: x.note.slice(0, 240),
-    uncertain: x.uncertain.slice(0, 120),
-    repeat: x.repeat,
-    until: isDate(x.until) ? x.until! : "",
-  }));
+  items.forEach((x, k) => { if (x.type === "udalost" && x.key) byKey.set(x.key, newIds[k]); });
+  return items.map((x, k) => {
+    const match = x.action !== "new" && x.matchId && known.has(x.matchId) ? x.matchId : "";
+    const action: Action = match ? x.action : "new";
+    return {
+      id: newIds[k],
+      parentId: x.type === "udalost" || !x.eventKey ? "" : byKey.get(x.eventKey) || (knownEvents.has(x.eventKey) ? x.eventKey : ""),
+      type: x.type,
+      title: x.title.slice(0, 140),
+      date: isDate(x.date) ? x.date! : "",
+      time: isTime(x.time) ? x.time! : "",
+      place: x.place.slice(0, 140),
+      childId: x.childId && ids.has(x.childId) ? x.childId : kids.length === 1 ? kids[0].id : "",
+      note: x.note.slice(0, 240),
+      uncertain: x.uncertain.slice(0, 120),
+      repeat: x.repeat,
+      until: isDate(x.until) ? x.until! : "",
+      action,
+      matchId: match,
+      change: action === "update" || action === "cancel" ? x.change.slice(0, 160) : "",
+      occurrence: match && isDate(x.occurrence) ? x.occurrence! : "",
+    };
+  });
 }
 
 /** Položka, u které si AI nebyla ničím nejistá: ví se, pro koho je, a událost má datum. Jen takové se smí uložit bez kontroly. */
