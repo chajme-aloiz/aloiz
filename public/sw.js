@@ -1,6 +1,87 @@
-// Aloiz: service worker pro upozornění (ranní souhrn, připomínky).
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+// Aloiz: service worker pro upozornění (ranní souhrn, připomínky) a pro chod bez signálu.
+// Bez signálu: stránka a skripty aplikace se berou z paměti telefonu, data si aplikace drží sama.
+const SHELL = "aloiz-shell-v1";   // stránka, ikony
+const STATIC = "aloiz-static-v1"; // skripty a styly z /_next/static (mají v názvu otisk, nemění se)
+const FONTS = "aloiz-fonts-v1";   // písma Google
+const KEEP = [SHELL, STATIC, FONTS, "aloiz-share"];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil((async () => {
+    const c = await caches.open(SHELL);
+    await Promise.all(["/", "/icon.svg", "/icon-512.png", "/manifest.webmanifest"].map((u) => c.add(u).catch(() => {})));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener("activate", (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith("aloiz-") && !KEEP.includes(k)) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+// Starší soubory po nových verzích aplikace postupně ubírat
+async function trim(name, max) {
+  const c = await caches.open(name); const keys = await c.keys();
+  for (let i = 0; i < keys.length - max; i++) await c.delete(keys[i]);
+}
+// Nejdřív síť (s časovým limitem), při výpadku uložená verze
+async function networkFirst(req, key) {
+  const c = await caches.open(SHELL);
+  try {
+    const res = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000))]);
+    if (res.ok && res.type === "basic") c.put(key, res.clone()).catch(() => {});
+    return res;
+  } catch (err) {
+    return (await c.match(key)) || (await c.match("/")) || Response.error();
+  }
+}
+async function cacheFirst(name, req) {
+  const c = await caches.open(name);
+  const hit = await c.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok || res.type === "opaque") { c.put(req, res.clone()).catch(() => {}); trim(name, 160).catch(() => {}); }
+  return res;
+}
+async function staleWhileRevalidate(name, req) {
+  const c = await caches.open(name);
+  const hit = await c.match(req);
+  const fresh = fetch(req).then((res) => { if (res.ok || res.type === "opaque") c.put(req, res.clone()).catch(() => {}); return res; });
+  if (hit) { fresh.catch(() => {}); return hit; }
+  return fresh;
+}
+
+// Aplikace pošle seznam skriptů a písem, které načetla dřív, než service worker převzal řízení
+self.addEventListener("message", (e) => {
+  const d = e.data || {};
+  if (d.type !== "precache" || !Array.isArray(d.urls)) return;
+  e.waitUntil((async () => {
+    for (const u of d.urls.slice(0, 200)) {
+      try {
+        const url = new URL(u);
+        const own = url.origin === self.location.origin && url.pathname.startsWith("/_next/static/");
+        const font = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
+        if (!own && !font) continue;
+        const c = await caches.open(own ? STATIC : FONTS);
+        if (await c.match(u)) continue;
+        const res = await fetch(u, font ? { mode: "no-cors" } : undefined);
+        if (res.ok || res.type === "opaque") await c.put(u, res);
+      } catch (err) { /* nevadí */ }
+    }
+  })());
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin === self.location.origin) {
+    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/share")) return; // data a sdílení jen ze sítě
+    if (req.mode === "navigate") { e.respondWith(networkFirst(req, url.pathname === "/" ? "/" : url.pathname)); return; }
+    if (url.pathname.startsWith("/_next/static/")) { e.respondWith(cacheFirst(STATIC, req)); return; }
+    if (/\.(png|svg|ico|webmanifest)$/.test(url.pathname) || url.pathname === "/manifest.webmanifest") { e.respondWith(staleWhileRevalidate(SHELL, req)); return; }
+    return;
+  }
+  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") e.respondWith(staleWhileRevalidate(FONTS, req));
+});
 
 self.addEventListener("push", (e) => {
   let d = {};
