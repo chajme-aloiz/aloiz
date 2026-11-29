@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { AI_LANG, type Lang } from "./i18n-server";
+import { parseAmount, termEnd } from "./pay.js";
 
 export type Kid = { id: string; name: string; cls?: string; school?: string; nicks?: string; self?: boolean };
 export type ImageInput = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
@@ -12,6 +13,9 @@ export type KnownEvent = { id: string; title: string; date: string; childId: str
 export type Found = {
   id: string; type: "udalost" | "ukol"; title: string; date: string; time: string; place: string;
   childId: string; note: string; uncertain: string; repeat: "" | "weekly"; until: string; parentId: string;
+  /** Druh úkolu: "" obecný, "pay" platba, "sign" podepsat a vrátit */
+  kind: "" | "pay" | "sign";
+  pay?: { amount: number; currency: string; account: string; vs: string; msg: string };
 };
 
 const ItemSchema = z.object({
@@ -27,6 +31,11 @@ const ItemSchema = z.object({
   uncertain: z.string(),
   repeat: z.enum(["", "weekly"]),
   until: z.string().nullable(),
+  kind: z.enum(["", "pay", "sign"]),
+  amount: z.number().nullable(),
+  currency: z.string(),
+  account: z.string(),
+  vs: z.string(),
 });
 const ResultSchema = z.object({ items: z.array(ItemSchema) });
 
@@ -46,6 +55,7 @@ export function pragueToday(): { iso: string; weekday: string } {
 function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang): string {
   const out = AI_LANG[lang];
   const t = pragueToday();
+  const term = termEnd(t.iso);
   const list = kids.map((c) => ({ id: c.id, jmeno: c.name, prezdivky: c.nicks || "", trida: c.cls || "", skola: c.school || "", ...(c.self ? { ja: true } : {}) }));
   const known = events.map((e) => ({ id: e.id, nazev: e.title, datum: e.date, clen: e.childId }));
   return `Jsi Aloiz, pomocník rodin. Ze zprávy (nejčastěji ze školy) vytáhni všechno, co mají členové rodiny udělat, donést, odevzdat nebo kam a kdy mají přijít.
@@ -64,6 +74,10 @@ Pravidla:
 - uncertain: krátký popis toho, co chybí nebo je nejisté (česky např. "Chybí termín"), jinak "".
 - title krátký a výstižný, place nebo "", note jedna krátká věta nebo "".
 - repeat: "weekly", když se akce opakuje každý týden (kroužek, "každé úterý"), jinak "". U opakované akce je date první výskyt a until poslední den (YYYY-MM-DD) nebo null, když konec není uveden.
+- kind: u úkolu "pay", když se má něco zaplatit (peníze na výlet, divadlo, obědy, kroužek), "sign", když se má něco podepsat a vrátit nebo odevzdat podepsané (přihláška, souhlas, formulář, omluvenka), jinak "". U událostí vždy "".
+- U platby: amount částka jako číslo (např. 350), currency kód měny ("CZK", "EUR"...), account číslo účtu přesně jak je ve zprávě (např. "123-4567890/0100" nebo IBAN) nebo "", vs variabilní symbol (jen číslice) nebo "". Title platby začni slovesem, např. "Zaplatit divadlo". Když jde o peníze, které má dítě donést v hotovosti, je to taky "pay" bez účtu. Mimo platby amount null a currency, account, vs "".
+- Rozvrh hodin (tabulka předmětů po dnech): pro každý vyučovací den vytvoř jednu událost s repeat "weekly", date nejbližší takový den od dneška (v červenci a srpnu od 1. 9.), time začátek první hodiny, title slovo „Škola“ v jazyce výstupu, dvojtečka a zkratky předmětů toho dne (česky např. "Škola: ČJ, M, AJ, TV"), note předměty s časy, until ${term} (konec pololetí), pokud zpráva neříká jinak. Ke dnům s tělocvikem, plaváním, výtvarnou výchovou nebo pracovními činnostmi přidej opakovaný úkol (repeat "weekly", stejné date a until, eventKey toho dne), co zabalit, např. "Cvičební úbor na TV", s uncertain "Navrženo podle rozvrhu".
+- Kroužky a pravidelné akce: každý den v týdnu je samostatná položka (úterý a čtvrtek = dvě položky).
 - U přeposlaného e-mailu ignoruj podpisy, patičky a historii odpovědí, která se netýká rodiny.
 - Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.`;
 }
@@ -129,6 +143,11 @@ export async function extractItems(input: {
     uncertain: x.uncertain.slice(0, 120),
     repeat: x.repeat,
     until: isDate(x.until) ? x.until! : "",
+    kind: x.type === "ukol" ? x.kind : "",
+    ...(x.type === "ukol" && x.kind === "pay" ? { pay: {
+      amount: parseAmount(x.amount ?? 0), currency: /^[A-Z]{3}$/.test(x.currency) ? x.currency : "CZK",
+      account: x.account.slice(0, 60), vs: x.vs.replace(/\D/g, "").slice(0, 10), msg: "",
+    } } : {}),
   }));
 }
 

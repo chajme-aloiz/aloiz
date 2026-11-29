@@ -19,7 +19,13 @@ self.addEventListener("notificationclick", (e) => {
   const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin).href;
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const c of all) { if (c.url.startsWith(self.location.origin)) { await c.focus(); return; } }
+    for (const c of all) {
+      if (!c.url.startsWith(self.location.origin)) continue;
+      await c.focus();
+      // Např. večerní „Co zabalit“ otevře rovnou seznam (/?zabalit=1)
+      if (url !== new URL("/", self.location.origin).href && "navigate" in c) { try { await c.navigate(url); } catch {} }
+      return;
+    }
     await self.clients.openWindow(url);
   })());
 });

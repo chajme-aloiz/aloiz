@@ -429,3 +429,14 @@ create policy "aloiz family files delete" on storage.objects for delete to authe
   using (bucket_id = 'sources' and public.in_my_family((storage.foldername(name))[1]));
 
 notify pgrst, 'reload schema';
+
+-- ===== Platby, podpisy a odškrtávání opakovaných úkolů (stejné jako platby-podpisy.sql) =====
+-- Druh úkolu: '' obecný, 'pay' platba, 'sign' podepsat a vrátit
+alter table public.items add column if not exists kind text not null default '';
+-- Platba: {amount, currency, account, vs, msg}
+alter table public.items add column if not exists pay jsonb not null default '{}';
+-- Opakovaný úkol (např. plavky každé úterý): termíny, které jsou už hotové / sbalené
+alter table public.items add column if not exists done_dates text[] not null default '{}';
+
+-- Ať Data API hned ví o nových sloupcích
+notify pgrst, 'reload schema';

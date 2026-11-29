@@ -65,6 +65,8 @@ function toRow(i: Found, userId: string, label: string, sourceId: string | null,
     id: i.id, user_id: userId, child_id: i.childId || null, type: i.type, title: i.title || untitled,
     due_date: i.date, due_time: i.time, place: i.place, note: i.note, done: false, source: label,
     repeat_rule: i.repeat, repeat_until: i.until, skip_dates: [], created_ms: now, parent_id: i.parentId, source_id: sourceId,
+    // Platba a podpis jen když jsou: bez spuštěného platby-podpisy.sql se položka uloží ke kontrole
+    ...(i.kind ? { kind: i.kind } : {}), ...(i.pay ? { pay: i.pay } : {}),
   };
 }
 
