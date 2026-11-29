@@ -157,6 +157,7 @@ export function typePrefix(type: string, lang: Lang) {
 type WaPack = {
   saved: string; review: string; nothing: string; unknown: string; linked: string; badCode: string;
   voice: string; unsupported: string; tooBig: string; error: string; source: string;
+  updated: string; same: string; cancelled: string;
 };
 export const WA: Record<Lang, WaPack> = {
   cs: {
@@ -168,6 +169,7 @@ export const WA: Record<Lang, WaPack> = {
     unsupported: "Tohle neumím přečíst. Pošli obrázek, dokument nebo text.",
     tooBig: "Soubor je moc velký. Pošli prosím menší fotku nebo PDF.",
     error: "Něco se pokazilo, zkus to prosím za chvíli znovu.", source: "WhatsApp",
+    updated: "Upraveno v kalendáři:", same: "Už v kalendáři máš, znovu jsem to nepřidal:", cancelled: "Zrušit:",
   },
   sk: {
     saved: "Uložené:", review: "Čaká na kontrolu v aplikácii:", nothing: "Nenašiel som v tom nič na uloženie. Pošli obrázok, dokument alebo text.",
@@ -178,6 +180,7 @@ export const WA: Record<Lang, WaPack> = {
     unsupported: "Toto neviem prečítať. Pošli obrázok, dokument alebo text.",
     tooBig: "Súbor je príliš veľký. Pošli menšiu fotku alebo PDF.",
     error: "Niečo sa pokazilo, skús to o chvíľu znova.", source: "WhatsApp",
+    updated: "Upravené v kalendári:", same: "Už to v kalendári máš, znova som to nepridal:", cancelled: "Zrušiť:",
   },
   en: {
     saved: "Saved:", review: "Waiting for your review in the app:", nothing: "I didn’t find anything to save. Send an image, document or text.",
@@ -188,6 +191,7 @@ export const WA: Record<Lang, WaPack> = {
     unsupported: "I can’t read this. Send an image, document or text.",
     tooBig: "The file is too large. Please send a smaller photo or PDF.",
     error: "Something went wrong, please try again in a moment.", source: "WhatsApp",
+    updated: "Updated in your calendar:", same: "Already in your calendar, so I didn’t add it again:", cancelled: "Cancel:",
   },
   pl: {
     saved: "Zapisano:", review: "Czeka na sprawdzenie w aplikacji:", nothing: "Nie znalazłem tu nic do zapisania. Wyślij obraz, dokument lub tekst.",
@@ -198,6 +202,7 @@ export const WA: Record<Lang, WaPack> = {
     unsupported: "Nie umiem tego przeczytać. Wyślij obraz, dokument lub tekst.",
     tooBig: "Plik jest za duży. Wyślij proszę mniejsze zdjęcie lub PDF.",
     error: "Coś poszło nie tak, spróbuj ponownie za chwilę.", source: "WhatsApp",
+    updated: "Zmieniono w kalendarzu:", same: "Masz to już w kalendarzu, więc nie dodałem ponownie:", cancelled: "Odwołać:",
   },
   de: {
     saved: "Gespeichert:", review: "Wartet in der App auf deine Prüfung:", nothing: "Ich habe nichts zum Speichern gefunden. Schick ein Bild, ein Dokument oder einen Text.",
@@ -208,6 +213,7 @@ export const WA: Record<Lang, WaPack> = {
     unsupported: "Das kann ich nicht lesen. Schick ein Bild, ein Dokument oder einen Text.",
     tooBig: "Die Datei ist zu groß. Schick bitte ein kleineres Foto oder PDF.",
     error: "Etwas ist schiefgelaufen, bitte versuch es gleich noch einmal.", source: "WhatsApp",
+    updated: "Im Kalender geändert:", same: "Steht schon in deinem Kalender, deshalb nicht noch einmal eingetragen:", cancelled: "Absagen:",
   },
   es: {
     saved: "Guardado:", review: "Pendiente de revisar en la app:", nothing: "No he encontrado nada que guardar. Envía una imagen, un documento o un texto.",
@@ -218,6 +224,7 @@ export const WA: Record<Lang, WaPack> = {
     unsupported: "No puedo leer esto. Envía una imagen, un documento o un texto.",
     tooBig: "El archivo es demasiado grande. Envía una foto o PDF más pequeño.",
     error: "Algo ha fallado, inténtalo de nuevo en un momento.", source: "WhatsApp",
+    updated: "Cambiado en tu calendario:", same: "Ya lo tienes en el calendario, no lo he añadido otra vez:", cancelled: "Cancelar:",
   },
   fr: {
     saved: "Enregistré :", review: "À vérifier dans l’app :", nothing: "Je n’ai rien trouvé à enregistrer. Envoie une image, un document ou un texte.",
@@ -228,6 +235,7 @@ export const WA: Record<Lang, WaPack> = {
     unsupported: "Je ne sais pas lire ceci. Envoie une image, un document ou un texte.",
     tooBig: "Le fichier est trop volumineux. Envoie une photo ou un PDF plus petit.",
     error: "Un problème est survenu, réessaie dans un instant.", source: "WhatsApp",
+    updated: "Modifié dans ton agenda :", same: "Déjà dans ton agenda, je ne l’ai pas ajouté une deuxième fois :", cancelled: "Annuler :",
   },
   zh: {
     saved: "已保存：", review: "等待在应用中确认：", nothing: "没有找到需要保存的内容。请发送图片、文档或文字。",
@@ -238,6 +246,7 @@ export const WA: Record<Lang, WaPack> = {
     unsupported: "我读不了这个。请发送图片、文档或文字。",
     tooBig: "文件太大。请发送更小的照片或 PDF。",
     error: "出了点问题，请稍后再试。", source: "WhatsApp",
+    updated: "已在日历中更新：", same: "日历里已经有了，没有重复添加：", cancelled: "取消：",
   },
   hi: {
     saved: "सेव किया:", review: "ऐप में जाँच का इंतज़ार:", nothing: "मुझे सेव करने लायक कुछ नहीं मिला। चित्र, दस्तावेज़ या टेक्स्ट भेजें।",
@@ -248,6 +257,7 @@ export const WA: Record<Lang, WaPack> = {
     unsupported: "मैं इसे पढ़ नहीं सकता। चित्र, दस्तावेज़ या टेक्स्ट भेजें।",
     tooBig: "फ़ाइल बहुत बड़ी है। कृपया छोटी फ़ोटो या PDF भेजें।",
     error: "कुछ गड़बड़ हो गई, कृपया थोड़ी देर में फिर कोशिश करें।", source: "WhatsApp",
+    updated: "कैलेंडर में बदला गया:", same: "यह पहले से आपके कैलेंडर में है, इसलिए दोबारा नहीं जोड़ा:", cancelled: "रद्द करें:",
   },
 };
 
