@@ -19,7 +19,11 @@ export async function POST(req: Request) {
   const pdfs = (body.pdfs || []).filter((p) => typeof p.data === "string").slice(0, 2);
   const kids = (body.kids || []).filter((k) => k && typeof k.id === "string" && typeof k.name === "string").slice(0, 12);
   const events = (body.events || []).filter((e) => e && typeof e.id === "string" && typeof e.title === "string")
-    .slice(0, 60).map((e) => ({ id: e.id, title: e.title.slice(0, 140), date: String(e.date || ""), childId: String(e.childId || "") }));
+    .slice(0, 100).map((e) => ({
+      id: e.id, title: e.title.slice(0, 140), date: String(e.date || ""), childId: String(e.childId || ""),
+      type: String(e.type || "udalost"), time: String(e.time || ""), place: String(e.place || "").slice(0, 140),
+      repeat: String(e.repeat || ""), until: String(e.until || ""),
+    }));
 
   try {
     const items = await extractItems({ kids, text: String(body.text || ""), note: String(body.note || ""), images, pdfs, events, lang: normLang(body.lang) });

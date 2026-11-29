@@ -104,7 +104,7 @@ async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
         Array.isArray(m.Attachments) && m.Attachments.length ? "\n(Zpráva má " + m.Attachments.length + " příloh, ty jsou jen v Bakalářích.)" : "",
       ].join("\n");
       jobs.push(ingest(db, profile as Profile, { ...base, text, label: "Bakaláři: " + (m.Title || "Komens").slice(0, 110) })
-        .then((r) => { found += r.items.length; saved += r.direct.length; done.push("km:" + m.Id); }));
+        .then((r) => { found += r.items.length; saved += r.direct.length + (r.updated?.length || 0); done.push("km:" + m.Id); }));
     }
     if (newHws.length || newEvs.length) {
       const lines: string[] = [];
@@ -119,7 +119,7 @@ async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
           (e.Description ? ". " + bk.htmlToText(e.Description).slice(0, 1500) : "") + (e.Note ? " Poznámka: " + bk.htmlToText(e.Note).slice(0, 300) : ""));
       }
       jobs.push(ingest(db, profile as Profile, { ...base, text: "Z Bakalářů:\n" + lines.join("\n"), label: "Bakaláři: úkoly a akce" })
-        .then((r) => { found += r.items.length; saved += r.direct.length;
+        .then((r) => { found += r.items.length; saved += r.direct.length + (r.updated?.length || 0);
           done.push(...newHws.map((h) => "hw:" + h.ID), ...newEvs.map(evKey)); }));
     }
     const results = await Promise.allSettled(jobs);
