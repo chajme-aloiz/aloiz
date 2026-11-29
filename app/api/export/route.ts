@@ -55,7 +55,7 @@ export async function GET(req: Request) {
       return { id: c.id, name: c.name, class: c.cls, school: c.school, nicknames: c.nicks, color: c.color, created_at: c.created_at };
     }),
     items: (items || []).map((i) => ({
-      id: i.id, type: i.type, title: i.title, member_id: i.child_id, date: i.due_date, time: i.due_time, place: i.place, note: i.note,
+      id: i.id, type: i.type, title: i.title, member_id: i.child_id, date: i.due_date, time: i.due_time, place: i.place, note: i.note, end_date: i.end_date || "", end_time: i.end_time || "",
       done: i.done, kind: i.kind || "", payment: i.pay && Object.keys(i.pay).length ? i.pay : null, done_dates: i.done_dates || [], repeat: i.repeat_rule, repeat_until: i.repeat_until, skipped_dates: i.skip_dates, reminder: i.remind ?? "",
       parent_event_id: i.parent_id || "", source_id: i.source_id || "", created_at: new Date(Number(i.created_ms)).toISOString(),
     })),

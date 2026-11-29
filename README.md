@@ -31,6 +31,7 @@
 10. **Spolupráce v rodině**: v Supabase spusťte `supabase/spoluprace.sql`. U položky je pak vidět, kdo ji vyřeší (tlačítko *Vezmu si to*), pozvánka může být pro chůvu nebo babičku jen ke čtení a jen k vybraným dětem, a událost jde sdílet odkazem `/akce/<kód>` i lidem bez účtu.
 
 9. **Důvěra a provoz**: v Supabase spusťte `supabase/zpetna-vazba.sql`. Ve Vercelu volitelně vyplňte `OPERATOR_INFO` (údaje provozovatele na stránkách `/soukromi` a `/podminky`), `CONTACT_EMAIL` a `ADMIN_EMAILS` (komu přijde upozornění o nové zprávě). Zprávy z *Nastavení > Nahlásit chybu / nápad* najdete v Supabase > *Table Editor* > `feedback` (sloupec `done` si zaškrtněte, až je vyřešíte). Rodič si v *Nastavení > Moje data* stáhne všechna data (`/api/export`, JSON) a kalendář (.ics). *Účet > Zrušit účet* smaže vše včetně souborů (`/api/account`).
+11. **Do kdy (konec akce)**: v Supabase spusťte `supabase/do-kdy.sql` (jde spustit i opakovaně). U událostí se pak v úpravě i při kontrole objeví *Do kdy* (poslední den) a *Čas konce*. AI konec vyčte ze zprávy (škola v přírodě, výlet, „od 9 do 11“). Vícedenní akce je v každém dni rozsahu v Dnes a v Kalendáři, v odběru kalendáře (.ics) jako jeden rozsah a kolize počítají se skutečným koncem (`lib/span.js`, `lib/clash.js`). Bez spuštěného SQL aplikace funguje po staru a vícedenní akce z e-mailu nebo WhatsAppu čekají na kontrolu.
 
 ### Zálohy
 

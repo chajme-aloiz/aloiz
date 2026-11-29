@@ -23,6 +23,7 @@ export async function POST(req: Request) {
       id: e.id, title: e.title.slice(0, 140), date: String(e.date || ""), childId: String(e.childId || ""),
       type: String(e.type || "udalost"), time: String(e.time || ""), place: String(e.place || "").slice(0, 140),
       repeat: String(e.repeat || ""), until: String(e.until || ""),
+      endDate: String(e.endDate || ""), endTime: String(e.endTime || ""),
     }));
 
   try {

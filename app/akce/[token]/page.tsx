@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { LANG_CODES, normLang, type Lang } from "@/lib/i18n-server";
 import { loadSharedEvent, type SharedEvent } from "@/lib/shared-event";
 import { SHARE } from "./texts";
+import { eventEnd, plusDays, spanDays } from "@/lib/span.js";
 
 export const dynamic = "force-dynamic";
 
@@ -32,13 +33,23 @@ function longDate(d: string, lang: Lang) {
 }
 const shortDate = (d: string, lang: Lang) => day(d, lang, { day: "numeric", month: "numeric", year: "numeric" });
 
+/** Poslední den akce, která začíná v den start (u opakované akce stejná délka jako první termín). */
+function endDay(ev: SharedEvent, start: string) {
+  const n = spanDays(ev.date, ev.endDate);
+  return n ? plusDays(start, n) : "";
+}
+/** Čas akce: „8:00 – 14:00“, jen začátek, nebo celý den */
+function timeText(ev: SharedEvent, allDay: string) {
+  if (ev.time && ev.endTime) return ev.time + " – " + ev.endTime;
+  return ev.time || (ev.endTime ? "– " + ev.endTime : allDay);
+}
+
 function googleLink(ev: SharedEvent) {
   const start = ev.next || ev.date;
   const c = (s: string) => s.replace(/-/g, "");
-  const next = (s: string) => { const x = new Date(s + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
   const hm = (t: string) => t.replace(":", "") + "00";
-  const end = (t: string) => { const [h, m] = t.split(":").map(Number); return String(Math.min(h + 1, 23)).padStart(2, "0") + String(m).padStart(2, "0") + "00"; };
-  const dates = ev.time ? c(start) + "T" + hm(ev.time) + "/" + c(start) + "T" + end(ev.time) : c(start) + "/" + c(next(start));
+  const end = eventEnd(start, ev.time, endDay(ev, start), ev.endTime);
+  const dates = ev.time ? c(start) + "T" + hm(ev.time) + "/" + c(end.date) + "T" + hm(end.time) : c(start) + "/" + c(end.date);
   const q = new URLSearchParams({ action: "TEMPLATE", text: ev.title, dates, ctz: "Europe/Prague" });
   if (ev.place) q.set("location", ev.place);
   const details = [ev.note, ...ev.tasks.map((t) => "• " + t)].filter(Boolean).join("\n");
@@ -79,6 +90,7 @@ export default async function SharedEventPage({ params }: { params: Promise<{ to
     );
   }
   const when = ev.next || ev.date;
+  const last = when ? endDay(ev, when) : "";
   const maps = ev.place ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ev.place) : "";
   return (
     <main style={st.wrap} lang={htmlLang}>
@@ -92,14 +104,14 @@ export default async function SharedEventPage({ params }: { params: Promise<{ to
           <div style={st.row}>
             <span style={st.lab}>{ev.weekly ? T.weekly : ""}</span>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <b style={{ fontWeight: 500 }}>{longDate(when, lang)}</b>
+              <b style={{ fontWeight: 500 }}>{longDate(when, lang)}{last ? " – " + longDate(last, lang) : ""}</b>
               {ev.weekly && ev.until ? <span className="muted"> · {T.until(shortDate(ev.until, lang))}</span> : null}
             </span>
           </div>
         ) : null}
         <div style={st.row}>
           <span style={st.lab} />
-          <span style={{ fontVariantNumeric: "tabular-nums" }}>{ev.time || T.allDay}</span>
+          <span style={{ fontVariantNumeric: "tabular-nums" }}>{timeText(ev, T.allDay)}</span>
         </div>
         {ev.place ? (
           <div style={{ ...st.row, borderBottom: "none" }}>

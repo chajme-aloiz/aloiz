@@ -4,6 +4,8 @@ import { adminClient } from "@/lib/supabase-server";
 
 export type SharedEvent = {
   id: string; title: string; date: string; time: string; place: string; note: string;
+  /** Konec akce: poslední den (prázdné = stejný den) a čas konce */
+  endDate: string; endTime: string;
   weekly: boolean; until: string; next: string; tasks: string[];
 };
 
@@ -33,6 +35,7 @@ export async function loadSharedEvent(token: string): Promise<SharedEvent | null
   const weekly = it.repeat_rule === "weekly" && !!it.due_date;
   return {
     id: it.id, title: it.title || "", date: it.due_date || "", time: it.due_time || "", place: it.place || "", note: it.note || "",
+    endDate: it.type === "udalost" ? it.end_date || "" : "", endTime: it.type === "udalost" ? it.end_time || "" : "",
     weekly, until: it.repeat_until || "", next: weekly ? nextOccurrence(it.due_date, it.repeat_until || "", it.skip_dates || [], today) : it.due_date || "",
     tasks: (kids || []).filter((k) => !k.done).map((k) => k.title).filter(Boolean),
   };
