@@ -464,3 +464,12 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 /* Nakoupit */
 .shopcard{width:100%;margin-top:16px}
 .shopcard span.muted{flex:none;font-weight:400}
+
+/* Nemocné dítě: okno a podbarvené dny */
+.sickdlg{text-align:left;max-height:calc(100dvh - 48px);overflow:auto}
+.sickdlg .dlgq{text-align:left}
+.sickwarn{margin:14px 0 0;font-weight:700;line-height:1.4}
+.month button.sick{background:color-mix(in srgb, var(--sick) 20%, transparent)}
+.month button.sick[aria-pressed="true"]{background:var(--soft);box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--sick) 45%, transparent)}
+.week .sick{background:color-mix(in srgb, var(--sick) 20%, transparent);border-radius:12px}
+.row.sickrow{background:color-mix(in srgb, var(--sick) 14%, transparent);border-radius:14px;border-bottom-color:transparent;padding-left:10px;padding-right:10px;margin:4px -10px}
