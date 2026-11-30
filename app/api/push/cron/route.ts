@@ -40,11 +40,11 @@ export async function GET(req: Request) {
   const [{ data: profiles }, kidsF, itemsF, kidsU, itemsU, kidsS, itemsS] = await Promise.all([
     db.from("profiles").select("*").in("id", ids),
     famIds.length ? db.from("children").select("id,name,user_id,family_id").in("family_id", famIds) : Promise.resolve({ data: [] }),
-    famIds.length ? db.from("items").select("*").in("family_id", famIds).neq("due_date", "") : Promise.resolve({ data: [] }),
+    famIds.length ? db.from("items").select("*").in("family_id", famIds) : Promise.resolve({ data: [] }),
     soloIds.length ? db.from("children").select("id,name,user_id").in("user_id", soloIds) : Promise.resolve({ data: [] }),
-    soloIds.length ? db.from("items").select("*").in("user_id", soloIds).neq("due_date", "") : Promise.resolve({ data: [] }),
+    soloIds.length ? db.from("items").select("*").in("user_id", soloIds) : Promise.resolve({ data: [] }),
     sharedIds.length ? db.from("children").select("id,name,user_id,family_id").in("id", sharedIds) : Promise.resolve({ data: [] }),
-    sharedIds.length ? db.from("items").select("*").in("child_id", sharedIds).neq("due_date", "") : Promise.resolve({ data: [] }),
+    sharedIds.length ? db.from("items").select("*").in("child_id", sharedIds) : Promise.resolve({ data: [] }),
   ]);
   const uniq = <T extends { id: string }>(l: T[]) => [...new Map(l.map((x) => [x.id, x])).values()];
   const kids = uniq([...((kidsF.data || []) as K[]), ...((kidsU.data || []) as K[]), ...((kidsS.data || []) as K[])]);
