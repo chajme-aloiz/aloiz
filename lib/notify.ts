@@ -2,6 +2,7 @@
 // Čisté funkce bez databáze, aby šly snadno vyzkoušet. Texty podle jazyka rodiče (lib/i18n-server.ts).
 import { S, dayLabel, dayShort, normLang, typePrefix, type Lang } from "./i18n-server";
 import { money } from "./pay.js";
+import { isRepeat, occurrences } from "./repeat.js";
 
 export type Kid = { id: string; name: string };
 export type Item = {
@@ -45,20 +46,15 @@ export function zonedMs(date: string, time: string, tz: string) {
 }
 const minutesOf = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 
-/** Rozbalí týdně opakované položky na jednotlivé termíny v rozsahu od–do. */
+/** Rozbalí opakované položky na jednotlivé termíny v rozsahu od–do. */
 export function expand(items: Item[], from: string, to: string) {
   const out: (Item & { occ: string })[] = [];
   for (const it of items) {
     if (!it.due_date) continue;
-    if (it.repeat_rule === "weekly") {
-      const end = it.repeat_until && it.repeat_until < to ? it.repeat_until : to;
-      let d = it.due_date; let guard = 0;
-      while (d < from && guard++ < 1040) d = addDays(d, 7);
-      while (d <= end && guard++ < 2080) {
-        // Opakovaný úkol se odškrtává zvlášť pro každý termín (done_dates)
-        if (!(it.skip_dates || []).includes(d)) out.push({ ...it, due_date: d, occ: d, done: !!it.done || (it.done_dates || []).includes(d) });
-        d = addDays(d, 7);
-      }
+    if (isRepeat(it.repeat_rule)) {
+      // Opakovaný úkol se odškrtává zvlášť pro každý termín (done_dates)
+      for (const d of occurrences(it.repeat_rule, it.due_date, from, to, it.repeat_until || "", it.skip_dates || []))
+        out.push({ ...it, due_date: d, occ: d, done: !!it.done || (it.done_dates || []).includes(d) });
     } else if (it.due_date >= from && it.due_date <= to) out.push({ ...it, occ: it.due_date });
   }
   return out;

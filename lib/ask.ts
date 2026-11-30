@@ -7,6 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { AI_LANG, type Lang } from "./i18n-server";
 import { kidsAsSeenBy, scopeOf } from "./family";
 import { addDays, expand, localNow, type Item } from "./notify";
+import { ruleCs } from "./repeat.js";
 
 let client: Anthropic | null = null;
 const anthropic = () => (client ||= new Anthropic());
@@ -79,7 +80,7 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
       i.title,
       i.place ? "místo: " + i.place : "",
       (i as Record<string, unknown>).note ? "pozn.: " + String((i as Record<string, unknown>).note).slice(0, 200) : "",
-      i.repeat_rule === "weekly" ? "každý týden" : "",
+      ruleCs(i.repeat_rule),
       i.type !== "udalost" ? (i.done ? "HOTOVO" : "nesplněno") : "",
       i.kind === "pay" ? "platba" : i.kind === "sign" ? "podepsat a vrátit" : "",
       payText(i.pay),
