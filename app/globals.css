@@ -565,3 +565,12 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .feat-cta{width:100%;margin-top:36px}
 @media (prefers-reduced-motion:reduce){.fbar a{transition:none}}
 .login .lead{max-width:none}
+/* Kontrola později: tečka u záznamu, který Aloiz uložil sám a ještě nikdo nezkontroloval */
+.revdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rasp);margin-right:8px;vertical-align:middle;position:relative;top:-1px;flex:none}
+.revdot.big{width:14px;height:14px;margin:0;top:0}
+.navcard.checknav{width:100%}
+.navcard.checknav .revdot{margin:0 2px 0 2px}
+.checksrc{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.checksrc .eyebrow{min-width:0;overflow-wrap:anywhere}
+.checkbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.navcard.checknav .cnt{flex:none}

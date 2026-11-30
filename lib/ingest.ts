@@ -7,6 +7,7 @@ import { accessFor, namesOf, inScope, scopeOf } from "@/lib/family";
 import { findDup } from "@/lib/dup.js";
 import { planChange } from "@/lib/change.js";
 import { isRepeat } from "@/lib/repeat.js";
+import { selfIdOf } from "@/lib/self-name";
 
 type Db = ReturnType<typeof adminClient>;
 export type SourceFile = { data: Buffer; type: string; name: string };
@@ -93,6 +94,42 @@ export async function ingest(db: Db, profile: Profile, input: {
   const existing = (oldRows || []).map((r) => ({ childId: r.child_id || "", date: r.due_date || "", title: r.title || "", type: r.type }));
   const fresh = rest.filter((i) => i.action === "new" || !byId.has(i.matchId));
   fresh.forEach((i) => { i.action = "new"; i.matchId = ""; });
+
+  // Kontrola později (sloupec items.review): všechno se uloží hned a dostane značku ke kontrole.
+  // Zrušení nic nemaže, jen označí uložený záznam; smaže ho až rodič.
+  if (kids.length && !(await db.from("items").select("review").limit(1)).error) {
+    const self = await selfIdOf(db, profile.id);
+    const who = kids.some((k) => k.id === self) ? self : kids[0].id;
+    const direct: Found[] = [], updated: Found[] = [], review: Found[] = [];
+    const rows = fresh.map((i) => {
+      const noWho = !i.childId;
+      const it = { ...i, childId: i.childId || who };
+      return { ...toRow(it, profile.id, input.label, sourceId, now, L.untitled),
+        review: findDup(it, existing) ? mark("dup") : noWho ? mark("who") : mark("new", i.uncertain) };
+    });
+    if (rows.length) {
+      const r = await db.from("items").insert(rows);
+      if (r.error) {
+        console.error("ingest save failed", r.error.message);
+        await db.from("inbox").insert({ user_id: profile.id, source: input.label, items: fresh, ...(sourceId ? { source_id: sourceId } : {}) });
+        review.push(...fresh);
+      } else direct.push(...fresh);
+    }
+    for (const i of rest.filter((x) => x.action === "update" && byId.has(x.matchId))) {
+      const id = await applyUpdate(db, i, byId.get(i.matchId)!, profile.id, input.label, sourceId, now, L.untitled);
+      if (!id) continue;
+      await db.from("items").update({ review: mark("change", i.change) }).eq("id", id);
+      updated.push(i);
+    }
+    for (const i of rest.filter((x) => x.action === "cancel" && byId.has(x.matchId))) {
+      const row = byId.get(i.matchId)!;
+      const occ = isRepeat(row.repeat_rule) && i.occurrence ? i.occurrence : "";
+      const r = await db.from("items").update({ review: mark("cancel", i.change, occ) }).eq("id", row.id);
+      if (!r.error) review.push(i);
+    }
+    return { items, direct, review, same, updated, kids };
+  }
+
   let direct = fresh.filter((i) => auto.includes(i.type) && isCertain(i) && !findDup(i, existing));
   // Změnu uložené položky provedeme rovnou za stejných podmínek. Zrušení vždy potvrdí rodič.
   const updated: Found[] = [];
@@ -112,7 +149,12 @@ export async function ingest(db: Db, profile: Profile, input: {
   return { items, direct, review, same, updated, kids };
 }
 
-/** Provede změnu uložené položky (přesun, jiné místo...). U jednoho termínu opakované akce ho vynechá a založí samostatnou položku. */
+/** Značka ke kontrole: druh[@datum][:text] (stejně jako v aplikaci, lib/aloiz-app.js parseReview). */
+const mark = (k: string, text?: string, occ?: string) =>
+  k + (occ ? "@" + occ : "") + (text ? ":" + String(text).replace(/\s+/g, " ").trim().slice(0, 300) : "");
+
+/** Provede změnu uložené položky (přesun, jiné místo...). U jednoho termínu opakované akce ho vynechá a založí samostatnou položku.
+ *  Vrací id záznamu, který se změnil nebo vznikl, nebo false. */
 async function applyUpdate(db: Db, i: Found, row: Row, userId: string, label: string, sourceId: string | null, now: number, untitled: string) {
   const plan = planChange(i, rowShape(row));
   if (plan.patch) {
@@ -132,8 +174,9 @@ async function applyUpdate(db: Db, i: Found, row: Row, userId: string, label: st
     const a = plan.add;
     const r = await db.from("items").insert(toRow({ ...i, ...a, id: i.id, type: row.type === "donest" ? "ukol" : row.type, repeat: "", until: "" }, userId, label, sourceId, now, untitled));
     if (r.error) { console.error("ingest add failed", r.error.message); return false; }
+    return i.id;
   }
-  return true;
+  return row.id as string;
 }
 
 function toRow(i: Found, userId: string, label: string, sourceId: string | null, now: number, untitled: string) {
