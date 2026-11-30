@@ -16,7 +16,10 @@ body{color:var(--ink);font-family:var(--font);font-size:16px;-webkit-font-smooth
 *{box-sizing:border-box}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--rasp);outline-offset:2px;border-radius:8px}
+:focus-visible{outline:2px solid var(--rasp);outline-offset:-2px}
+/* Pole formuláře: místo rámečku kolem (přesahoval přes popisek a okraj) jen ztmavne jejich vlastní čára */
+select:focus,select:focus-visible,textarea:focus-visible,input:not([type=checkbox]):not([type=radio]):focus-visible{outline:none}
+select:focus{border-color:var(--muted)}
 .app{max-width:480px;margin:0 auto;padding-block:20px 140px;min-height:100%;overflow-x:clip}
 .top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
 .iconbtn{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;padding:0}
@@ -262,7 +265,7 @@ select.langsel{width:auto;flex:none;min-height:40px;padding:6px 26px 6px 12px;bo
 /* Pole, kam se píše: tenká linka kolem dokola, ať je jasné, kam psát */
 textarea,input[type=text],input[type=email],input[type=number],input[type=date],input[type=time],input[type=search],input[type=tel],input[type=url]{
   border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
-textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]:focus,input[type=date]:focus,input[type=time]:focus{border-color:var(--muted);outline:none}
+textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]:focus,input[type=date]:focus,input[type=time]:focus,input[type=search]:focus,input[type=tel]:focus,input[type=url]:focus{border-color:var(--muted);outline:none}
 .nopt input[type=time]{border:1px solid var(--line);padding:6px 10px}
 .leadcustom input[type=number]{padding:6px 8px}
 /* Aloiz pracuje: „ai“ z loga, kolem obíhají tečky */
