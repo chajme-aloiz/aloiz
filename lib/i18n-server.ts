@@ -20,6 +20,7 @@ type Pack = {
   subject: string; email: string; noSubject: string; untitled: string;
   assignTask: (who: string) => string; assignEvent: (who: string) => string; someone: string;
   handleYou: (who: string) => string; handleTook: (who: string) => string;
+  pending: (ev: string) => string; week: string; more: (n: number) => string;
 };
 
 const csPl = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
@@ -40,6 +41,7 @@ export const S: Record<Lang, Pack> = {
     subject: "Předmět: ", email: "E-mail: ", noSubject: "bez předmětu", untitled: "Bez názvu",
     assignTask: (who) => who + " ti posílá úkol", assignEvent: (who) => who + " ti posílá událost", someone: "Někdo z rodiny",
     handleYou: (who) => who + " ti dává na starost", handleTook: (who) => who + " to vyřeší",
+    pending: (ev) => "Zítra je " + ev + " a ještě chybí", week: "Tvůj týden", more: (n) => "+" + n + " další",
   },
   sk: {
     bring: "Doniesť: ", todayL: "Dnes: ", prepTomorrow: "Na zajtra pripraviť: ", tomorrowL: "Zajtra: ", prep: "Pripraviť: ",
@@ -52,6 +54,7 @@ export const S: Record<Lang, Pack> = {
     subject: "Predmet: ", email: "E-mail: ", noSubject: "bez predmetu", untitled: "Bez názvu",
     assignTask: (who) => who + " ti posiela úlohu", assignEvent: (who) => who + " ti posiela udalosť", someone: "Niekto z rodiny",
     handleYou: (who) => who + " ti dáva na starosť", handleTook: (who) => who + " to vybaví",
+    pending: (ev) => "Zajtra je " + ev + " a ešte chýba", week: "Tvoj týždeň", more: (n) => "+" + n + " ďalšie",
   },
   en: {
     bring: "Bring: ", todayL: "Today: ", prepTomorrow: "Get ready for tomorrow: ", tomorrowL: "Tomorrow: ", prep: "Get ready: ",
@@ -64,6 +67,7 @@ export const S: Record<Lang, Pack> = {
     subject: "Subject: ", email: "Email: ", noSubject: "no subject", untitled: "Untitled",
     assignTask: (who) => who + " assigned you a task", assignEvent: (who) => who + " added you to an event", someone: "Someone in your family",
     handleYou: (who) => who + " asked you to handle this", handleTook: (who) => who + " will handle this",
+    pending: (ev) => "Tomorrow " + ev + ": still to do", week: "Your week ahead", more: (n) => "+" + n + " more",
   },
   pl: {
     bring: "Przynieść: ", todayL: "Dziś: ", prepTomorrow: "Przygotować na jutro: ", tomorrowL: "Jutro: ", prep: "Przygotować: ",
@@ -76,6 +80,7 @@ export const S: Record<Lang, Pack> = {
     subject: "Temat: ", email: "E-mail: ", noSubject: "bez tematu", untitled: "Bez nazwy",
     assignTask: (who) => who + " przekazuje ci zadanie", assignEvent: (who) => who + " przekazuje ci wydarzenie", someone: "Ktoś z rodziny",
     handleYou: (who) => who + " prosi, żebyś się tym zajął(-ęła)", handleTook: (who) => who + " się tym zajmie",
+    pending: (ev) => "Jutro " + ev + ": jeszcze do zrobienia", week: "Twój tydzień", more: (n) => "+" + n + " więcej",
   },
   de: {
     bring: "Mitbringen: ", todayL: "Heute: ", prepTomorrow: "Für morgen vorbereiten: ", tomorrowL: "Morgen: ", prep: "Vorbereiten: ",
@@ -88,6 +93,7 @@ export const S: Record<Lang, Pack> = {
     subject: "Betreff: ", email: "E-Mail: ", noSubject: "ohne Betreff", untitled: "Ohne Titel",
     assignTask: (who) => who + " hat dir eine Aufgabe zugewiesen", assignEvent: (who) => who + " hat dir einen Termin zugewiesen", someone: "Jemand aus der Familie",
     handleYou: (who) => who + " bittet dich, dich darum zu kümmern", handleTook: (who) => who + " kümmert sich darum",
+    pending: (ev) => "Morgen " + ev + ": noch offen", week: "Deine Woche", more: (n) => "+" + n + " weitere",
   },
   es: {
     bring: "Llevar: ", todayL: "Hoy: ", prepTomorrow: "Preparar para mañana: ", tomorrowL: "Mañana: ", prep: "Preparar: ",
@@ -100,6 +106,7 @@ export const S: Record<Lang, Pack> = {
     subject: "Asunto: ", email: "Correo: ", noSubject: "sin asunto", untitled: "Sin título",
     assignTask: (who) => who + " te ha asignado una tarea", assignEvent: (who) => who + " te ha asignado un evento", someone: "Alguien de tu familia",
     handleYou: (who) => who + " te pide que te encargues", handleTook: (who) => who + " se encarga",
+    pending: (ev) => "Mañana " + ev + ": aún pendiente", week: "Tu semana", more: (n) => "+" + n + " más",
   },
   fr: {
     bring: "À apporter : ", todayL: "Aujourd’hui : ", prepTomorrow: "À préparer pour demain : ", tomorrowL: "Demain : ", prep: "À préparer : ",
@@ -112,6 +119,7 @@ export const S: Record<Lang, Pack> = {
     subject: "Objet : ", email: "E-mail : ", noSubject: "sans objet", untitled: "Sans titre",
     assignTask: (who) => who + " t’a confié une tâche", assignEvent: (who) => who + " t’a ajouté à un événement", someone: "Quelqu’un de ta famille",
     handleYou: (who) => who + " te demande de t’en occuper", handleTook: (who) => who + " s’en occupe",
+    pending: (ev) => "Demain " + ev + " : encore à faire", week: "Ta semaine", more: (n) => "+" + n + " autres",
   },
   zh: {
     bring: "要带：", todayL: "今天：", prepTomorrow: "为明天准备：", tomorrowL: "明天：", prep: "要准备：",
@@ -124,6 +132,7 @@ export const S: Record<Lang, Pack> = {
     subject: "主题：", email: "邮件：", noSubject: "无主题", untitled: "未命名",
     assignTask: (who) => who + " 给你分配了一项任务", assignEvent: (who) => who + " 给你安排了一个活动", someone: "家人",
     handleYou: (who) => who + " 请你负责这件事", handleTook: (who) => who + " 会负责这件事",
+    pending: (ev) => "明天" + ev + "：还有未完成的事", week: "本周安排", more: (n) => "另有 " + n + " 项",
   },
   hi: {
     bring: "लाना है: ", todayL: "आज: ", prepTomorrow: "कल के लिए तैयारी: ", tomorrowL: "कल: ", prep: "तैयारी: ",
@@ -136,6 +145,7 @@ export const S: Record<Lang, Pack> = {
     subject: "विषय: ", email: "ईमेल: ", noSubject: "बिना विषय", untitled: "बिना नाम",
     assignTask: (who) => who + " ने आपको एक काम सौंपा", assignEvent: (who) => who + " ने आपको एक कार्यक्रम में जोड़ा", someone: "परिवार का कोई सदस्य",
     handleYou: (who) => who + " ने यह काम आपको सौंपा", handleTook: (who) => who + " यह संभालेंगे",
+    pending: (ev) => "कल " + ev + ": अभी बाकी है", week: "आपका हफ़्ता", more: (n) => "+" + n + " और",
   },
 };
 
@@ -148,6 +158,14 @@ export function dayLabel(date: string, lang: Lang) {
   return cap(f({ weekday: "long", day: "numeric", month: lang === "hi" ? "long" : "short" }));
 }
 
+/** Krátký den pro týdenní přehled, např. „Po 1. 12.“ */
+export function dayShort(date: string, lang: Lang) {
+  const d = new Date(date + "T12:00:00Z");
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALES[lang], { timeZone: "UTC", ...o }).format(d);
+  const cap = (s: string) => s.charAt(0).toLocaleUpperCase(LOCALES[lang]) + s.slice(1);
+  if (lang === "cs" || lang === "sk") return cap(f({ weekday: "short" })) + " " + d.getUTCDate() + ". " + (d.getUTCMonth() + 1) + ".";
+  return cap(f({ weekday: "short", day: "numeric", month: "short" }));
+}
 /** Předpona v kalendáři a upozorněních podle typu položky */
 export function typePrefix(type: string, lang: Lang) {
   return type === "ukol" || type === "donest" ? S[lang].task : ""; // dřívější „donest“ je teď úkol
