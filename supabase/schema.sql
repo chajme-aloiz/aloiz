@@ -151,6 +151,8 @@ alter table public.profiles add column if not exists weekly_on boolean not null 
 alter table public.profiles add column if not exists weekly_time text not null default '18:00';
 -- Jazyk aplikace (cs, en, sk, pl, de, es, fr, zh, hi); prázdné = zatím nevybráno
 alter table public.profiles add column if not exists lang text not null default '';
+-- Okres školy kvůli jarním prázdninám (prazdniny.sql): "none" = bez jarních, "off" = prázdniny neukazovat
+alter table public.profiles add column if not exists district text not null default '';
 
 -- Upozornění u jedné položky: '' = podle nastavení, 'off' = žádné, číslo = minut před začátkem
 -- (u celodenních se počítá od půlnoci, záporné číslo = až v ten den, např. -420 = v 7:00)

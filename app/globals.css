@@ -453,6 +453,14 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .packadd{display:flex;gap:8px;margin-top:8px}
 .packadd input{flex:1}
 .packdone{text-align:center;padding:18px 0 4px;font-size:15px;color:var(--muted)}
+/* Prázdniny a svátky */
+.holcard{background:var(--card);border-radius:20px;padding:16px 20px;margin-top:28px}
+.holrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;font-size:15px}
+.holrow + .holrow{border-top:1px solid var(--line)}
+.holrow small{color:var(--muted);font-size:13px;white-space:nowrap}
+.holrow.day{padding:10px 14px;margin-top:10px;border-radius:12px;background:var(--soft);border:none}
+.month button.hol{background:color-mix(in srgb, var(--warn) 9%, transparent)}
+.month button.hol[aria-pressed="true"]{background:var(--soft)}
 /* Nakoupit */
 .shopcard{width:100%;margin-top:16px}
 .shopcard span.muted{flex:none;font-weight:400}

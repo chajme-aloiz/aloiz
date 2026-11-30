@@ -7,6 +7,7 @@ import { accessOf, familiesOf, kidsAsSeenBy, seesMember, sharedKidsOf } from "@/
 import { normLang } from "@/lib/i18n-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { addDays, dueNotes, localNow, type Item, type Kid, type Settings } from "@/lib/notify";
+import { holidaySkips } from "@/lib/holidays.js";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -60,7 +61,8 @@ export async function GET(req: Request) {
     // Chůva nebo babička s přístupem jen k vybraným dětem dostává jen jejich věci
     const acc = access.get(p.id);
     const mine = kids.filter((k) => kidOf(k, key));
-    const userItems = items.filter((i) => itemOf(i, key) && seesMember(acc, i.child_id));
+    const userItems = withHolidays(items.filter((i) => itemOf(i, key) && seesMember(acc, i.child_id)),
+      String((p as { district?: string }).district || ""), localNow(now, "Europe/Prague").date);
     let notes = dueNotes(now, s, userItems, mine);
     if (!notes.length) continue;
     // Až když je co poslat, zjistíme, jak členy rodiny vidí tento rodič („Já“, vlastní pojmenování)
@@ -79,4 +81,14 @@ export async function GET(req: Request) {
   const old = addDays(localNow(now, "UTC").date, -14);
   await db.from("notify_log").delete().lt("sent_at", old);
   return Response.json({ ok: true, users: ids.length, sent });
+}
+
+// Rozvrh o prázdninách a svátcích odpadá: ty dny přidá k vynechaným termínům (podle okresu školy rodiče)
+function withHolidays<T extends Item & { parent_id?: string | null }>(list: T[], district: string, today: string): T[] {
+  const title = new Map(list.map((i) => [i.id, i.title]));
+  return list.map((i) => {
+    const off = holidaySkips({ date: i.due_date, repeat: i.repeat_rule, until: i.repeat_until, title: i.title },
+      i.parent_id ? title.get(i.parent_id) || "" : "", district, addDays(today, -2), addDays(today, 9));
+    return off.length ? { ...i, skip_dates: [...(i.skip_dates || []), ...off] } : i;
+  });
 }
