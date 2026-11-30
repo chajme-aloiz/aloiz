@@ -144,6 +144,11 @@ alter table public.profiles add column if not exists evening_on boolean not null
 alter table public.profiles add column if not exists evening_time text not null default '19:00';
 alter table public.profiles add column if not exists event_lead integer not null default 60;  -- minut před akcí s časem, 0 = nepřipomínat
 alter table public.profiles add column if not exists tz text not null default 'Europe/Prague';
+-- Hlídání nevyřízených úkolů den před akcí a nedělní přehled týdne
+alter table public.profiles add column if not exists pending_on boolean not null default true;
+alter table public.profiles add column if not exists pending_time text not null default '18:00';
+alter table public.profiles add column if not exists weekly_on boolean not null default true;
+alter table public.profiles add column if not exists weekly_time text not null default '18:00';
 -- Jazyk aplikace (cs, en, sk, pl, de, es, fr, zh, hi); prázdné = zatím nevybráno
 alter table public.profiles add column if not exists lang text not null default '';
 -- Okres školy kvůli jarním prázdninám (prazdniny.sql): "none" = bez jarních, "off" = prázdniny neukazovat
