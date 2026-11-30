@@ -136,18 +136,40 @@ begin
   return inv.family_id;
 end $$;
 
--- Přestat sdílet dítě s jednou domácností. Ta si nechá vlastní kopii dítěte se vším, co sama zapsala;
--- co zapsala domovská rodina, zůstane jí.
+-- Přestat sdílet dítě s jednou domácností. Obě domácnosti si nechají všechno, co je u dítěte
+-- zapsané, ať to zapsal kdokoli: druhá domácnost dostane vlastní kopii dítěte se všemi jeho
+-- událostmi a úkoly a domovská rodina kopie toho, co zapsala druhá domácnost.
 create or replace function public.release_child(cid text, fam uuid) returns void
 language plpgsql security definer set search_path = public as $$
-declare nid text; owner uuid;
+declare nid text; owner uuid; home uuid; howner uuid;
 begin
   if not exists (select 1 from public.child_shares where child_id = cid and family_id = fam) then return; end if;
+  select family_id, user_id into home, howner from public.children where id = cid;
+  select coalesce((select user_id from public.family_members where family_id = home order by joined_at limit 1), howner) into howner;
   select user_id into owner from public.family_members where family_id = fam order by joined_at limit 1;
   if owner is not null then
     nid := encode(gen_random_bytes(8), 'hex');
     insert into public.children (id, user_id, family_id, name, cls, school, nicks, color)
       select nid, owner, fam, name, cls, school, nicks, color from public.children where id = cid;
+    -- a) Co zapsali ostatní (domovská rodina, případně další domácnosti): kopie do druhé domácnosti
+    insert into public.items
+      select (jsonb_populate_record(null::public.items, to_jsonb(i) || jsonb_build_object(
+        'id', substr(md5(i.id || nid), 1, 20), 'family_id', fam, 'child_id', nid, 'user_id', owner, 'source_id', null,
+        'parent_id', case when exists (select 1 from public.items p where p.id = i.parent_id and p.child_id = cid and p.family_id <> fam)
+                          then substr(md5(i.parent_id || nid), 1, 20) else '' end))).*
+      from public.items i where i.child_id = cid and i.family_id <> fam
+      on conflict (id) do nothing;
+    -- b) Co zapsala druhá domácnost: kopie domovské rodině, originál zůstane druhé domácnosti u její kopie dítěte
+    insert into public.items
+      select (jsonb_populate_record(null::public.items, to_jsonb(i) || jsonb_build_object(
+        'id', substr(md5(i.id || cid || nid), 1, 20), 'family_id', home, 'user_id', howner, 'source_id', null,
+        'parent_id', case when exists (select 1 from public.items p where p.id = i.parent_id and p.child_id = cid and p.family_id = fam)
+                          then substr(md5(i.parent_id || cid || nid), 1, 20) else i.parent_id end))).*
+      from public.items i where i.child_id = cid and i.family_id = fam
+      on conflict (id) do nothing;
+    -- úkol druhé domácnosti navázaný na akci domovské rodiny (např. „odvézt na plavání“) se naváže na kopii
+    update public.items i set parent_id = substr(md5(i.parent_id || nid), 1, 20)
+      where i.family_id = fam and i.parent_id <> '' and exists (select 1 from public.items p where p.id = i.parent_id and p.child_id = cid and p.family_id <> fam);
     update public.items set child_id = nid where child_id = cid and family_id = fam;
     update public.member_names set child_id = nid where child_id = cid and user_id in (select user_id from public.family_members where family_id = fam);
     update public.family_members set kids = array_replace(kids, cid, nid) where family_id = fam;
