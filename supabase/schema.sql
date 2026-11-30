@@ -153,6 +153,8 @@ alter table public.profiles add column if not exists weekly_time text not null d
 alter table public.profiles add column if not exists lang text not null default '';
 -- Okres školy kvůli jarním prázdninám (prazdniny.sql): "none" = bez jarních, "off" = prázdniny neukazovat
 alter table public.profiles add column if not exists district text not null default '';
+-- Okres školy u každého dítěte (prazdniny-deti.sql), prázdné = podle profiles.district
+alter table public.children add column if not exists district text not null default '';
 
 -- Upozornění u jedné položky: '' = podle nastavení, 'off' = žádné, číslo = minut před začátkem
 -- (u celodenních se počítá od půlnoci, záporné číslo = až v ten den, např. -420 = v 7:00)
