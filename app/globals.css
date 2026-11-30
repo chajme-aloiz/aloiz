@@ -472,7 +472,7 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .holrow.day{padding:10px 14px;margin-top:10px;border-radius:12px;background:var(--soft);border:none}
 .month button.hol{background:color-mix(in srgb, var(--warn) 9%, transparent)}
 .month button.hol[aria-pressed="true"]{background:var(--soft)}
-/* Nakoupit */
+/* Koupit */
 .shopcard{width:100%;margin-top:16px}
 .shopcard span.muted{flex:none;font-weight:400}
 
@@ -487,7 +487,7 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .sickl{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:15px;text-align:left}
 .sickr{color:var(--muted);font-size:14px;white-space:nowrap}
 .dayhead.sickday{background:var(--sickbg, color-mix(in srgb, var(--sick) 40%, transparent));border-radius:10px;padding:6px 12px}
-/* Nakoupit + Úkoly vedle sebe, Bez termínu s okem */
+/* Koupit + Úkoly vedle sebe, Bez termínu s okem */
 .shoppair{margin-top:16px}
 .shoppair.one{grid-template-columns:1fr}
 .shoppair .navcard{gap:8px;padding:0 10px 0 12px}
