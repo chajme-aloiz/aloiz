@@ -1,7 +1,7 @@
 // GET /api/calendar/<tajný-kód>: kalendář k odběru (Google, Apple, Outlook se k němu přihlásí a samy ho obnovují).
 import { adminClient } from "@/lib/supabase-server";
 import { normLang, typePrefix } from "@/lib/i18n-server";
-import { accessFor, kidsAsSeenBy, scopeOf, seesMember } from "@/lib/family";
+import { accessFor, kidsAsSeenBy, inScope, scopeOf, seesMember } from "@/lib/family";
 import { icsWhen } from "@/lib/span.js";
 import { familyHolidays, holidayName, holidaySkips, memberDistrict } from "@/lib/holidays.js";
 import { isRepeat, rrule } from "@/lib/repeat.js";
@@ -38,8 +38,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
 
   const scope = await scopeOf(db, profile.id);
   const [{ data: kids }, { data: all }, acc] = await Promise.all([
-    db.from("children").select("*").eq(scope.col, scope.val),
-    db.from("items").select("*").eq(scope.col, scope.val).neq("due_date", ""),
+    inScope(db.from("children").select("*"), scope, "id"),
+    inScope(db.from("items").select("*"), scope, "child_id").neq("due_date", ""),
     accessFor(db, profile.id),
   ]);
   const items = (all || []).filter((i) => seesMember(acc, i.child_id));

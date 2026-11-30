@@ -4,13 +4,40 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { selfIdOf, withMe } from "@/lib/self-name";
 import type { Lang } from "@/lib/i18n-server";
 
-export type Scope = { col: "family_id" | "user_id"; val: string };
+/** shared: společné děti s jinou domácností (střídavá péče), jejich položky patří k datům účtu. */
+export type Scope = { col: "family_id" | "user_id"; val: string; shared: string[] };
 
 /** Podle čeho hledat data účtu: jeho rodina, nebo (bez rodin) jen jeho vlastní záznamy. */
 export async function scopeOf(db: SupabaseClient, userId: string): Promise<Scope> {
   const fams = await familiesOf(db, [userId]);
   const f = fams.get(userId);
-  return f ? { col: "family_id", val: f } : { col: "user_id", val: userId };
+  if (!f) return { col: "user_id", val: userId, shared: [] };
+  return { col: "family_id", val: f, shared: (await sharedKidsOf(db, [f])).get(f) || [] };
+}
+
+/** Společné děti rodin (střídavá péče): rodina → id dětí, ať jsou u ní doma, nebo jí je nasdílela jiná.
+ *  Prázdné, když stridava-pece.sql ještě neběželo. */
+export async function sharedKidsOf(db: SupabaseClient, familyIds: string[]) {
+  const map = new Map<string, string[]>();
+  if (!familyIds.length) return map;
+  const add = (f: string, c: string) => { const l = map.get(f) || []; if (!l.includes(c)) l.push(c); map.set(f, l); };
+  const [inc, out] = await Promise.all([
+    db.from("child_shares").select("child_id,family_id").in("family_id", familyIds),
+    db.from("child_shares").select("child_id,children!inner(family_id)").in("children.family_id", familyIds),
+  ]);
+  for (const r of inc.error ? [] : inc.data || []) add(r.family_id, r.child_id);
+  for (const r of (out.error ? [] : out.data || []) as { child_id: string; children: { family_id: string } | { family_id: string }[] }[]) {
+    const c = Array.isArray(r.children) ? r.children[0] : r.children;
+    if (c?.family_id) add(c.family_id, r.child_id);
+  }
+  return map;
+}
+
+/** Filtr dotazu na data účtu: jeho rodina a k tomu společné děti (col = "id" u children, "child_id" u items). */
+export function inScope<Q>(q: Q, s: Scope, col: "id" | "child_id"): Q {
+  const b = q as unknown as { eq(c: string, v: string): unknown; or(f: string): unknown };
+  const ids = s.shared.filter((x) => /^[\w-]+$/.test(x));
+  return (ids.length ? b.or(`${s.col}.eq.${s.val},${col}.in.(${ids.join(",")})`) : b.eq(s.col, s.val)) as Q;
 }
 
 /** Rodiny víc účtů najednou (účet → rodina). Prázdné, když rodiny v databázi nejsou. */

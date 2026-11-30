@@ -9,7 +9,7 @@ import { WA, dayLabel, langFromPhone, normLang, type Lang } from "@/lib/i18n-ser
 import { downloadMedia, markRead, sendText, validSignature } from "@/lib/whatsapp";
 import { MAX_AUDIO_BYTES, transcribe, transcribeOn } from "@/lib/transcribe";
 import { answerQuestion, intentOf } from "@/lib/ask";
-import { scopeOf } from "@/lib/family";
+import { inScope, scopeOf } from "@/lib/family";
 
 export const maxDuration = 60;
 
@@ -78,7 +78,7 @@ async function handle(m: WaMessage, origin: string) {
       if (got === "too_big") return sendText(from, L.tooBig, m.id);
       if (!got) return sendText(from, L.error, m.id);
       const scope = await scopeOf(db, profile.id);
-      const { data: kids } = await db.from("children").select("name,nicks").eq(scope.col, scope.val);
+      const { data: kids } = await inScope(db.from("children").select("name,nicks"), scope, "id");
       const hints = (kids || []).flatMap((k) => [k.name, ...String(k.nicks || "").split(",")]);
       heard = await transcribe(got.data, got.type || m.audio.mime_type || "audio/ogg", lang, hints);
       if (!heard) return sendText(from, L.voiceEmpty, m.id);

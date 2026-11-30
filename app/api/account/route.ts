@@ -22,6 +22,12 @@ export async function DELETE(req: Request) {
       }
       const { data: shared } = await db.from("sources").select("files").eq("family_id", family);
       for (const s of shared || []) for (const f of (s.files || []) as { path?: string }[]) if (f.path) keep.add(f.path);
+    } else {
+      // Střídavá péče: druhá domácnost si nechá vlastní kopii společných dětí se vším, co sama zapsala
+      const r = await db.rpc("release_family_kids", { fam: family });
+      if (r.error && !/release_family_kids|schema cache/i.test(r.error.message)) {
+        console.error("release shared kids failed", r.error.message); return Response.json({ error: "failed" }, { status: 500 });
+      }
     }
   }
 
