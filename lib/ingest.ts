@@ -10,6 +10,7 @@ import { isRepeat } from "@/lib/repeat.js";
 import { selfIdOf } from "@/lib/self-name";
 import { needLojzik, spendLojzik } from "@/lib/lojzik";
 import { assignToLink } from "@/lib/link-who.js";
+import { ownPersonal } from "@/lib/mail-who.js";
 
 type Db = ReturnType<typeof adminClient>;
 export type SourceFile = { data: Buffer; type: string; name: string };
@@ -35,6 +36,8 @@ export async function ingest(db: Db, profile: Profile, input: {
   label: string; kind: string; files?: SourceFile[];
   /** Člen rodiny, kterého se zpráva určitě týká (např. propojený účet Bakalářů dítěte). */
   childId?: string;
+  /** Přeposlaný e-mail: komu byl původně poslán (adresy z hlavičky přeposlané zprávy). Osobní věci patří jemu, jinak tomu, kdo ho přeposlal. */
+  recipients?: string[];
 }): Promise<IngestResult> {
   const lang = normLang(profile.lang);
   const L = S[lang];
@@ -81,9 +84,16 @@ export async function ingest(db: Db, profile: Profile, input: {
   const note = linked
     ? [input.note, `Zpráva přišla ze školního účtu člena ${linked.name} (id ${linked.id}). Školní zprávy často neříkají, koho se týkají (jsou třeba pro celou třídu), takže výchozí je ${linked.name}: childId ${linked.id}. Jinak rozhodni jen tehdy, když to zpráva výslovně říká: parents true, když je to pro rodiče${linked.adult ? "" : " (zaplatit, podepsat, omluvit, schůzka…)"}; group "family" pro celou rodinu, "kids" pro všechny děti; jiný člen, když je výslovně jmenovaný nebo je to pro jeho roli (tatínci, maminky).`].filter(Boolean).join("\n")
     : input.note;
-  const items = await extractItems({ kids, text: input.text, note, images: input.images, pdfs: input.pdfs, events, lang });
+  // Přeposlaný e-mail: komu patří osobní věci (balík, objednávka…). Adresát z rodiny, jinak ten, kdo přeposlal.
+  const owner = input.kind === "email" ? await mailOwner(db, profile, scope, self, input.recipients || []) : "";
+  const ownerKid = owner ? kids.find((k) => k.id === owner) : undefined;
+  const mailNote = ownerKid
+    ? `Zprávu přeposlal e-mailem člen s "ja": true${ownerKid.self ? "" : `, původně byla určena členovi ${ownerKid.name} (id ${ownerKid.id})`}. Když je e-mail osobní (oslovuje adresáta "vy", "váš", "Vám": zásilka, balík, vyzvednutí balíku, objednávka, e-shop, faktura, rezervace, vstupenky, lékař, banka, práce), patří všechno z něj adresátovi: childId ${ownerKid.id}, parents false, group "". parents true nebo group dej jen tehdy, když zpráva výslovně mluví o rodičích, celé rodině nebo dětech (např. škola píše rodičům žáka), a childId jiného člena jen když je výslovně jmenovaný.`
+    : "";
+  const items = await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang });
   const usage = await spendLojzik(db, profile.id, { kind: input.kind, label: input.label });
   // Propojený účet (Bakaláři, EduPage): pro koho rozhodla AI; kde nikoho neurčila, doplníme člena z propojení.
+  if (owner) for (const i of items) ownPersonal(i, owner, kids, input.text || "");
   if (linked) for (const i of items) { assignToLink(i, linked, kids); (i as Found & { linked?: boolean }).linked = true; }
   const empty = { items, direct: [], review: [], same: [], updated: [], kids };
   if (!items.length) return empty;
@@ -244,4 +254,20 @@ async function adultMembers(db: Db, scope: Awaited<ReturnType<typeof scopeOf>>):
   if (scope.col !== "family_id") return new Set();
   const { data } = await db.from("family_members").select("self_child_id,role").eq("family_id", scope.val);
   return new Set(((data || []) as Row[]).filter((m) => m.self_child_id && m.role !== "read").map((m) => m.self_child_id as string));
+}
+
+/** Komu patří přeposlaný e-mail: člen rodiny, jehož účet má adresu původního adresáta (hlavní e-mail nebo další adresa
+ *  v nastavení), jinak „Já“ toho, kdo e-mail přeposlal. */
+async function mailOwner(db: Db, profile: Profile, scope: Awaited<ReturnType<typeof scopeOf>>, self: string, recipients: string[]): Promise<string> {
+  const mine = [profile.email, ...(Array.isArray(profile.sender_emails) ? profile.sender_emails : [])].map((a) => String(a || "").toLowerCase());
+  if (!recipients.length || recipients.some((a) => mine.includes(a)) || scope.col !== "family_id") return self;
+  const { data } = await db.from("family_members").select("user_id,self_child_id").eq("family_id", scope.val);
+  const members = ((data || []) as Row[]).filter((m) => m.user_id !== profile.id && m.self_child_id);
+  if (!members.length) return self;
+  const { data: profs } = await db.from("profiles").select("id,email,sender_emails").in("id", members.map((m) => m.user_id));
+  for (const p of (profs || []) as Row[]) {
+    const addrs = [p.email, ...(Array.isArray(p.sender_emails) ? p.sender_emails : [])].map((a) => String(a || "").toLowerCase());
+    if (recipients.some((a) => addrs.includes(a))) return members.find((m) => m.user_id === p.id)!.self_child_id as string;
+  }
+  return self;
 }
