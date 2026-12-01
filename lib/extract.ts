@@ -7,7 +7,7 @@ import { parseAmount, termEnd } from "./pay.js";
 import { cleanEnd } from "./span.js";
 import { isRepeat, ruleCs } from "./repeat.js";
 
-export type Kid = { id: string; name: string; cls?: string; school?: string; nicks?: string; self?: boolean };
+export type Kid = { id: string; name: string; cls?: string; school?: string; nicks?: string; self?: boolean; adult?: boolean };
 export type ImageInput = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
 export type PdfInput = { data: string };
 /** Už uložená položka rodiny: k události může patřit nový úkol (např. besídka), a zpráva ji může měnit, rušit nebo opakovat. */
@@ -21,7 +21,10 @@ export type Found = {
   id: string; type: "udalost" | "ukol"; title: string; date: string; time: string; place: string;
   /** Konec akce („Do kdy“): poslední den (prázdné = stejný den) a čas konce */
   endDate: string; endTime: string;
-  childId: string; note: string; uncertain: string; repeat: "" | "daily" | "weekly" | "biweekly" | "monthly" | "monthwd" | "yearly"; until: string; parentId: string;
+  childId: string;
+  /** Úkol pro rodiče (všechny dospělé). childId je pak dítě, kterého se týká, nebo prázdné. */
+  forParents?: boolean;
+  note: string; uncertain: string; repeat: "" | "daily" | "weekly" | "biweekly" | "monthly" | "monthwd" | "yearly"; until: string; parentId: string;
   action: Action; matchId: string; change: string; occurrence: string;
   /** Druh úkolu: "" obecný, "pay" platba, "sign" podepsat a vrátit */
   kind: "" | "pay" | "sign";
@@ -39,6 +42,7 @@ const ItemSchema = z.object({
   endTime: z.string().nullable(),
   place: z.string(),
   childId: z.string().nullable(),
+  parents: z.boolean(),
   note: z.string(),
   uncertain: z.string(),
   repeat: z.enum(["", "daily", "weekly", "biweekly", "monthly", "monthwd", "yearly"]),
@@ -73,7 +77,8 @@ function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang): string {
   const out = AI_LANG[lang];
   const t = pragueToday();
   const term = termEnd(t.iso);
-  const list = kids.map((c) => ({ id: c.id, jmeno: c.name, prezdivky: c.nicks || "", trida: c.cls || "", skola: c.school || "", ...(c.self ? { ja: true } : {}) }));
+  const list = kids.map((c) => ({ id: c.id, jmeno: c.name, prezdivky: c.nicks || "", trida: c.cls || "", skola: c.school || "", ...(c.self ? { ja: true } : {}),
+    ...(c.adult !== undefined ? { dospely: !!c.adult } : {}) }));
   const known = events.map((e) => ({
     id: e.id, typ: e.type || "udalost", nazev: e.title, datum: e.date, clen: e.childId,
     ...(e.time ? { cas: e.time } : {}), ...(e.endDate ? { do_dne: e.endDate } : {}), ...(e.endTime ? { konec: e.endTime } : {}), ...(e.place ? { misto: e.place } : {}),
@@ -86,7 +91,8 @@ Už uložené položky rodiny (JSON, události i úkoly): ${JSON.stringify(known
 Pravidla:
 - Zdroj čti pozorně celý, větu po větě, a nic nevynechej ani nepřidávej navíc.
 - type: "udalost" je to, co se koná: kde a kdy někdo má být nebo co v nějaký čas dělá (oslava, lekce plavání, besídka, výlet, schůzka). "ukol" je to, co je potřeba zařídit, udělat nebo se o to postarat (odvézt, vyzvednout, koupit, sehnat, podepsat, zaplatit, odevzdat nebo donést věc či peníze). Úkol může mít čas, nebo jen den, kdy se dělá.
-- Když z jedné věty plyne obojí, vytvoř dvě položky: událost pro toho, kdo tam má být, a úkol pro toho, kdo to má zařídit, propojený přes eventKey. Např. "Musím příští týden v pondělí odvézt Kubíka na náhradní lekci plavání v pět" = událost "Náhradní lekce plavání" u Kubíka (pondělí 17:00) a úkol "Odvézt Kubíka na plavání" u člena s "ja": true (pondělí 17:00, nebo dřív, když zpráva říká, kdy vyjet). Kdo úkol dělá: kdo je ve zprávě řečeno ("musím", "mně", "táta odveze"), jinak u odvozu, vyzvednutí, nákupu a zařizování člen s "ja": true. Věci, které má donést nebo udělat dítě samo, patří dítěti.
+- Když z jedné věty plyne obojí, vytvoř dvě položky: událost pro toho, kdo tam má být, a úkol pro toho, kdo to má zařídit, propojený přes eventKey. Např. "Musím příští týden v pondělí odvézt Kubíka na náhradní lekci plavání v pět" = událost "Náhradní lekce plavání" u Kubíka (pondělí 17:00) a úkol "Odvézt Kubíka na plavání" u člena s "ja": true (pondělí 17:00, nebo dřív, když zpráva říká, kdy vyjet). Kdo úkol dělá: kdo je ve zprávě řečeno ("musím", "mně", "táta odveze"), jinak viz parents. Věci, které má donést nebo udělat dítě samo, patří dítěti.
+- parents: true u všeho, co má zařídit nebo kam má přijít rodič, a zpráva neříká, který konkrétní dospělý (zaplatit, dát dítěti peníze, podepsat, omluvit, odhlásit oběd, přihlásit, vyplnit formulář, odvézt, vyzvednout, koupit, třídní schůzky, konzultace, rodičovské schůzky, cokoli určeného rodičům nebo zákonným zástupcům). Takovou položku pak vidí a mohou udělat všichni dospělí v rodině. childId je u ní dítě, kterého se týká (nebo null). Když zpráva říká, kdo z dospělých to udělá ("musím", "mně", "táta odveze", jméno dospělého), parents je false a childId je ten dospělý. U věcí, které dělá nebo kam jde samo dítě (úkol do školy, výlet, kroužek, co si má zabalit nebo donést), parents je false. Členové s "dospely": true jsou dospělí, s "dospely": false děti.
 - Čas nikdy neodhaduj. Když zdroj u události čas neuvádí, time je null (událost je celodenní, rodič si čas případně doplní).
 - date ve tvaru YYYY-MM-DD nebo null, time "HH:MM" nebo null. U "ukol" je date termín, do kdy. Když rodič chce mít úkol předem ("3 dny předem připomeň", "týden před tím", "den předem", "ve středu před tím"), date úkolu je o tolik dřív než datum akce, ke které patří (např. oslava v neděli a "3 dny předem" = čtvrtek), a title říká, co zařídit (např. "Sehnat dárek na oslavu").
 - endDate a endTime: konec události („do kdy“). U vícedenní akce (výlet na tři dny, škola v přírodě, tábor, lyžák, soustředění, "od pondělí do pátku", "návrat v pátek ve 14:00") je date první den a endDate poslední den (YYYY-MM-DD), endTime čas návratu nebo konce ("HH:MM"), když je uveden. U jednodenní akce s uvedeným koncem ("od 9 do 11", "konec ve 12:30") je endDate null a endTime čas konce. Když konec není ze zprávy jasný, obojí null, nic neodhaduj. Vícedenní akce je jedna položka, ne položka na každý den. U úkolů vždy null.
@@ -162,6 +168,14 @@ export async function extractItems(input: {
   if (!parsed) throw new ExtractError("failed", "Odpověď nešla přečíst");
 
   const ids = new Set(kids.map((k) => k.id));
+  // Pro rodiče: když je v rodině jen jeden dospělý, patří úkol rovnou jemu. Úkol přiřazený dospělému není „pro rodiče“.
+  const adults = kids.filter((k) => k.adult);
+  const isAdult = (id: string) => adults.some((k) => k.id === id);
+  const who = (childId: string, parents: boolean): { childId: string; forParents: boolean } => {
+    if (!parents || !adults.length || (childId && isAdult(childId))) return { childId, forParents: false };
+    if (adults.length === 1) return { childId: adults[0].id, forParents: false };
+    return { childId, forParents: true };
+  };
   const known = new Set(events.map((e) => e.id));
   const knownEvents = new Set(events.filter((e) => (e.type || "udalost") === "udalost").map((e) => e.id));
   // Změna nebo zrušení musí mířit na uloženou položku. Zrušení neznámé věci se zahodí, ostatní je nová položka.
@@ -181,7 +195,7 @@ export async function extractItems(input: {
       time: isTime(x.time) ? x.time! : "",
       ...(x.type === "udalost" ? cleanEnd({ date: isDate(x.date) ? x.date! : "", time: isTime(x.time) ? x.time! : "", endDate: x.endDate || "", endTime: x.endTime || "" }) : { endDate: "", endTime: "" }),
       place: x.place.slice(0, 140),
-      childId: x.childId && ids.has(x.childId) ? x.childId : kids.length === 1 ? kids[0].id : "",
+      ...who(x.childId && ids.has(x.childId) ? x.childId : kids.length === 1 ? kids[0].id : "", x.parents),
       note: x.note.slice(0, 240),
       uncertain: x.uncertain.slice(0, 120),
       repeat: x.repeat,
@@ -201,5 +215,5 @@ export async function extractItems(input: {
 
 /** Položka, u které si AI nebyla ničím nejistá: ví se, pro koho je, a událost má datum. Jen takové se smí uložit bez kontroly. */
 export function isCertain(i: Found) {
-  return !!i.childId && !i.uncertain && (i.type !== "udalost" || !!i.date);
+  return (!!i.childId || !!i.forParents) && !i.uncertain && (i.type !== "udalost" || !!i.date);
 }
