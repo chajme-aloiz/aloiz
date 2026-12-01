@@ -12,6 +12,6 @@ export async function GET(req: Request) {
     return Response.json({ schools: await findSchools(town) });
   } catch (e) {
     console.error("bakalari directory failed", e instanceof Error ? e.message : e);
-    return Response.json({ error: "unreachable", schools: [] }, { status: 502 });
+    return Response.json({ error: "directory", schools: [] }, { status: 502 });
   }
 }

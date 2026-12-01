@@ -9,7 +9,15 @@ const DIRECTORY = "https://sluzby.bakalari.cz/api/v1/municipality";
 const TIMEOUT = 15000;
 
 export class BakalariAuthError extends Error {}
-export class BakalariError extends Error {}
+/** Proč Bakaláři nejdou: timeout = škola neodpověděla včas, offline = server nejde najít ani spojit,
+ *  blocked = škola požadavek odmítla (403, často blokuje servery mimo ČR), not_found = na adrese nejsou Bakaláři,
+ *  server = chyba na straně školy (5xx), other = jiné. */
+export type BkReason = "timeout" | "offline" | "blocked" | "not_found" | "server" | "other";
+export class BakalariError extends Error {
+  reason: BkReason;
+  constructor(message: string, reason: BkReason = "other") { super(message); this.reason = reason; }
+}
+const UA = "Aloiz/1.0 (+https://aloiz.vercel.app)";
 
 export type Tokens = { access: string; refresh: string };
 
@@ -29,33 +37,76 @@ export function normalizeSchoolUrl(input: string): string | null {
   return "https://" + host + path;
 }
 
-async function call(url: string, init: RequestInit = {}) {
-  return fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(TIMEOUT), cache: "no-store" });
+/** Přesměrování sledujeme sami (max. 3), jen na https a veřejnou doménu. POST zůstane POST (307/308)
+ *  i u 301/302, protože školní servery tak často jen přidávají lomítko nebo mění doménu. */
+async function call(url: string, init: RequestInit = {}): Promise<Response> {
+  let cur = url;
+  for (let i = 0; i < 4; i++) {
+    let r: Response;
+    try {
+      r = await fetch(cur, { ...init, headers: { "User-Agent": UA, ...(init.headers || {}) }, redirect: "manual", signal: AbortSignal.timeout(TIMEOUT), cache: "no-store" });
+    } catch (e) {
+      const name = e instanceof Error ? e.name : "";
+      const msg = e instanceof Error ? (e.message + " " + String((e as { cause?: { code?: string } }).cause?.code || "")) : String(e);
+      throw new BakalariError(cur + ": " + msg.trim(), name === "TimeoutError" || name === "AbortError" ? "timeout" : "offline");
+    }
+    if (r.status < 300 || r.status >= 400 || !r.headers.get("location")) return r;
+    const next = normalizeTarget(new URL(r.headers.get("location")!, cur).toString());
+    if (!next) throw new BakalariError("redirect to " + r.headers.get("location"), "not_found");
+    cur = next;
+  }
+  throw new BakalariError("too many redirects", "not_found");
+}
+
+function normalizeTarget(s: string): string | null {
+  let u: URL;
+  try { u = new URL(s); } catch { return null; }
+  if (u.protocol !== "https:" || u.username || u.password || u.port) return null;
+  const host = u.hostname.toLowerCase();
+  if (isIP(host) || !host.includes(".") || host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) return null;
+  return u.toString();
+}
+
+function httpReason(status: number): BkReason {
+  if (status === 403 || status === 451) return "blocked";
+  if (status === 404 || status === 405) return "not_found";
+  if (status >= 500) return "server";
+  return "other";
 }
 
 async function tokenRequest(base: string, form: Record<string, string>): Promise<Tokens> {
-  let r: Response;
-  try {
-    r = await call(base + "/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-      body: new URLSearchParams({ client_id: CLIENT_ID, ...form }).toString(),
-    });
-  } catch (e) {
-    throw new BakalariError("unreachable: " + (e instanceof Error ? e.message : String(e)));
-  }
+  const r = await call(base + "/api/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+    body: new URLSearchParams({ client_id: CLIENT_ID, ...form }).toString(),
+  });
   const text = await r.text();
-  // Špatné jméno, heslo nebo propadlý klíč: 400 s chybou invalid_grant
-  if (r.status === 400 || r.status === 401) throw new BakalariAuthError(text.slice(0, 200));
-  if (!r.ok) throw new BakalariError("login http " + r.status);
-  let j: { access_token?: string; refresh_token?: string };
-  try { j = JSON.parse(text); } catch { throw new BakalariError("login: not json"); }
-  if (!j.access_token || !j.refresh_token) throw new BakalariError("login: no token");
+  let j: { access_token?: string; refresh_token?: string; error?: string } | null = null;
+  try { j = JSON.parse(text); } catch { /* HTML stránka = na adrese nejsou Bakaláři API */ }
+  // Špatné jméno, heslo nebo propadlý klíč: 400/401 s JSON chybou (invalid_grant)
+  if ((r.status === 400 || r.status === 401) && j) throw new BakalariAuthError(text.slice(0, 200));
+  if (!r.ok) throw new BakalariError("login http " + r.status, httpReason(r.status));
+  if (!j) throw new BakalariError("login: not json", "not_found");
+  if (!j.access_token || !j.refresh_token) throw new BakalariError("login: no token", "other");
   return { access: j.access_token, refresh: j.refresh_token };
 }
 
-export const login = (base: string, username: string, password: string) =>
-  tokenRequest(base, { grant_type: "password", username, password });
+/** Přihlášení. Když na zadané adrese Bakaláři nejsou (rodič třeba vynechal /bakaweb nebo ho přidal navíc),
+ *  zkusí se i ta druhá varianta. Vrací i adresu, na které přihlášení prošlo. */
+export async function login(base: string, username: string, password: string): Promise<Tokens & { base: string }> {
+  const alt = /\/bakaweb$/i.test(base) ? base.replace(/\/bakaweb$/i, "") : base + "/bakaweb";
+  try {
+    return { ...(await tokenRequest(base, { grant_type: "password", username, password })), base };
+  } catch (e) {
+    if (!(e instanceof BakalariError) || e.reason !== "not_found" || !alt.startsWith("https://")) throw e;
+    try {
+      return { ...(await tokenRequest(alt, { grant_type: "password", username, password })), base: alt };
+    } catch (e2) {
+      if (e2 instanceof BakalariAuthError) throw e2;
+      throw e; // původní chyba je pro rodiče srozumitelnější
+    }
+  }
+}
 
 export const refresh = (base: string, refreshToken: string) =>
   tokenRequest(base, { grant_type: "refresh_token", refresh_token: refreshToken });
@@ -73,7 +124,7 @@ async function api<T>(base: string, access: string, path: string, init: { method
   if (r.status === 401) throw new BakalariAuthError("api 401");
   // Modul, který škola nemá zapnutý (např. akce), vrací 403/404: bereme jako prázdný
   if (r.status === 403 || r.status === 404) return {} as T;
-  if (!r.ok) throw new BakalariError(path + " http " + r.status);
+  if (!r.ok) throw new BakalariError(path + " http " + r.status, httpReason(r.status));
   return (await r.json()) as T;
 }
 
@@ -107,7 +158,7 @@ export async function findSchools(town: string): Promise<{ name: string; url: st
   if (name.length < 2) return [];
   const r = await call(DIRECTORY + "/" + encodeURIComponent(name), { headers: { Accept: "application/json" } });
   if (r.status === 404) return [];
-  if (!r.ok) throw new BakalariError("directory http " + r.status);
+  if (!r.ok) throw new BakalariError("directory http " + r.status, httpReason(r.status));
   const j = await r.json();
   const towns = (Array.isArray(j) ? j : [j]) as { name?: string; schools?: { name?: string; schoolUrl?: string }[] }[];
   const out: { name: string; url: string; town: string }[] = [];
