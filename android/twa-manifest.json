@@ -1,0 +1,86 @@
+{
+  "packageId": "eu.aloiz.app",
+  "host": "aloiz.vercel.app",
+  "name": "Aloiz",
+  "launcherName": "Aloiz",
+  "display": "standalone",
+  "themeColor": "#F6F5F1",
+  "themeColorDark": "#1A1A1A",
+  "navigationColor": "#F6F5F1",
+  "navigationColorDark": "#1A1A1A",
+  "navigationDividerColor": "#F6F5F1",
+  "navigationDividerColorDark": "#1A1A1A",
+  "backgroundColor": "#F6F5F1",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://aloiz.vercel.app/android-icon.png",
+  "maskableIconUrl": "https://aloiz.vercel.app/android-maskable.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./upload.jks",
+    "alias": "upload"
+  },
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Přidat",
+      "shortName": "Přidat",
+      "url": "/?go=add",
+      "chosenIconUrl": "https://aloiz.vercel.app/icon-512.png"
+    },
+    {
+      "name": "Hledat",
+      "shortName": "Hledat",
+      "url": "/?go=search",
+      "chosenIconUrl": "https://aloiz.vercel.app/icon-512.png"
+    },
+    {
+      "name": "Agenda",
+      "shortName": "Agenda",
+      "url": "/?go=agenda",
+      "chosenIconUrl": "https://aloiz.vercel.app/icon-512.png"
+    },
+    {
+      "name": "Koupit",
+      "shortName": "Koupit",
+      "url": "/?go=shop",
+      "chosenIconUrl": "https://aloiz.vercel.app/icon-512.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://aloiz.vercel.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "minSdkVersion": 21,
+  "shareTarget": {
+    "action": "/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "image/*",
+            "application/pdf",
+            ".pdf"
+          ]
+        }
+      ]
+    }
+  },
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "displayOverride": []
+}
