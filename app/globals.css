@@ -659,7 +659,12 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 .trashrow:first-child{border-top:0}
 .trashrow .sub{font-size:13px}
 /* 1. 12.: jednotné nadpisy přehledů v barvě tlačítka Přidat */
-.subhead{color:var(--rasp)}
+.subhead{color:var(--rasp);font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;line-height:1.3;margin-top:30px}
+.compact .subhead{font-size:12px;margin-top:20px}
+.subhead + .sec{margin-top:2px}
+.archhead{display:flex;align-items:center;gap:14px;margin-top:6px}
+.archhead .note{flex:1;min-width:0;margin:0}
+.archhead .navcard{flex:none}
 /* Nastavení: úplně dole jazyk (glóbus) a Koš vedle sebe */
 .setfoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .setfoot > :only-child{grid-column:1 / -1}
