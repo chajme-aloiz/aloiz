@@ -9,7 +9,8 @@ export const maxDuration = 60;
 
 type PostmarkAttachment = { Name: string; Content: string; ContentType: string; ContentLength?: number };
 type PostmarkInbound = {
-  From?: string; FromFull?: { Email?: string }; Subject?: string;
+  From?: string; FromFull?: { Email?: string }; ReplyTo?: string; Subject?: string;
+  Headers?: { Name: string; Value: string }[];
   TextBody?: string; HtmlBody?: string; Attachments?: PostmarkAttachment[];
 };
 
@@ -22,6 +23,15 @@ function htmlToText(html: string) {
     .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n\n").trim();
 }
 
+// Vlastní adresy aplikace (adresa pro přeposílání), nikdy to není rodič.
+function ownAddresses() {
+  return [process.env.NEXT_PUBLIC_INBOUND_ADDRESS || "", "aloiz@aloiz.eu"].map(a => a.trim().toLowerCase()).filter(Boolean);
+}
+function emailOf(v: string) {
+  const m = v.match(/[^\s<>"',;]+@[^\s<>"',;]+/);
+  return m ? m[0].toLowerCase() : "";
+}
+
 export async function POST(req: Request) {
   const key = new URL(req.url).searchParams.get("key");
   if (!process.env.INBOUND_SECRET || key !== process.env.INBOUND_SECRET) return new Response("forbidden", { status: 403 });
@@ -29,7 +39,14 @@ export async function POST(req: Request) {
   let mail: PostmarkInbound;
   try { mail = await req.json(); } catch { return new Response("bad json", { status: 400 }); }
 
-  const from = (mail.FromFull?.Email || mail.From || "").trim().toLowerCase();
+  let from = (mail.FromFull?.Email || mail.From || "").trim().toLowerCase();
+  // Schránka aloiz@aloiz.eu přeposílá poštu do Postmarku. Kdyby při tom přepsala odesílatele
+  // na sebe, hledáme původního odesílatele v Reply-To nebo X-Original-From.
+  if (ownAddresses().includes(from)) {
+    const h = (n: string) => mail.Headers?.find(x => x.Name.toLowerCase() === n)?.Value || "";
+    from = [h("x-original-from"), mail.ReplyTo || ""].map(emailOf).find(a => a && !ownAddresses().includes(a)) || "";
+    if (!from) { console.warn("inbound: mail from own mailbox"); return Response.json({ ok: true, matched: false }); }
+  }
   const db = adminClient();
 
   // 1) Najít rodiče: hlavní e-mail účtu, nebo další adresa zapsaná v nastavení
