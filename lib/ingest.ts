@@ -179,11 +179,15 @@ async function applyUpdate(db: Db, i: Found, row: Row, userId: string, label: st
   const plan = planChange(i, rowShape(row));
   if (plan.patch) {
     const p = plan.patch;
-    const r = await db.from("items").update({
+    const upd = {
       title: p.title, due_date: p.date, due_time: p.time, place: p.place, note: p.note, child_id: p.childId || null,
       ...(p.endDate || p.endTime || row.end_date || row.end_time ? { end_date: p.endDate, end_time: p.endTime } : {}),
       ...(p.until ? { repeat_until: p.until } : {}), ...(sourceId ? { source_id: sourceId } : {}),
-    }).eq("id", row.id);
+    };
+    // Pro koho podle AI (Rodiče, Děti, Celá rodina); bez spuštěných dospeli.sql / deti-spolecne.sql jen člen
+    const decided = !!(i.childId || i.forParents || i.forKids);
+    let r = await db.from("items").update(decided ? { ...upd, for_parents: !!p.forParents, for_kids: !!p.forKids } : upd).eq("id", row.id);
+    if (r.error && decided) r = await db.from("items").update(upd).eq("id", row.id);
     if (r.error) { console.error("ingest update failed", r.error.message); return false; }
   }
   if (plan.skip) {
