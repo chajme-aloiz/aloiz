@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   }
 
   // E-mail provozovateli (adresa jde změnit ve Vercelu bez zásahu do kódu)
-  const to = (process.env.FEEDBACK_EMAIL || "").trim(), token = process.env.POSTMARK_SERVER_TOKEN;
+  const to = (process.env.FEEDBACK_EMAIL || "support@aloiz.eu").trim(), token = process.env.POSTMARK_SERVER_TOKEN;
   if (to && token) {
     try {
       const r = await fetch("https://api.postmarkapp.com/email", {
