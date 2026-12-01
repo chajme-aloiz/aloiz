@@ -28,8 +28,8 @@ export type Found = {
   forKids?: boolean;
   note: string; uncertain: string; repeat: "" | "daily" | "weekly" | "biweekly" | "monthly" | "monthwd" | "yearly"; until: string; parentId: string;
   action: Action; matchId: string; change: string; occurrence: string;
-  /** Druh úkolu: "" obecný, "pay" platba, "sign" podepsat a vrátit */
-  kind: "" | "pay" | "sign";
+  /** Druh úkolu: "" obecný, "pay" platba */
+  kind: "" | "pay";
   pay?: { amount: number; currency: string; account: string; vs: string; msg: string };
 };
 
@@ -42,6 +42,7 @@ const ItemSchema = z.object({
   time: z.string().nullable(),
   endDate: z.string().nullable(),
   endTime: z.string().nullable(),
+  by: z.boolean(),
   place: z.string(),
   childId: z.string().nullable(),
   parents: z.boolean(),
@@ -54,7 +55,7 @@ const ItemSchema = z.object({
   matchId: z.string().nullable(),
   change: z.string(),
   occurrence: z.string().nullable(),
-  kind: z.enum(["", "pay", "sign"]),
+  kind: z.enum(["", "pay"]),
   amount: z.number().nullable(),
   currency: z.string(),
   account: z.string(),
@@ -98,7 +99,8 @@ Pravidla:
 - parents: true u všeho, co má zařídit nebo kam má přijít rodič, a zpráva neříká, který konkrétní dospělý (zaplatit, dát dítěti peníze, podepsat, omluvit, odhlásit oběd, přihlásit, vyplnit formulář, odvézt nebo vyzvednout dítě, koupit něco pro dítě, třídní schůzky, konzultace, rodičovské schůzky, cokoli určeného rodičům nebo zákonným zástupcům). Takovou položku pak vidí a mohou udělat všichni dospělí v rodině. childId je u ní dítě, kterého se týká (nebo null). Když zpráva říká, kdo z dospělých to udělá ("musím", "mně", "táta odveze", jméno dospělého), parents je false a childId je ten dospělý. U věcí, které dělá nebo kam jde samo dítě (úkol do školy, výlet, kroužek, co si má zabalit nebo donést), parents je false. parents platí pro události stejně jako pro úkoly: událost, kam jdou nebo co dělají oba rodiče či rodiče obecně ("rodiče na večeři", "jdeme s manželkou do divadla", "rodičovská schůzka"), má parents true, ne jen člena s "ja": true. Výjimka: když je akce nebo úkol určený jen jedné roli rodiče ("tatínci", "otcové", "turnaj tatínků a synů", "maminky", "pro mámy", "otec", "matka"), parents je false a childId je ten dospělý, kterému role odpovídá; pohlaví poznej podle jména (např. Jakub, Petr = táta; Jana, Vladivojka = máma). Totéž platí pro související úkoly (přihlásit se, dát vědět, zaplatit). Když to podle jmen poznat nejde, parents true. Osobní věci dospělého nejsou pro rodiče: zásilka, balík a jeho vyzvednutí, objednávka z e-shopu, faktura, rezervace, vstupenky, banka, lékař nebo práce dospělého patří členovi s "ja": true (nebo adresátovi, když poznámka říká, komu zpráva patří), parents false; parents true jen když se to týká dítěte nebo zdroj výslovně mluví o rodičích.
 - group: "family", když se akce týká celé rodiny, tedy rodičů i dětí ("celá rodina", "jedeme všichni", "rodinný výlet", "s dětmi do aquaparku", "návštěva u babičky"); childId je pak null a parents false. "kids", když se týká všech dětí v rodině (např. ředitelské volno pro obě děti, "děti mají prázdniny"); childId null. Jinak "". Členové s "dospely": true jsou dospělí, s "dospely": false děti.
 - Čas nikdy neodhaduj. Když zdroj u události čas neuvádí, time je null (událost je celodenní, rodič si čas případně doplní).
-- date ve tvaru YYYY-MM-DD nebo null, time "HH:MM" nebo null. U "ukol" je date termín, do kdy. Když rodič chce mít úkol předem ("3 dny předem připomeň", "týden před tím", "den předem", "ve středu před tím"), date úkolu je o tolik dřív než datum akce, ke které patří (např. oslava v neděli a "3 dny předem" = čtvrtek), a title říká, co zařídit (např. "Sehnat dárek na oslavu").
+- date ve tvaru YYYY-MM-DD nebo null, time "HH:MM" nebo null. U "ukol" je date den, kdy se úkol dělá, nebo poslední den lhůty (viz by). Když rodič chce mít úkol předem ("3 dny předem připomeň", "týden před tím", "den předem", "ve středu před tím"), date úkolu je o tolik dřív než datum akce, ke které patří (např. oslava v neděli a "3 dny předem" = čtvrtek), a title říká, co zařídit (např. "Sehnat dárek na oslavu").
+- by: jen u úkolu. true, když jde o lhůtu, do kdy se má úkol stihnout, a dělat se může kdykoli předtím ("do příští středy koupit dárek", "nejpozději do 8. 12. odevzdat přihlášku", "do pátku zaplatit", "termín odevzdání", "uzávěrka"); date je pak poslední den lhůty a time čas, do kdy (jen když je uveden, např. "do 14:00"). false, když se úkol dělá v konkrétní den nebo čas ("v pondělí v 5 odvézt Kubíka", "zítra vyzvednout balík", "ráno dát dítěti peníze"). U událostí a opakovaných úkolů vždy false.
 - endDate a endTime: konec události („do kdy“). U vícedenní akce (výlet na tři dny, škola v přírodě, tábor, lyžák, soustředění, "od pondělí do pátku", "návrat v pátek ve 14:00") je date první den a endDate poslední den (YYYY-MM-DD), endTime čas návratu nebo konce ("HH:MM"), když je uveden. U jednodenní akce s uvedeným koncem ("od 9 do 11", "konec ve 12:30") je endDate null a endTime čas konce. Když konec není ze zprávy jasný, obojí null, nic neodhaduj. Vícedenní akce je jedna položka, ne položka na každý den. U úkolů vždy null.
 - Odhlášení obědu: když dítě kvůli celodenní nebo vícedenní akci nebude ve škole na obědě (celodenní výlet, exkurze na celý den, škola v přírodě, lyžák, tábor se školou, ředitelské volno, vyučování odpadá), přidej k té akci úkol "Odhlásit oběd" (v jazyce výstupu) u člena s "ja": true (když v rodině není, u dítěte), propojený přes eventKey nebo id uložené akce. date je den před prvním dnem akce, a když ten den vychází na sobotu nebo neděli, předchozí pátek. note: pro koho a na které dny (např. "Kubík, 3.–5. 6."). uncertain: krátce, že je to návrh (česky "Navrženo: smaž, pokud obědy nemáte"). Nepřidávej ho, když zpráva říká, že škola obědy odhlásí sama nebo že oběd bude, u akce jen na pár hodin, u víkendu a prázdnin, a když už takový úkol k té akci mezi uloženými je.
 - childId: id člena rodiny podle jména, třídy, učitele nebo školy. Jméno porovnávej i se zdrobnělinami, domáckými a skloňovanými tvary a s přezdívkami u člena (např. Alži, Bětka, Alžbětka = Alžběta; Kuba, Kubík = Jakub; Emičce = Ema). Člen s "ja": true je rodič, který zprávu nahrává. Když je v rodině jediný člen, použij jeho id. Když to nejde určit, null.
@@ -112,7 +114,7 @@ Pravidla:
 - place u události: když zpráva místo neuvádí, ale z kontextu je zřejmé, že se akce koná ve škole, školce nebo v práci člena (vyučování, besídka ve třídě, třídní schůzky, fotografování ve školce, porada v práci), napiš do place hodnotu "skola" toho člena (u dítěte škola nebo školka, u dospělého zaměstnání). Když zpráva místo uvádí, platí místo ze zprávy. Když místo není zřejmé (výlet, kino, kroužek jinde) nebo člen "skola" nemá, place je "". U úkolů toto pravidlo nepoužívej.
 - Úkol, ve kterém se má něco koupit (sešity, plavky, dárek, potraviny na oslavu), pojmenuj slovesem "koupit" v jazyce výstupu a tím, co koupit, např. česky "Koupit plavky", anglicky "Buy swimsuit", německy "Badehose kaufen". Takové úkoly se samy sběhnou do seznamu Koupit. Věc, kterou rodina doma má a jen se má zabalit nebo donést, "koupit" nepiš.
 - repeat: jak často se akce opakuje, jinak "". "weekly" každý týden (kroužek, "každé úterý"), "biweekly" každé 2 týdny ("každé druhé pondělí", "jednou za 14 dní"), "monthly" každý měsíc ve stejný den ("vždy 15. v měsíci"), "monthwd" každý měsíc ve stejný den v týdnu ("každé první pondělí v měsíci", "poslední pátek v měsíci"; date je pak takový den), "daily" každý den, "yearly" každý rok (narozeniny). U opakované akce je date první výskyt a until poslední den (YYYY-MM-DD) nebo null, když konec není uveden.
-- kind: u úkolu "pay", když se má něco zaplatit (peníze na výlet, divadlo, obědy, kroužek), "sign", když se má něco podepsat a vrátit nebo odevzdat podepsané (přihláška, souhlas, formulář, omluvenka), jinak "". U událostí vždy "".
+- kind: u úkolu "pay", když se má něco zaplatit (peníze na výlet, divadlo, obědy, kroužek), jinak "" (i u věcí k podpisu: to je obyčejný úkol, např. „Podepsat souhlas s výletem“). U událostí vždy "".
 - U platby: amount částka jako číslo (např. 350), currency kód měny ("CZK", "EUR"...), account číslo účtu přesně jak je ve zprávě (např. "123-4567890/0100" nebo IBAN) nebo "", vs variabilní symbol (jen číslice) nebo "", msg zpráva pro příjemce, když ji zpráva předepisuje (např. "do zprávy uveďte jméno a třídu žáka" = jméno a třída dítěte, např. "Ema Nováková 3.B"), jinak "". Platební údaje opisuj pečlivě znak po znaku, z nich vznikne QR kód pro banku. Title platby začni slovesem, např. "Zaplatit divadlo". Když jde o peníze, které má dítě donést v hotovosti, je to taky "pay" bez účtu. Mimo platby amount null a currency, account, vs, msg "".
 - Rozvrh hodin (tabulka předmětů po dnech): pro každý vyučovací den vytvoř jednu událost s repeat "weekly", date nejbližší takový den od dneška (v červenci a srpnu od 1. 9.), time začátek první hodiny, title slovo „Škola“ v jazyce výstupu, dvojtečka a zkratky předmětů toho dne (česky např. "Škola: ČJ, M, AJ, TV"), note předměty s časy, until ${term} (konec pololetí), pokud zpráva neříká jinak. Ke dnům s tělocvikem, plaváním, výtvarnou výchovou nebo pracovními činnostmi přidej opakovaný úkol (repeat "weekly", stejné date a until, eventKey toho dne), co zabalit, např. "Cvičební úbor na TV", s uncertain "Navrženo podle rozvrhu".
 - Kroužky a pravidelné akce: každý den v týdnu je samostatná položka (úterý a čtvrtek = dvě položky).
@@ -204,7 +206,9 @@ export async function extractItems(input: {
       title: x.title.slice(0, 140),
       date: isDate(x.date) ? x.date! : "",
       time: isTime(x.time) ? x.time! : "",
-      ...(x.type === "udalost" ? cleanEnd({ date: isDate(x.date) ? x.date! : "", time: isTime(x.time) ? x.time! : "", endDate: x.endDate || "", endTime: x.endTime || "" }) : { endDate: "", endTime: "" }),
+      ...(x.type === "udalost" ? cleanEnd({ date: isDate(x.date) ? x.date! : "", time: isTime(x.time) ? x.time! : "", endDate: x.endDate || "", endTime: x.endTime || "" })
+        // Úkol „Nejpozději do“ (lhůta) se ukládá jako konec = stejný den
+        : { endDate: x.by && isDate(x.date) && !x.repeat ? x.date! : "", endTime: "" }),
       place: x.place.slice(0, 140),
       ...who(x.childId && ids.has(x.childId) ? x.childId : kids.length === 1 ? kids[0].id : "", x.parents, x.group),
       note: x.note.slice(0, 240),
