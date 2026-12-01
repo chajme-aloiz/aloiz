@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api -X PUT repos/chajme-aloiz/aloiz/pulls/*/merge *)",
+      "Bash(gh api -X PUT repos/chajme-aloiz/aloiz/pulls/*/merge)"
+    ]
+  }
+}
