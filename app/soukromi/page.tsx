@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Soukromi() {
   const lang = await pageLang();
   const p = PRIVACY[lang], m = PRIVACY_MORE[lang];
-  const contact = process.env.CONTACT_EMAIL;
+  const contact = (process.env.CONTACT_EMAIL || "support@aloiz.eu").trim();
   // Údaje provozovatele (jméno, adresa, případně IČO) z Vercelu, jinak obecná věta
   const operator = (process.env.OPERATOR_INFO || "").trim();
   return (

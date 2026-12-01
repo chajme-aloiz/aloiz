@@ -12,7 +12,7 @@ export default async function Podminky() {
   const lang = await pageLang();
   const p = TERMS[lang];
   const operator = (process.env.OPERATOR_INFO || "").trim();
-  const contact = process.env.CONTACT_EMAIL;
+  const contact = (process.env.CONTACT_EMAIL || "support@aloiz.eu").trim();
   return (
     <main style={s.wrap} lang={lang === "zh" ? "zh-Hans" : lang}>
       <p><a href="/" style={{ color: "inherit" }}>{p.back}</a></p>

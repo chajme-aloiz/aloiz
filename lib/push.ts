@@ -9,7 +9,7 @@ export function pushConfigured() {
 function setup() {
   if (ready) return;
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const subject = process.env.VAPID_SUBJECT || (host ? "https://" + host : "mailto:aloiz@example.com");
+  const subject = process.env.VAPID_SUBJECT || (host ? "https://" + host : "mailto:support@aloiz.eu");
   webpush.setVapidDetails(subject, process.env.VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
   ready = true;
 }
