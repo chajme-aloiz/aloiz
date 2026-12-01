@@ -59,7 +59,7 @@ async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
       await setLink(db, link.id, { status: "relogin", token_enc: null, last_error: "login" });
       return none("relogin");
     }
-    await setLink(db, link.id, { last_error: errText(e) });
+    await setLink(db, link.id, { last_error: "refresh: " + errText(e) });
     return none("error");
   }
   await setLink(db, link.id, { token_enc: seal(tokens.refresh, link.user_id) });
@@ -70,11 +70,21 @@ async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
     const week = addDays(today, -7);
     const last = link.last_sync ? addDays(isoDay(new Date(link.last_sync)), -1) : week;
     const since = last < week ? last : week;
-    const [msgs, hws, evs] = await Promise.all([
+    // Každá část zvlášť: když jedna nejde (modul vypnutý, jiná verze API), ostatní se stáhnou
+    const parts = await Promise.allSettled([
       bk.messages(link.school_url, tokens.access, since),
-      bk.homeworks(link.school_url, tokens.access, today, addDays(today, 45)).catch(() => [] as bk.BkHomework[]),
-      bk.events(link.school_url, tokens.access, today).catch(() => [] as bk.BkEvent[]),
+      bk.homeworks(link.school_url, tokens.access, today, addDays(today, 45)),
+      bk.events(link.school_url, tokens.access, today),
     ]);
+    const auth = parts.find((p) => p.status === "rejected" && p.reason instanceof bk.BakalariAuthError);
+    if (auth) throw (auth as PromiseRejectedResult).reason;
+    const partErrs = parts.map((p, i) => p.status === "rejected" ? ["zprávy", "úkoly", "akce"][i] + ": " + errText(p.reason) : "").filter(Boolean);
+    if (partErrs.length === parts.length) throw new Error(partErrs.join(" | "));
+    if (partErrs.length) console.error("school sync partial", partErrs.join(" | "));
+    const val = <T,>(p: PromiseSettledResult<T[]>) => (p.status === "fulfilled" ? p.value : []);
+    const msgs = val(parts[0] as PromiseSettledResult<bk.BkMessage[]>);
+    const hws = val(parts[1] as PromiseSettledResult<bk.BkHomework[]>);
+    const evs = val(parts[2] as PromiseSettledResult<bk.BkEvent[]>);
 
     const { data: seenRows } = await db.from("school_seen").select("key").eq("link_id", link.id);
     const seen = new Set((seenRows || []).map((r) => r.key as string));
@@ -130,7 +140,7 @@ async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
     const failed = results.filter((r) => r.status === "rejected") as PromiseRejectedResult[];
     for (const f of failed) console.error("school ingest failed", errText(f.reason));
     // Zprávy nad MAX_MESSAGES se přečtou při příštím stažení
-    await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), last_error: failed.length ? "ai" : null });
+    await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), last_error: failed.length ? "ai" : partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 190) : null });
     return { ok: !failed.length, status: "ok", found, saved };
   } catch (e) {
     if (e instanceof bk.BakalariAuthError) { await setLink(db, link.id, { status: "relogin", token_enc: null, last_error: "login" }); return none("relogin"); }
