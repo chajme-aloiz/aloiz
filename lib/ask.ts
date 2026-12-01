@@ -82,7 +82,7 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
       (i as Record<string, unknown>).note ? "pozn.: " + String((i as Record<string, unknown>).note).slice(0, 200) : "",
       ruleCs(i.repeat_rule),
       i.type !== "udalost" ? (i.done ? "HOTOVO" : "nesplněno") : "",
-      i.kind === "pay" ? "platba" : i.kind === "sign" ? "podepsat a vrátit" : "",
+      i.kind === "pay" ? "platba" : "",
       payText(i.pay),
       ...extra,
     ].filter(Boolean).join(" | ");
