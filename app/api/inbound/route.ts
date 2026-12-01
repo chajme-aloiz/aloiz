@@ -3,6 +3,7 @@
 import type { ImageInput, PdfInput } from "@/lib/extract";
 import { ingest, saveSource, type SourceFile } from "@/lib/ingest";
 import { NoLojzikError } from "@/lib/lojzik";
+import { forwardedTo } from "@/lib/mail-who.js";
 import { adminClient, emailAllowed } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
 
@@ -78,7 +79,7 @@ export async function POST(req: Request) {
 
   try {
     const label = L.email + (mail.Subject || L.noSubject).slice(0, 120);
-    const r = await ingest(db, profile, { text, images, pdfs, label, kind: "email", files: kept });
+    const r = await ingest(db, profile, { text, images, pdfs, label, kind: "email", files: kept, recipients: forwardedTo(text) });
     return Response.json({ ok: true, matched: true, found: r.items.length, saved: r.direct.length });
   } catch (e) {
     // Došli Lojzíci: e-mail aspoň uložíme do archivu, ať se neztratí (rodič ho najde v Hledání a zapíše ručně)
