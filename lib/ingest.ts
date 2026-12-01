@@ -42,12 +42,17 @@ export async function ingest(db: Db, profile: Profile, input: {
   if (!(await accessFor(db, profile.id)).full) return { items: [], direct: [], review: [], same: [], updated: [], kids: [] };
   // Došli Lojzíci: AI nepoužijeme (vyhodí NoLojzikError)
   await needLojzik(db, profile);
-  const [{ data: kidRows }, names] = await Promise.all([
-    inScope(db.from("children").select("id,name,cls,school,nicks"), scope, "id"),
+  const [{ data: kidRows }, names, self, grown] = await Promise.all([
+    inScope(db.from("children").select("*"), scope, "id"),
     namesOf(db, profile.id),
+    selfIdOf(db, profile.id),
+    adultMembers(db, scope),
   ]);
-  // Vlastní pojmenování rodiče (např. „Bětka“) dostane AI jako další přezdívku
-  const kids: Kid[] = (kidRows || []).map((k) => {
+  // Vlastní pojmenování rodiče (např. „Bětka“) dostane AI jako další přezdívku.
+  // Dospělý: jak je nastavené v Rodině, jinak Já a připojení rodiče (plný přístup).
+  const kids: Kid[] = ((kidRows || []) as Row[]).map((r) => {
+    const k: Kid = { id: r.id, name: r.name, cls: r.cls || "", school: r.school || "", nicks: r.nicks || "",
+      self: r.id === self, adult: typeof r.adult === "boolean" ? r.adult : r.id === self || grown.has(r.id) };
     const own = names.get(k.id);
     return own && own !== k.name ? { ...k, nicks: [k.nicks, own].filter(Boolean).join(", ") } : k;
   });
@@ -72,7 +77,15 @@ export async function ingest(db: Db, profile: Profile, input: {
 
   const items = await extractItems({ kids, text: input.text, note: input.note, images: input.images, pdfs: input.pdfs, events, lang });
   const usage = await spendLojzik(db, profile.id, { kind: input.kind, label: input.label });
-  if (input.childId && kids.some((k) => k.id === input.childId)) for (const i of items) i.childId = input.childId;
+  // Propojený účet dítěte (Bakaláři): všechno se týká toho dítěte. Co má zařídit rodič, zůstane „pro rodiče“ (u toho dítěte).
+  if (input.childId && kids.some((k) => k.id === input.childId)) {
+    const adults = kids.filter((k) => k.adult);
+    for (const i of items) {
+      const forAdult = i.forParents || adults.some((k) => k.id === i.childId);
+      if (forAdult && adults.length > 1) { i.forParents = true; i.childId = input.childId; }
+      else if (!forAdult) i.childId = input.childId;
+    }
+  }
   const empty = { items, direct: [], review: [], same: [], updated: [], kids };
   if (!items.length) return empty;
 
@@ -103,12 +116,11 @@ export async function ingest(db: Db, profile: Profile, input: {
   // Kontrola později (sloupec items.review): všechno se uloží hned a dostane značku ke kontrole.
   // Zrušení nic nemaže, jen označí uložený záznam; smaže ho až rodič.
   if (kids.length && !(await db.from("items").select("review").limit(1)).error) {
-    const self = await selfIdOf(db, profile.id);
     const who = kids.some((k) => k.id === self) ? self : kids[0].id;
     const direct: Found[] = [], updated: Found[] = [], review: Found[] = [];
     const rows = fresh.map((i) => {
-      const noWho = !i.childId;
-      const it = { ...i, childId: i.childId || who };
+      const noWho = !i.childId && !i.forParents;
+      const it = { ...i, childId: i.childId || (i.forParents ? "" : who) };
       return { ...toRow(it, profile.id, input.label, sourceId, now, L.untitled),
         review: findDup(it, existing) ? mark("dup") : noWho ? mark("who") : mark("new", i.uncertain) };
     });
@@ -187,6 +199,8 @@ async function applyUpdate(db: Db, i: Found, row: Row, userId: string, label: st
 function toRow(i: Found, userId: string, label: string, sourceId: string | null, now: number, untitled: string) {
   return {
     id: i.id, user_id: userId, child_id: i.childId || null, type: i.type, title: i.title || untitled,
+    // Úkol pro rodiče jen když je: bez spuštěného dospeli.sql se uloží ke kontrole
+    ...(i.forParents ? { for_parents: true } : {}),
     due_date: i.date, due_time: i.time, place: i.place, note: i.note, done: false, source: label,
     repeat_rule: i.repeat, repeat_until: i.until, skip_dates: [], created_ms: now, parent_id: i.parentId, source_id: sourceId,
     // Platba a podpis jen když jsou: bez spuštěného platby-podpisy.sql se položka uloží ke kontrole
@@ -215,4 +229,11 @@ export async function saveSource(db: Db, userId: string, kind: string, label: st
     console.error("ingest source failed", e instanceof Error ? e.message : e);
     return null;
   }
+}
+
+/** Členové, kteří jsou připojení dospělí s plným přístupem (druhý rodič). Chůva nebo babička s přístupem jen ke čtení ne. */
+async function adultMembers(db: Db, scope: Awaited<ReturnType<typeof scopeOf>>): Promise<Set<string>> {
+  if (scope.col !== "family_id") return new Set();
+  const { data } = await db.from("family_members").select("self_child_id,role").eq("family_id", scope.val);
+  return new Set(((data || []) as Row[]).filter((m) => m.self_child_id && m.role !== "read").map((m) => m.self_child_id as string));
 }
