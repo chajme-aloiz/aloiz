@@ -9,6 +9,7 @@ import { planChange } from "@/lib/change.js";
 import { isRepeat } from "@/lib/repeat.js";
 import { selfIdOf } from "@/lib/self-name";
 import { needLojzik, spendLojzik } from "@/lib/lojzik";
+import { assignToLink } from "@/lib/link-who.js";
 
 type Db = ReturnType<typeof adminClient>;
 export type SourceFile = { data: Buffer; type: string; name: string };
@@ -168,22 +169,6 @@ export async function ingest(db: Db, profile: Profile, input: {
     if (r.error) throw new Error("inbox insert failed: " + r.error.message);
   }
   return { items, direct, review, same, updated, kids };
-}
-
-/** Přiřazení položky ze školního systému podle propojení (link = člen, se kterým je účet propojený). */
-export function assignToLink(i: Found, link: Kid, kids: Kid[]) {
-  const adult = (id: string) => kids.some((k) => k.id === id && k.adult);
-  if (i.forParents && i.forKids) return; // Celá rodina
-  if (i.forKids && !link.adult) return; // Děti (např. ředitelské volno pro všechny)
-  if (link.adult) {
-    // Propojení na dospělého: Rodiče / Děti jen když to AI výslovně poznala, jinak vše jemu
-    if (i.forParents || i.forKids) return;
-    i.childId = link.id; i.forParents = false; i.forKids = false; return;
-  }
-  // Propojení na dítě: co má zařídit rodič, zůstane „Rodiče · dítě“; konkrétní dospělý (např. „tatínci“) zůstane jemu
-  if (i.forParents) { i.childId = link.id; return; }
-  if (i.childId && adult(i.childId)) return;
-  i.childId = link.id; i.forKids = false;
 }
 
 /** Značka ke kontrole: druh[@datum][:text] (stejně jako v aplikaci, lib/aloiz-app.js parseReview). */
