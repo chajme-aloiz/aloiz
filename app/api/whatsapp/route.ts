@@ -17,10 +17,12 @@ export const maxDuration = 60;
 const MAX_BYTES = 5_000_000; // limit Claude pro jeden obrázek
 const CODE_RE = /ALOIZ-([A-Z0-9]{6})/i;
 const CODE_TTL_MS = 60 * 60 * 1000;
+const WAIT_MS = 5000; // jak dlouho počkat, jestli rodič nepošle ještě něco (např. text k přeposlané zprávě)
 
 type WaMedia = { id: string; mime_type?: string; caption?: string; filename?: string };
 type WaMessage = {
   from: string; id: string; type: string;
+  context?: { forwarded?: boolean; frequently_forwarded?: boolean };
   text?: { body?: string }; image?: WaMedia; document?: WaMedia; audio?: WaMedia; video?: WaMedia;
 };
 type WaPayload = { entry?: { changes?: { value?: { messages?: WaMessage[] } }[] }[] };
@@ -40,7 +42,8 @@ export async function POST(req: Request) {
   const messages = (body.entry || []).flatMap((e) => (e.changes || []).flatMap((c) => c.value?.messages || []));
   const origin = new URL(req.url).origin;
   // Meta chce odpověď hned, jinak zprávu posílá znovu. Čtení přes AI proběhne až po odpovědi.
-  if (messages.length) after(async () => { for (const m of messages) await handle(m, origin); });
+  // Zprávy zpracujeme souběžně, ať se přeposlaná zpráva a připsaný text najdou, i když přijdou v jednom požadavku.
+  if (messages.length) after(async () => { await Promise.all(messages.map((m) => handle(m, origin))); });
   return Response.json({ ok: true });
 }
 
@@ -51,10 +54,9 @@ async function handle(m: WaMessage, origin: string) {
   if (seen.error) { if (seen.error.code === "23505") return; console.error("wa_seen failed", seen.error.message); }
 
   const from = String(m.from || "").replace(/\D/g, "");
-  let text = (m.text?.body || "").trim();
 
   // Propojení čísla s účtem: zpráva s kódem z aplikace
-  const code = text.match(CODE_RE)?.[1]?.toUpperCase();
+  const code = (m.text?.body || "").match(CODE_RE)?.[1]?.toUpperCase();
   if (code) return link(db, from, code, m.id);
 
   const { data: profile } = await db.from("profiles").select("*").eq("wa_phone", from).maybeSingle();
@@ -64,53 +66,68 @@ async function handle(m: WaMessage, origin: string) {
   if (!emailAllowed(profile.email)) return sendText(from, L.unknown, m.id);
 
   await markRead(m.id);
+  // Přeposlaná zpráva a text, který k ní rodič připíše, přijdou jako dvě zprávy. Zprávy těsně po sobě čteme spolu.
+  const group = await gather(db, from, m);
+  if (!group) return;
   try {
     await needLojzik(db, profile);
     const images: ImageInput[] = [];
     const pdfs: PdfInput[] = [];
     const files: SourceFile[] = [];
-    let note = "";
-    let kind = "text";
-    const media = m.image || m.document;
-    let heard = "";
-    if (m.type === "audio") {
-      // Hlasovka: přepsat na text a dál pokračovat stejně jako u textové zprávy
-      if (!transcribeOn() || !m.audio) return sendText(from, L.voice, m.id);
-      const got = await downloadMedia(m.audio.id, MAX_AUDIO_BYTES);
-      if (got === "too_big") return sendText(from, L.tooBig, m.id);
-      if (!got) return sendText(from, L.error, m.id);
-      const scope = await scopeOf(db, profile.id);
-      const { data: kids } = await inScope(db.from("children").select("name,nicks"), scope, "id");
-      const hints = (kids || []).flatMap((k) => [k.name, ...String(k.nicks || "").split(",")]);
-      heard = await transcribe(got.data, got.type || m.audio.mime_type || "audio/ogg", lang, hints);
-      if (!heard) return sendText(from, L.voiceEmpty, m.id);
-      text = heard;
-      kind = "hlas";
+    const fwd: string[] = []; // obsah přeposlaných zpráv
+    const own: string[] = []; // co rodič napsal nebo namluvil sám
+    const heard: string[] = [];
+    let unsupported = 0;
+    for (const g of group) {
+      const forwarded = !!(g.context?.forwarded || g.context?.frequently_forwarded);
+      const put = (t: string) => { t = t.trim(); if (t) (forwarded ? fwd : own).push(t); };
+      if (g.type === "text") put(g.text?.body || "");
+      else if (g.type === "audio" && g.audio) {
+        // Hlasovka: přepsat na text a dál pokračovat stejně jako u textové zprávy
+        if (!transcribeOn()) return sendText(from, L.voice, m.id);
+        const got = await downloadMedia(g.audio.id, MAX_AUDIO_BYTES);
+        if (got === "too_big") return sendText(from, L.tooBig, m.id);
+        if (!got) return sendText(from, L.error, m.id);
+        const scope = await scopeOf(db, profile.id);
+        const { data: kids } = await inScope(db.from("children").select("name,nicks"), scope, "id");
+        const hints = (kids || []).flatMap((k) => [k.name, ...String(k.nicks || "").split(",")]);
+        const t = await transcribe(got.data, got.type || g.audio.mime_type || "audio/ogg", lang, hints);
+        if (!t) { if (group.length === 1) return sendText(from, L.voiceEmpty, m.id); continue; }
+        heard.push(t);
+        put(t);
+      } else if ((g.type === "image" || g.type === "document") && (g.image || g.document)) {
+        const media = (g.image || g.document)!;
+        const got = await downloadMedia(media.id, MAX_BYTES);
+        if (got === "too_big") return sendText(from, L.tooBig, m.id);
+        if (!got) return sendText(from, L.error, m.id);
+        const type = got.type || media.mime_type || "";
+        if (type === "application/pdf") pdfs.push({ data: got.data.toString("base64") });
+        else if (/^image\/(jpeg|png|webp|gif)$/.test(type)) images.push({ media_type: type as ImageInput["media_type"], data: got.data.toString("base64") });
+        else { unsupported++; continue; }
+        files.push({ data: got.data, type, name: media.filename || "" });
+        put(media.caption || "");
+      } else unsupported++;
     }
-    const echo = heard ? L.heard + " „" + heard.slice(0, 300) + "“\n\n" : "";
-    if (m.type === "text" || heard) {
-      if (!text) return;
-      // Dotaz na kalendář („Kdy má Ema příště tělocvik?“) dostane odpověď místo ukládání
+    const echo = heard.length ? heard.map((h) => L.heard + " „" + h.slice(0, 300) + "“").join("\n") + "\n\n" : "";
+    const hasMedia = images.length + pdfs.length > 0;
+    let text = "", note = "";
+    if (!hasMedia && !fwd.length) {
+      // Jen vlastní text nebo hlasovka: dotaz dostane odpověď, jinak se text přečte jako dřív
+      text = own.join("\n");
+      if (!text) return unsupported ? sendText(from, L.unsupported, m.id) : undefined;
       if ((await intentOf(text)) === "question") {
         const answer = await answerQuestion(db, profile as Profile, text, lang);
         await spendLojzik(db, profile.id, { kind: "dotaz", label: "WhatsApp: " + text });
         return sendText(from, echo + answer, m.id);
       }
+    } else {
+      // Přeposlaný obsah nebo soubor je zpráva, vlastní text rodiče je poznámka s předností (jako u souboru v aplikaci)
+      text = fwd.join("\n\n");
+      note = own.join("\n");
     }
-    else if (media && (m.type === "image" || m.type === "document")) {
-      note = (media.caption || "").trim();
-      const got = await downloadMedia(media.id, MAX_BYTES);
-      if (got === "too_big") return sendText(from, L.tooBig, m.id);
-      if (!got) return sendText(from, L.error, m.id);
-      const type = got.type || media.mime_type || "";
-      if (type === "application/pdf") { pdfs.push({ data: got.data.toString("base64") }); kind = "pdf"; }
-      else if (/^image\/(jpeg|png|webp|gif)$/.test(type)) { images.push({ media_type: type as ImageInput["media_type"], data: got.data.toString("base64") }); kind = "foto"; }
-      else return sendText(from, L.unsupported, m.id);
-      files.push({ data: got.data, type, name: media.filename || "" });
-    } else return sendText(from, L.unsupported, m.id);
-
-    const about = (text || note).replace(/\s+/g, " ").slice(0, 80);
-    const label = (heard ? L.voiceSource : L.source) + (about ? ": " + about : "");
+    const kind = pdfs.length ? "pdf" : images.length ? "foto" : heard.length && !fwd.length ? "hlas" : "text";
+    const about = (note || text).replace(/\s+/g, " ").slice(0, 80);
+    const label = (kind === "hlas" ? L.voiceSource : L.source) + (about ? ": " + about : "");
     const r = await ingest(db, profile as Profile, { text, note, images, pdfs, files, label, kind });
     await sendText(from, echo + reply(r, lang, origin), m.id);
   } catch (e) {
@@ -118,6 +135,22 @@ async function handle(m: WaMessage, origin: string) {
     console.error("whatsapp handle failed", e instanceof Error ? e.message : e);
     await sendText(from, L.error, m.id);
   }
+}
+
+/** Zprávy od jednoho rodiče, které přijdou těsně po sobě (do WAIT_MS od poslední), vrátí najednou té poslední.
+ *  Ostatní dostanou null a nic nedělají. Bez tabulky wa_pending (supabase/whatsapp.sql) se čte každá zvlášť jako dřív. */
+async function gather(db: ReturnType<typeof adminClient>, from: string, m: WaMessage): Promise<WaMessage[] | null> {
+  const put = await db.from("wa_pending").insert({ id: m.id, phone: from, msg: m });
+  if (put.error) { if (put.error.code !== "42P01" && put.error.code !== "PGRST205") console.error("wa_pending failed", put.error.message); return [m]; }
+  await new Promise((r) => setTimeout(r, WAIT_MS));
+  const old = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+  const { data: rows } = await db.from("wa_pending").select("id,msg").eq("phone", from).gte("at", old).order("at").order("id");
+  if (!rows?.length || rows[rows.length - 1].id !== m.id) return null; // přišlo ještě něco, vyřídí to ta pozdější zpráva
+  const { data: took } = await db.from("wa_pending").delete().eq("phone", from).in("id", rows.map((r) => r.id)).select("id");
+  await db.from("wa_pending").delete().lt("at", old); // zapomenuté zbytky
+  const mine = new Set((took || []).map((r) => r.id));
+  if (!mine.has(m.id)) return null;
+  return rows.filter((r) => mine.has(r.id)).map((r) => r.msg as WaMessage);
 }
 
 async function link(db: ReturnType<typeof adminClient>, from: string, code: string, msgId: string) {
