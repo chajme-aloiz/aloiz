@@ -1,6 +1,6 @@
 // GET /api/calendar/<tajný-kód>: kalendář k odběru (Google, Apple, Outlook se k němu přihlásí a samy ho obnovují).
 import { adminClient } from "@/lib/supabase-server";
-import { normLang, typePrefix } from "@/lib/i18n-server";
+import { normLang } from "@/lib/i18n-server";
 import { accessFor, kidsAsSeenBy, inScope, scopeOf, seesMember } from "@/lib/family";
 import { icsWhen } from "@/lib/span.js";
 import { familyHolidays, holidayName, holidaySkips, memberDistrict } from "@/lib/holidays.js";
@@ -28,9 +28,25 @@ const TZ_BLOCK = [
   "END:VTIMEZONE",
 ];
 
+// Odběr si může vybrat jen události, jen úkoly, nebo oboje (každý vlastní odkaz, ať jdou v kalendáři obarvit zvlášť).
+// <kód>.ics = oboje (staré odkazy), <kód>-events.ics = jen události (+ prázdniny), <kód>-tasks.ics = jen úkoly.
+type Part = "all" | "events" | "tasks";
+const CAL_NAME: Record<string, { events: string; tasks: string }> = {
+  cs: { events: "Události", tasks: "Úkoly" }, sk: { events: "Udalosti", tasks: "Úlohy" },
+  en: { events: "Events", tasks: "To-dos" }, pl: { events: "Wydarzenia", tasks: "Zadania" },
+  de: { events: "Termine", tasks: "Aufgaben" }, es: { events: "Eventos", tasks: "Tareas" },
+  fr: { events: "Événements", tasks: "À faire" }, zh: { events: "活动", tasks: "任务" },
+  hi: { events: "कार्यक्रम", tasks: "काम" },
+};
+// Úkol má v názvu zaškrtávací políčko, ať se pozná od události i ve společném kalendáři
+const TASK_MARK = "☐ ";
+
 export async function GET(_req: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const clean = token.replace(/\.ics$/, "");
+  const m = token.replace(/\.ics$/, "").match(/^([a-f0-9]{20,64})(?:-(events|tasks))?$/);
+  if (!m) return new Response("not found", { status: 404 });
+  const clean = m[1];
+  const part: Part = (m[2] as Part) || "all";
   if (!/^[a-f0-9]{20,64}$/.test(clean)) return new Response("not found", { status: 404 });
   const db = adminClient();
   const { data: profile } = await db.from("profiles").select("*").eq("feed_token", clean).maybeSingle();
@@ -62,14 +78,15 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
   // Jarní prázdniny podle okresu dětí, které ho mají zadaný, a podle výchozího okresu z Nastavení
   const withOwn = ((kids || []) as { id: string; name: string }[]).filter((k) => own.get(k.id))
     .map((k) => ({ name: name.get(k.id) || k.name, district: districtOf(k.id) }));
-  const holidays = familyHolidays(shift(today, -30), to, base, [...withOwn, { name: "", district: memberDistrict(base, "") }]).map((x) => [
+  const holidays = part === "tasks" ? [] : familyHolidays(shift(today, -30), to, base, [...withOwn, { name: "", district: memberDistrict(base, "") }]).map((x) => [
     "BEGIN:VEVENT", "UID:" + x.id + "@aloiz", "DTSTAMP:" + stamp, ...icsWhen(x.date, "", x.endDate, ""),
     fold("SUMMARY:" + esc(holidayName(x.key, lang) + (x.who ? " (" + x.who + ")" : ""))), "TRANSP:TRANSPARENT", "END:VEVENT"].join("\r\n"));
 
   // Nemoc (celodenní záznam z okna Nemocné dítě) do odebíraného kalendáře neposíláme, jen by ho zaplevelila
-  const events = ((items || []) as Row[]).filter((it) => !(it.type !== "udalost" && it.done) && it.kind !== "sick").map((it) => {
+  const events = ((items || []) as Row[]).filter((it) => !(it.type !== "udalost" && it.done) && it.kind !== "sick")
+    .filter((it) => part === "all" || (part === "events") === (it.type === "udalost")).map((it) => {
     const kid = it.child_id ? name.get(it.child_id) : "";
-    const prefix = typePrefix(it.type, lang);
+    const prefix = it.type === "udalost" ? "" : TASK_MARK; // dřívější „donest“ je teď úkol
     const lines = ["BEGIN:VEVENT", "UID:" + it.id + "@aloiz", "DTSTAMP:" + stamp];
     // Vícedenní akce (škola v přírodě) jako jeden rozsah od–do, úkoly jen v den termínu
     const ev = it.type === "udalost";
@@ -80,7 +97,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
         lines.push(it.due_time ? "EXDATE;TZID=Europe/Prague:" + compact(s) + "T" + it.due_time.replace(":", "") + "00" : "EXDATE;VALUE=DATE:" + compact(s));
       }
     }
-    lines.push(fold("SUMMARY:" + esc((kid ? kid + ": " : "") + prefix + it.title)));
+    lines.push(fold("SUMMARY:" + esc(prefix + (kid ? kid + ": " : "") + it.title)));
     if (it.place) lines.push(fold("LOCATION:" + esc(it.place)));
     if (it.note) lines.push(fold("DESCRIPTION:" + esc(it.note)));
     // Připomínka: podle položky, jinak u akce s časem podle nastavení (výchozí hodinu předem), u celodenních večer předtím (18:00)
@@ -95,10 +112,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
   });
 
   const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Aloiz//CS", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-    "X-WR-CALNAME:Aloiz", "X-WR-TIMEZONE:Europe/Prague", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
+    fold("X-WR-CALNAME:" + esc(part === "all" ? "Aloiz" : "Aloiz · " + (CAL_NAME[lang] || CAL_NAME.en)[part])), "X-WR-TIMEZONE:Europe/Prague", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
     ...TZ_BLOCK, ...events, ...holidays, "END:VCALENDAR"].join("\r\n") + "\r\n";
 
   return new Response(body, {
-    headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-store", "Content-Disposition": 'inline; filename="aloiz.ics"' },
+    headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-store", "Content-Disposition": 'inline; filename="aloiz' + (part === "all" ? "" : "-" + part) + '.ics"' },
   });
 }
