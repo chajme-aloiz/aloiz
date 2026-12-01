@@ -29,4 +29,16 @@ create table if not exists public.wa_seen (
 alter table public.wa_seen enable row level security;
 grant all on public.wa_seen to service_role;
 
+-- Zprávy, které rodič pošle těsně po sobě (přeposlaná zpráva + vlastní text k ní), se čtou spolu.
+-- Tady krátce počkají (pár sekund), než je poslední z nich vyzvedne.
+create table if not exists public.wa_pending (
+  id text primary key,
+  phone text not null,
+  msg jsonb not null,
+  at timestamptz not null default now()
+);
+create index if not exists wa_pending_phone_idx on public.wa_pending (phone, at);
+alter table public.wa_pending enable row level security;
+grant all on public.wa_pending to service_role;
+
 notify pgrst, 'reload schema';
