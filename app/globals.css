@@ -694,3 +694,20 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 .archlist{padding-left:4px;border-bottom:1px solid var(--line)}
 .archlist .srcrow:last-child{border-bottom:none}
 .compact .archmonth{min-height:42px;font-size:15px}
+/* Zítra tě čeká (1. 12.): nadpis jako Dnes, vpravo Doplnit a oko; karta pod Koupit a Úkoly */
+.prep{margin-top:22px}
+.prephead{display:flex;align-items:center;gap:8px;min-height:36px}
+.prephead .subhead{flex:1;min-width:0;margin:0}
+.prephead .packbtn{display:inline-flex;align-items:center;gap:2px;flex:none}
+.prephead .packbtn svg{width:15px;height:15px}
+.prephead .eyebtn{margin:-8px -8px -8px 0}
+.prep:not(.hid) .prephead{margin-bottom:2px}
+.compact .prep{margin-top:14px}
+/* Hamburgerové menu vpravo nahoře */
+.menudd{align-self:center}
+.mainmenu{left:auto;right:0;transform-origin:top right;min-width:240px}
+.mainmenu .whoitem svg{color:var(--rasp);flex:none}
+.mainmenu .whoitem svg path,.mainmenu .whoitem svg circle,.mainmenu .whoitem svg rect{stroke:currentColor}
+.menulang{cursor:pointer}
+.menulang select.langsel{flex:1;min-width:0;width:100%;border:none;padding:0 22px 0 0;min-height:0;height:44px;font-size:16px;color:var(--ink);background-color:transparent;background-position:right 2px center;cursor:pointer}
+.menusep{height:1px;background:var(--line);margin:4px 10px}
