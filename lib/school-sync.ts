@@ -79,7 +79,10 @@ async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
     const auth = parts.find((p) => p.status === "rejected" && p.reason instanceof bk.BakalariAuthError);
     if (auth) throw (auth as PromiseRejectedResult).reason;
     const partErrs = parts.map((p, i) => p.status === "rejected" ? ["zprávy", "úkoly", "akce"][i] + ": " + errText(p.reason) : "").filter(Boolean);
-    if (partErrs.length === parts.length) throw new Error(partErrs.join(" | "));
+    if (partErrs.length === parts.length) {
+      const diag = await bk.diagnose(link.school_url, tokens.access).catch((e) => "diag ERR " + errText(e));
+      throw new Error("[" + link.school_url + " " + (tokens.info || "") + "] diag: " + diag + " || " + partErrs.join(" | "));
+    }
     if (partErrs.length) console.error("school sync partial", partErrs.join(" | "));
     const val = <T,>(p: PromiseSettledResult<T[]>) => (p.status === "fulfilled" ? p.value : []);
     const msgs = val(parts[0] as PromiseSettledResult<bk.BkMessage[]>);
@@ -149,7 +152,7 @@ async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
   }
 }
 
-const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 400);
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 900);
 
 /** Volá plánovač: stáhne propojení, na která přišla řada, dokud zbývá čas. */
 export async function syncDue(db: Db, budgetMs = 40_000) {

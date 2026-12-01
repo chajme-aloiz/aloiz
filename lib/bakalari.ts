@@ -19,7 +19,7 @@ export class BakalariError extends Error {
 }
 const UA = "Aloiz/1.0 (+https://aloiz.vercel.app)";
 
-export type Tokens = { access: string; refresh: string };
+export type Tokens = { access: string; refresh: string; info?: string };
 
 /** Adresa školy, jak ji vrací seznam škol (např. https://bakalari.skola.cz/bakaweb). Jen https a veřejná doména. */
 export function normalizeSchoolUrl(input: string): string | null {
@@ -88,7 +88,10 @@ async function tokenRequest(base: string, form: Record<string, string>): Promise
   if (!r.ok) throw new BakalariError("login http " + r.status, httpReason(r.status));
   if (!j) throw new BakalariError("login: not json", "not_found");
   if (!j.access_token || !j.refresh_token) throw new BakalariError("login: no token", "other");
-  return { access: j.access_token, refresh: j.refresh_token };
+  // Neutajné údaje z odpovědi (verze API, rozsah) pro diagnostiku
+  const jj = j as Record<string, unknown>;
+  const info = ["v" + String(jj["bak:ApiVersion"] ?? "?"), "scope=" + String(jj.scope ?? "-"), "type=" + String(jj.token_type ?? "-")].join(" ");
+  return { access: j.access_token, refresh: j.refresh_token, info };
 }
 
 /** Přihlášení. Když na zadané adrese Bakaláři nejsou (rodič třeba vynechal /bakaweb nebo ho přidal navíc),
@@ -193,4 +196,26 @@ export function htmlToText(html: string) {
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
     .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/** Diagnostika, když škola na všechno vrací chybu: zkusí pár variant a vrátí krátký přehled stavů (bez tajných údajů). */
+export async function diagnose(base: string, access: string): Promise<string> {
+  const out: string[] = [];
+  const st = async (label: string, url: string, headers: Record<string, string>) => {
+    try {
+      const r = await fetch(url, { headers, redirect: "follow", signal: AbortSignal.timeout(8000), cache: "no-store" });
+      const t = (await r.text().catch(() => "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+      out.push(label + "=" + r.status + (r.ok ? "" : t ? "(" + t + ")" : ""));
+    } catch (e) { out.push(label + "=ERR(" + (e instanceof Error ? e.name : "?") + ")"); }
+  };
+  const auth = { Authorization: "Bearer " + access };
+  await st("api", base + "/api", { Accept: "application/json" });
+  await st("user", base + "/api/3/user", { ...auth, Accept: "application/json" });
+  await st("userPlain", base + "/api/3/user", auth);
+  await st("userForm", base + "/api/3/user", { ...auth, "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "okhttp/4.12.0" });
+  const root = new URL(base).origin;
+  if (root !== base) await st("rootUser", root + "/api/3/user", { ...auth, Accept: "application/json" });
+  else await st("bakawebUser", base + "/bakaweb/api/3/user", { ...auth, Accept: "application/json" });
+  await st("marks", base + "/api/3/marks", { ...auth, Accept: "application/json" });
+  return out.join(" ");
 }
