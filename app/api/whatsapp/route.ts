@@ -10,6 +10,7 @@ import { downloadMedia, markRead, sendText, validSignature } from "@/lib/whatsap
 import { MAX_AUDIO_BYTES, transcribe, transcribeOn } from "@/lib/transcribe";
 import { answerQuestion, intentOf } from "@/lib/ask";
 import { inScope, scopeOf } from "@/lib/family";
+import { NoLojzikError, needLojzik, spendLojzik } from "@/lib/lojzik";
 
 export const maxDuration = 60;
 
@@ -64,6 +65,7 @@ async function handle(m: WaMessage, origin: string) {
 
   await markRead(m.id);
   try {
+    await needLojzik(db, profile);
     const images: ImageInput[] = [];
     const pdfs: PdfInput[] = [];
     const files: SourceFile[] = [];
@@ -91,6 +93,7 @@ async function handle(m: WaMessage, origin: string) {
       // Dotaz na kalendář („Kdy má Ema příště tělocvik?“) dostane odpověď místo ukládání
       if ((await intentOf(text)) === "question") {
         const answer = await answerQuestion(db, profile as Profile, text, lang);
+        await spendLojzik(db, profile.id, { kind: "dotaz", label: "WhatsApp: " + text });
         return sendText(from, echo + answer, m.id);
       }
     }
@@ -111,6 +114,7 @@ async function handle(m: WaMessage, origin: string) {
     const r = await ingest(db, profile as Profile, { text, note, images, pdfs, files, label, kind });
     await sendText(from, echo + reply(r, lang, origin), m.id);
   } catch (e) {
+    if (e instanceof NoLojzikError) return sendText(from, L.noLojzik, m.id);
     console.error("whatsapp handle failed", e instanceof Error ? e.message : e);
     await sendText(from, L.error, m.id);
   }

@@ -3,6 +3,7 @@
 import { adminClient, emailAllowed, userFromRequest } from "@/lib/supabase-server";
 import { normLang } from "@/lib/i18n-server";
 import { answerQuestion, intentOf } from "@/lib/ask";
+import { NoLojzikError, needLojzik, spendLojzik } from "@/lib/lojzik";
 
 export const maxDuration = 60;
 
@@ -18,12 +19,16 @@ export async function POST(req: Request) {
   const lang = normLang(body.lang);
 
   try {
-    if (body.mode === "auto" && (await intentOf(text)) === "add") return Response.json({ kind: "add" });
     const db = adminClient();
+    // Rozpoznání dotazu se nepočítá: když jde o novou věc, Lojzíka spotřebuje až čtení (/api/extract)
+    await needLojzik(db, user);
+    if (body.mode === "auto" && (await intentOf(text)) === "add") return Response.json({ kind: "add" });
     const { data: profile } = await db.from("profiles").select("id,tz").eq("id", user.id).maybeSingle();
     const answer = await answerQuestion(db, { id: user.id, tz: profile?.tz }, text, lang);
+    await spendLojzik(db, user.id, { kind: "dotaz", label: text });
     return Response.json({ kind: "answer", answer });
   } catch (e) {
+    if (e instanceof NoLojzikError) return Response.json({ error: "no_lojzik" }, { status: 402 });
     console.error("ask failed", e instanceof Error ? e.message : e);
     const status = e instanceof Error && /rate/i.test(e.constructor.name) ? 429 : 500;
     return Response.json({ error: status === 429 ? "rate_limited" : "failed" }, { status });
