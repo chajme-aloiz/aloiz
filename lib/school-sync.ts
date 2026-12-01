@@ -1,7 +1,9 @@
-// Stahování ze školních systémů (Bakaláři a EduPage): nové zprávy Komens, domácí úkoly a školní akce
-// projdou stejnou cestou jako přeposlaný e-mail (lib/ingest.ts): AI vytáhne položky, jisté se uloží, zbytek čeká na kontrolu.
+// Stahování ze školních systémů (Bakaláři a EduPage): příchozí zprávy (Komens, zprávy a nástěnka EduPage) a akce ze školního
+// kalendáře, ne domácí úkoly ani písemky. Všechno nové z jednoho stažení přečte AI najednou (nejvýš 1 Lojzík) a Lojzík se strhne,
+// jen když v tom něco najde (lib/ingest.ts). Nalezené čeká na schválení rodičem.
 import { adminClient, emailAllowed } from "@/lib/supabase-server";
 import { ingest, type Profile } from "@/lib/ingest";
+import { NoLojzikError } from "@/lib/lojzik";
 import { open, seal } from "@/lib/secret-box";
 import * as bk from "@/lib/bakalari";
 import * as ep from "@/lib/edupage";
@@ -22,7 +24,11 @@ const isoDay = (d: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).f
 const addDays = (iso: string, n: number) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const day = (s?: string) => (s || "").slice(0, 10);
 const hm = (s?: string) => (s || "").slice(11, 16);
-const MAX_MESSAGES = 4; // na jedno stažení, zbytek příště (každá zpráva = jedno čtení přes AI)
+// Zprávy z jednoho stažení se čtou najednou. Když jich je moc, přečtou se ty starší a zbytek při dalším stažení.
+const MAX_CHARS = 30_000; // celkem textu na jedno čtení přes AI
+const MSG_CHARS = 6_000; // nejvýš z jedné zprávy
+const MAX_BACK_DAYS = 60; // nejstarší zprávy, které se ještě dočtou (např. po delší době bez Lojzíků)
+const READ_MARK = "ok:"; // značka v school_seen: do kterého dne jsou zprávy přečtené
 
 /** Jak často se propojení stahuje samo (plánovač běží každých 5 minut). */
 export const SYNC_EVERY_MS = 4 * 3600_000;
@@ -68,85 +74,54 @@ async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
 
   try {
     const today = isoDay(new Date());
-    // Zprávy za poslední týden (co už Aloiz četl, přeskočí). Po delší pauze od posledního stažení.
-    const week = addDays(today, -7);
-    const last = link.last_sync ? addDays(isoDay(new Date(link.last_sync)), -1) : week;
-    const since = last < week ? last : week;
-    // Každá část zvlášť: když jedna nejde (modul vypnutý, jiná verze API), ostatní se stáhnou
+    const seen = await seenKeys(db, link.id);
+    const since = sinceDay(seen, link, today);
+    // Zprávy Komens a školní akce (domácí úkoly ne). Každá část zvlášť: když jedna nejde, druhá se stáhne.
     const parts = await Promise.allSettled([
       bk.messages(link.school_url, tokens.access, since),
-      bk.homeworks(link.school_url, tokens.access, today, addDays(today, 45)),
       bk.events(link.school_url, tokens.access, today),
     ]);
     const auth = parts.find((p) => p.status === "rejected" && p.reason instanceof bk.BakalariAuthError);
     if (auth) throw (auth as PromiseRejectedResult).reason;
-    const partErrs = parts.map((p, i) => p.status === "rejected" ? ["zprávy", "úkoly", "akce"][i] + ": " + errText(p.reason) : "").filter(Boolean);
+    const partErrs = parts.map((p, i) => p.status === "rejected" ? ["zprávy", "akce"][i] + ": " + errText(p.reason) : "").filter(Boolean);
     if (partErrs.length === parts.length) {
-      const diag = await bk.diagnose(link.school_url, tokens.access).catch((e) => "diag ERR " + errText(e));
+      const diag = await bk.diagnose(link.school_url, tokens.access).catch((x) => "diag ERR " + errText(x));
       throw new Error("[" + link.school_url + " " + (tokens.info || "") + "] diag: " + diag + " || " + partErrs.join(" | "));
     }
     if (partErrs.length) console.error("school sync partial", partErrs.join(" | "));
-    const val = <T,>(p: PromiseSettledResult<T[]>) => (p.status === "fulfilled" ? p.value : []);
-    const msgs = val(parts[0] as PromiseSettledResult<bk.BkMessage[]>);
-    const hws = val(parts[1] as PromiseSettledResult<bk.BkHomework[]>);
-    const evs = val(parts[2] as PromiseSettledResult<bk.BkEvent[]>);
-
-    const { data: seenRows } = await db.from("school_seen").select("key").eq("link_id", link.id);
-    const seen = new Set((seenRows || []).map((r) => r.key as string));
-    const newMsgs = msgs.filter((m) => m.Id && !seen.has("km:" + m.Id))
-      .sort((a, b) => String(a.SentDate).localeCompare(String(b.SentDate))).slice(0, MAX_MESSAGES);
-    const newHws = hws.filter((h) => h.ID && !h.Done && !h.Closed && !h.Finished && day(h.DateEnd) >= today && !seen.has("hw:" + h.ID));
-    // U akce se klíč mění s datem úpravy, takže přesunutá nebo upravená akce se načte znovu
-    const evKey = (e: bk.BkEvent) => "ev:" + e.Id + ":" + (e.DateChanged || "");
-    const newEvs = evs.filter((e) => e.Id && !seen.has(evKey(e)) && (e.Times || []).some((t) => day(t.EndTime || t.StartTime) >= today));
-
+    const msgs = parts[0].status === "fulfilled" ? parts[0].value : [];
+    const evs = parts[1].status === "fulfilled" ? parts[1].value : [];
     const { data: kid } = link.child_id ? await db.from("children").select("id,name").eq("id", link.child_id).maybeSingle() : { data: null };
     const who = kid?.name || link.student_name || "";
-    const note = "Zpráva je ze školního systému Bakaláři" + (who ? " a týká se člena rodiny " + who : "") +
+    const note = "Zprávy a akce jsou ze školního systému Bakaláři" + (who ? " a týkají se člena rodiny " + who : "") +
       (link.student_name && link.student_name !== who ? " (v Bakalářích žák " + link.student_name + ")" : "") +
       ". Věci, které už proběhly nebo jsou jen informativní bez úkolu či termínu, vynech.";
-    const base = { kind: "bakalari", note, childId: kid?.id || undefined };
-
-    let found = 0, saved = 0;
-    const done: string[] = [];
-    const jobs: Promise<void>[] = [];
-    for (const m of newMsgs) {
-      const text = [
+    const fresh: Msg[] = msgs.filter((m) => m.Id && !seen.has("km:" + m.Id) && (!m.SentDate || day(m.SentDate) >= since)).map((m) => ({
+      key: "km:" + m.Id, ev: false, date: day(m.SentDate) || today, title: m.Title || "Komens",
+      text: [
         "Zpráva Komens: " + (m.Title || ""),
         m.Sender?.Name ? "Od: " + m.Sender.Name : "",
         m.SentDate ? "Odesláno: " + day(m.SentDate) : "",
-        "", bk.htmlToText(m.Text || "").slice(0, 8000),
+        "", bk.htmlToText(m.Text || "").slice(0, MSG_CHARS),
         Array.isArray(m.Attachments) && m.Attachments.length ? "\n(Zpráva má " + m.Attachments.length + " příloh, ty jsou jen v Bakalářích.)" : "",
-      ].join("\n");
-      jobs.push(ingest(db, profile as Profile, { ...base, text, label: "Bakaláři: " + (m.Title || "Komens").slice(0, 110) })
-        .then((r) => { found += r.items.length; saved += r.direct.length + (r.updated?.length || 0); done.push("km:" + m.Id); }));
+      ].join("\n"),
+    }));
+    // U akce se klíč mění s datem úpravy, takže přesunutá nebo upravená akce se načte znovu
+    const evKey = (e: bk.BkEvent) => "ev:" + e.Id + ":" + (e.DateChanged || "");
+    for (const e of evs) {
+      if (!e.Id || seen.has(evKey(e)) || !(e.Times || []).some((t) => day(t.EndTime || t.StartTime) >= today)) continue;
+      const times = (e.Times || []).map((t) => t.WholeDay
+        ? (day(t.StartTime) === day(t.EndTime) || !t.EndTime ? day(t.StartTime) : day(t.StartTime) + " až " + day(t.EndTime)) + " (celý den)"
+        : day(t.StartTime) + " " + hm(t.StartTime) + (t.EndTime ? "–" + (day(t.EndTime) !== day(t.StartTime) ? day(t.EndTime) + " " : "") + hm(t.EndTime) : "")).join(", ");
+      fresh.push({ key: evKey(e), ev: true, date: today, title: e.Title || "Školní akce",
+        text: "Školní akce z kalendáře Bakalářů" + (e.EventType?.Name ? " (" + e.EventType.Name + ")" : "") + ": " + (e.Title || "") + ", " + times +
+          (e.Description ? ". " + bk.htmlToText(e.Description).slice(0, 1500) : "") + (e.Note ? " Poznámka: " + bk.htmlToText(e.Note).slice(0, 300) : "") });
     }
-    if (newHws.length || newEvs.length) {
-      const lines: string[] = [];
-      for (const h of newHws) lines.push("Domácí úkol" + (h.Subject?.Name ? " (" + h.Subject.Name + ")" : "") +
-        ", zadáno " + day(h.DateStart) + ", odevzdat do " + day(h.DateEnd) + ": " + bk.htmlToText(h.Content || "").slice(0, 1500) +
-        (h.Notice ? " Poznámka: " + bk.htmlToText(h.Notice).slice(0, 300) : ""));
-      for (const e of newEvs) {
-        const times = (e.Times || []).map((t) => t.WholeDay
-          ? (day(t.StartTime) === day(t.EndTime) || !t.EndTime ? day(t.StartTime) : day(t.StartTime) + " až " + day(t.EndTime)) + " (celý den)"
-          : day(t.StartTime) + " " + hm(t.StartTime) + (t.EndTime ? "–" + (day(t.EndTime) !== day(t.StartTime) ? day(t.EndTime) + " " : "") + hm(t.EndTime) : "")).join(", ");
-        lines.push("Školní akce" + (e.EventType?.Name ? " (" + e.EventType.Name + ")" : "") + ": " + (e.Title || "") + ", " + times +
-          (e.Description ? ". " + bk.htmlToText(e.Description).slice(0, 1500) : "") + (e.Note ? " Poznámka: " + bk.htmlToText(e.Note).slice(0, 300) : ""));
-      }
-      jobs.push(ingest(db, profile as Profile, { ...base, text: "Z Bakalářů:\n" + lines.join("\n"), label: "Bakaláři: úkoly a akce" })
-        .then((r) => { found += r.items.length; saved += r.direct.length + (r.updated?.length || 0);
-          done.push(...newHws.map((h) => "hw:" + h.ID), ...newEvs.map(evKey)); }));
-    }
-    const results = await Promise.allSettled(jobs);
-    if (done.length) {
-      const r = await db.from("school_seen").upsert(done.map((key) => ({ link_id: link.id, key })), { onConflict: "link_id,key", ignoreDuplicates: true });
-      if (r.error) console.error("school seen failed", r.error.message);
-    }
-    const failed = results.filter((r) => r.status === "rejected") as PromiseRejectedResult[];
-    for (const f of failed) console.error("school ingest failed", errText(f.reason));
-    // Zprávy nad MAX_MESSAGES se přečtou při příštím stažení
-    await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), last_error: failed.length ? "ai" : partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 400) : null });
-    return { ok: !failed.length, status: "ok", found, saved };
+    const r = await readMessages(db, link, profile as Profile, { kind: "bakalari", sys: "Bakaláři", note, childId: kid?.id || undefined }, fresh, today,
+      parts[0].status === "fulfilled");
+    await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(),
+      last_error: r.error || (partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 400) : null) });
+    return { ok: !r.error, status: r.error === "no_lojzik" ? "no_lojzik" : "ok", found: r.found, saved: r.saved };
   } catch (e) {
     if (e instanceof bk.BakalariAuthError) { await setLink(db, link.id, { status: "relogin", token_enc: null, last_error: "login" }); return none("relogin"); }
     await setLink(db, link.id, { last_error: errText(e) });
@@ -161,9 +136,8 @@ export const sealEp = (s: EpSecret, userId: string) => seal(JSON.stringify(s), u
 
 // Typy položek časové osy EduPage, které Aloize zajímají (zbytek jsou známky, obědy, docházka, suplování…)
 const EP_MSG: Record<string, string> = { sprava: "Zpráva", news: "Nástěnka", konzultaciemsg: "Zpráva k třídním schůzkám" };
-const EP_LIST: Record<string, string> = {
-  homework: "Domácí úkol", etesthw: "Domácí úkol (test)",
-  bexam: "Písemka", sexam: "Krátký test", oexam: "Zkoušení", rexam: "Písemná práce", pexam: "Projekt", testing: "Testování",
+// Akce ze školního kalendáře (domácí úkoly, písemky a testy ne)
+const EP_EVENT: Record<string, string> = {
   event: "Školní akce", schoolevent: "Školní akce", excursion: "Exkurze", trip: "Výlet", parentsevening: "Třídní schůzky",
   culture: "Kulturní akce", ctevent: "Akce třídního učitele", signin: "Přihlašování", project: "Projektový den",
   distant: "Distanční výuka", freeday: "Volný den", holiday: "Prázdniny", sholiday: "Prázdniny", ttcancel: "Odpadá výuka",
@@ -209,76 +183,119 @@ async function syncEduPage(db: Db, link: SchoolLink, profile: Profile): Promise<
     }
     await setLink(db, link.id, { token_enc: sealEp({ ...secret, jar }, link.user_id) });
 
-    // 2) Časová osa od posledního stažení (nejvýš týden zpět). Když nejde, stačí položky ze stránky účtu.
+    // 2) Časová osa od posledního přečtení (aspoň týden zpět). Když nejde, stačí položky ze stránky účtu.
     const today = isoDay(new Date());
-    const week = addDays(today, -7);
-    const last = link.last_sync ? addDays(isoDay(new Date(link.last_sync)), -1) : week;
-    const since = last < week ? last : week;
+    const seen = await seenKeys(db, link.id);
+    const since = sinceDay(seen, link, today);
     let partErr = "";
     let items: ep.EpItem[] = [];
     try { items = (await ep.timeline(jar, sub, since)) || h.items; }
     catch (e) { partErr = "timeline: " + errText(e); items = h.items; }
     if (!items.length && partErr) throw new Error(partErr);
 
-    const { data: seenRows } = await db.from("school_seen").select("key").eq("link_id", link.id);
-    const seen = new Set((seenRows || []).map((r) => r.key as string));
-    // Klíč obsahuje čas změny, takže upravená zpráva nebo přesunutá akce se načte znovu
+    // Zprávy, nástěnka a školní akce (domácí úkoly a písemky ne). Klíč obsahuje čas změny, takže upravená zpráva se načte znovu.
     const key = (i: ep.EpItem) => "ep:" + i.timelineid + ":" + (i.timestamp || "");
-    const fresh = items.filter((i) => i.timelineid && !seen.has(key(i)) && String(i.removed || "0") !== "1" && !Number(i.pomocny_zaznam || 0)
-      && !(h!.user.userid && i.vlastnik === h!.user.userid));
     const posted = (i: ep.EpItem) => day(i.cas_pridania || i.timestamp);
-    const msgs = fresh.filter((i) => EP_MSG[i.typ || ""] && posted(i) >= since)
-      .sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp))).slice(0, MAX_MESSAGES);
-    const list = fresh.filter((i) => EP_LIST[i.typ || ""] && (i.cas_udalosti ? day(i.cas_udalosti) >= today : posted(i) >= since)).slice(0, 40);
+    const ok = (i: ep.EpItem) => i.timelineid && !seen.has(key(i)) && String(i.removed || "0") !== "1"
+      && !Number(i.pomocny_zaznam || 0) && !(h!.user.userid && i.vlastnik === h!.user.userid);
+    const fresh: Msg[] = items.filter((i) => ok(i) && EP_MSG[i.typ || ""] && posted(i) >= since).map((m) => {
+      const d = ep.itemData(m);
+      const body = typeof d.messageContent === "string" && d.messageContent.trim() ? d.messageContent : m.text || "";
+      const extra = epDetails({ ...m, text: body });
+      return {
+        key: key(m), ev: false, date: posted(m) || today, title: bk.htmlToText(body).split("\n")[0].slice(0, 90) || EP_MSG[m.typ!],
+        text: [
+          EP_MSG[m.typ!] + " z EduPage",
+          m.vlastnik_meno ? "Od: " + m.vlastnik_meno : "",
+          m.user_meno ? "Komu: " + m.user_meno : "",
+          "Odesláno: " + posted(m),
+          "", bk.htmlToText(body).slice(0, MSG_CHARS),
+          extra ? "\n(" + extra.slice(0, 600) + ")" : "",
+        ].join("\n"),
+      };
+    });
+    for (const i of items.filter((x) => ok(x) && EP_EVENT[x.typ || ""] && (x.cas_udalosti ? day(x.cas_udalosti) >= today : posted(x) >= since)).slice(0, 40)) {
+      const extra = epDetails(i);
+      fresh.push({ key: key(i), ev: true, date: today, title: bk.htmlToText(i.text || "").split("\n")[0].slice(0, 90) || EP_EVENT[i.typ!],
+        text: EP_EVENT[i.typ!] + " ze školního kalendáře EduPage" + (i.cas_udalosti ? " (termín " + i.cas_udalosti.slice(0, 16) + ")" : "") +
+          ", zadáno " + posted(i) + (i.user_meno ? ", pro " + i.user_meno : "") + ": " + bk.htmlToText(i.text || "").slice(0, 1500) +
+          (extra ? " [" + extra + "]" : "") });
+    }
 
     const { data: kid } = link.child_id ? await db.from("children").select("id,name").eq("id", link.child_id).maybeSingle() : { data: null };
     const who = kid?.name || "";
-    const note = "Zpráva je ze školního systému EduPage" + (who ? " a týká se člena rodiny " + who : "") +
+    const note = "Zprávy a akce jsou ze školního systému EduPage" + (who ? " a týkají se člena rodiny " + who : "") +
       (link.student_name ? " (v EduPage žák " + link.student_name + ")" : "") +
       ". Věci, které už proběhly nebo jsou jen informativní bez úkolu či termínu, vynech.";
-    const base = { kind: "edupage", note, childId: kid?.id || undefined };
-
-    let found = 0, saved = 0;
-    const done: string[] = [];
-    const jobs: Promise<void>[] = [];
-    const count = (r: Awaited<ReturnType<typeof ingest>>) => { found += r.items.length; saved += r.direct.length + (r.updated?.length || 0); };
-    for (const m of msgs) {
-      const d = ep.itemData(m);
-      const body = typeof d.messageContent === "string" && d.messageContent.trim() ? d.messageContent : m.text || "";
-      const text = [
-        EP_MSG[m.typ!] + " z EduPage",
-        m.vlastnik_meno ? "Od: " + m.vlastnik_meno : "",
-        m.user_meno ? "Komu: " + m.user_meno : "",
-        "Odesláno: " + posted(m),
-        "", bk.htmlToText(body).slice(0, 8000),
-        epDetails({ ...m, text: body }) ? "\n(" + epDetails({ ...m, text: body }).slice(0, 600) + ")" : "",
-      ].join("\n");
-      const title = bk.htmlToText(body).split("\n")[0].slice(0, 90) || EP_MSG[m.typ!];
-      jobs.push(ingest(db, profile, { ...base, text, label: "EduPage: " + title }).then((r) => { count(r); done.push(key(m)); }));
-    }
-    if (list.length) {
-      const lines = list.map((i) => EP_LIST[i.typ!] + (i.cas_udalosti ? " (termín " + i.cas_udalosti.slice(0, 16) + ")" : "") +
-        ", zadáno " + posted(i) + (i.user_meno ? ", pro " + i.user_meno : "") + ": " + bk.htmlToText(i.text || "").slice(0, 1500) +
-        (epDetails(i) ? " [" + epDetails(i) + "]" : ""));
-      jobs.push(ingest(db, profile, { ...base, text: "Z EduPage:\n" + lines.join("\n"), label: "EduPage: úkoly a akce" })
-        .then((r) => { count(r); done.push(...list.map(key)); }));
-    }
-    const results = await Promise.allSettled(jobs);
-    if (done.length) {
-      const r = await db.from("school_seen").upsert(done.map((k) => ({ link_id: link.id, key: k })), { onConflict: "link_id,key", ignoreDuplicates: true });
-      if (r.error) console.error("school seen failed", r.error.message);
-    }
-    const failed = results.filter((r) => r.status === "rejected") as PromiseRejectedResult[];
-    for (const f of failed) console.error("edupage ingest failed", errText(f.reason));
+    const r = await readMessages(db, link, profile, { kind: "edupage", sys: "EduPage", note, childId: kid?.id || undefined }, fresh, today, !partErr);
     const names = h.user.students.join(", ").slice(0, 120);
     await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), ...(names && names !== link.student_name ? { student_name: names } : {}),
-      last_error: failed.length ? "ai" : partErr ? "part: " + partErr.slice(0, 400) : null });
-    return { ok: !failed.length, status: "ok", found, saved };
+      last_error: r.error || (partErr ? "part: " + partErr.slice(0, 400) : null) });
+    return { ok: !r.error, status: r.error === "no_lojzik" ? "no_lojzik" : "ok", found: r.found, saved: r.saved };
   } catch (e) {
     const why = e instanceof ep.EduPageError ? "[" + e.reason + "] " : "";
     await setLink(db, link.id, { last_error: why + errText(e) });
     return none("error");
   }
+}
+
+// ---------- Společné pro oba systémy ----------
+/** Zpráva nebo školní akce k přečtení. date = kdy byla zpráva poslaná (akce mají dnešek, čtou se po starších zprávách). */
+type Msg = { key: string; ev: boolean; date: string; title: string; text: string };
+
+async function seenKeys(db: Db, linkId: string) {
+  const { data } = await db.from("school_seen").select("key").eq("link_id", linkId);
+  return new Set((data || []).map((r) => r.key as string));
+}
+
+/** Od kdy stahovat zprávy: od dne, do kterého jsou přečtené (den rezerva), aspoň týden zpět, nejvýš MAX_BACK_DAYS.
+ *  Když se čtení nepovede (došli Lojzíci, chyba AI), značka se neposune a zprávy se dočtou později. */
+function sinceDay(seen: Set<string>, link: SchoolLink, today: string) {
+  const marks = [...seen].filter((k) => k.startsWith(READ_MARK)).map((k) => k.slice(READ_MARK.length)).sort();
+  const read = marks.length ? marks[marks.length - 1] : link.last_sync ? isoDay(new Date(link.last_sync)) : "";
+  const week = addDays(today, -7), floor = addDays(today, -MAX_BACK_DAYS);
+  const since = read && addDays(read, -1) < week ? addDays(read, -1) : week;
+  return since < floor ? floor : since;
+}
+
+/** Přečte nové zprávy a akce najednou jedním voláním AI (nejvýš 1 Lojzík, strhne se jen když AI něco najde)
+ *  a zapamatuje si je jako přečtené. Co se do jednoho čtení nevejde, počká na další stažení. */
+async function readMessages(db: Db, link: SchoolLink, profile: Profile,
+  src: { kind: string; sys: string; note: string; childId?: string }, fresh: Msg[], today: string, allMessages: boolean) {
+  const out = { found: 0, saved: 0, error: null as string | null };
+  const msgs = [...fresh].sort((a, b) => a.date.localeCompare(b.date));
+  const pick: Msg[] = [];
+  let len = 0;
+  for (const m of msgs) {
+    if (pick.length && len + m.text.length > MAX_CHARS) break;
+    pick.push(m); len += m.text.length;
+  }
+  const rest = msgs.slice(pick.length);
+  if (pick.length) {
+    const text = pick.length === 1 ? pick[0].text
+      : pick.map((m, i) => "=== " + (i + 1) + ". z " + pick.length + " ===\n" + m.text).join("\n\n");
+    const nm = pick.filter((m) => !m.ev).length, ne = pick.length - nm;
+    const label = src.sys + ": " + (pick.length === 1 ? pick[0].title.slice(0, 110)
+      : [nm ? nm + " " + (nm === 1 ? "zpráva" : nm < 5 ? "zprávy" : "zpráv") : "", ne ? ne + " " + (ne === 1 ? "akce" : ne < 5 ? "akce" : "akcí") : ""].filter(Boolean).join(" a "));
+    try {
+      const r = await ingest(db, profile, { kind: src.kind, note: src.note, childId: src.childId, text, label });
+      out.found = r.items.length;
+      out.saved = r.direct.length + (r.updated?.length || 0);
+    } catch (e) {
+      if (e instanceof NoLojzikError) out.error = "no_lojzik";
+      else { console.error(src.kind + " ingest failed", errText(e)); out.error = "ai"; }
+      return out; // nic se neoznačí jako přečtené, zkusí se to znovu
+    }
+  }
+  // Přečtené zprávy a do kterého dne je přečteno (když něco zbylo, od dne první nepřečtené zprávy)
+  const mark = READ_MARK + (rest.length ? rest[0].date : today);
+  // Když se zprávy stáhly jen zčásti, značka se neposune, ať se příště stáhnou znovu od stejného dne
+  const keys = [...pick.map((m) => m.key), ...(allMessages ? [mark] : [])];
+  if (!keys.length) return out;
+  const r = await db.from("school_seen").upsert(keys.map((key) => ({ link_id: link.id, key })), { onConflict: "link_id,key", ignoreDuplicates: true });
+  if (r.error) console.error("school seen failed", r.error.message);
+  else if (allMessages) await db.from("school_seen").delete().eq("link_id", link.id).like("key", READ_MARK + "%").neq("key", mark);
+  return out;
 }
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 900);
