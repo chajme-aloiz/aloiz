@@ -9,7 +9,7 @@ import { isRepeat, rrule } from "@/lib/repeat.js";
 type Row = {
   id: string; child_id: string | null; type: string; title: string; due_date: string; due_time: string;
   place: string; note: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[]; remind?: string;
-  end_date?: string; end_time?: string; parent_id?: string | null;
+  end_date?: string; end_time?: string; parent_id?: string | null; kind?: string;
 };
 
 const esc = (s: string) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
@@ -66,7 +66,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     "BEGIN:VEVENT", "UID:" + x.id + "@aloiz", "DTSTAMP:" + stamp, ...icsWhen(x.date, "", x.endDate, ""),
     fold("SUMMARY:" + esc(holidayName(x.key, lang) + (x.who ? " (" + x.who + ")" : ""))), "TRANSP:TRANSPARENT", "END:VEVENT"].join("\r\n"));
 
-  const events = ((items || []) as Row[]).filter((it) => !(it.type !== "udalost" && it.done)).map((it) => {
+  // Nemoc (celodenní záznam z okna Nemocné dítě) do odebíraného kalendáře neposíláme, jen by ho zaplevelila
+  const events = ((items || []) as Row[]).filter((it) => !(it.type !== "udalost" && it.done) && it.kind !== "sick").map((it) => {
     const kid = it.child_id ? name.get(it.child_id) : "";
     const prefix = typePrefix(it.type, lang);
     const lines = ["BEGIN:VEVENT", "UID:" + it.id + "@aloiz", "DTSTAMP:" + stamp];
