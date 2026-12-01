@@ -18,9 +18,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -44,7 +44,7 @@ jobs:
           VERSION_NAME: 1.0.${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon bundleRelease assembleRelease
+          ./gradlew --no-daemon --stacktrace bundleRelease assembleRelease
           mkdir -p ../vystup
           cp app/build/outputs/bundle/release/app-release.aab ../vystup/aloiz-1.0.${{ github.run_number }}.aab
           cp app/build/outputs/apk/release/app-release*.apk ../vystup/aloiz-1.0.${{ github.run_number }}.apk
