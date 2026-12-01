@@ -78,14 +78,12 @@ export async function ingest(db: Db, profile: Profile, input: {
 
   // Propojený účet: komu položky patří, když zpráva neříká jinak
   const linked = input.childId ? kids.find((k) => k.id === input.childId) : undefined;
-  const note = linked?.adult
-    ? [input.note, `Účet ve školním systému patří dospělému členovi ${linked.name} (id ${linked.id}). Všechno dej jemu (childId ${linked.id}, parents false, group ""). parents true jen když zpráva výslovně říká, že je akce nebo úkol pro rodiče (např. "schůzka pro rodiče", "španělština pro rodiče"); group jen když výslovně jde o celou rodinu nebo všechny děti.`].filter(Boolean).join("\n")
+  const note = linked
+    ? [input.note, `Zpráva přišla ze školního účtu člena ${linked.name} (id ${linked.id}). Školní zprávy často neříkají, koho se týkají (jsou třeba pro celou třídu), takže výchozí je ${linked.name}: childId ${linked.id}. Jinak rozhodni jen tehdy, když to zpráva výslovně říká: parents true, když je to pro rodiče${linked.adult ? "" : " (zaplatit, podepsat, omluvit, schůzka…)"}; group "family" pro celou rodinu, "kids" pro všechny děti; jiný člen, když je výslovně jmenovaný nebo je to pro jeho roli (tatínci, maminky).`].filter(Boolean).join("\n")
     : input.note;
   const items = await extractItems({ kids, text: input.text, note, images: input.images, pdfs: input.pdfs, events, lang });
   const usage = await spendLojzik(db, profile.id, { kind: input.kind, label: input.label });
-  // Propojený účet (Bakaláři, EduPage): výchozí je člen z propojení. Rodiče, Děti nebo Celá rodina jen když to AI
-  // ze zprávy výslovně poznala (např. „schůzka pro rodiče“). U propojení na dospělého (Já) i úkoly, které by jinak
-  // AI dala „rodičům“, patří jemu: zprávy chodí na jeho účet.
+  // Propojený účet (Bakaláři, EduPage): pro koho rozhodla AI; kde nikoho neurčila, doplníme člena z propojení.
   if (linked) for (const i of items) { assignToLink(i, linked, kids); (i as Found & { linked?: boolean }).linked = true; }
   const empty = { items, direct: [], review: [], same: [], updated: [], kids };
   if (!items.length) return empty;
