@@ -113,18 +113,26 @@ export const refresh = (base: string, refreshToken: string) =>
 
 async function api<T>(base: string, access: string, path: string, init: { method?: string; query?: Record<string, string>; form?: Record<string, string> } = {}): Promise<T> {
   const q = init.query ? "?" + new URLSearchParams(init.query).toString() : "";
-  const r = await call(base + "/api/3" + path + q, {
+  const send = (mobile: boolean) => call(base + "/api/3" + path + q, {
     method: init.method || "GET",
     headers: {
       Authorization: "Bearer " + access, Accept: "application/json",
-      ...(init.form ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
+      // Druhý pokus jako oficiální mobilní aplikace: Content-Type u každého požadavku a její User-Agent
+      ...(init.form || mobile ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
+      ...(mobile ? { "User-Agent": "okhttp/4.12.0" } : {}),
     },
     body: init.form ? new URLSearchParams(init.form).toString() : undefined,
   });
+  let r = await send(false);
+  if (r.status >= 500) r = await send(true);
   if (r.status === 401) throw new BakalariAuthError("api 401");
   // Modul, který škola nemá zapnutý (např. akce), vrací 403/404: bereme jako prázdný
   if (r.status === 403 || r.status === 404) return {} as T;
-  if (!r.ok) throw new BakalariError(path + " http " + r.status, httpReason(r.status));
+  if (!r.ok) {
+    // Text chyby od školy pomůže zjistit příčinu (bez HTML, zkráceně)
+    const why = (await r.text().catch(() => "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
+    throw new BakalariError(path + " http " + r.status + (why ? " (" + why + ")" : ""), httpReason(r.status));
+  }
   return (await r.json()) as T;
 }
 

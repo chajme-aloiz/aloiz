@@ -140,7 +140,7 @@ async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
     const failed = results.filter((r) => r.status === "rejected") as PromiseRejectedResult[];
     for (const f of failed) console.error("school ingest failed", errText(f.reason));
     // Zprávy nad MAX_MESSAGES se přečtou při příštím stažení
-    await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), last_error: failed.length ? "ai" : partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 190) : null });
+    await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), last_error: failed.length ? "ai" : partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 400) : null });
     return { ok: !failed.length, status: "ok", found, saved };
   } catch (e) {
     if (e instanceof bk.BakalariAuthError) { await setLink(db, link.id, { status: "relogin", token_enc: null, last_error: "login" }); return none("relogin"); }
@@ -149,7 +149,7 @@ async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
   }
 }
 
-const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 200);
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 400);
 
 /** Volá plánovač: stáhne propojení, na která přišla řada, dokud zbývá čas. */
 export async function syncDue(db: Db, budgetMs = 40_000) {
