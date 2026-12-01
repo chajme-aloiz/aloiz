@@ -11,6 +11,7 @@ import { selfIdOf } from "@/lib/self-name";
 import { needLojzik, spendLojzik } from "@/lib/lojzik";
 import { assignToLink } from "@/lib/link-who.js";
 import { ownPersonal } from "@/lib/mail-who.js";
+import { announceNew } from "@/lib/news";
 
 type Db = ReturnType<typeof adminClient>;
 export type SourceFile = { data: Buffer; type: string; name: string };
@@ -31,14 +32,34 @@ const rowShape = (r: Row) => ({
   childId: r.child_id || "", repeat: r.repeat_rule || "", until: r.repeat_until || "", skip: r.skip_dates || [], parentId: r.parent_id || "",
 });
 
-export async function ingest(db: Db, profile: Profile, input: {
+type IngestInput = {
   text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[];
   label: string; kind: string; files?: SourceFile[];
   /** Člen rodiny, kterého se zpráva určitě týká (např. propojený účet Bakalářů dítěte). */
   childId?: string;
   /** Přeposlaný e-mail: komu byl původně poslán (adresy z hlavičky přeposlané zprávy). Osobní věci patří jemu, jinak tomu, kdo ho přeposlal. */
   recipients?: string[];
-}): Promise<IngestResult> {
+  /** Upozornit do telefonu (výchozí ano). Ruční stažení ze školy v aplikaci ne, rodič je u toho. */
+  push?: boolean;
+};
+
+export async function ingest(db: Db, profile: Profile, input: IngestInput): Promise<IngestResult> {
+  const r = await ingestCore(db, profile, input);
+  // Otevřená aplikace se hned obnoví, zavřená dostane upozornění (Nastavení > Upozornění > Nové záznamy)
+  const n = r.direct.length + r.updated.length + r.review.length;
+  if (n) {
+    const school = input.kind === "bakalari" || input.kind === "edupage";
+    const approve = school || !(r.direct.length + r.updated.length);
+    try {
+      const scope = await scopeOf(db, profile.id);
+      await announceNew(db, profile, { n, label: input.label, approve, push: input.push !== false,
+        familyId: scope.col === "family_id" ? String(scope.val) : undefined });
+    } catch (e) { console.error("announce failed", e instanceof Error ? e.message : e); }
+  }
+  return r;
+}
+
+async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise<IngestResult> {
   const lang = normLang(profile.lang);
   const L = S[lang];
   const scope = await scopeOf(db, profile.id);

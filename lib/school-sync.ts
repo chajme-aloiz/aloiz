@@ -38,25 +38,26 @@ async function setLink(db: Db, id: string, patch: Partial<SchoolLink>) {
   if (r.error) console.error("school link update failed", r.error.message);
 }
 
-export async function syncLink(db: Db, link: SchoolLink): Promise<SyncResult> {
+/** auto = stažení na pozadí (cron): nové věci rodiči ohlásí upozorněním do telefonu. */
+export async function syncLink(db: Db, link: SchoolLink, auto = false): Promise<SyncResult> {
   // Zámek: obnovovací klíč jde použít jen jednou, takže dvě stahování najednou (plánovač a tlačítko) by se pohádala
   const stale = new Date(Date.now() - 120_000).toISOString();
   const { data: claimed } = await db.from("school_links").update({ locked_at: new Date().toISOString() })
     .eq("id", link.id).or("locked_at.is.null,locked_at.lt." + stale).select("*").maybeSingle();
   if (!claimed) return { ok: false, status: "busy", found: 0, saved: 0 };
   try {
-    return await syncClaimed(db, claimed as SchoolLink);
+    return await syncClaimed(db, claimed as SchoolLink, auto);
   } finally {
     await setLink(db, link.id, { locked_at: null });
   }
 }
 
-async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
+async function syncClaimed(db: Db, link: SchoolLink, auto: boolean): Promise<SyncResult> {
   const none = (status: string): SyncResult => ({ ok: false, status, found: 0, saved: 0 });
   if (!link.token_enc || !["bakalari", "edupage"].includes(link.system)) return none(link.status);
   const { data: profile } = await db.from("profiles").select("*").eq("id", link.user_id).maybeSingle();
   if (!profile || !emailAllowed(profile.email)) return none("not_allowed");
-  if (link.system === "edupage") return syncEduPage(db, link, profile as Profile);
+  if (link.system === "edupage") return syncEduPage(db, link, profile as Profile, auto);
 
   // 1) Nový přístup. Obnovovací klíč se tím vymění, nový je potřeba uložit hned, jinak by se propojení ztratilo.
   let tokens: bk.Tokens;
@@ -117,7 +118,7 @@ async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
         text: "Školní akce z kalendáře Bakalářů" + (e.EventType?.Name ? " (" + e.EventType.Name + ")" : "") + ": " + (e.Title || "") + ", " + times +
           (e.Description ? ". " + bk.htmlToText(e.Description).slice(0, 1500) : "") + (e.Note ? " Poznámka: " + bk.htmlToText(e.Note).slice(0, 300) : "") });
     }
-    const r = await readMessages(db, link, profile as Profile, { kind: "bakalari", sys: "Bakaláři", note, childId: kid?.id || undefined }, fresh, today,
+    const r = await readMessages(db, link, profile as Profile, { kind: "bakalari", sys: "Bakaláři", note, childId: kid?.id || undefined, push: auto }, fresh, today,
       parts[0].status === "fulfilled");
     await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(),
       last_error: r.error || (partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 400) : null) });
@@ -160,7 +161,7 @@ function epDetails(i: ep.EpItem) {
   return out.join("; ");
 }
 
-async function syncEduPage(db: Db, link: SchoolLink, profile: Profile): Promise<SyncResult> {
+async function syncEduPage(db: Db, link: SchoolLink, profile: Profile, auto: boolean): Promise<SyncResult> {
   const none = (status: string): SyncResult => ({ ok: false, status, found: 0, saved: 0 });
   const sub = ep.subFromUrl(link.school_url);
   let secret: EpSecret;
@@ -227,7 +228,7 @@ async function syncEduPage(db: Db, link: SchoolLink, profile: Profile): Promise<
     const note = "Zprávy a akce jsou ze školního systému EduPage" + (who ? " a týkají se člena rodiny " + who : "") +
       (link.student_name ? " (v EduPage žák " + link.student_name + ")" : "") +
       ". Věci, které už proběhly nebo jsou jen informativní bez úkolu či termínu, vynech.";
-    const r = await readMessages(db, link, profile, { kind: "edupage", sys: "EduPage", note, childId: kid?.id || undefined }, fresh, today, !partErr);
+    const r = await readMessages(db, link, profile, { kind: "edupage", sys: "EduPage", note, childId: kid?.id || undefined, push: auto }, fresh, today, !partErr);
     const names = h.user.students.join(", ").slice(0, 120);
     await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), ...(names && names !== link.student_name ? { student_name: names } : {}),
       last_error: r.error || (partErr ? "part: " + partErr.slice(0, 400) : null) });
@@ -261,7 +262,7 @@ function sinceDay(seen: Set<string>, link: SchoolLink, today: string) {
 /** Přečte nové zprávy a akce najednou jedním voláním AI (nejvýš 1 Lojzík, strhne se jen když AI něco najde)
  *  a zapamatuje si je jako přečtené. Co se do jednoho čtení nevejde, počká na další stažení. */
 async function readMessages(db: Db, link: SchoolLink, profile: Profile,
-  src: { kind: string; sys: string; note: string; childId?: string }, fresh: Msg[], today: string, allMessages: boolean) {
+  src: { kind: string; sys: string; note: string; childId?: string; push?: boolean }, fresh: Msg[], today: string, allMessages: boolean) {
   const out = { found: 0, saved: 0, error: null as string | null };
   const msgs = [...fresh].sort((a, b) => a.date.localeCompare(b.date));
   const pick: Msg[] = [];
@@ -278,7 +279,7 @@ async function readMessages(db: Db, link: SchoolLink, profile: Profile,
     const label = src.sys + ": " + (pick.length === 1 ? pick[0].title.slice(0, 110)
       : [nm ? nm + " " + (nm === 1 ? "zpráva" : nm < 5 ? "zprávy" : "zpráv") : "", ne ? ne + " " + (ne === 1 ? "akce" : ne < 5 ? "akce" : "akcí") : ""].filter(Boolean).join(" a "));
     try {
-      const r = await ingest(db, profile, { kind: src.kind, note: src.note, childId: src.childId, text, label });
+      const r = await ingest(db, profile, { kind: src.kind, note: src.note, childId: src.childId, text, label, push: !!src.push });
       out.found = r.items.length;
       out.saved = r.direct.length + (r.updated?.length || 0);
     } catch (e) {
@@ -311,7 +312,7 @@ export async function syncDue(db: Db, budgetMs = 40_000) {
   let n = 0;
   for (const link of (data || []) as SchoolLink[]) {
     if (Date.now() - start > budgetMs / 2) break;
-    await syncLink(db, link); n++;
+    await syncLink(db, link, true); n++;
   }
   return n;
 }
