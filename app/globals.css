@@ -595,13 +595,14 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .seg.small button{height:28px;padding:0 12px;font-size:13px}
 /* Karta člena v Rodině: kompaktní (uživatel 1. 12.) */
-.famhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
-.famhead + .fields > div:nth-child(-n+2) label.f{margin-top:8px}
-.famcard > .fields:first-child > div:nth-child(-n+2) label.f{margin-top:0}
-.famfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
-.famfoot .swatches{margin-top:0;gap:8px}
-.famfoot .sw{width:28px;height:28px;border-radius:14px}
-.famdel{width:36px;height:36px;color:var(--muted)}
+.famhead{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap}
+.famhead .swatches{margin-top:0;gap:5px}
+.famhead .sw{width:24px;height:24px;border-radius:12px}
+.famhead .seg.small button{padding:0 9px}
+.withdel{display:flex;align-items:center;gap:6px}
+.withdel input{flex:1;min-width:0}
+.famdelq:not(:empty){margin-top:12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.famdel{width:36px;height:36px;flex:none;color:var(--muted)}
 .famdel svg{width:18px;height:18px}
 .mergebox{margin-top:10px;font-size:13px;color:var(--muted)}
 .mergebox .linkbtn{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
