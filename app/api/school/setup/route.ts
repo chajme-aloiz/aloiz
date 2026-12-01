@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 export function GET() {
   const secret = randomBytes(32).toString("base64url");
+  const relay = randomBytes(24).toString("base64url");
   const html = `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Aloiz: napojení školních systémů</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px 16px 80px;background:#F6F5F1;color:#17171A}
@@ -20,6 +21,9 @@ ${secretConfigured()
   : '<p>Tímto klíčem Aloiz šifruje přístupy ke školním účtům. Je tajný a vznikl právě teď jen pro vás. Neposílejte ho nikomu.</p>'}
 <section><h2>SCHOOL_SECRET</h2><p>Vercel &gt; Settings &gt; Environment Variables &gt; Add. Name: SCHOOL_SECRET, typ Secret. Potom Deployments &gt; ⋯ &gt; Redeploy.</p>
 <textarea readonly rows="2" onclick="this.select()">${secret}</textarea>
+<button onclick="navigator.clipboard.writeText(this.previousElementSibling.value);this.textContent='Zkopírováno'">Zkopírovat</button></section>
+<section><h2>EDUPAGE_RELAY_SECRET (jen pro EduPage)</h2><p>Stejnou hodnotu vlož do Cloudflare (Worker &gt; Settings &gt; Variables and Secrets, název RELAY_SECRET, typ Secret) i do Vercelu (název EDUPAGE_RELAY_SECRET, typ Secret). Po obnovení stránky vznikne jiná, proto ji vlož na obě místa najednou.</p>
+<textarea readonly rows="2" onclick="this.select()">${relay}</textarea>
 <button onclick="navigator.clipboard.writeText(this.previousElementSibling.value);this.textContent='Zkopírováno'">Zkopírovat</button></section>
 </body></html>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
