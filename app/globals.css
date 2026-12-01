@@ -577,6 +577,11 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .checksrc .eyebrow{min-width:0;overflow-wrap:anywhere}
 .checkbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .navcard.checknav .cnt{flex:none}
+/* Lojzíci: tenká lišta nahoře, když došly, a tečky v Nastavení */
+.lojbar{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;padding:6px 12px;border:none;border-radius:12px;background:color-mix(in srgb,#E6215C 10%,transparent);color:var(--ink);font:inherit;font-size:12.5px;line-height:1.3;text-align:center;cursor:pointer}
+.lojdots{display:flex;flex-wrap:wrap;gap:6px}
+.lojdots i{width:14px;height:14px;border-radius:50%;border:1.5px solid #E6215C;background:#E6215C}
+.lojdots i.on{background:transparent;border-color:var(--line)}
 /* Kompaktní zobrazení (Nastavení > Zobrazení): menší mezery, víc položek na obrazovce. Třída .compact na <html>. */
 .seg{display:inline-flex;padding:3px;border-radius:20px;background:var(--soft);gap:2px;flex:none}
 .seg button{height:32px;padding:0 14px;border:none;border-radius:16px;background:transparent;font-size:14px;font-weight:500;color:var(--muted);transition:background .15s,color .15s}

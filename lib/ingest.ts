@@ -8,6 +8,7 @@ import { findDup } from "@/lib/dup.js";
 import { planChange } from "@/lib/change.js";
 import { isRepeat } from "@/lib/repeat.js";
 import { selfIdOf } from "@/lib/self-name";
+import { needLojzik, spendLojzik } from "@/lib/lojzik";
 
 type Db = ReturnType<typeof adminClient>;
 export type SourceFile = { data: Buffer; type: string; name: string };
@@ -39,6 +40,8 @@ export async function ingest(db: Db, profile: Profile, input: {
   const scope = await scopeOf(db, profile.id);
   // Kdo má v rodině jen čtení (chůva, babička), nic nepřidává
   if (!(await accessFor(db, profile.id)).full) return { items: [], direct: [], review: [], same: [], updated: [], kids: [] };
+  // Došli Lojzíci: AI nepoužijeme (vyhodí NoLojzikError)
+  await needLojzik(db, profile);
   const [{ data: kidRows }, names] = await Promise.all([
     inScope(db.from("children").select("id,name,cls,school,nicks"), scope, "id"),
     namesOf(db, profile.id),
@@ -68,6 +71,7 @@ export async function ingest(db: Db, profile: Profile, input: {
   }));
 
   const items = await extractItems({ kids, text: input.text, note: input.note, images: input.images, pdfs: input.pdfs, events, lang });
+  const usage = await spendLojzik(db, profile.id, { kind: input.kind, label: input.label });
   if (input.childId && kids.some((k) => k.id === input.childId)) for (const i of items) i.childId = input.childId;
   const empty = { items, direct: [], review: [], same: [], updated: [], kids };
   if (!items.length) return empty;
@@ -77,6 +81,7 @@ export async function ingest(db: Db, profile: Profile, input: {
   const rest = items.filter((i) => !same.includes(i));
   const needSource = rest.length > 0 || same.some((i) => !byId.get(i.matchId)?.source_id);
   const sourceId = needSource ? await saveSource(db, profile.id, input.kind, input.label, input.text || "", input.note || "", input.files || []) : null;
+  if (usage && sourceId) await db.from("ai_usage").update({ source_id: sourceId }).eq("id", usage);
   if (sourceId) {
     const ids = same.filter((i) => !byId.get(i.matchId)?.source_id).map((i) => i.matchId);
     if (ids.length) await db.from("items").update({ source_id: sourceId }).in("id", ids);
@@ -192,7 +197,7 @@ function toRow(i: Found, userId: string, label: string, sourceId: string | null,
 }
 
 /** Uloží původní zprávu a přílohy, aby se rodič mohl ke zdroji vrátit. Když to nejde, vrátí null a pokračuje se bez něj. */
-async function saveSource(db: Db, userId: string, kind: string, label: string, body: string, note: string, files: SourceFile[]) {
+export async function saveSource(db: Db, userId: string, kind: string, label: string, body: string, note: string, files: SourceFile[]) {
   try {
     const { data, error } = await db.from("sources")
       .insert({ user_id: userId, kind, label, note: note.slice(0, 4000), body: body.slice(0, 60000) }).select("id").single();

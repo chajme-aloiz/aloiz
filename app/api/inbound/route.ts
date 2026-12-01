@@ -1,7 +1,8 @@
 // POST /api/inbound?key=...: Postmark sem pošle přeposlaný školní e-mail.
 // Rodič se pozná podle adresy odesílatele, nalezené položky čekají v aplikaci na kontrolu.
 import type { ImageInput, PdfInput } from "@/lib/extract";
-import { ingest, type SourceFile } from "@/lib/ingest";
+import { ingest, saveSource, type SourceFile } from "@/lib/ingest";
+import { NoLojzikError } from "@/lib/lojzik";
 import { adminClient, emailAllowed } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
 
@@ -80,6 +81,11 @@ export async function POST(req: Request) {
     const r = await ingest(db, profile, { text, images, pdfs, label, kind: "email", files: kept });
     return Response.json({ ok: true, matched: true, found: r.items.length, saved: r.direct.length });
   } catch (e) {
+    // Došli Lojzíci: e-mail aspoň uložíme do archivu, ať se neztratí (rodič ho najde v Hledání a zapíše ručně)
+    if (e instanceof NoLojzikError) {
+      await saveSource(db, profile.id, "email", L.email + (mail.Subject || L.noSubject).slice(0, 120), text, "", kept);
+      return Response.json({ ok: true, matched: true, noLojzik: true });
+    }
     console.error("inbound extract failed", e instanceof Error ? e.message : e);
     return Response.json({ ok: false }, { status: 200 });
   }

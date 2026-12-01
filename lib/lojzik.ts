@@ -1,0 +1,93 @@
+// Lojzíci: kolikrát smí uživatel použít AI (placeného Clauda). Jeden Lojzík = jedno přečtení
+// (fotka, dokument, text, hlasovka, e-mail, WhatsApp, Bakaláři) nebo jedna odpověď na dotaz.
+//
+// Nastavení na jednom místě:
+//   AI_LIMIT          kolik Lojzíků za období (výchozí 5)
+//   AI_LIMIT_PERIOD   "month" (výchozí), "week", "day" nebo "total" (celkem, bez obnovy)
+//   UNLIMITED_EMAILS  účty bez omezení (čárkami); bez omezení jsou i ADMIN_EMAILS
+//   tabulka ai_plans  vlastní limit jednoho účtu (pro budoucí placené tarify), jinak AI_LIMIT; -1 = bez omezení
+// Dokud není spuštěné supabase/lojzici.sql, nic se nepočítá ani neomezuje.
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+export type Period = "month" | "week" | "day" | "total";
+export type Quota = { unlimited: boolean; limit: number; used: number; left: number; period: Period; resetAt: string | null; on: boolean };
+
+export class NoLojzikError extends Error {
+  code = "no_lojzik" as const;
+  constructor() { super("Došli Lojzíci"); }
+}
+
+const TZ = "Europe/Prague";
+const list = (v?: string) => (v || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+
+export function defaultLimit() {
+  const n = parseInt(process.env.AI_LIMIT || "", 10);
+  return Number.isFinite(n) && n >= 0 ? n : 5;
+}
+export function period(): Period {
+  const p = (process.env.AI_LIMIT_PERIOD || "").trim().toLowerCase();
+  return p === "week" || p === "day" || p === "total" ? p : "month";
+}
+export function unlimitedEmail(email?: string | null) {
+  if (!email) return false;
+  return [...list(process.env.UNLIMITED_EMAILS), ...list(process.env.ADMIN_EMAILS)].includes(email.toLowerCase());
+}
+
+/** Posun pražského času proti UTC v daném okamžiku (v minutách). */
+function tzOffset(at: Date) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+    .formatToParts(at).map((x) => [x.type, x.value]));
+  const local = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+  return Math.round((local - Math.floor(at.getTime() / 60000) * 60000) / 60000);
+}
+/** Půlnoc daného pražského dne jako okamžik v UTC. */
+function pragueMidnight(y: number, m: number, d: number) {
+  const guess = new Date(Date.UTC(y, m, d));
+  return new Date(guess.getTime() - tzOffset(guess) * 60000);
+}
+
+/** Začátek a konec aktuálního období (pražský čas). U "total" null. */
+export function periodWindow(p: Period, now = new Date()): { from: Date | null; to: Date | null } {
+  if (p === "total") return { from: null, to: null };
+  const local = new Date(now.getTime() + tzOffset(now) * 60000);
+  const y = local.getUTCFullYear(), m = local.getUTCMonth(), d = local.getUTCDate();
+  if (p === "month") return { from: pragueMidnight(y, m, 1), to: pragueMidnight(y, m + 1, 1) };
+  if (p === "day") return { from: pragueMidnight(y, m, d), to: pragueMidnight(y, m, d + 1) };
+  const back = (local.getUTCDay() + 6) % 7; // týden od pondělí
+  return { from: pragueMidnight(y, m, d - back), to: pragueMidnight(y, m, d - back + 7) };
+}
+
+/** Kolik Lojzíků má uživatel použito a kolik mu zbývá. */
+export async function quota(db: SupabaseClient, user: { id: string; email?: string | null }): Promise<Quota> {
+  const p = period();
+  const { from, to } = periodWindow(p);
+  const resetAt = to ? to.toISOString() : null;
+  let q = db.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", user.id);
+  if (from) q = q.gte("created_at", from.toISOString());
+  const [{ count, error }, prof] = await Promise.all([q, db.from("ai_plans").select("ai_limit").eq("user_id", user.id).maybeSingle()]);
+  const used = count || 0;
+  // Tabulka ještě není (SQL nespuštěné): nic neomezujeme
+  if (error) return { unlimited: true, limit: 0, used: 0, left: 0, period: p, resetAt, on: false };
+  const own = prof.error ? null : (prof.data as { ai_limit?: number | null } | null)?.ai_limit;
+  const limit = typeof own === "number" && own >= 0 ? own : defaultLimit();
+  const unlimited = unlimitedEmail(user.email) || (typeof own === "number" && own < 0); // ai_limit -1 = bez omezení
+  return { unlimited, limit, used, left: unlimited ? Infinity : Math.max(0, limit - used), period: p, resetAt, on: true };
+}
+
+/** Má uživatel ještě aspoň jednoho Lojzíka? Když ne, vyhodí NoLojzikError. */
+export async function needLojzik(db: SupabaseClient, user: { id: string; email?: string | null }) {
+  if (unlimitedEmail(user.email)) return;
+  const q = await quota(db, user);
+  if (!q.unlimited && q.left <= 0) throw new NoLojzikError();
+}
+
+/** Zapíše použití AI (jeden Lojzík). Vrací id záznamu, nebo null. */
+export async function spendLojzik(db: SupabaseClient, userId: string, what: { kind: string; label: string; sourceId?: string | null }) {
+  const r = await db.from("ai_usage").insert({ user_id: userId, kind: what.kind.slice(0, 20), label: what.label.replace(/\s+/g, " ").trim().slice(0, 200), source_id: what.sourceId || null })
+    .select("id").single();
+  if (r.error) { if (r.error.code !== "42P01") console.error("ai_usage insert failed", r.error.message); return null; }
+  return r.data.id as string;
+}
+
+/** Pro JSON: Infinity se nedá poslat. */
+export const quotaJson = (q: Quota) => ({ ...q, left: q.unlimited ? null : q.left });
