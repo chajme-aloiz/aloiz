@@ -1,5 +1,6 @@
 // Lojzíci: kolikrát smí uživatel použít AI (placeného Clauda). Jeden Lojzík = jedno přečtení
-// (fotka, dokument, text, hlasovka, e-mail, WhatsApp, Bakaláři) nebo jedna odpověď na dotaz.
+// (fotka, dokument, text, hlasovka, e-mail, WhatsApp) nebo jedna odpověď na dotaz. Stažení z Bakalářů nebo EduPage
+// stojí nejvýš jednoho Lojzíka, a to jen když v něm AI něco najde.
 //
 // Nastavení na jednom místě:
 //   AI_LIMIT          kolik Lojzíků za období (výchozí 5)

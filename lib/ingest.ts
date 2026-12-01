@@ -91,7 +91,9 @@ export async function ingest(db: Db, profile: Profile, input: {
     ? `Zprávu přeposlal e-mailem člen s "ja": true${ownerKid.self ? "" : `, původně byla určena členovi ${ownerKid.name} (id ${ownerKid.id})`}. Když je e-mail osobní (oslovuje adresáta "vy", "váš", "Vám": zásilka, balík, vyzvednutí balíku, objednávka, e-shop, faktura, rezervace, vstupenky, lékař, banka, práce), patří všechno z něj adresátovi: childId ${ownerKid.id}, parents false, group "". parents true nebo group dej jen tehdy, když zpráva výslovně mluví o rodičích, celé rodině nebo dětech (např. škola píše rodičům žáka), a childId jiného člena jen když je výslovně jmenovaný.`
     : "";
   const items = await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang });
-  const usage = await spendLojzik(db, profile.id, { kind: input.kind, label: input.label });
+  // Školní systémy (Bakaláři, EduPage) se stahují samy, Lojzík se u nich strhne, jen když AI najde něco nového (níže)
+  const school = input.kind === "bakalari" || input.kind === "edupage";
+  let usage = school ? null : await spendLojzik(db, profile.id, { kind: input.kind, label: input.label });
   // Propojený účet (Bakaláři, EduPage): pro koho rozhodla AI; kde nikoho neurčila, doplníme člena z propojení.
   if (owner) for (const i of items) ownPersonal(i, owner, kids, input.text || "");
   if (linked) for (const i of items) { assignToLink(i, linked, kids); (i as Found & { linked?: boolean }).linked = true; }
@@ -101,6 +103,7 @@ export async function ingest(db: Db, profile: Profile, input: {
   // Co už v kalendáři je, se neuloží znovu. Uložené položce jen doplníme odkaz na zdroj, když ho nemá.
   const same = items.filter((i) => i.action === "same" && byId.has(i.matchId));
   const rest = items.filter((i) => !same.includes(i));
+  if (school && rest.length) usage = await spendLojzik(db, profile.id, { kind: input.kind, label: input.label });
   const needSource = rest.length > 0 || same.some((i) => !byId.get(i.matchId)?.source_id);
   const sourceId = needSource ? await saveSource(db, profile.id, input.kind, input.label, input.text || "", input.note || "", input.files || []) : null;
   if (usage && sourceId) await db.from("ai_usage").update({ source_id: sourceId }).eq("id", usage);
@@ -111,7 +114,6 @@ export async function ingest(db: Db, profile: Profile, input: {
   if (!rest.length) return { ...empty, same };
 
   // Co má rodič v nastavení povolené ukládat rovnou, uloží se hned. Zbytek čeká na kontrolu.
-  const school = input.kind === "bakalari" || input.kind === "edupage";
   const auto: string[] = school ? [] : Array.isArray(profile.auto_types) ? profile.auto_types : [];
   const now = Date.now();
   // Co už v kalendáři je, se samo neuloží: počká na kontrolu, kde se rodič ukáže varování
