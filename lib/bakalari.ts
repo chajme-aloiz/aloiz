@@ -138,7 +138,14 @@ export type BkEvent = { Id: string; Title?: string; Description?: string; Note?:
 export const user = (base: string, access: string) => api<BkUser>(base, access, "/user");
 
 export async function messages(base: string, access: string, since: string) {
-  const j = await api<{ Messages?: BkMessage[] }>(base, access, "/komens/messages/received", { method: "POST", form: { dateFrom: since } });
+  let j: { Messages?: BkMessage[] };
+  try {
+    j = await api<{ Messages?: BkMessage[] }>(base, access, "/komens/messages/received", { method: "POST", form: { dateFrom: since } });
+  } catch (e) {
+    // Některé verze Bakalářů parametr dateFrom neznají: zkusit bez něj (starší zprávy pak odfiltruje „už viděno“)
+    if (e instanceof BakalariAuthError) throw e;
+    j = await api<{ Messages?: BkMessage[] }>(base, access, "/komens/messages/received", { method: "POST", form: {} });
+  }
   return Array.isArray(j.Messages) ? j.Messages : [];
 }
 
