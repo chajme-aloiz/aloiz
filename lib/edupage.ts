@@ -6,6 +6,7 @@
 // a Aloiz se pak přihlásí znovu uloženým (zašifrovaným) heslem.
 import { createHash } from "node:crypto";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
+import { lookup } from "node:dns/promises";
 
 const TIMEOUT = 15000;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
@@ -63,14 +64,31 @@ function allowed(url: string) {
   } catch { return false; }
 }
 
+const errCode = (e: unknown) => String((e as { cause?: { code?: string } })?.cause?.code || (e as { code?: string })?.code || "");
+
+/** Když se se školou nejde spojit: adresy z DNS a jestli jde spojit aspoň s hlavní stránkou EduPage (bez tajných údajů). */
+async function netDiag(host: string) {
+  const out: string[] = [];
+  try {
+    const ips = await lookup(host, { all: true });
+    out.push("dns " + ips.map((a) => a.address).slice(0, 4).join(","));
+  } catch (e) { out.push("dns ERR " + errCode(e)); }
+  for (const h of ["www.edupage.org", "login1.edupage.org"]) {
+    try {
+      const r = await fetch("https://" + h + "/", { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(6000), headers: { "User-Agent": UA } });
+      out.push(h.split(".")[0] + "=" + r.status);
+    } catch (e) { out.push(h.split(".")[0] + "=ERR " + (errCode(e) || (e instanceof Error ? e.name : "?"))); }
+  }
+  return out.join(" ");
+}
+
 /** Požadavek s cookies. Přesměrování sledujeme sami (jen v rámci edupage.org), aby se cestou uložily cookies. */
 async function call(jar: Jar, url: string, init: { method?: string; body?: string; headers?: Record<string, string> } = {}) {
   let cur = url, method = init.method || "GET", body = init.body;
   for (let i = 0; i < 6; i++) {
     if (!allowed(cur)) throw new EduPageError("redirect outside edupage: " + cur.slice(0, 120), "changed");
     let r: Response;
-    try {
-      r = await fetch(cur, {
+    const send = () => fetch(cur, {
         method, body, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(TIMEOUT),
         headers: {
           "User-Agent": UA, "Accept-Language": LANG, Accept: "text/html,application/json,*/*;q=0.8",
@@ -79,11 +97,15 @@ async function call(jar: Jar, url: string, init: { method?: string; body?: strin
           ...(init.headers || {}),
         },
       });
+    try {
+      // Nepovedené spojení (ne odpověď) zkusíme ještě jednou, server EduPage občas napoprvé nepřijme
+      r = await send().catch((e) => { if (/CONNECT|ECONNRESET|ETIMEDOUT|EAI_AGAIN/.test(errCode(e))) return send(); throw e; });
     } catch (e) {
       const name = e instanceof Error ? e.name : "";
-      const msg = e instanceof Error ? e.message + " " + String((e as { cause?: { code?: string } }).cause?.code || "") : String(e);
+      const msg = e instanceof Error ? e.message + " " + errCode(e) : String(e);
       const host = new URL(cur).hostname;
-      throw new EduPageError(host + ": " + msg.trim(), name === "TimeoutError" || name === "AbortError" ? "timeout" : "offline");
+      const net = await netDiag(host).catch(() => "");
+      throw new EduPageError(host + ": " + msg.trim() + (net ? " | " + net : ""), name === "TimeoutError" || name === "AbortError" ? "timeout" : "offline");
     }
     keepCookies(jar, r);
     const loc = r.headers.get("location");
