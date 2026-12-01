@@ -263,9 +263,9 @@ select.langsel{width:auto;flex:none;min-height:40px;padding:6px 26px 6px 12px;bo
 .btn .ico-trash{color:var(--rasp-btn);flex:none;margin-left:-4px}
 .btn.small{gap:8px}
 /* Pole, kam se píše: tenká linka kolem dokola, ať je jasné, kam psát */
-textarea,input[type=text],input[type=email],input[type=number],input[type=date],input[type=time],input[type=search],input[type=tel],input[type=url]{
+textarea,input[type=text],input[type=email],input[type=number],input[type=date],input[type=time],input[type=search],input[type=tel],input[type=url],input[type=password]{
   border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
-textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]:focus,input[type=date]:focus,input[type=time]:focus,input[type=search]:focus,input[type=tel]:focus,input[type=url]:focus{border-color:var(--muted);outline:none}
+textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]:focus,input[type=date]:focus,input[type=time]:focus,input[type=search]:focus,input[type=tel]:focus,input[type=url]:focus,input[type=password]:focus{border-color:var(--muted);outline:none}
 .nopt input[type=time]{border:1px solid var(--line);padding:6px 10px}
 .leadcustom input[type=number]{padding:6px 8px}
 /* Aloiz pracuje: „ai“ z loga, kolem obíhají tečky */

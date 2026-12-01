@@ -37,17 +37,19 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "bad_input" }, { status: 400 });
   const b = parsed.data;
-  const url = bk.normalizeSchoolUrl(b.schoolUrl);
-  if (!url) return Response.json({ error: "bad_url" }, { status: 400 });
+  const url0 = bk.normalizeSchoolUrl(b.schoolUrl);
+  if (!url0) return Response.json({ error: "bad_url" }, { status: 400 });
 
-  let tokens: bk.Tokens, me: bk.BkUser = {};
+  let tokens: bk.Tokens, me: bk.BkUser = {}, url = url0;
   try {
-    tokens = await bk.login(url, b.username.trim(), b.password);
+    const t = await bk.login(url0, b.username.trim(), b.password);
+    tokens = t; url = t.base;
     me = await bk.user(url, tokens.access).catch(() => ({}));
   } catch (e) {
     if (e instanceof bk.BakalariAuthError) return Response.json({ error: "bad_login" }, { status: 400 });
-    console.error("bakalari link failed", e instanceof Error ? e.message : e);
-    return Response.json({ error: "unreachable" }, { status: 502 });
+    const reason = e instanceof bk.BakalariError ? e.reason : "other";
+    console.error("bakalari link failed", reason, e instanceof Error ? e.message : e);
+    return Response.json({ error: "bk_" + reason, detail: (e instanceof Error ? e.message : String(e)).slice(0, 160) }, { status: 502 });
   }
   // Rodičovský účet: jméno žáka je v seznamu Students, žákovský účet má jméno přímo
   const student = (me.UserType === "parents" ? me.Students?.[0]?.FullName : me.FullName) || me.FullName || "";
