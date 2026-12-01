@@ -89,6 +89,8 @@ self.addEventListener("push", (e) => {
   e.waitUntil(self.registration.showNotification(d.title || "Aloiz", {
     body: d.body || "",
     tag: d.tag || undefined,
+    // Se stejnou značkou (např. další zkouška) by Windows a Mac novou zprávu jen tiše vyměnily v centru oznámení
+    renotify: !!d.tag,
     icon: "/icon-512.png",
     badge: "/badge.png",
     data: { url: d.url || "/" },
