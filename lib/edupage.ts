@@ -64,6 +64,28 @@ function allowed(url: string) {
   } catch { return false; }
 }
 
+// Prostředník: EduPage nepřijímá spojení ze serverů Vercelu (Amazon). Když je ve Vercelu nastavené EDUPAGE_RELAY_URL
+// a EDUPAGE_RELAY_SECRET, jdou požadavky přes malý Cloudflare Worker (docs/edupage-relay.js), který je pošle dál.
+// Worker přepošle jen požadavky na *.edupage.org a jen s tajným klíčem; nic neukládá.
+const RELAY = (process.env.EDUPAGE_RELAY_URL || "").trim();
+const RELAY_SECRET = (process.env.EDUPAGE_RELAY_SECRET || "").trim();
+export const relayOn = () => !!(RELAY && RELAY_SECRET);
+
+async function relayFetch(url: string, init: RequestInit & { headers: Record<string, string> }): Promise<Response> {
+  if (!relayOn()) return fetch(url, init);
+  const r = await fetch(RELAY, {
+    method: "POST", cache: "no-store", signal: init.signal,
+    headers: { "Content-Type": "application/json", "X-Aloiz-Relay": RELAY_SECRET },
+    body: JSON.stringify({ url, method: init.method || "GET", headers: init.headers, body: init.body ?? null }),
+  });
+  if (r.status === 401 || r.status === 403) throw new EduPageError("relay refused " + r.status + " (EDUPAGE_RELAY_SECRET?)", "other");
+  const j = await r.json().catch(() => null) as { status?: number; headers?: [string, string][]; body?: string; error?: string } | null;
+  if (!j || typeof j.status !== "number") throw new EduPageError("relay: " + (j?.error || "bad answer " + r.status), j?.error ? "offline" : "other");
+  const h = new Headers();
+  for (const [k, v] of j.headers || []) h.append(k, v);
+  return new Response(j.status === 204 || j.status === 304 ? null : j.body ?? "", { status: j.status, headers: h });
+}
+
 const errCode = (e: unknown) => String((e as { cause?: { code?: string } })?.cause?.code || (e as { code?: string })?.code || "");
 
 /** Když se se školou nejde spojit: adresy z DNS a jestli jde spojit aspoň s hlavní stránkou EduPage (bez tajných údajů). */
@@ -75,10 +97,11 @@ async function netDiag(host: string) {
   } catch (e) { out.push("dns ERR " + errCode(e)); }
   for (const h of ["www.edupage.org", "login1.edupage.org"]) {
     try {
-      const r = await fetch("https://" + h + "/", { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(6000), headers: { "User-Agent": UA } });
+      const r = await relayFetch("https://" + h + "/", { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(6000), headers: { "User-Agent": UA } });
       out.push(h.split(".")[0] + "=" + r.status);
     } catch (e) { out.push(h.split(".")[0] + "=ERR " + (errCode(e) || (e instanceof Error ? e.name : "?"))); }
   }
+  if (relayOn()) out.push("relay");
   return out.join(" ");
 }
 
@@ -88,7 +111,7 @@ async function call(jar: Jar, url: string, init: { method?: string; body?: strin
   for (let i = 0; i < 6; i++) {
     if (!allowed(cur)) throw new EduPageError("redirect outside edupage: " + cur.slice(0, 120), "changed");
     let r: Response;
-    const send = () => fetch(cur, {
+    const send = () => relayFetch(cur, {
         method, body, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(TIMEOUT),
         headers: {
           "User-Agent": UA, "Accept-Language": LANG, Accept: "text/html,application/json,*/*;q=0.8",
