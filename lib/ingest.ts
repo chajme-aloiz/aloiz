@@ -75,17 +75,17 @@ export async function ingest(db: Db, profile: Profile, input: {
     endDate: r.end_date || "", endTime: r.end_time || "",
   }));
 
-  const items = await extractItems({ kids, text: input.text, note: input.note, images: input.images, pdfs: input.pdfs, events, lang });
+  // Propojený účet: komu položky patří, když zpráva neříká jinak
+  const linked = input.childId ? kids.find((k) => k.id === input.childId) : undefined;
+  const note = linked?.adult
+    ? [input.note, `Účet ve školním systému patří dospělému členovi ${linked.name} (id ${linked.id}). Všechno dej jemu (childId ${linked.id}, parents false, group ""). parents true jen když zpráva výslovně říká, že je akce nebo úkol pro rodiče (např. "schůzka pro rodiče", "španělština pro rodiče"); group jen když výslovně jde o celou rodinu nebo všechny děti.`].filter(Boolean).join("\n")
+    : input.note;
+  const items = await extractItems({ kids, text: input.text, note, images: input.images, pdfs: input.pdfs, events, lang });
   const usage = await spendLojzik(db, profile.id, { kind: input.kind, label: input.label });
-  // Propojený účet dítěte (Bakaláři): všechno se týká toho dítěte. Co má zařídit rodič, zůstane „pro rodiče“ (u toho dítěte).
-  if (input.childId && kids.some((k) => k.id === input.childId)) {
-    const adults = kids.filter((k) => k.adult);
-    for (const i of items) {
-      const forAdult = i.forParents || adults.some((k) => k.id === i.childId);
-      if (forAdult && adults.length > 1) { i.forParents = true; i.childId = input.childId; }
-      else if (!forAdult) { i.childId = input.childId; i.forKids = false; }
-    }
-  }
+  // Propojený účet (Bakaláři, EduPage): výchozí je člen z propojení. Rodiče, Děti nebo Celá rodina jen když to AI
+  // ze zprávy výslovně poznala (např. „schůzka pro rodiče“). U propojení na dospělého (Já) i úkoly, které by jinak
+  // AI dala „rodičům“, patří jemu: zprávy chodí na jeho účet.
+  if (linked) for (const i of items) { assignToLink(i, linked, kids); (i as Found & { linked?: boolean }).linked = true; }
   const empty = { items, direct: [], review: [], same: [], updated: [], kids };
   if (!items.length) return empty;
 
@@ -102,7 +102,8 @@ export async function ingest(db: Db, profile: Profile, input: {
   if (!rest.length) return { ...empty, same };
 
   // Co má rodič v nastavení povolené ukládat rovnou, uloží se hned. Zbytek čeká na kontrolu.
-  const auto: string[] = Array.isArray(profile.auto_types) ? profile.auto_types : [];
+  const school = input.kind === "bakalari" || input.kind === "edupage";
+  const auto: string[] = school ? [] : Array.isArray(profile.auto_types) ? profile.auto_types : [];
   const now = Date.now();
   // Co už v kalendáři je, se samo neuloží: počká na kontrolu, kde se rodič ukáže varování
   const dates = [...new Set(rest.map((i) => i.date).filter(Boolean))];
@@ -115,7 +116,9 @@ export async function ingest(db: Db, profile: Profile, input: {
 
   // Kontrola později (sloupec items.review): všechno se uloží hned a dostane značku ke kontrole.
   // Zrušení nic nemaže, jen označí uložený záznam; smaže ho až rodič.
-  if (kids.length && !(await db.from("items").select("review").limit(1)).error) {
+  // Ze školních systémů (Bakaláři, EduPage) přijde hodně věcí a ne všechny rodič chce: nic se neuloží,
+  // dokud to neschválí (karta „Našel jsem N věcí“). Ostatní zdroje se ukládají hned s tečkou Ke kontrole.
+  if (!school && kids.length && !(await db.from("items").select("review").limit(1)).error) {
     const who = kids.some((k) => k.id === self) ? self : kids[0].id;
     const direct: Found[] = [], updated: Found[] = [], review: Found[] = [];
     const rows = fresh.map((i) => {
@@ -125,7 +128,8 @@ export async function ingest(db: Db, profile: Profile, input: {
         review: findDup(it, existing) ? mark("dup") : noWho ? mark("who") : mark("new", i.uncertain) };
     });
     if (rows.length) {
-      const r = await db.from("items").insert(rows);
+      // Řádky mají různé sloupce (for_parents jen u některých): chybějící sloupec = výchozí hodnota, ne null
+      const r = await db.from("items").insert(rows, { defaultToNull: false });
       if (r.error) {
         console.error("ingest save failed", r.error.message);
         await db.from("inbox").insert({ user_id: profile.id, source: input.label, items: fresh, ...(sourceId ? { source_id: sourceId } : {}) });
@@ -156,7 +160,7 @@ export async function ingest(db: Db, profile: Profile, input: {
   }
   let review = rest.filter((i) => !direct.includes(i) && !updated.includes(i));
   if (direct.length) {
-    const r = await db.from("items").insert(direct.map((i) => toRow(i, profile.id, input.label, sourceId, now, L.untitled)));
+    const r = await db.from("items").insert(direct.map((i) => toRow(i, profile.id, input.label, sourceId, now, L.untitled)), { defaultToNull: false });
     if (r.error) { console.error("ingest auto save failed", r.error.message); review = [...direct, ...review]; direct = []; }
   }
   if (review.length) {
@@ -164,6 +168,22 @@ export async function ingest(db: Db, profile: Profile, input: {
     if (r.error) throw new Error("inbox insert failed: " + r.error.message);
   }
   return { items, direct, review, same, updated, kids };
+}
+
+/** Přiřazení položky ze školního systému podle propojení (link = člen, se kterým je účet propojený). */
+export function assignToLink(i: Found, link: Kid, kids: Kid[]) {
+  const adult = (id: string) => kids.some((k) => k.id === id && k.adult);
+  if (i.forParents && i.forKids) return; // Celá rodina
+  if (i.forKids && !link.adult) return; // Děti (např. ředitelské volno pro všechny)
+  if (link.adult) {
+    // Propojení na dospělého: Rodiče / Děti jen když to AI výslovně poznala, jinak vše jemu
+    if (i.forParents || i.forKids) return;
+    i.childId = link.id; i.forParents = false; i.forKids = false; return;
+  }
+  // Propojení na dítě: co má zařídit rodič, zůstane „Rodiče · dítě“; konkrétní dospělý (např. „tatínci“) zůstane jemu
+  if (i.forParents) { i.childId = link.id; return; }
+  if (i.childId && adult(i.childId)) return;
+  i.childId = link.id; i.forKids = false;
 }
 
 /** Značka ke kontrole: druh[@datum][:text] (stejně jako v aplikaci, lib/aloiz-app.js parseReview). */
