@@ -19,19 +19,34 @@ type Sub = { endpoint: string; p256dh: string; auth: string };
 
 /** Pošle zprávu na všechna zařízení rodiče. Neplatná zařízení smaže. Vrací počet doručených. */
 export async function sendToUser(db: SupabaseClient, userId: string, msg: PushMessage, subs?: Sub[]) {
+  return (await sendToUserDetailed(db, userId, msg, subs)).ok;
+}
+
+/** Výsledek pro jedno zařízení: ok = převzala ho služba prohlížeče, gone = odběr už neplatí (smazán), fail = jiná chyba. */
+export type PushResult = { endpoint: string; status: "ok" | "gone" | "fail"; code?: number };
+
+/** Jako sendToUser, ale vrátí i výsledek pro každé zařízení (pro zkušební upozornění). */
+export async function sendToUserDetailed(db: SupabaseClient, userId: string, msg: PushMessage, subs?: Sub[]) {
   setup();
   const list = subs ?? ((await db.from("push_subs").select("endpoint,p256dh,auth").eq("user_id", userId)).data as Sub[] | null) ?? [];
   let ok = 0;
+  const results: PushResult[] = [];
   const payload = JSON.stringify({ title: msg.title, body: msg.body, tag: msg.tag || "", url: msg.url || "/" });
   await Promise.all(list.map(async (s) => {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 6 * 3600, urgency: "high" });
       ok++;
+      results.push({ endpoint: s.endpoint, status: "ok" });
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
-      if (code === 404 || code === 410) await db.from("push_subs").delete().eq("endpoint", s.endpoint);
-      else console.error("push failed", code, e instanceof Error ? e.message : e);
+      if (code === 404 || code === 410) {
+        await db.from("push_subs").delete().eq("endpoint", s.endpoint);
+        results.push({ endpoint: s.endpoint, status: "gone", code });
+      } else {
+        console.error("push failed", code, e instanceof Error ? e.message : e);
+        results.push({ endpoint: s.endpoint, status: "fail", code });
+      }
     }
   }));
-  return ok;
+  return { ok, total: list.length, results };
 }
