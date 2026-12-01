@@ -8,9 +8,16 @@ export async function userFromRequest(req: Request) {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return null;
   const sb = createClient(url(), process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
-  const { data, error } = await sb.auth.getUser(token);
-  if (error || !data.user) return null;
-  return data.user;
+  // Jen když Supabase řekne, že token neplatí, je to „přihlášení vypršelo“. Výpadek sítě nebo Supabase
+  // zkusíme ještě jednou a pak vyhodíme chybu (500), aby aplikace neodhlašovala přihlášeného rodiče.
+  for (let attempt = 0; ; attempt++) {
+    const { data, error } = await sb.auth.getUser(token);
+    if (!error) return data.user || null;
+    const status = (error as { status?: number }).status || 0;
+    if (status >= 400 && status < 500) return null;
+    if (attempt >= 1) throw new Error("auth check failed: " + (error.message || status));
+    await new Promise((r) => setTimeout(r, 400));
+  }
 }
 
 /** Klient se službou "service role": obchází pravidla RLS, používat jen na serveru. */
