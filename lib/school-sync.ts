@@ -1,9 +1,10 @@
-// Stahování ze školních systémů (zatím Bakaláři): nové zprávy Komens, domácí úkoly a školní akce
+// Stahování ze školních systémů (Bakaláři a EduPage): nové zprávy Komens, domácí úkoly a školní akce
 // projdou stejnou cestou jako přeposlaný e-mail (lib/ingest.ts): AI vytáhne položky, jisté se uloží, zbytek čeká na kontrolu.
 import { adminClient, emailAllowed } from "@/lib/supabase-server";
 import { ingest, type Profile } from "@/lib/ingest";
 import { open, seal } from "@/lib/secret-box";
 import * as bk from "@/lib/bakalari";
+import * as ep from "@/lib/edupage";
 
 type Db = ReturnType<typeof adminClient>;
 export type SchoolLink = {
@@ -46,9 +47,10 @@ export async function syncLink(db: Db, link: SchoolLink): Promise<SyncResult> {
 
 async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
   const none = (status: string): SyncResult => ({ ok: false, status, found: 0, saved: 0 });
-  if (link.system !== "bakalari" || !link.token_enc) return none(link.status);
+  if (!link.token_enc || !["bakalari", "edupage"].includes(link.system)) return none(link.status);
   const { data: profile } = await db.from("profiles").select("*").eq("id", link.user_id).maybeSingle();
   if (!profile || !emailAllowed(profile.email)) return none("not_allowed");
+  if (link.system === "edupage") return syncEduPage(db, link, profile as Profile);
 
   // 1) Nový přístup. Obnovovací klíč se tím vymění, nový je potřeba uložit hned, jinak by se propojení ztratilo.
   let tokens: bk.Tokens;
@@ -148,6 +150,133 @@ async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
   } catch (e) {
     if (e instanceof bk.BakalariAuthError) { await setLink(db, link.id, { status: "relogin", token_enc: null, last_error: "login" }); return none("relogin"); }
     await setLink(db, link.id, { last_error: errText(e) });
+    return none("error");
+  }
+}
+
+// ---------- EduPage ----------
+/** Co Aloiz u EduPage drží (zašifrovaně v token_enc): cookies relace a heslo, aby se po vypršení relace přihlásil sám. */
+export type EpSecret = { jar: ep.Jar; pw?: string };
+export const sealEp = (s: EpSecret, userId: string) => seal(JSON.stringify(s), userId);
+
+// Typy položek časové osy EduPage, které Aloize zajímají (zbytek jsou známky, obědy, docházka, suplování…)
+const EP_MSG: Record<string, string> = { sprava: "Zpráva", news: "Nástěnka", konzultaciemsg: "Zpráva k třídním schůzkám" };
+const EP_LIST: Record<string, string> = {
+  homework: "Domácí úkol", etesthw: "Domácí úkol (test)",
+  bexam: "Písemka", sexam: "Krátký test", oexam: "Zkoušení", rexam: "Písemná práce", pexam: "Projekt", testing: "Testování",
+  event: "Školní akce", schoolevent: "Školní akce", excursion: "Exkurze", trip: "Výlet", parentsevening: "Třídní schůzky",
+  culture: "Kulturní akce", ctevent: "Akce třídního učitele", signin: "Přihlašování", project: "Projektový den",
+  distant: "Distanční výuka", freeday: "Volný den", holiday: "Prázdniny", sholiday: "Prázdniny", ttcancel: "Odpadá výuka",
+};
+const EP_SKIP_KEY = /(^_|id$|ids$|hash|color|farba|^attach|^reakci|^pocet|^cas_|^timestamp|^typ$)/i;
+
+/** Krátký výpis zajímavých polí položky pro AI (EduPage je má v JSON „data“, názvy se liší podle typu). */
+function epDetails(i: ep.EpItem) {
+  const d = ep.itemData(i), out: string[] = [];
+  let len = 0;
+  for (const [k, v] of Object.entries(d)) {
+    if (EP_SKIP_KEY.test(k) || v === null || v === "" || typeof v === "object") continue;
+    const val = typeof v === "string" ? bk.htmlToText(v).replace(/\s+/g, " ").slice(0, 600) : String(v);
+    if (!val || val === i.text) continue;
+    out.push(k + ": " + val); len += val.length;
+    if (len > 1400) break;
+  }
+  const att = d.attachements || d.attachments;
+  if (att && typeof att === "object" && Object.keys(att).length) out.push("(má " + Object.keys(att).length + " příloh, ty jsou jen v EduPage)");
+  return out.join("; ");
+}
+
+async function syncEduPage(db: Db, link: SchoolLink, profile: Profile): Promise<SyncResult> {
+  const none = (status: string): SyncResult => ({ ok: false, status, found: 0, saved: 0 });
+  const sub = ep.subFromUrl(link.school_url);
+  let secret: EpSecret;
+  try { secret = JSON.parse(open(link.token_enc!, link.user_id)); } catch { secret = { jar: {} }; }
+  const relogin = async (why: string) => { await setLink(db, link.id, { status: "relogin", token_enc: null, last_error: why }); return none("relogin"); };
+  try {
+    // 1) Platí ještě relace? Když ne, přihlásit se znovu uloženým heslem.
+    let jar = secret.jar || {};
+    let h = Object.keys(jar).length ? await ep.home(jar, sub) : null;
+    if (!h) {
+      if (!secret.pw) return relogin("login");
+      try { jar = (await ep.login(sub, link.username, secret.pw)).jar; }
+      catch (e) {
+        if (e instanceof ep.EduPageAuthError) return relogin("login");
+        if (e instanceof ep.EduPageError && (e.reason === "twofactor" || e.reason === "captcha")) return relogin("ep_" + e.reason);
+        throw e;
+      }
+      h = await ep.home(jar, sub);
+      if (!h) throw new ep.EduPageError("logged in, but /user/ shows login page", "changed");
+    }
+    await setLink(db, link.id, { token_enc: sealEp({ ...secret, jar }, link.user_id) });
+
+    // 2) Časová osa od posledního stažení (nejvýš týden zpět). Když nejde, stačí položky ze stránky účtu.
+    const today = isoDay(new Date());
+    const week = addDays(today, -7);
+    const last = link.last_sync ? addDays(isoDay(new Date(link.last_sync)), -1) : week;
+    const since = last < week ? last : week;
+    let partErr = "";
+    let items: ep.EpItem[] = [];
+    try { items = (await ep.timeline(jar, sub, since)) || h.items; }
+    catch (e) { partErr = "timeline: " + errText(e); items = h.items; }
+    if (!items.length && partErr) throw new Error(partErr);
+
+    const { data: seenRows } = await db.from("school_seen").select("key").eq("link_id", link.id);
+    const seen = new Set((seenRows || []).map((r) => r.key as string));
+    // Klíč obsahuje čas změny, takže upravená zpráva nebo přesunutá akce se načte znovu
+    const key = (i: ep.EpItem) => "ep:" + i.timelineid + ":" + (i.timestamp || "");
+    const fresh = items.filter((i) => i.timelineid && !seen.has(key(i)) && String(i.removed || "0") !== "1" && !Number(i.pomocny_zaznam || 0)
+      && !(h!.user.userid && i.vlastnik === h!.user.userid));
+    const posted = (i: ep.EpItem) => day(i.cas_pridania || i.timestamp);
+    const msgs = fresh.filter((i) => EP_MSG[i.typ || ""] && posted(i) >= since)
+      .sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp))).slice(0, MAX_MESSAGES);
+    const list = fresh.filter((i) => EP_LIST[i.typ || ""] && (i.cas_udalosti ? day(i.cas_udalosti) >= today : posted(i) >= since)).slice(0, 40);
+
+    const { data: kid } = link.child_id ? await db.from("children").select("id,name").eq("id", link.child_id).maybeSingle() : { data: null };
+    const who = kid?.name || "";
+    const note = "Zpráva je ze školního systému EduPage" + (who ? " a týká se člena rodiny " + who : "") +
+      (link.student_name ? " (v EduPage žák " + link.student_name + ")" : "") +
+      ". Věci, které už proběhly nebo jsou jen informativní bez úkolu či termínu, vynech.";
+    const base = { kind: "edupage", note, childId: kid?.id || undefined };
+
+    let found = 0, saved = 0;
+    const done: string[] = [];
+    const jobs: Promise<void>[] = [];
+    const count = (r: Awaited<ReturnType<typeof ingest>>) => { found += r.items.length; saved += r.direct.length + (r.updated?.length || 0); };
+    for (const m of msgs) {
+      const d = ep.itemData(m);
+      const body = typeof d.messageContent === "string" && d.messageContent.trim() ? d.messageContent : m.text || "";
+      const text = [
+        EP_MSG[m.typ!] + " z EduPage",
+        m.vlastnik_meno ? "Od: " + m.vlastnik_meno : "",
+        m.user_meno ? "Komu: " + m.user_meno : "",
+        "Odesláno: " + posted(m),
+        "", bk.htmlToText(body).slice(0, 8000),
+        epDetails({ ...m, text: body }) ? "\n(" + epDetails({ ...m, text: body }).slice(0, 600) + ")" : "",
+      ].join("\n");
+      const title = bk.htmlToText(body).split("\n")[0].slice(0, 90) || EP_MSG[m.typ!];
+      jobs.push(ingest(db, profile, { ...base, text, label: "EduPage: " + title }).then((r) => { count(r); done.push(key(m)); }));
+    }
+    if (list.length) {
+      const lines = list.map((i) => EP_LIST[i.typ!] + (i.cas_udalosti ? " (termín " + i.cas_udalosti.slice(0, 16) + ")" : "") +
+        ", zadáno " + posted(i) + (i.user_meno ? ", pro " + i.user_meno : "") + ": " + bk.htmlToText(i.text || "").slice(0, 1500) +
+        (epDetails(i) ? " [" + epDetails(i) + "]" : ""));
+      jobs.push(ingest(db, profile, { ...base, text: "Z EduPage:\n" + lines.join("\n"), label: "EduPage: úkoly a akce" })
+        .then((r) => { count(r); done.push(...list.map(key)); }));
+    }
+    const results = await Promise.allSettled(jobs);
+    if (done.length) {
+      const r = await db.from("school_seen").upsert(done.map((k) => ({ link_id: link.id, key: k })), { onConflict: "link_id,key", ignoreDuplicates: true });
+      if (r.error) console.error("school seen failed", r.error.message);
+    }
+    const failed = results.filter((r) => r.status === "rejected") as PromiseRejectedResult[];
+    for (const f of failed) console.error("edupage ingest failed", errText(f.reason));
+    const names = h.user.students.join(", ").slice(0, 120);
+    await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), ...(names && names !== link.student_name ? { student_name: names } : {}),
+      last_error: failed.length ? "ai" : partErr ? "part: " + partErr.slice(0, 400) : null });
+    return { ok: !failed.length, status: "ok", found, saved };
+  } catch (e) {
+    const why = e instanceof ep.EduPageError ? "[" + e.reason + "] " : "";
+    await setLink(db, link.id, { last_error: why + errText(e) });
     return none("error");
   }
 }
