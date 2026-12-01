@@ -18,6 +18,8 @@ export class BakalariError extends Error {
   constructor(message: string, reason: BkReason = "other") { super(message); this.reason = reason; }
 }
 const UA = "Aloiz/1.0 (+https://aloiz.vercel.app)";
+// Prohlížeč i mobilní aplikace posílají jazyk. Bez něj aspoň jedna škola (Bakaláři 3.52) vrací na všechno chybu 500.
+const LANG = "cs-CZ,cs;q=0.9";
 
 export type Tokens = { access: string; refresh: string; info?: string };
 
@@ -44,7 +46,7 @@ async function call(url: string, init: RequestInit = {}): Promise<Response> {
   for (let i = 0; i < 4; i++) {
     let r: Response;
     try {
-      r = await fetch(cur, { ...init, headers: { "User-Agent": UA, ...(init.headers || {}) }, redirect: "manual", signal: AbortSignal.timeout(TIMEOUT), cache: "no-store" });
+      r = await fetch(cur, { ...init, headers: { "User-Agent": UA, "Accept-Language": LANG, ...(init.headers || {}) }, redirect: "manual", signal: AbortSignal.timeout(TIMEOUT), cache: "no-store" });
     } catch (e) {
       const name = e instanceof Error ? e.name : "";
       const msg = e instanceof Error ? (e.message + " " + String((e as { cause?: { code?: string } }).cause?.code || "")) : String(e);
@@ -210,6 +212,11 @@ export async function diagnose(base: string, access: string): Promise<string> {
   };
   const auth = { Authorization: "Bearer " + access };
   await st("api", base + "/api", { Accept: "application/json" });
+  await st("apiLang", base + "/api", { Accept: "application/json", "Accept-Language": LANG });
+  await st("apiXml", base + "/api", { Accept: "application/xml" });
+  await st("apiBrowser", base + "/api", { Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": LANG,
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" });
+  await st("userLang", base + "/api/3/user", { ...auth, Accept: "application/json", "Accept-Language": LANG });
   await st("user", base + "/api/3/user", { ...auth, Accept: "application/json" });
   await st("userPlain", base + "/api/3/user", auth);
   await st("userForm", base + "/api/3/user", { ...auth, "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "okhttp/4.12.0" });
