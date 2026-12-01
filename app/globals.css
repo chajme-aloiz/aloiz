@@ -658,3 +658,34 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 .trashrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .trashrow:first-child{border-top:0}
 .trashrow .sub{font-size:13px}
+/* 1. 12.: jednotné nadpisy přehledů v barvě tlačítka Přidat */
+.subhead{color:var(--rasp)}
+/* Nastavení: úplně dole jazyk (glóbus) a Koš vedle sebe */
+.setfoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.setfoot > :only-child{grid-column:1 / -1}
+.langcard{position:relative;cursor:pointer}
+.langcard svg:first-child{color:var(--rasp)}
+.langcard select.langsel{flex:1;min-width:0;width:100%;border:none;padding:0 22px 0 0;min-height:0;height:100%;font-size:15px;font-weight:500;color:var(--ink);background-position:right 2px center;cursor:pointer}
+/* Pro koho: vlastní kompaktní nabídka místo systémové roletky */
+.whosel{position:relative}
+.selbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 0;border:none;border-bottom:1px solid var(--line);background:transparent;font:inherit;font-size:16px;color:var(--ink);text-align:left;cursor:pointer}
+.selbtn.ph .selval{color:var(--muted)}
+.selbtn .selval{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.selbtn svg{flex:none;color:var(--muted);transition:transform .15s}
+.selbtn[aria-expanded="true"]{border-bottom-color:var(--muted)}
+.selbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.selmenu{top:calc(100% + 6px);min-width:0;width:max(100%,220px);max-width:calc(100vw - 32px);max-height:min(56vh,420px);padding:5px;border-radius:16px}
+.selmenu .whoitem{min-height:40px;font-size:15px;gap:10px;padding:0 10px;border-radius:10px}
+.selmenu .whoitem[aria-selected="true"]{background:var(--soft);font-weight:600}
+.selmenu .whoitem svg path{stroke:var(--rasp)}
+.selline{height:1px;background:var(--line);margin:4px 10px}
+.compact .selmenu .whoitem{min-height:36px}
+/* Archiv po měsících */
+.archmonth{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 2px;border:none;border-bottom:1px solid var(--line);background:transparent;font:inherit;font-size:16px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.archmonth .amname{flex:1}
+.archmonth .cnt{font-weight:400;font-size:14px}
+.archmonth svg{flex:none;color:var(--muted);transition:transform .15s}
+.archmonth[aria-expanded="true"] svg{transform:rotate(180deg)}
+.archlist{padding-left:4px;border-bottom:1px solid var(--line)}
+.archlist .srcrow:last-child{border-bottom:none}
+.compact .archmonth{min-height:42px;font-size:15px}
