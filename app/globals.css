@@ -577,3 +577,29 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .checksrc .eyebrow{min-width:0;overflow-wrap:anywhere}
 .checkbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .navcard.checknav .cnt{flex:none}
+/* Kompaktní zobrazení (Nastavení > Zobrazení): menší mezery, víc položek na obrazovce. Třída .compact na <html>. */
+.seg{display:inline-flex;padding:3px;border-radius:20px;background:var(--soft);gap:2px;flex:none}
+.seg button{height:32px;padding:0 14px;border:none;border-radius:16px;background:transparent;font-size:14px;font-weight:500;color:var(--muted);transition:background .15s,color .15s}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.compact .app{padding-top:12px}
+.compact .big{font-size:44px}
+.compact .h{font-size:28px}
+.compact .datehead{margin-top:16px}
+.compact .whorow{margin-top:14px;gap:8px}
+.compact .navcard{height:42px;border-radius:13px}
+.compact .sec{margin-top:18px}
+.compact .prep{margin-top:16px;padding:10px 16px;border-radius:16px}
+.compact .prep .row{padding:5px 0}
+.compact .subhead{font-size:19px;margin-top:22px}
+.compact .dayhead{margin-top:14px;font-size:14px}
+.compact .eyebrow + .dayhead{margin-top:8px}
+.compact .row{padding:7px 0;gap:10px}
+.compact .ttl{font-size:15px}
+.compact .sub{font-size:13px;margin-top:1px}
+.compact .time{font-size:13px;width:42px;padding-top:1px}
+.compact .check{height:32px;margin:-6px -10px -6px 0}
+.compact .check span{width:20px;height:20px}
+.compact .row.nested{margin:-3px 0 0 52px;padding:4px 0 4px 12px}
+.compact .row.nested .ttl{font-size:14px}
+.compact .row.nested:not(:has(+ .row.nested)){margin-bottom:6px}
+.compact .row.sickrow{padding:5px 10px;margin:4px 0}
