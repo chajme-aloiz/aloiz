@@ -3,6 +3,7 @@
 import { after } from "next/server";
 import { adminClient } from "@/lib/supabase-server";
 import { syncDue } from "@/lib/school-sync";
+import { cleanupSources } from "@/lib/source-cleanup";
 import { accessOf, familiesOf, kidsAsSeenBy, seesMember, sharedKidsOf } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
@@ -19,6 +20,10 @@ export async function GET(req: Request) {
   const db = adminClient();
   // Školní systémy (Bakaláři): stáhnout propojení, na která přišla řada. Běží až po odpovědi plánovači.
   after(() => syncDue(db).then(() => undefined, (e) => console.error("school sync failed", e)));
+  // Jednou denně (ve 3:00) smazat zdroje, které už nejsou potřeba (šetří místo na fotky)
+  const clock = localNow(new Date(), "Europe/Prague").time;
+  if (clock >= "03:00" && clock < "03:05")
+    after(() => cleanupSources(db).then((r) => console.log("sources cleanup", r), (e) => console.error("sources cleanup failed", e)));
   if (!pushConfigured()) return Response.json({ ok: false, error: "not_configured" });
 
   const { data: subs, error } = await db.from("push_subs").select("endpoint,p256dh,auth,user_id");
