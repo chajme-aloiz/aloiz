@@ -53,7 +53,7 @@ export default async function Soukromi() {
       <h2 style={s.h2}>{m.exportH}</h2>
       <p>{m.export}</p>
 
-      <h2 style={s.h2}>{p.delH}</h2>
+      <h2 id="smazani" style={s.h2}>{p.delH}</h2>
       <p>{p.del[0]}<b>{p.del[1]}</b>{p.del[2]}</p>
 
       <h2 style={s.h2}>{m.rightsH}</h2>
