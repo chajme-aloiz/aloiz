@@ -13,7 +13,7 @@ type Profile = Record<string, any> & { id: string };
 export const newsTopic = (userId: string) => "aloiz-news-" + userId;
 
 /** Pošle signál „máš novinky“ otevřeným aplikacím. Obsah záznamů nenese, aplikace si je načte sama. */
-export async function broadcastNews(userIds: string[], payload: { n: number; approve?: boolean }) {
+export async function broadcastNews(userIds: string[], payload: { n: number; approve?: boolean; share?: string }) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key || !userIds.length) return;
   try {

@@ -22,6 +22,7 @@ type Pack = {
   handleYou: (who: string) => string; handleTook: (who: string) => string;
   pending: (ev: string) => string; week: string; more: (n: number) => string;
   newSaved: (n: number) => string; newFound: (n: number) => string;
+  shareAdded: (n: number) => string; shareSame: string; shareNone: string; shareFail: string; shareNoLojzik: string;
 };
 
 const csPl = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
@@ -44,6 +45,8 @@ export const S: Record<Lang, Pack> = {
     handleYou: (who) => who + " ti dává na starost", handleTook: (who) => who + " to vyřeší",
     pending: (ev) => "Zítra je " + ev + " a ještě chybí", week: "Tvůj týden", more: (n) => "+" + n + " další",
     newSaved: (n) => "Uložil jsem " + n + " " + csPl(n, "věc", "věci", "věcí") + ", mrkni, jestli sedí.",
+    shareAdded: (n) => "Přidal jsem " + n + " " + csPl(n, "položku", "položky", "položek"), shareSame: "Tohle už v kalendáři máš.", shareNone: "Nic jsem v tom nenašel.",
+    shareFail: "Nepodařilo se to přečíst, zkus to znovu.", shareNoLojzik: "Došli ti Lojzíci, tohle už nepřečtu.",
     newFound: (n) => "Našel jsem " + n + " " + csPl(n, "věc", "věci", "věcí") + ", mrkni a schval, co chceš.",
   },
   sk: {
@@ -59,6 +62,8 @@ export const S: Record<Lang, Pack> = {
     handleYou: (who) => who + " ti dáva na starosť", handleTook: (who) => who + " to vybaví",
     pending: (ev) => "Zajtra je " + ev + " a ešte chýba", week: "Tvoj týždeň", more: (n) => "+" + n + " ďalšie",
     newSaved: (n) => "Uložil som " + n + " " + csPl(n, "vec", "veci", "vecí") + ", pozri, či to sedí.",
+    shareAdded: (n) => "Pridal som " + n + " " + csPl(n, "položku", "položky", "položiek"), shareSame: "Toto už v kalendári máš.", shareNone: "Nič som v tom nenašiel.",
+    shareFail: "Nepodarilo sa to prečítať, skús to znova.", shareNoLojzik: "Minuli sa ti Lojzíci, toto už neprečítam.",
     newFound: (n) => "Našiel som " + n + " " + csPl(n, "vec", "veci", "vecí") + ", pozri a schváľ, čo chceš.",
   },
   en: {
@@ -74,6 +79,8 @@ export const S: Record<Lang, Pack> = {
     handleYou: (who) => who + " asked you to handle this", handleTook: (who) => who + " will handle this",
     pending: (ev) => "Tomorrow " + ev + ": still to do", week: "Your week ahead", more: (n) => "+" + n + " more",
     newSaved: (n) => "I saved " + n + (n === 1 ? " item" : " items") + ". Have a quick look.",
+    shareAdded: (n) => "I added " + n + (n === 1 ? " item" : " items"), shareSame: "That’s already in your calendar.", shareNone: "I didn’t find anything in it.",
+    shareFail: "I couldn’t read it, please try again.", shareNoLojzik: "You’re out of Lojzíks, I can’t read this one.",
     newFound: (n) => "I found " + n + (n === 1 ? " item" : " items") + ". Approve the ones you want.",
   },
   pl: {
@@ -89,6 +96,8 @@ export const S: Record<Lang, Pack> = {
     handleYou: (who) => who + " prosi, żebyś się tym zajął(-ęła)", handleTook: (who) => who + " się tym zajmie",
     pending: (ev) => "Jutro " + ev + ": jeszcze do zrobienia", week: "Twój tydzień", more: (n) => "+" + n + " więcej",
     newSaved: (n) => "Zapisałem " + n + " " + plPl(n, "rzecz", "rzeczy", "rzeczy") + ", zerknij, czy się zgadza.",
+    shareAdded: (n) => "Dodałem " + n + " " + plPl(n, "pozycję", "pozycje", "pozycji"), shareSame: "To już masz w kalendarzu.", shareNone: "Nic w tym nie znalazłem.",
+    shareFail: "Nie udało się tego przeczytać, spróbuj ponownie.", shareNoLojzik: "Skończyły ci się Lojzíki, tego już nie przeczytam.",
     newFound: (n) => "Znalazłem " + n + " " + plPl(n, "rzecz", "rzeczy", "rzeczy") + ", zerknij i zatwierdź, co chcesz.",
   },
   de: {
@@ -104,6 +113,8 @@ export const S: Record<Lang, Pack> = {
     handleYou: (who) => who + " bittet dich, dich darum zu kümmern", handleTook: (who) => who + " kümmert sich darum",
     pending: (ev) => "Morgen " + ev + ": noch offen", week: "Deine Woche", more: (n) => "+" + n + " weitere",
     newSaved: (n) => "Ich habe " + n + (n === 1 ? " Eintrag" : " Einträge") + " gespeichert. Schau kurz drüber.",
+    shareAdded: (n) => "Ich habe " + n + (n === 1 ? " Eintrag" : " Einträge") + " hinzugefügt", shareSame: "Das steht schon in deinem Kalender.", shareNone: "Ich habe darin nichts gefunden.",
+    shareFail: "Das konnte ich nicht lesen, versuch es bitte noch einmal.", shareNoLojzik: "Deine Lojzíks sind aufgebraucht, das kann ich nicht mehr lesen.",
     newFound: (n) => "Ich habe " + n + (n === 1 ? " Eintrag" : " Einträge") + " gefunden. Bestätige, was du willst.",
   },
   es: {
@@ -119,6 +130,8 @@ export const S: Record<Lang, Pack> = {
     handleYou: (who) => who + " te pide que te encargues", handleTook: (who) => who + " se encarga",
     pending: (ev) => "Mañana " + ev + ": aún pendiente", week: "Tu semana", more: (n) => "+" + n + " más",
     newSaved: (n) => "He guardado " + n + (n === 1 ? " cosa" : " cosas") + ". Échale un vistazo.",
+    shareAdded: (n) => "He añadido " + n + (n === 1 ? " elemento" : " elementos"), shareSame: "Eso ya lo tienes en el calendario.", shareNone: "No he encontrado nada.",
+    shareFail: "No he podido leerlo, inténtalo de nuevo.", shareNoLojzik: "Te has quedado sin Lojzíks, esto ya no lo puedo leer.",
     newFound: (n) => "He encontrado " + n + (n === 1 ? " cosa" : " cosas") + ". Aprueba lo que quieras.",
   },
   fr: {
@@ -134,6 +147,8 @@ export const S: Record<Lang, Pack> = {
     handleYou: (who) => who + " te demande de t’en occuper", handleTook: (who) => who + " s’en occupe",
     pending: (ev) => "Demain " + ev + " : encore à faire", week: "Ta semaine", more: (n) => "+" + n + " autres",
     newSaved: (n) => "J'ai enregistré " + n + (n === 1 ? " élément" : " éléments") + ". Jette un œil.",
+    shareAdded: (n) => "J’ai ajouté " + n + (n === 1 ? " élément" : " éléments"), shareSame: "C’est déjà dans ton agenda.", shareNone: "Je n’y ai rien trouvé.",
+    shareFail: "Je n’ai pas pu le lire, réessaie.", shareNoLojzik: "Tu n’as plus de Lojzíks, je ne peux pas lire ceci.",
     newFound: (n) => "J'ai trouvé " + n + (n === 1 ? " élément" : " éléments") + ". Valide ce que tu veux.",
   },
   zh: {
@@ -149,6 +164,8 @@ export const S: Record<Lang, Pack> = {
     handleYou: (who) => who + " 请你负责这件事", handleTook: (who) => who + " 会负责这件事",
     pending: (ev) => "明天" + ev + "：还有未完成的事", week: "本周安排", more: (n) => "另有 " + n + " 项",
     newSaved: (n) => "已保存 " + n + " 项，看看是否正确。",
+    shareAdded: (n) => "已添加 " + n + " 项", shareSame: "日历里已经有了。", shareNone: "里面没有找到任何内容。",
+    shareFail: "无法读取，请再试一次。", shareNoLojzik: "你的 Lojzík 用完了，无法读取。",
     newFound: (n) => "找到 " + n + " 项，确认你需要的。",
   },
   hi: {
@@ -164,6 +181,8 @@ export const S: Record<Lang, Pack> = {
     handleYou: (who) => who + " ने यह काम आपको सौंपा", handleTook: (who) => who + " यह संभालेंगे",
     pending: (ev) => "कल " + ev + ": अभी बाकी है", week: "आपका हफ़्ता", more: (n) => "+" + n + " और",
     newSaved: (n) => "मैंने " + n + " चीज़ें सेव कीं, एक बार देख लें।",
+    shareAdded: (n) => n + (n === 1 ? " आइटम जोड़ा" : " आइटम जोड़े"), shareSame: "यह पहले से आपके कैलेंडर में है।", shareNone: "इसमें कुछ नहीं मिला।",
+    shareFail: "इसे पढ़ नहीं पाया, फिर से कोशिश करें।", shareNoLojzik: "आपके Lojzík ख़त्म हो गए, इसे नहीं पढ़ सकता।",
     newFound: (n) => "मुझे " + n + " चीज़ें मिलीं, जो चाहिए उन्हें मंज़ूर करें।",
   },
 };
