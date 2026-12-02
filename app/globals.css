@@ -97,6 +97,12 @@ h1{font-weight:300;letter-spacing:-.04em;margin:0;text-wrap:balance}
 .time small{display:block;font-size:12px;margin-top:1px}
 .ttl{font-size:16px;font-weight:500}
 .sub{font-size:14px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sub.meta{display:block;overflow:hidden}
+.meta .mi-in{display:flex;flex-wrap:wrap;align-items:center;margin-left:-.75em}
+.meta .mi{position:relative;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding-left:.75em;min-width:0}
+.meta .mi::before{content:"·";position:absolute;left:.22em}
+.meta .mi.wrap{white-space:normal;display:inline}
+.meta .left{font-weight:600;color:var(--ink)}
 .done .ttl{text-decoration:line-through;color:var(--muted)}
 .check{width:44px;height:44px;margin:-10px -10px 0 0;border:none;background:transparent;display:flex;align-items:center;justify-content:center;flex:none}
 .check span{width:22px;height:22px;border-radius:11px;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center}
