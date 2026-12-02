@@ -506,6 +506,7 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .packrow[aria-checked="true"] .box{background:var(--rasp-btn);border-color:var(--rasp-btn)}
 .packrow[aria-checked="true"] .pt{color:var(--muted);text-decoration:line-through}
 .packrow .pt{flex:1;min-width:0}
+.packrow .sub.meta{font-size:13px;margin-top:3px}
 .packrow small{display:block;font-size:13px;color:var(--muted);margin-top:2px;text-decoration:none}
 .packadd{display:flex;gap:8px;margin-top:8px}
 .packadd input{flex:1}
