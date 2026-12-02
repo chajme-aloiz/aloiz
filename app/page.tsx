@@ -24,6 +24,12 @@ export default function Home() {
 
   return (
     <>
+      {/* Statický popis pro Google (ověření značky při přihlášení) a čtečky; oko ho nevidí */}
+      <div className="ssr-home">
+        <h1>Aloiz</h1>
+        <p>Aloiz – školní i rodinný život na jednom místě. Pošli fotku, screenshot, e-mail, zprávu nebo hlasovku a Aloiz z nich vyčte události a úkoly a zapíše je do rodinného kalendáře.</p>
+        <p><a href="/soukromi">Ochrana soukromí</a> · <a href="/podminky">Podmínky používání</a></p>
+      </div>
       <div className="app" ref={app} />
       <div className="fab" ref={fab} />
       <div className="toast" ref={toast} role="status" hidden />
