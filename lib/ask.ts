@@ -91,12 +91,12 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
 }
 
 /** Odpoví na dotaz rodiče podle jeho kalendáře a úkolů. Vrací prostý text (hodí se i do WhatsAppu). */
-export async function answerQuestion(db: SupabaseClient, profile: { id: string; tz?: string }, question: string, lang: Lang): Promise<string> {
+export async function answerQuestion(db: SupabaseClient, profile: { id: string; tz?: string }, question: string, lang: Lang, model?: string): Promise<string> {
   const tz = profile.tz || "Europe/Prague";
   const { kids, today, lines } = await familyContext(db, profile.id, lang, tz);
   const weekday = new Date(today + "T12:00:00Z").toLocaleDateString("cs-CZ", { weekday: "long", timeZone: "UTC" });
   const res = await anthropic().messages.create({
-    model: process.env.CLAUDE_MODEL || "claude-sonnet-5-5",
+    model: model || process.env.CLAUDE_MODEL || "claude-sonnet-5-5",
     max_tokens: 2000,
     system: `Jsi Aloiz, pomocník rodin s kalendářem a úkoly. Rodič se ptá na svůj rodinný kalendář. Odpověz jen podle údajů níže.
 Dnes je ${today} (${weekday}). "Tento týden" je pondělí až neděle týdne, ve kterém je dnešek. V sobotu a v neděli tím rodič spíš myslí nadcházející týden: když to není jasné, uveď obojí.

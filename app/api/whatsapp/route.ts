@@ -70,7 +70,7 @@ async function handle(m: WaMessage, origin: string) {
   const group = await gather(db, from, m);
   if (!group) return;
   try {
-    await needLojzik(db, profile);
+    const model = await needLojzik(db, profile);
     const images: ImageInput[] = [];
     const pdfs: PdfInput[] = [];
     const files: SourceFile[] = [];
@@ -116,7 +116,7 @@ async function handle(m: WaMessage, origin: string) {
       text = own.join("\n");
       if (!text) return unsupported ? sendText(from, L.unsupported, m.id) : undefined;
       if ((await intentOf(text)) === "question") {
-        const answer = await answerQuestion(db, profile as Profile, text, lang);
+        const answer = await answerQuestion(db, profile as Profile, text, lang, model);
         await spendLojzik(db, profile.id, { kind: "dotaz", label: "WhatsApp: " + text });
         return sendText(from, echo + answer, m.id);
       }

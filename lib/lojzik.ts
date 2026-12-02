@@ -75,11 +75,17 @@ export async function quota(db: SupabaseClient, user: { id: string; email?: stri
   return { unlimited, limit, used, left: unlimited ? Infinity : Math.max(0, limit - used), period: p, resetAt, on: true };
 }
 
-/** Má uživatel ještě aspoň jednoho Lojzíka? Když ne, vyhodí NoLojzikError. */
-export async function needLojzik(db: SupabaseClient, user: { id: string; email?: string | null }) {
-  if (unlimitedEmail(user.email)) return;
+/** Chytřejší model (Sonnet) pro placené tarify. */
+export const smartModel = () => process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
+/** Levnější model (Haiku, asi 20× levnější) pro bezplatných 5 Lojzíků. CLAUDE_FREE_MODEL ho přepíše (např. zpět na Sonnet). */
+export const freeModel = () => process.env.CLAUDE_FREE_MODEL || "claude-haiku-5-5";
+
+/** Má uživatel ještě aspoň jednoho Lojzíka? Když ne, vyhodí NoLojzikError. Vrací model, kterým se má číst. */
+export async function needLojzik(db: SupabaseClient, user: { id: string; email?: string | null }): Promise<string> {
   const q = await quota(db, user);
-  if (!q.unlimited && q.left <= 0) throw new NoLojzikError();
+  if (!unlimitedEmail(user.email) && !q.unlimited && q.left <= 0) throw new NoLojzikError();
+  // Sonnet jen pro placený tarif = v ai_plans vyšší limit než bezplatný. Všichni ostatní (i účty bez omezení) čtou Haiku.
+  return q.on && q.limit > defaultLimit() ? smartModel() : freeModel();
 }
 
 /** Zapíše použití AI (jeden Lojzík). Vrací id záznamu, nebo null. */

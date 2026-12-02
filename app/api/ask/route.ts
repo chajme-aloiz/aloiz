@@ -21,10 +21,10 @@ export async function POST(req: Request) {
   try {
     const db = adminClient();
     // Rozpoznání dotazu se nepočítá: když jde o novou věc, Lojzíka spotřebuje až čtení (/api/extract)
-    await needLojzik(db, user);
+    const model = await needLojzik(db, user);
     if (body.mode === "auto" && (await intentOf(text)) === "add") return Response.json({ kind: "add" });
     const { data: profile } = await db.from("profiles").select("id,tz").eq("id", user.id).maybeSingle();
-    const answer = await answerQuestion(db, { id: user.id, tz: profile?.tz }, text, lang);
+    const answer = await answerQuestion(db, { id: user.id, tz: profile?.tz }, text, lang, model);
     await spendLojzik(db, user.id, { kind: "dotaz", label: text });
     return Response.json({ kind: "answer", answer });
   } catch (e) {
