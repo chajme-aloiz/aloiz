@@ -142,9 +142,9 @@ function anthropic() {
 }
 
 export async function extractItems(input: {
-  kids: Kid[]; text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[]; events?: KnownEvent[]; lang?: Lang;
+  kids: Kid[]; text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[]; events?: KnownEvent[]; lang?: Lang; model?: string;
 }): Promise<Found[]> {
-  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs" } = input;
+  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model } = input;
   if (!text.trim() && !images.length && !pdfs.length) throw new ExtractError("bad_input", "Prázdná zpráva");
 
   const content: Anthropic.ContentBlockParam[] = [];
@@ -156,15 +156,23 @@ export async function extractItems(input: {
       (note.trim() ? "\n\nPoznámka rodiče ke zprávě (důležitý kontext, má přednost před obsahem zprávy a platí pro všechny položky, pokud neříká jinak):\n" + note.slice(0, 2000) : ""),
   });
 
+  const smart = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
+  const ask = (m: string) => anthropic().messages.parse({
+    model: m,
+    max_tokens: 16000,
+    system: systemPrompt(kids, events.slice(0, 100), lang),
+    messages: [{ role: "user", content }],
+    output_config: { effort: "medium", format: zodOutputFormat(ResultSchema) },
+  });
   let res;
   try {
-    res = await anthropic().messages.parse({
-      model: process.env.CLAUDE_MODEL || "claude-sonnet-5-5",
-      max_tokens: 16000,
-      system: systemPrompt(kids, events.slice(0, 100), lang),
-      messages: [{ role: "user", content }],
-      output_config: { effort: "medium", format: zodOutputFormat(ResultSchema) },
-    });
+    try { res = await ask(model || smart); }
+    catch (e) {
+      // Levnější model něco nezvládl (např. velké PDF): zkusíme to jednou chytřejším
+      if (!model || model === smart || e instanceof Anthropic.RateLimitError) throw e;
+      console.error("extract fallback", model, e instanceof Error ? e.message : e);
+      res = await ask(smart);
+    }
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) throw new ExtractError("rate_limited", "Moc požadavků");
     if (e instanceof Anthropic.BadRequestError) throw new ExtractError("bad_input", e.message);

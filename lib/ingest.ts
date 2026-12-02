@@ -66,7 +66,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   // Kdo má v rodině jen čtení (chůva, babička), nic nepřidává
   if (!(await accessFor(db, profile.id)).full) return { items: [], direct: [], review: [], same: [], updated: [], kids: [] };
   // Došli Lojzíci: AI nepoužijeme (vyhodí NoLojzikError)
-  await needLojzik(db, profile);
+  const model = await needLojzik(db, profile);
   const [{ data: kidRows }, names, self, grown] = await Promise.all([
     inScope(db.from("children").select("*"), scope, "id"),
     namesOf(db, profile.id),
@@ -111,7 +111,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const mailNote = ownerKid
     ? `Zprávu přeposlal e-mailem člen s "ja": true${ownerKid.self ? "" : `, původně byla určena členovi ${ownerKid.name} (id ${ownerKid.id})`}. Když je e-mail osobní (oslovuje adresáta "vy", "váš", "Vám": zásilka, balík, vyzvednutí balíku, objednávka, e-shop, faktura, rezervace, vstupenky, lékař, banka, práce), patří všechno z něj adresátovi: childId ${ownerKid.id}, parents false, group "". parents true nebo group dej jen tehdy, když zpráva výslovně mluví o rodičích, celé rodině nebo dětech (např. škola píše rodičům žáka), a childId jiného člena jen když je výslovně jmenovaný.`
     : "";
-  const items = await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang });
+  const items = await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model });
   // Školní systémy (Bakaláři, EduPage) se stahují samy, Lojzík se u nich strhne, jen když AI najde něco nového (níže)
   const school = input.kind === "bakalari" || input.kind === "edupage";
   let usage = school ? null : await spendLojzik(db, profile.id, { kind: input.kind, label: input.label });
