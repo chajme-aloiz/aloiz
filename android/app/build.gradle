@@ -55,7 +55,7 @@ android {
     namespace "eu.aloiz.app"
     defaultConfig {
         applicationId "eu.aloiz.app"
-        minSdkVersion 21
+        minSdkVersion 24
         targetSdkVersion 35
         // Číslo verze dodá GitHub Actions (každé sestavení o 1 vyšší), jinak 1
         versionCode = Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
