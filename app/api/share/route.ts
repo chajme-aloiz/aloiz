@@ -1,0 +1,58 @@
+// POST /api/share: fotka nebo PDF nasdílené do Aloize z jiné aplikace (Sdílet > Aloiz).
+// Aplikace pošle soubory a poznámku a hned se zavře. Přečte se to tady na pozadí (stejně jako WhatsApp)
+// a po dokončení přijde jednořádkové upozornění „Přidal jsem N položek“ (do otevřené aplikace i do telefonu).
+import { after } from "next/server";
+import { adminClient, emailAllowed, userFromRequest } from "@/lib/supabase-server";
+import { ingest, type Profile, type SourceFile } from "@/lib/ingest";
+import type { ImageInput, PdfInput } from "@/lib/extract";
+import { NoLojzikError } from "@/lib/lojzik";
+import { broadcastNews } from "@/lib/news";
+import { pushConfigured, sendToUser } from "@/lib/push";
+import { S, normLang } from "@/lib/i18n-server";
+
+export const maxDuration = 60;
+
+const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+
+export async function POST(req: Request) {
+  const user = await userFromRequest(req);
+  if (!user) return Response.json({ error: "login" }, { status: 401 });
+  if (!emailAllowed(user.email)) return Response.json({ error: "not_allowed" }, { status: 403 });
+
+  let body: { note?: string; label?: string; images?: ImageInput[]; pdfs?: (PdfInput & { name?: string })[] };
+  try { body = await req.json(); } catch { return Response.json({ error: "bad_input" }, { status: 400 }); }
+  const images = (body.images || []).filter((i) => IMAGE_TYPES.has(i.media_type) && typeof i.data === "string").slice(0, 6);
+  const pdfs = (body.pdfs || []).filter((p) => typeof p.data === "string").slice(0, 2);
+  if (!images.length && !pdfs.length) return Response.json({ error: "bad_input" }, { status: 400 });
+
+  const db = adminClient();
+  const { data: profile } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (!profile) return Response.json({ error: "login" }, { status: 401 });
+
+  const note = String(body.note || "").slice(0, 2000);
+  const label = String(body.label || "").slice(0, 140);
+  const files: SourceFile[] = [
+    ...pdfs.map((p) => ({ data: Buffer.from(p.data, "base64"), type: "application/pdf", name: String(p.name || "dokument.pdf").slice(0, 120) })),
+    ...images.map((i, k) => ({ data: Buffer.from(i.data, "base64"), type: i.media_type, name: "fotka" + (images.length > 1 ? "-" + (k + 1) : "") + ".jpg" })),
+  ];
+
+  after(async () => {
+    const L = S[normLang(profile.lang)];
+    let n = 0, result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
+    try {
+      const r = await ingest(db, profile as Profile, { note, images, pdfs: pdfs.map((p) => ({ data: p.data })), files, label, kind: pdfs.length ? "pdf" : "foto", push: false });
+      n = r.direct.length + r.updated.length + r.review.length;
+      result = n ? "added" : r.same.length ? "same" : "none";
+    } catch (e) {
+      result = e instanceof NoLojzikError ? "noLojzik" : "fail";
+      console.error("share failed", e instanceof Error ? e.message : e);
+    }
+    // Otevřená aplikace ukáže hlášku dole, zavřená dostane upozornění (jen jeden řádek, bez dalšího textu)
+    await broadcastNews([profile.id], { n, share: result });
+    if (pushConfigured()) {
+      const line = result === "added" ? L.shareAdded(n) : result === "same" ? L.shareSame : result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
+      await sendToUser(db, profile.id, { title: line, body: "", tag: "share", url: result === "added" ? "/?kontrola=1" : "/" }).catch(() => 0);
+    }
+  });
+  return Response.json({ ok: true }, { status: 202 });
+}

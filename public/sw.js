@@ -86,7 +86,16 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Aloiz", {
+  e.waitUntil(notify(d));
+});
+
+async function notify(d) {
+  // Výsledek nasdílené fotky: když je Aloiz zrovna otevřený, ukáže hlášku sám dole, upozornění by bylo navíc
+  if (d.tag === "share") {
+    const all = await self.clients.matchAll({ type: "window" });
+    if (all.some((c) => c.visibilityState === "visible")) return;
+  }
+  return self.registration.showNotification(d.title || "Aloiz", {
     body: d.body || "",
     tag: d.tag || undefined,
     // Se stejnou značkou (např. další zkouška) by Windows a Mac novou zprávu jen tiše vyměnily v centru oznámení
@@ -94,8 +103,8 @@ self.addEventListener("push", (e) => {
     icon: "/icon-512.png",
     badge: "/badge.png",
     data: { url: d.url || "/" },
-  }));
-});
+  });
+}
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
