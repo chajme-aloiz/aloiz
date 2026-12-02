@@ -305,16 +305,23 @@ textarea,input[type=text],input[type=email],input[type=number],input[type=date],
 textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]:focus,input[type=date]:focus,input[type=time]:focus,input[type=search]:focus,input[type=tel]:focus,input[type=url]:focus,input[type=password]:focus{border-color:var(--muted);outline:none}
 .nopt input[type=time]{border:1px solid var(--line);padding:6px 10px}
 .leadcustom input[type=number]{padding:6px 8px}
-/* Aloiz pracuje: „ai“ z loga, kolem obíhají tečky */
+/* Aloiz pracuje: „ai“ z loga, tečka nad „i“ vyskočí, dopadne a rozvlní se */
 .aiwait{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--paper) 82%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:aiw-in .25s ease-out}
 .aiwait-box{display:flex;flex-direction:column;align-items:center;gap:14px}
 .aiwait-t{font-size:17px;color:var(--ink);letter-spacing:.01em}
 .aiwait svg{overflow:visible}
-.aiw-orbit{transform-box:view-box;transform-origin:70px 70px;animation:sp 1.4s cubic-bezier(.5,.1,.5,.9) infinite}
-.aiw-dot{transform-box:fill-box;transform-origin:center;animation:aiw-pulse 1.4s ease-in-out infinite}
-@keyframes aiw-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}
+.aiw-dot{transform-box:fill-box;transform-origin:50% 100%;animation:aiw-hop 1.5s cubic-bezier(.45,0,.55,1) infinite}
+.aiw-halo{transform-box:fill-box;transform-origin:center;opacity:0;animation:aiw-ring 1.5s ease-out infinite}
+@keyframes aiw-hop{
+  0%,100%{transform:translateY(0) scale(1,1)}
+  12%{transform:translateY(0) scale(1.25,.8)}
+  42%{transform:translateY(-15px) scale(1.15,1.15)}
+  70%{transform:translateY(0) scale(1,1)}
+  76%{transform:translateY(0) scale(1.4,.7)}
+  86%{transform:translateY(0) scale(1,1)}}
+@keyframes aiw-ring{0%,70%{transform:scale(1);opacity:0}72%{opacity:.7}100%{transform:scale(4.2);opacity:0}}
 @keyframes aiw-in{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.aiw-orbit,.aiw-dot{animation:none}}
+@media (prefers-reduced-motion:reduce){.aiw-dot,.aiw-halo{animation:none}}
 /* Zadat ručně: bílé pozadí, text, ikona i linka malinové jako Vložit */
 .btn.ghost.manual{background:#FFFFFF;color:var(--rasp-btn);border-color:var(--rasp-btn)}
 /* Úvod: jeden výběr člena + odkaz na celý přehled, nadpisy Dnes / Další 2 týdny */
