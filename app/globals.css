@@ -549,7 +549,13 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .dayhead.sickday{background:var(--sickbg, color-mix(in srgb, var(--sick) 40%, transparent));border-radius:10px;padding:6px 12px}
 /* Koupit + Úkoly vedle sebe, Bez termínu s okem */
 .shoppair{margin-top:16px}
-.shoppair.one{grid-template-columns:1fr}
+.navwho .whodd{display:block;width:100%;height:100%}
+.navwho .chip.who{width:100%;height:52px;border-radius:16px;padding:0 12px 0 14px;font-size:15px;justify-content:flex-start;white-space:nowrap;overflow:hidden}
+.navwho .chip.who > :not(svg):not(.dot){overflow:hidden;text-overflow:ellipsis}
+.navwho .chip.who svg{margin-left:auto;margin-right:0;width:15px;height:15px;color:var(--muted)}
+.navwho .whomenu{left:auto;right:0;transform-origin:top right}
+.compact .navwho .chip.who{height:42px;border-radius:13px}
+.datehead .menudd{align-self:flex-end;margin-bottom:4px}
 .shoppair .navcard{gap:8px;padding:0 10px 0 12px}
 .shoppair .navcard span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shoppair .navcard span.cnt{flex:none;font-weight:400}
