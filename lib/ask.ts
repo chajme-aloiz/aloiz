@@ -46,7 +46,8 @@ const HIDDEN = new Set(["id", "user_id", "family_id", "child_id", "source_id", "
 
 function payText(p: unknown) {
   if (!p || typeof p !== "object") return "";
-  const x = p as { amount?: number; currency?: string; account?: string; vs?: string };
+  const x = p as { amount?: number; currency?: string; account?: string; vs?: string; carrier?: string; code?: string; pin?: string };
+  if (x.carrier || x.code || x.pin) return [x.carrier ? "přepravce " + x.carrier : "", x.code ? "číslo zásilky " + x.code : "", x.pin ? "kód k vyzvednutí " + x.pin : ""].filter(Boolean).join(", ");
   return [x.amount ? "částka " + x.amount + " " + (x.currency || "CZK") : "", x.account ? "účet " + x.account : "", x.vs ? "VS " + x.vs : ""].filter(Boolean).join(", ");
 }
 
@@ -82,7 +83,7 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
       (i as Record<string, unknown>).note ? "pozn.: " + String((i as Record<string, unknown>).note).slice(0, 200) : "",
       ruleCs(i.repeat_rule),
       i.type !== "udalost" ? (i.done ? "HOTOVO" : "nesplněno") : "",
-      i.kind === "pay" ? "platba" : "",
+      i.kind === "pay" ? "platba" : i.kind === "parcel" ? "vyzvednutí zásilky" : "",
       payText(i.pay),
       ...extra,
     ].filter(Boolean).join(" | ");
