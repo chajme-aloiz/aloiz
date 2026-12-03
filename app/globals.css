@@ -135,6 +135,15 @@ label.f .info svg{display:block}
 .tip.open{display:block}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 .fields .full{grid-column:1 / -1}
+/* Zásilka: pole na půl řádku, dlouhý text se třemi tečkami; po klepnutí přes celý řádek a celé */
+.clipf{min-width:0}
+.clipf input{text-overflow:ellipsis;white-space:nowrap}
+.clipf input::-webkit-calendar-picker-indicator{display:none!important}
+.clipfull{font-size:14px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere;padding:8px 0 0}
+.clipfull[hidden]{display:none}
+.clipt{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.clipt.open{white-space:normal;overflow-wrap:anywhere}
+.detrow > span:has(> .clipt){flex:1;min-width:0}
 /* Kontrola nové položky: kompaktní přehled jen ke čtení */
 .rv{margin-top:12px}
 .rv .ttl{font-size:18px;line-height:1.3}
