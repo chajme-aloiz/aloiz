@@ -540,6 +540,8 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .shoppair .navcard{gap:8px;padding:0 10px 0 12px}
 .shoppair .navcard span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shoppair .navcard span.cnt{flex:none;font-weight:400}
+.shoppair .navcard.wide{grid-column:1/-1}
+.moredays{display:flex;justify-content:center;margin:18px 0 4px}
 .nodatehead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:4px}
 .eyebtn{width:36px;height:36px;margin:-8px -8px -8px 0;color:var(--muted)}
 .eyebtn svg{width:20px;height:20px}
