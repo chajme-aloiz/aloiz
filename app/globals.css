@@ -140,6 +140,8 @@ label.f .info svg{display:block}
 .clipf input{text-overflow:ellipsis;white-space:nowrap}
 .clipf input::-webkit-calendar-picker-indicator{display:none!important}
 .fulldlg .fulltext{margin-top:12px;font-size:17px;line-height:1.45;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.fulldlg .dlgbtns{flex-direction:row;justify-content:center;gap:10px}
+.fulldlg .dlgbtns .btn{width:auto;flex:0 1 128px}
 .fulldlg .fullarea{margin-top:12px;text-align:center;font-size:17px;line-height:1.45;min-height:84px;resize:none}
 .clipt{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .clipt.open{white-space:normal;overflow-wrap:anywhere}
