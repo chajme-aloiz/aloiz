@@ -88,10 +88,29 @@ export async function needLojzik(db: SupabaseClient, user: { id: string; email?:
   return q.on && q.limit > defaultLimit() ? smartModel() : freeModel();
 }
 
+/** Spotřeba tokenů jednoho Lojzíka, po modelech (čtení může projít dvěma modely, dotaz i rozpoznáním). */
+export type Meter = Record<string, { in: number; out: number }>;
+export const newMeter = (): Meter => ({});
+type Usage = { input_tokens?: number | null; output_tokens?: number | null; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null };
+/** Připíše spotřebu jedné odpovědi Claude do měřáku. */
+export function measure(m: Meter | undefined, model: string, usage?: Usage | null) {
+  if (!m || !usage) return;
+  const x = (m[model] ||= { in: 0, out: 0 });
+  x.in += (usage.input_tokens || 0) + (usage.cache_read_input_tokens || 0) + (usage.cache_creation_input_tokens || 0);
+  x.out += usage.output_tokens || 0;
+}
+
 /** Zapíše použití AI (jeden Lojzík). Vrací id záznamu, nebo null. */
-export async function spendLojzik(db: SupabaseClient, userId: string, what: { kind: string; label: string; sourceId?: string | null }) {
-  const r = await db.from("ai_usage").insert({ user_id: userId, kind: what.kind.slice(0, 20), label: what.label.replace(/\s+/g, " ").trim().slice(0, 200), source_id: what.sourceId || null })
-    .select("id").single();
+export async function spendLojzik(db: SupabaseClient, userId: string, what: { kind: string; label: string; sourceId?: string | null; meter?: Meter }) {
+  const row = { user_id: userId, kind: what.kind.slice(0, 20), label: what.label.replace(/\s+/g, " ").trim().slice(0, 200), source_id: what.sourceId || null };
+  const m = what.meter || {};
+  const models = Object.keys(m);
+  // Hlavní model = ten s nejvíc tokeny; tokeny po modelech kvůli ceně (sloupce z supabase/ai-tokeny.sql)
+  const main = models.sort((a, b) => m[b].in + m[b].out - m[a].in - m[a].out)[0] || "";
+  const full = models.length ? { ...row, model: main, input_tokens: models.reduce((s, k) => s + m[k].in, 0), output_tokens: models.reduce((s, k) => s + m[k].out, 0), tokens: m } : row;
+  let r = await db.from("ai_usage").insert(full).select("id").single();
+  // Sloupce pro tokeny ještě nejsou (SQL nespuštěné): uložit bez nich
+  if (r.error && full !== row && (r.error.code === "42703" || r.error.code === "PGRST204")) r = await db.from("ai_usage").insert(row).select("id").single();
   if (r.error) { if (r.error.code !== "42P01") console.error("ai_usage insert failed", r.error.message); return null; }
   return r.data.id as string;
 }

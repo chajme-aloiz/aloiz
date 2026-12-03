@@ -8,7 +8,7 @@ import { findDup } from "@/lib/dup.js";
 import { planChange } from "@/lib/change.js";
 import { isRepeat } from "@/lib/repeat.js";
 import { selfIdOf } from "@/lib/self-name";
-import { needLojzik, spendLojzik } from "@/lib/lojzik";
+import { needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
 import { assignToLink } from "@/lib/link-who.js";
 import { ownPersonal } from "@/lib/mail-who.js";
 import { announceNew } from "@/lib/news";
@@ -48,7 +48,7 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
   // Otevřená aplikace se hned obnoví, zavřená dostane upozornění (Nastavení > Upozornění > Nové záznamy)
   const n = r.direct.length + r.updated.length + r.review.length;
   if (n) {
-    const school = input.kind === "bakalari" || input.kind === "edupage";
+    const school = ["bakalari", "edupage", "skolaonline"].includes(input.kind);
     const approve = school || !(r.direct.length + r.updated.length);
     try {
       const scope = await scopeOf(db, profile.id);
@@ -67,6 +67,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   if (!(await accessFor(db, profile.id)).full) return { items: [], direct: [], review: [], same: [], updated: [], kids: [] };
   // Došli Lojzíci: AI nepoužijeme (vyhodí NoLojzikError)
   const model = await needLojzik(db, profile);
+  const meter = newMeter();
   const [{ data: kidRows }, names, self, grown] = await Promise.all([
     inScope(db.from("children").select("*"), scope, "id"),
     namesOf(db, profile.id),
@@ -111,11 +112,11 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const mailNote = ownerKid
     ? `Zprávu přeposlal e-mailem člen s "ja": true${ownerKid.self ? "" : `, původně byla určena členovi ${ownerKid.name} (id ${ownerKid.id})`}. Když je e-mail osobní (oslovuje adresáta "vy", "váš", "Vám": zásilka, balík, vyzvednutí balíku, objednávka, e-shop, faktura, rezervace, vstupenky, lékař, banka, práce), patří všechno z něj adresátovi: childId ${ownerKid.id}, parents false, group "". parents true nebo group dej jen tehdy, když zpráva výslovně mluví o rodičích, celé rodině nebo dětech (např. škola píše rodičům žáka), a childId jiného člena jen když je výslovně jmenovaný.`
     : "";
-  const items = await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model });
-  // Školní systémy (Bakaláři, EduPage) se stahují samy, Lojzík se u nich strhne, jen když AI najde něco nového (níže)
-  const school = input.kind === "bakalari" || input.kind === "edupage";
-  let usage = school ? null : await spendLojzik(db, profile.id, { kind: input.kind, label: input.label });
-  // Propojený účet (Bakaláři, EduPage): pro koho rozhodla AI; kde nikoho neurčila, doplníme člena z propojení.
+  const items = await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter });
+  // Školní systémy (Bakaláři, EduPage, Škola OnLine) se stahují samy, Lojzík se u nich strhne, jen když AI najde něco nového (níže)
+  const school = ["bakalari", "edupage", "skolaonline"].includes(input.kind);
+  let usage = school ? null : await spendLojzik(db, profile.id, { kind: input.kind, label: input.label, meter });
+  // Propojený účet (Bakaláři, EduPage, Škola OnLine): pro koho rozhodla AI; kde nikoho neurčila, doplníme člena z propojení.
   if (owner) for (const i of items) ownPersonal(i, owner, kids, input.text || "");
   if (linked) for (const i of items) { assignToLink(i, linked, kids); (i as Found & { linked?: boolean }).linked = true; }
   const empty = { items, direct: [], review: [], same: [], updated: [], kids };
@@ -124,7 +125,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   // Co už v kalendáři je, se neuloží znovu. Uložené položce jen doplníme odkaz na zdroj, když ho nemá.
   const same = items.filter((i) => i.action === "same" && byId.has(i.matchId));
   const rest = items.filter((i) => !same.includes(i));
-  if (school && rest.length) usage = await spendLojzik(db, profile.id, { kind: input.kind, label: input.label });
+  if (school && rest.length) usage = await spendLojzik(db, profile.id, { kind: input.kind, label: input.label, meter });
   const needSource = rest.length > 0 || same.some((i) => !byId.get(i.matchId)?.source_id);
   const sourceId = needSource ? await saveSource(db, profile.id, input.kind, input.label, input.text || "", input.note || "", input.files || []) : null;
   if (usage && sourceId) await db.from("ai_usage").update({ source_id: sourceId }).eq("id", usage);
@@ -148,7 +149,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
 
   // Kontrola později (sloupec items.review): všechno se uloží hned a dostane značku ke kontrole.
   // Zrušení nic nemaže, jen označí uložený záznam; smaže ho až rodič.
-  // Ze školních systémů (Bakaláři, EduPage) přijde hodně věcí a ne všechny rodič chce: nic se neuloží,
+  // Ze školních systémů (Bakaláři, EduPage, Škola OnLine) přijde hodně věcí a ne všechny rodič chce: nic se neuloží,
   // dokud to neschválí (karta „Našel jsem N věcí“). Ostatní zdroje se ukládají hned s tečkou Ke kontrole.
   if (!school && kids.length && !(await db.from("items").select("review").limit(1)).error) {
     const who = kids.some((k) => k.id === self) ? self : kids[0].id;

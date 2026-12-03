@@ -1,4 +1,4 @@
-// Stahování ze školních systémů (Bakaláři a EduPage): příchozí zprávy (Komens, zprávy a nástěnka EduPage) a akce ze školního
+// Stahování ze školních systémů (Bakaláři, EduPage a Škola OnLine): příchozí zprávy (Komens, zprávy a nástěnka EduPage) a akce ze školního
 // kalendáře, ne domácí úkoly ani písemky. Všechno nové z jednoho stažení přečte AI najednou (nejvýš 1 Lojzík) a Lojzík se strhne,
 // jen když v tom něco najde (lib/ingest.ts). Nalezené čeká na schválení rodičem.
 import { adminClient, emailAllowed } from "@/lib/supabase-server";
@@ -7,6 +7,7 @@ import { NoLojzikError } from "@/lib/lojzik";
 import { open, seal } from "@/lib/secret-box";
 import * as bk from "@/lib/bakalari";
 import * as ep from "@/lib/edupage";
+import * as so from "@/lib/skolaonline";
 
 type Db = ReturnType<typeof adminClient>;
 export type SchoolLink = {
@@ -54,10 +55,11 @@ export async function syncLink(db: Db, link: SchoolLink, auto = false): Promise<
 
 async function syncClaimed(db: Db, link: SchoolLink, auto: boolean): Promise<SyncResult> {
   const none = (status: string): SyncResult => ({ ok: false, status, found: 0, saved: 0 });
-  if (!link.token_enc || !["bakalari", "edupage"].includes(link.system)) return none(link.status);
+  if (!link.token_enc || !["bakalari", "edupage", "skolaonline"].includes(link.system)) return none(link.status);
   const { data: profile } = await db.from("profiles").select("*").eq("id", link.user_id).maybeSingle();
   if (!profile || !emailAllowed(profile.email)) return none("not_allowed");
   if (link.system === "edupage") return syncEduPage(db, link, profile as Profile, auto);
+  if (link.system === "skolaonline") return syncSol(db, link, profile as Profile, auto);
 
   // 1) Nový přístup. Obnovovací klíč se tím vymění, nový je potřeba uložit hned, jinak by se propojení ztratilo.
   let tokens: bk.Tokens;
@@ -240,7 +242,74 @@ async function syncEduPage(db: Db, link: SchoolLink, profile: Profile, auto: boo
   }
 }
 
-// ---------- Společné pro oba systémy ----------
+// ---------- Škola OnLine ----------
+async function syncSol(db: Db, link: SchoolLink, profile: Profile, auto: boolean): Promise<SyncResult> {
+  const none = (status: string): SyncResult => ({ ok: false, status, found: 0, saved: 0 });
+  const relogin = async () => { await setLink(db, link.id, { status: "relogin", token_enc: null, last_error: "login" }); return none("relogin"); };
+  // 1) Nový přístup. Obnovovací klíč se tím (nejspíš) vymění, nový je potřeba uložit hned.
+  let tokens: so.Tokens;
+  try {
+    tokens = await so.refresh(open(link.token_enc!, link.user_id));
+  } catch (e) {
+    if (e instanceof so.SolAuthError) return relogin();
+    await setLink(db, link.id, { last_error: "refresh: " + errText(e) });
+    return none("error");
+  }
+  await setLink(db, link.id, { token_enc: seal(tokens.refresh, link.user_id) });
+
+  try {
+    const today = isoDay(new Date());
+    const seen = await seenKeys(db, link.id);
+    const since = sinceDay(seen, link, today);
+    const me = await so.user(tokens.access);
+    const kids = so.students(me);
+    // Zprávy a školní akce z rozvrhu každého žáka v účtu (domácí úkoly a písemky ne). Každá část zvlášť.
+    const parts = await Promise.allSettled([so.messages(tokens.access, since), ...kids.map((k) => so.events(tokens.access, k, today))]);
+    const auth = parts.find((p) => p.status === "rejected" && p.reason instanceof so.SolAuthError);
+    if (auth) throw (auth as PromiseRejectedResult).reason;
+    const partErrs = parts.map((p, i) => p.status === "rejected" ? (i ? "akce " + kids[i - 1].name : "zprávy") + ": " + errText(p.reason) : "").filter(Boolean);
+    if (partErrs.length === parts.length) throw new Error(partErrs.join(" | "));
+    if (partErrs.length) console.error("skolaonline sync partial", partErrs.join(" | "));
+    const msgs = parts[0].status === "fulfilled" ? parts[0].value as so.SolMessage[] : [];
+    const evs = parts.slice(1).flatMap((p) => p.status === "fulfilled" ? p.value as so.SolEvent[] : []);
+
+    const fresh: Msg[] = msgs.filter((m) => m.id && !seen.has("sm:" + m.id) && (!m.sentDate || day(m.sentDate) >= since)).map((m) => ({
+      key: "sm:" + m.id, ev: false, date: day(m.sentDate) || today, title: m.title || "Zpráva",
+      text: [
+        "Zpráva ze Školy OnLine: " + (m.title || ""),
+        m.sender?.name ? "Od: " + m.sender.name + (m.sender.detailName ? " (" + m.sender.detailName + ")" : "") : "",
+        m.sentDate ? "Odesláno: " + day(m.sentDate) : "",
+        "", bk.htmlToText(m.text || "").slice(0, MSG_CHARS),
+        Array.isArray(m.voteOptions) && m.voteOptions.length ? "\n(Zpráva obsahuje hlasování: " + m.voteOptions.join(" / ") + ". Odpovědět jde jen ve Škole OnLine.)" : "",
+        Array.isArray(m.attachments) && m.attachments.length ? "\n(Zpráva má " + m.attachments.length + " příloh, ty jsou jen ve Škole OnLine.)" : "",
+      ].join("\n"),
+    }));
+    for (const e of evs.filter((x) => !seen.has(x.key) && x.date >= today).slice(0, 40)) {
+      fresh.push({ key: e.key, ev: true, date: today, title: e.title,
+        text: "Školní akce z rozvrhu Školy OnLine" + (kids.length > 1 ? " (žák " + e.student + ")" : "") + ": " + e.title + ", " + e.date +
+          (e.from ? " " + e.from + (e.to ? "–" + e.to : "") : "") + (e.kind ? " (" + e.kind + ")" : "") + (e.text ? ". " + bk.htmlToText(e.text) : "") });
+    }
+
+    const { data: kid } = link.child_id ? await db.from("children").select("id,name").eq("id", link.child_id).maybeSingle() : { data: null };
+    const who = kid?.name || "";
+    const names = kids.map((k) => k.name).join(", ");
+    const note = "Zprávy a akce jsou ze školního systému Škola OnLine" + (who ? " a týkají se člena rodiny " + who : "") +
+      (names ? " (ve Škole OnLine " + (kids.length > 1 ? "žáci " : "žák ") + names + ")" : "") +
+      ". Věci, které už proběhly nebo jsou jen informativní bez úkolu či termínu, vynech.";
+    const r = await readMessages(db, link, profile, { kind: "skolaonline", sys: "Škola OnLine", note, childId: kid?.id || undefined, push: auto }, fresh, today,
+      parts[0].status === "fulfilled");
+    await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), ...(names && names.slice(0, 120) !== link.student_name ? { student_name: names.slice(0, 120) } : {}),
+      last_error: r.error || (partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 400) : null) });
+    return { ok: !r.error, status: r.error === "no_lojzik" ? "no_lojzik" : "ok", found: r.found, saved: r.saved };
+  } catch (e) {
+    if (e instanceof so.SolAuthError) return relogin();
+    const why = e instanceof so.SolError ? "[" + e.reason + "] " : "";
+    await setLink(db, link.id, { last_error: why + errText(e) });
+    return none("error");
+  }
+}
+
+// ---------- Společné pro všechny systémy ----------
 /** Zpráva nebo školní akce k přečtení. date = kdy byla zpráva poslaná (akce mají dnešek, čtou se po starších zprávách). */
 type Msg = { key: string; ev: boolean; date: string; title: string; text: string };
 

@@ -1,5 +1,6 @@
 // Dotazy rodiče nad vlastním kalendářem („Kdy má Ema příště tělocvik?“, „Co mám tento týden zaplatit?“).
 // Stejná cesta pro aplikaci (/api/ask) i WhatsApp. Běží jen na serveru.
+import { measure, type Meter } from "@/lib/lojzik";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
@@ -17,14 +18,15 @@ export type Intent = "question" | "add";
 const QUESTION_START = /^(kdy|kde|co|kdo|kolik|jak|jaký|jaká|jaké|mám|má|máme|musím|nemám|potřebuj|je|jsou|bude|budou|kedy|čo|kto|koľko|aký|when|where|what|who|how|which|is|are|do|does|did|have|has|kiedy|gdzie|co|kto|ile|czy|wann|wo|was|wer|wie|welche|habe|hat|muss|cuándo|dónde|qué|quién|cuánto|cómo|tengo|tiene|quand|où|que|quoi|qui|combien|comment|est-ce)\b/i;
 
 /** Je zpráva dotaz na kalendář, nebo nová věc k uložení? Krátké otázky s otazníkem se poznají hned, jinak rozhodne Claude Haiku. */
-export async function intentOf(text: string): Promise<Intent> {
+export async function intentOf(text: string, meter?: Meter): Promise<Intent> {
   const s = text.trim();
   if (!s) return "add";
   if (s.length > 600) return "add"; // dlouhé texty jsou skoro vždy vložená zpráva ze školy
   if (s.length < 200 && /[?？]\s*$/.test(s) && QUESTION_START.test(s)) return "question";
   try {
+    const fast = process.env.CLAUDE_FAST_MODEL || "claude-haiku-5-5";
     const res = await anthropic().messages.parse({
-      model: process.env.CLAUDE_FAST_MODEL || "claude-haiku-5-5",
+      model: fast,
       max_tokens: 200,
       system: `Rodič píše nebo namlouvá zprávu do aplikace Aloiz (rodinný kalendář a úkoly). Rozhodni, co chce:
 - "question": ptá se na něco, co už v kalendáři nebo úkolech je (kdy, kde, co, kolik, co zaplatit, co zabalit, jestli něco má...).
@@ -33,6 +35,7 @@ Když si nejsi jistý, zvol "add".`,
       messages: [{ role: "user", content: s }],
       output_config: { format: zodOutputFormat(z.object({ kind: z.enum(["question", "add"]) })) },
     });
+    measure(meter, fast, res.usage);
     return res.parsed_output?.kind === "question" ? "question" : "add";
   } catch (e) {
     console.error("intent failed", e instanceof Error ? e.message : e);
@@ -46,7 +49,8 @@ const HIDDEN = new Set(["id", "user_id", "family_id", "child_id", "source_id", "
 
 function payText(p: unknown) {
   if (!p || typeof p !== "object") return "";
-  const x = p as { amount?: number; currency?: string; account?: string; vs?: string };
+  const x = p as { amount?: number; currency?: string; account?: string; vs?: string; carrier?: string; code?: string; pin?: string };
+  if (x.carrier || x.code || x.pin) return [x.carrier ? "přepravce " + x.carrier : "", x.code ? "číslo zásilky " + x.code : "", x.pin ? "kód k vyzvednutí " + x.pin : ""].filter(Boolean).join(", ");
   return [x.amount ? "částka " + x.amount + " " + (x.currency || "CZK") : "", x.account ? "účet " + x.account : "", x.vs ? "VS " + x.vs : ""].filter(Boolean).join(", ");
 }
 
@@ -82,7 +86,7 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
       (i as Record<string, unknown>).note ? "pozn.: " + String((i as Record<string, unknown>).note).slice(0, 200) : "",
       ruleCs(i.repeat_rule),
       i.type !== "udalost" ? (i.done ? "HOTOVO" : "nesplněno") : "",
-      i.kind === "pay" ? "platba" : "",
+      i.kind === "pay" ? "platba" : i.kind === "parcel" ? "vyzvednutí zásilky" : "",
       payText(i.pay),
       ...extra,
     ].filter(Boolean).join(" | ");
@@ -91,12 +95,13 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
 }
 
 /** Odpoví na dotaz rodiče podle jeho kalendáře a úkolů. Vrací prostý text (hodí se i do WhatsAppu). */
-export async function answerQuestion(db: SupabaseClient, profile: { id: string; tz?: string }, question: string, lang: Lang, model?: string): Promise<string> {
+export async function answerQuestion(db: SupabaseClient, profile: { id: string; tz?: string }, question: string, lang: Lang, model?: string, meter?: Meter): Promise<string> {
   const tz = profile.tz || "Europe/Prague";
   const { kids, today, lines } = await familyContext(db, profile.id, lang, tz);
   const weekday = new Date(today + "T12:00:00Z").toLocaleDateString("cs-CZ", { weekday: "long", timeZone: "UTC" });
+  const use = model || process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
   const res = await anthropic().messages.create({
-    model: model || process.env.CLAUDE_MODEL || "claude-sonnet-5-5",
+    model: use,
     max_tokens: 2000,
     system: `Jsi Aloiz, pomocník rodin s kalendářem a úkoly. Rodič se ptá na svůj rodinný kalendář. Odpověz jen podle údajů níže.
 Dnes je ${today} (${weekday}). "Tento týden" je pondělí až neděle týdne, ve kterém je dnešek. V sobotu a v neděli tím rodič spíš myslí nadcházející týden: když to není jasné, uveď obojí.
@@ -113,6 +118,7 @@ Pravidla:
     messages: [{ role: "user", content: question.slice(0, 2000) }],
     output_config: { effort: "low" },
   });
+  measure(meter, use, res.usage);
   const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
   return text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "");
 }

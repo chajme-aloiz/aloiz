@@ -1,4 +1,5 @@
 // Čtení školních zpráv přes Claude API. Běží jen na serveru (klíč ANTHROPIC_API_KEY).
+import { measure, type Meter } from "@/lib/lojzik";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
@@ -28,10 +29,12 @@ export type Found = {
   forKids?: boolean;
   note: string; uncertain: string; repeat: "" | "daily" | "weekly" | "biweekly" | "monthly" | "monthwd" | "yearly"; until: string; parentId: string;
   action: Action; matchId: string; change: string; occurrence: string;
-  /** Druh úkolu: "" obecný, "pay" platba */
-  kind: "" | "pay";
-  pay?: { amount: number; currency: string; account: string; vs: string; msg: string };
+  /** Druh úkolu: "" obecný, "pay" platba, "parcel" vyzvednutí zásilky */
+  kind: "" | "pay" | "parcel";
+  /** Platba, nebo u zásilky {carrier, code, pin} (ukládá se do stejného sloupce pay) */
+  pay?: { amount: number; currency: string; account: string; vs: string; msg: string } | Parcel;
 };
+export type Parcel = { carrier: string; code: string; pin: string };
 
 const ItemSchema = z.object({
   key: z.string(),
@@ -55,12 +58,15 @@ const ItemSchema = z.object({
   matchId: z.string().nullable(),
   change: z.string(),
   occurrence: z.string().nullable(),
-  kind: z.enum(["", "pay"]),
+  kind: z.enum(["", "pay", "parcel"]),
   amount: z.number().nullable(),
   currency: z.string(),
   account: z.string(),
   vs: z.string(),
   msg: z.string(),
+  carrier: z.string(),
+  parcelCode: z.string(),
+  pin: z.string(),
 });
 const ResultSchema = z.object({ items: z.array(ItemSchema) });
 
@@ -115,6 +121,7 @@ Pravidla:
 - Úkol, ve kterém se má něco koupit (sešity, plavky, dárek, potraviny na oslavu), pojmenuj slovesem "koupit" v jazyce výstupu a tím, co koupit, např. česky "Koupit plavky", anglicky "Buy swimsuit", německy "Badehose kaufen". Takové úkoly se samy sběhnou do seznamu Koupit. Věc, kterou rodina doma má a jen se má zabalit nebo donést, "koupit" nepiš.
 - repeat: jak často se akce opakuje, jinak "". "weekly" každý týden (kroužek, "každé úterý"), "biweekly" každé 2 týdny ("každé druhé pondělí", "jednou za 14 dní"), "monthly" každý měsíc ve stejný den ("vždy 15. v měsíci"), "monthwd" každý měsíc ve stejný den v týdnu ("každé první pondělí v měsíci", "poslední pátek v měsíci"; date je pak takový den), "daily" každý den, "yearly" každý rok (narozeniny). U opakované akce je date první výskyt a until poslední den (YYYY-MM-DD) nebo null, když konec není uveden.
 - kind: u úkolu "pay", když se má něco zaplatit (peníze na výlet, divadlo, obědy, kroužek), jinak "" (i u věcí k podpisu: to je obyčejný úkol, např. „Podepsat souhlas s výletem“). U událostí vždy "".
+- kind "parcel": úkol vyzvednout zásilku nebo balík (SMS nebo e-mail od přepravce či e-shopu, že zásilka čeká na výdejním místě, v boxu nebo na poště: AlzaBox, Z-BOX, Zásilkovna, Balíkovna, PPL, DPD, GLS, Česká pošta, InPost, WE|DO apod.). Title např. "Vyzvednout zásilku" (s e-shopem nebo obsahem, když jsou známé, např. "Vyzvednout zásilku z Alzy"). place: výdejní místo nebo box s adresou, jak je ve zprávě. carrier: přepravce nebo síť výdejních míst krátce, jak se běžně píše (např. "Zásilkovna", "DPD", "PPL", "AlzaBox", "Balíkovna", "Česká pošta"), jinak "". parcelCode: číslo zásilky přesně jak je ve zprávě, jinak "". pin: kód, heslo nebo PIN pro vyzvednutí (např. "Kód pro vyzvednutí: 123456"), přesně znak po znaku, jinak "". date: poslední den, kdy se dá zásilka vyzvednout ("uložena do", "vyzvedněte do") s by true; když lhůta není, den doručení s by false. Mimo "parcel" carrier, parcelCode a pin "". Zásilka se neopakuje (repeat "").
 - U platby: amount částka jako číslo (např. 350), currency kód měny ("CZK", "EUR"...), account číslo účtu přesně jak je ve zprávě (např. "123-4567890/0100" nebo IBAN) nebo "", vs variabilní symbol (jen číslice) nebo "", msg zpráva pro příjemce, když ji zpráva předepisuje (např. "do zprávy uveďte jméno a třídu žáka" = jméno a třída dítěte, např. "Ema Nováková 3.B"), jinak "". Platební údaje opisuj pečlivě znak po znaku, z nich vznikne QR kód pro banku. Title platby začni slovesem, např. "Zaplatit divadlo". Když jde o peníze, které má dítě donést v hotovosti, je to taky "pay" bez účtu. Mimo platby amount null a currency, account, vs, msg "".
 - Rozvrh hodin (tabulka předmětů po dnech): pro každý vyučovací den vytvoř jednu událost s repeat "weekly", date nejbližší takový den od dneška (v červenci a srpnu od 1. 9.), time začátek první hodiny, title slovo „Škola“ v jazyce výstupu, dvojtečka a zkratky předmětů toho dne (česky např. "Škola: ČJ, M, AJ, TV"), note předměty s časy, until ${term} (konec pololetí), pokud zpráva neříká jinak. Ke dnům s tělocvikem, plaváním, výtvarnou výchovou nebo pracovními činnostmi přidej opakovaný úkol (repeat "weekly", stejné date a until, eventKey toho dne), co zabalit, např. "Cvičební úbor na TV", s uncertain "Navrženo podle rozvrhu".
 - Kroužky a pravidelné akce: každý den v týdnu je samostatná položka (úterý a čtvrtek = dvě položky).
@@ -142,9 +149,9 @@ function anthropic() {
 }
 
 export async function extractItems(input: {
-  kids: Kid[]; text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[]; events?: KnownEvent[]; lang?: Lang; model?: string;
+  kids: Kid[]; text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[]; events?: KnownEvent[]; lang?: Lang; model?: string; meter?: Meter;
 }): Promise<Found[]> {
-  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model } = input;
+  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter } = input;
   if (!text.trim() && !images.length && !pdfs.length) throw new ExtractError("bad_input", "Prázdná zpráva");
 
   const content: Anthropic.ContentBlockParam[] = [];
@@ -157,13 +164,15 @@ export async function extractItems(input: {
   });
 
   const smart = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
-  const ask = (m: string) => anthropic().messages.parse({
+  const call = (m: string) => anthropic().messages.parse({
     model: m,
     max_tokens: 16000,
     system: systemPrompt(kids, events.slice(0, 100), lang),
     messages: [{ role: "user", content }],
     output_config: { effort: "medium", format: zodOutputFormat(ResultSchema) },
   });
+  // Spotřebu tokenů zapíšeme i u neúspěšné odpovědi (zaplacená je stejně)
+  const ask = async (m: string) => { const r = await call(m); measure(meter, m, r.usage); return r; };
   let res;
   try {
     try { res = await ask(model || smart); }
@@ -228,6 +237,9 @@ export async function extractItems(input: {
       change: action === "update" || action === "cancel" ? x.change.slice(0, 160) : "",
       occurrence: match && isDate(x.occurrence) ? x.occurrence! : "",
       kind: x.type === "ukol" ? x.kind : "",
+      ...(x.type === "ukol" && x.kind === "parcel" ? { repeat: "" as const, until: "", pay: {
+        carrier: x.carrier.trim().slice(0, 60), code: x.parcelCode.trim().slice(0, 80), pin: x.pin.trim().slice(0, 60),
+      } } : {}),
       ...(x.type === "ukol" && x.kind === "pay" ? { pay: {
         amount: parseAmount(x.amount ?? 0), currency: /^[A-Z]{3}$/.test(x.currency) ? x.currency : "CZK",
         account: x.account.slice(0, 60), vs: x.vs.replace(/\D/g, "").slice(0, 10), msg: x.msg.replace(/\*/g, "").slice(0, 60),
