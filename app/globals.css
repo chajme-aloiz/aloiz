@@ -429,6 +429,12 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 .navpair.trio .navcard svg:last-child:not(:first-child){display:none}
 .navpair.trio .navcard span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ddrow{margin-top:16px}
+.taskshead{margin-top:12px;align-items:center}
+.taskshead .whodd{align-self:center;margin-bottom:0}
+.donebtn svg{width:16px;height:16px}
+.donebtn svg:first-child{color:var(--rasp)}
+.donebtn .muted{font-weight:400}
+.donebtn svg:last-child{margin-right:-4px}
 .subhead + .sec > .dayhead:first-child{margin-top:10px}
 
 body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(--rasp);border-radius:24px;background:color-mix(in srgb,var(--rasp) 6%,transparent);pointer-events:none;z-index:80}
