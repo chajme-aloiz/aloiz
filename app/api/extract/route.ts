@@ -1,7 +1,7 @@
 // POST /api/extract: aplikace pošle text, fotky nebo PDF, vrátí nalezené položky ke kontrole.
 import { extractItems, ExtractError, type ImageInput, type Kid, type KnownEvent, type PdfInput } from "@/lib/extract";
 import { adminClient, emailAllowed, userFromRequest } from "@/lib/supabase-server";
-import { NoLojzikError, needLojzik, spendLojzik } from "@/lib/lojzik";
+import { NoLojzikError, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
 import { normLang } from "@/lib/i18n-server";
 
 export const maxDuration = 60;
@@ -30,9 +30,10 @@ export async function POST(req: Request) {
   try {
     const db = adminClient();
     const model = await needLojzik(db, user);
-    const items = await extractItems({ kids, text: String(body.text || ""), note: String(body.note || ""), images, pdfs, events, lang: normLang(body.lang), model });
+    const meter = newMeter();
+    const items = await extractItems({ kids, text: String(body.text || ""), note: String(body.note || ""), images, pdfs, events, lang: normLang(body.lang), model, meter });
     const kind = ["foto", "pdf", "text", "hlas"].includes(String(body.kind)) ? String(body.kind) : images.length ? "foto" : pdfs.length ? "pdf" : "text";
-    const usage = await spendLojzik(db, user.id, { kind, label: String(body.label || "") + (body.text ? ": " + String(body.text).slice(0, 120) : body.note ? ": " + String(body.note).slice(0, 120) : "") });
+    const usage = await spendLojzik(db, user.id, { kind, label: String(body.label || "") + (body.text ? ": " + String(body.text).slice(0, 120) : body.note ? ": " + String(body.note).slice(0, 120) : ""), meter });
     return Response.json({ items, usage });
   } catch (e) {
     if (e instanceof NoLojzikError) return Response.json({ error: "no_lojzik" }, { status: 402 });

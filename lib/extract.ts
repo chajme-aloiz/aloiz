@@ -1,4 +1,5 @@
 // Čtení školních zpráv přes Claude API. Běží jen na serveru (klíč ANTHROPIC_API_KEY).
+import { measure, type Meter } from "@/lib/lojzik";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
@@ -148,9 +149,9 @@ function anthropic() {
 }
 
 export async function extractItems(input: {
-  kids: Kid[]; text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[]; events?: KnownEvent[]; lang?: Lang; model?: string;
+  kids: Kid[]; text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[]; events?: KnownEvent[]; lang?: Lang; model?: string; meter?: Meter;
 }): Promise<Found[]> {
-  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model } = input;
+  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter } = input;
   if (!text.trim() && !images.length && !pdfs.length) throw new ExtractError("bad_input", "Prázdná zpráva");
 
   const content: Anthropic.ContentBlockParam[] = [];
@@ -163,13 +164,15 @@ export async function extractItems(input: {
   });
 
   const smart = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
-  const ask = (m: string) => anthropic().messages.parse({
+  const call = (m: string) => anthropic().messages.parse({
     model: m,
     max_tokens: 16000,
     system: systemPrompt(kids, events.slice(0, 100), lang),
     messages: [{ role: "user", content }],
     output_config: { effort: "medium", format: zodOutputFormat(ResultSchema) },
   });
+  // Spotřebu tokenů zapíšeme i u neúspěšné odpovědi (zaplacená je stejně)
+  const ask = async (m: string) => { const r = await call(m); measure(meter, m, r.usage); return r; };
   let res;
   try {
     try { res = await ask(model || smart); }

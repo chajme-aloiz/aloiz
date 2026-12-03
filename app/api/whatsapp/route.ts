@@ -10,7 +10,7 @@ import { downloadMedia, markRead, sendText, validSignature } from "@/lib/whatsap
 import { MAX_AUDIO_BYTES, transcribe, transcribeOn } from "@/lib/transcribe";
 import { answerQuestion, intentOf } from "@/lib/ask";
 import { inScope, scopeOf } from "@/lib/family";
-import { NoLojzikError, needLojzik, spendLojzik } from "@/lib/lojzik";
+import { NoLojzikError, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
 
 export const maxDuration = 60;
 
@@ -115,9 +115,10 @@ async function handle(m: WaMessage, origin: string) {
       // Jen vlastní text nebo hlasovka: dotaz dostane odpověď, jinak se text přečte jako dřív
       text = own.join("\n");
       if (!text) return unsupported ? sendText(from, L.unsupported, m.id) : undefined;
-      if ((await intentOf(text)) === "question") {
-        const answer = await answerQuestion(db, profile as Profile, text, lang, model);
-        await spendLojzik(db, profile.id, { kind: "dotaz", label: "WhatsApp: " + text });
+      const meter = newMeter();
+      if ((await intentOf(text, meter)) === "question") {
+        const answer = await answerQuestion(db, profile as Profile, text, lang, model, meter);
+        await spendLojzik(db, profile.id, { kind: "dotaz", label: "WhatsApp: " + text, meter });
         return sendText(from, echo + answer, m.id);
       }
     } else {
