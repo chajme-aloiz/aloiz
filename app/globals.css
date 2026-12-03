@@ -649,6 +649,7 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .famaddrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .famaddrow .eyebrow{margin:0}
 .famdlg{max-width:420px}
+.dlgnote{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
 .famhead{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap}
 .famhead .swatches{margin-top:0;gap:5px}
 .famhead .sw{width:24px;height:24px;border-radius:12px}
