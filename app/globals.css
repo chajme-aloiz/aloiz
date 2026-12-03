@@ -805,3 +805,6 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 .daylist > .monthhead + .dayhead::before{display:none}
 .daylist > .monthhead.hid + .monthhead{margin-top:22px}
 .compact .daylist > .monthhead{margin-top:24px}
+/* Úprava položky při schvalování ze školy: v samostatném okně */
+.editdlg{max-width:560px;text-align:left;max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;padding:20px}
+.editdlg .checkbtns{margin-top:18px}
