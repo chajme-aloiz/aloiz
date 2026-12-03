@@ -808,3 +808,4 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 /* Úprava položky při schvalování ze školy: v samostatném okně */
 .editdlg{max-width:560px;text-align:left;max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;padding:20px}
 .editdlg .checkbtns{margin-top:18px}
+.tapcard{cursor:pointer}
