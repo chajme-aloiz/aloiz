@@ -23,8 +23,8 @@
   "appVersionCode": 1,
   "shortcuts": [
     {
-      "name": "Přidat",
-      "shortName": "Přidat",
+      "name": "P\u0159idat",
+      "shortName": "P\u0159idat",
       "url": "/?go=add",
       "chosenIconUrl": "https://aloiz.vercel.app/icon-512.png"
     },
@@ -71,8 +71,7 @@
           "name": "files",
           "accept": [
             "image/*",
-            "application/pdf",
-            ".pdf"
+            "application/pdf"
           ]
         }
       ]
