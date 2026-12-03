@@ -1,6 +1,7 @@
-// /api/school: propojení se školním systémem (Bakaláři, EduPage).
+// /api/school: propojení se školním systémem (Bakaláři, EduPage, Škola OnLine).
 // GET: seznam propojení přihlášeného rodiče. POST: propojit (nebo znovu přihlásit). DELETE ?id=: odpojit.
 // Bakaláři: heslo se použije jen k prvnímu přihlášení, uloží se jen zašifrovaný obnovovací klíč.
+// Škola OnLine: stejně jako Bakaláři, jen jedna společná adresa pro všechny školy.
 // EduPage: obnovovací klíč nemá, uloží se zašifrované cookies relace a heslo (pro nové přihlášení, až relace vyprší).
 import { after } from "next/server";
 import { z } from "zod";
@@ -9,6 +10,7 @@ import { secretConfigured, seal } from "@/lib/secret-box";
 import { PUBLIC_COLS, sealEp, syncLink, type SchoolLink } from "@/lib/school-sync";
 import * as ep from "@/lib/edupage";
 import * as bk from "@/lib/bakalari";
+import * as so from "@/lib/skolaonline";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -24,7 +26,7 @@ export async function GET(req: Request) {
 
 const Body = z.object({
   id: z.string().uuid().optional(), // znovu přihlásit existující propojení
-  system: z.enum(["bakalari", "edupage"]).default("bakalari"),
+  system: z.enum(["bakalari", "edupage", "skolaonline"]).default("bakalari"),
   schoolUrl: z.string().max(300),
   schoolName: z.string().max(200).default(""),
   username: z.string().min(1).max(120),
@@ -41,6 +43,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return Response.json({ error: "bad_input" }, { status: 400 });
   const b = parsed.data;
   if (b.system === "edupage") return linkEduPage(user.id, b);
+  if (b.system === "skolaonline") return linkSol(user.id, b);
   const url0 = bk.normalizeSchoolUrl(b.schoolUrl);
   if (!url0) return Response.json({ error: "bad_url" }, { status: 400 });
 
@@ -113,6 +116,25 @@ async function linkEduPage(userId: string, b: z.infer<typeof Body>) {
     user_id: userId, system: "edupage", school_url: ep.baseUrl(sub), school_name: b.schoolName.trim() || me?.user.school || sub + ".edupage.org",
     username, student_name: (me?.user.students.join(", ") || "").slice(0, 120), child_id: b.childId || null,
     token_enc: sealEp({ jar, pw: b.password }, userId), status: "ok", last_error: null,
+  });
+}
+
+async function linkSol(userId: string, b: z.infer<typeof Body>) {
+  const username = b.username.trim();
+  let tokens: so.Tokens, me: so.SolUser = {};
+  try {
+    tokens = await so.login(username, b.password);
+    me = await so.user(tokens.access).catch(() => ({}));
+  } catch (e) {
+    if (e instanceof so.SolAuthError) return Response.json({ error: "bad_login", detail: e.message.slice(0, 160) }, { status: 400 });
+    const reason = e instanceof so.SolError ? e.reason : "other";
+    console.error("skolaonline link failed", reason, e instanceof Error ? e.message : e);
+    return Response.json({ error: "so_" + reason, detail: (e instanceof Error ? e.message : String(e)).slice(0, 200) }, { status: 502 });
+  }
+  return save(userId, b.id, {
+    user_id: userId, system: "skolaonline", school_url: "https://aplikace.skolaonline.cz", school_name: b.schoolName.trim() || me.schoolOrganizationName || "Škola OnLine",
+    username, student_name: so.students(me).map((s) => s.name).join(", ").slice(0, 120), child_id: b.childId || null,
+    token_enc: seal(tokens.refresh, userId), status: "ok", last_error: null,
   });
 }
 
