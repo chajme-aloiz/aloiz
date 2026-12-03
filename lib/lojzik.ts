@@ -11,7 +11,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Period = "month" | "week" | "day" | "total";
-export type Quota = { unlimited: boolean; limit: number; used: number; left: number; period: Period; resetAt: string | null; on: boolean };
+export type Quota = { unlimited: boolean; limit: number; used: number; left: number; period: Period; resetAt: string | null; on: boolean; smart?: boolean };
 
 export class NoLojzikError extends Error {
   code = "no_lojzik" as const;
@@ -65,14 +65,15 @@ export async function quota(db: SupabaseClient, user: { id: string; email?: stri
   const resetAt = to ? to.toISOString() : null;
   let q = db.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", user.id);
   if (from) q = q.gte("created_at", from.toISOString());
-  const [{ count, error }, prof] = await Promise.all([q, db.from("ai_plans").select("ai_limit").eq("user_id", user.id).maybeSingle()]);
+  const [{ count, error }, prof] = await Promise.all([q, db.from("ai_plans").select("*").eq("user_id", user.id).maybeSingle()]);
   const used = count || 0;
   // Tabulka ještě není (SQL nespuštěné): nic neomezujeme
   if (error) return { unlimited: true, limit: 0, used: 0, left: 0, period: p, resetAt, on: false };
-  const own = prof.error ? null : (prof.data as { ai_limit?: number | null } | null)?.ai_limit;
+  const plan = prof.error ? null : (prof.data as { ai_limit?: number | null; model?: string | null } | null);
+  const own = plan?.ai_limit;
   const limit = typeof own === "number" && own >= 0 ? own : defaultLimit();
   const unlimited = unlimitedEmail(user.email) || (typeof own === "number" && own < 0); // ai_limit -1 = bez omezení
-  return { unlimited, limit, used, left: unlimited ? Infinity : Math.max(0, limit - used), period: p, resetAt, on: true };
+  return { unlimited, limit, used, left: unlimited ? Infinity : Math.max(0, limit - used), period: p, resetAt, on: true, smart: plan?.model === "sonnet" };
 }
 
 /** Chytřejší model (Sonnet) pro placené tarify. */
@@ -84,8 +85,9 @@ export const freeModel = () => process.env.CLAUDE_FREE_MODEL || "claude-haiku-5-
 export async function needLojzik(db: SupabaseClient, user: { id: string; email?: string | null }): Promise<string> {
   const q = await quota(db, user);
   if (!unlimitedEmail(user.email) && !q.unlimited && q.left <= 0) throw new NoLojzikError();
-  // Sonnet jen pro placený tarif = v ai_plans vyšší limit než bezplatný. Všichni ostatní (i účty bez omezení) čtou Haiku.
-  return q.on && q.limit > defaultLimit() ? smartModel() : freeModel();
+  // Sonnet jen když je to u účtu v ai_plans výslovně (model = 'sonnet', budoucí placené tarify).
+  // Vyšší limit sám model nemění (např. tester se 100 Lojzíky čte dál Haiku).
+  return q.smart ? smartModel() : freeModel();
 }
 
 /** Spotřeba tokenů jednoho Lojzíka, po modelech (čtení může projít dvěma modely, dotaz i rozpoznáním). */

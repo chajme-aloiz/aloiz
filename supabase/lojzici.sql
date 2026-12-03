@@ -22,6 +22,7 @@ grant update (source_id) on public.ai_usage to authenticated;
 grant all on public.ai_usage to service_role;
 
 -- Vlastní počet Lojzíků pro jeden účet (budoucí placené tarify). Kdo tu není, má výchozí AI_LIMIT. -1 = bez omezení.
+-- Model: Haiku pro všechny; Sonnet jen s volitelným sloupcem model = 'sonnet' (alter table public.ai_plans add column if not exists model text;).
 -- Mění jen provozovatel (SQL nebo server), uživatel to sám přepsat nemůže.
 create table if not exists public.ai_plans (
   user_id uuid primary key references auth.users on delete cascade,
