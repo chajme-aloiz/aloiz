@@ -4,7 +4,7 @@ import { S, dayLabel, dayShort, normLang, typePrefix, type Lang } from "./i18n-s
 import { money } from "./pay.js";
 import { isRepeat, occurrences } from "./repeat.js";
 
-export type Kid = { id: string; name: string };
+export type Kid = { id: string; name: string; self?: boolean };
 export type Item = {
   id: string; child_id: string | null; type: string; title: string; due_date: string; due_time: string;
   place: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[] | null; remind?: string | null;
@@ -70,49 +70,56 @@ function amountOf(it: Item, lang: Lang) {
   return m ? " (" + m + ")" : "";
 }
 
+/** Jména členů pro upozornění. U přihlášeného („Já“) se jméno nepíše, je jasné, že je to pro něj. */
+function names(kidList: Kid[]) {
+  return new Map(kidList.map((k) => [k.id, k.self ? "" : k.name]));
+}
+
+/** Jedna položka: čas, kdo (jen u jiných členů), název, částka. Místo se do upozornění nepíše. */
 function line(it: Item, kids: Map<string, string>, multi: boolean, lang: Lang = "cs") {
   const kid = multi && it.child_id ? kids.get(it.child_id) : "";
-  return (it.due_time ? it.due_time + " " : "") + (kid ? kid + ": " : "") + it.title + amountOf(it, lang) + (it.place ? " (" + it.place + ")" : "");
+  return (it.due_time ? it.due_time + " " : "") + (kid ? kid + ": " : "") + it.title + amountOf(it, lang);
+}
+
+/** Oddíl upozornění: nadpis na vlastním řádku a pod ním každá položka na novém řádku. */
+function section(head: string, lines: string[]) {
+  return head.trim() + "\n" + lines.map((l) => "• " + l).join("\n");
 }
 
 /** Text souhrnu pro jeden den a výhled na další. Vrací null, když není co hlásit. */
 export function dayDigest(items: Item[], kidList: Kid[], day: string, lang: Lang = "cs") {
   const L = S[lang];
-  const kids = new Map(kidList.map((k) => [k.id, k.name]));
+  const kids = names(kidList);
   const multi = kidList.length > 1;
   const occ = expand(items, day, addDays(day, 1)).filter(open);
   const today = occ.filter((i) => i.due_date === day).sort(byTime);
   const tomorrow = occ.filter((i) => i.due_date === addDays(day, 1)).sort(byTime);
   const parts: string[] = [];
-  if (today.length) parts.push(L.todayL + today.map((i) => line(i, kids, multi, lang)).join(", "));
+  if (today.length) parts.push(section(L.todayL, today.map((i) => line(i, kids, multi, lang))));
   const prep = tomorrow.filter((i) => i.type !== "udalost");
   const ev = tomorrow.filter((i) => i.type === "udalost");
-  if (prep.length) parts.push(L.prepTomorrow + prep.map((i) => line(i, kids, multi, lang)).join(", "));
-  if (ev.length) parts.push(L.tomorrowL + ev.map((i) => line(i, kids, multi, lang)).join(", "));
+  if (prep.length) parts.push(section(L.prepTomorrow, prep.map((i) => line(i, kids, multi, lang))));
+  if (ev.length) parts.push(section(L.tomorrowL, ev.map((i) => line(i, kids, multi, lang))));
   return parts.length ? parts.join("\n") : null;
 }
 
-/** Večer: co zabalit na zítra, po členech rodiny („Ema: plavky, Divadlo (350 Kč)“), a co se zítra děje. */
+/** Večer: co zabalit na zítra, po členech rodiny („• Ema: plavky“, u mě bez jména), a co se zítra děje. */
 export function eveningDigest(items: Item[], kidList: Kid[], day: string, lang: Lang = "cs") {
   const L = S[lang];
-  const kids = new Map(kidList.map((k) => [k.id, k.name]));
+  const kids = names(kidList);
   const multi = kidList.length > 1;
   const tm = addDays(day, 1);
   const list = expand(items, tm, tm).filter(open).sort(byTime);
   const prep = list.filter((i) => i.type !== "udalost");
   const ev = list.filter((i) => i.type === "udalost");
   const parts: string[] = [];
+  // Co připravit: po členech rodiny (nejdřív moje bez jména, pak ostatní), každá věc na řádku
   if (prep.length) {
-    if (!multi) parts.push(L.prep + prep.map((i) => i.title + amountOf(i, lang)).join(", "));
-    else {
-      const order = [...kidList.map((k) => k.id), ""];
-      for (const id of order) {
-        const mine = prep.filter((i) => (id ? i.child_id === id : !kids.has(i.child_id || "")));
-        if (mine.length) parts.push((id ? kids.get(id) + ": " : L.prep) + mine.map((i) => i.title + amountOf(i, lang)).join(", "));
-      }
-    }
+    const order = [...kidList.map((k) => k.id), ""];
+    const sorted = order.flatMap((id) => prep.filter((i) => (id ? i.child_id === id : !kids.has(i.child_id || ""))));
+    parts.push(section(L.prep, sorted.map((i) => line(i, kids, multi, lang))));
   }
-  if (ev.length) parts.push(L.tomorrowL + ev.map((i) => line(i, kids, multi, lang)).join(", "));
+  if (ev.length) parts.push(section(L.tomorrowL, ev.map((i) => line(i, kids, multi, lang))));
   return parts.length ? parts.join("\n") : null;
 }
 
@@ -122,7 +129,7 @@ export function eveningDigest(items: Item[], kidList: Kid[], day: string, lang: 
  */
 export function pendingNotes(items: Item[], kidList: Kid[], day: string, lang: Lang = "cs"): Note[] {
   const L = S[lang];
-  const kids = new Map(kidList.map((k) => [k.id, k.name]));
+  const kids = names(kidList);
   const tm = addDays(day, 1);
   const events = expand(items.filter((i) => i.type === "udalost"), tm, tm).sort(byTime);
   const notes: Note[] = [];
@@ -145,7 +152,7 @@ export function pendingNotes(items: Item[], kidList: Kid[], day: string, lang: L
 /** Nedělní přehled: co čeká od pondělí do neděle, po dnech. Vrací null, když se nic neděje. */
 export function weekDigest(items: Item[], kidList: Kid[], day: string, lang: Lang = "cs", perDay = 4) {
   const L = S[lang];
-  const kids = new Map(kidList.map((k) => [k.id, k.name]));
+  const kids = names(kidList);
   const multi = kidList.length > 1;
   const list = expand(items, addDays(day, 1), addDays(day, 7)).filter(open);
   const parts: string[] = [];
@@ -155,7 +162,7 @@ export function weekDigest(items: Item[], kidList: Kid[], day: string, lang: Lan
     if (!mine.length) continue;
     const shown = mine.slice(0, perDay).map((i) => line({ ...i, title: typePrefix(i.type, lang) + i.title }, kids, multi, lang));
     if (mine.length > perDay) shown.push(L.more(mine.length - perDay));
-    parts.push(dayShort(d, lang) + ": " + shown.join(", "));
+    parts.push(section(dayShort(d, lang) + ":", shown));
   }
   return parts.length ? parts.join("\n") : null;
 }
@@ -201,7 +208,7 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
   const local = localNow(now, tz);
   const nowMin = minutesOf(local.time);
   const notes: Note[] = [];
-  const kids = new Map(kidList.map((k) => [k.id, k.name]));
+  const kids = names(kidList);
 
   const inSlot = (t: string, slack: number) => { const d = nowMin - minutesOf(t); return d >= 0 && d < slack; };
 
@@ -238,7 +245,7 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
     notes.push({
       key: `item:${it.id}:${it.occ}:${lead}`,
       title: (kid ? kid + ": " : "") + prefix + it.title + amountOf(it, lang),
-      body: [when, it.place].filter(Boolean).join(" · "),
+      body: when,
       tag: "item-" + it.id + "-" + it.occ,
     });
   }

@@ -12,5 +12,5 @@ export async function selfIdOf(db: SupabaseClient, userId: string): Promise<stri
 }
 
 export function withMe<T extends { id: string; name: string }>(kids: T[], selfId: string, lang: Lang): T[] {
-  return selfId ? kids.map((k) => (k.id === selfId ? { ...k, name: ME[lang] } : k)) : kids;
+  return selfId ? kids.map((k) => (k.id === selfId ? { ...k, name: ME[lang], self: true } : k)) : kids;
 }
