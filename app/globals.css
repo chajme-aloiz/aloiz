@@ -757,3 +757,8 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 
 /* Statický obsah domovské stránky před spuštěním apky: čte ho Google a čtečky, oko ho nevidí */
 .ssr-home{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Název měsíce v seznamu Další dny na Dnes: oddělovač dní nad prvním dnem měsíce není potřeba */
+.daylist > .monthhead{margin-top:34px}
+.daylist > .monthhead + .dayhead{margin-top:10px}
+.daylist > .monthhead + .dayhead::before{display:none}
+.compact .daylist > .monthhead{margin-top:24px}
