@@ -139,8 +139,8 @@ label.f .info svg{display:block}
 .clipf{min-width:0}
 .clipf input{text-overflow:ellipsis;white-space:nowrap}
 .clipf input::-webkit-calendar-picker-indicator{display:none!important}
-.clipfull{font-size:14px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere;padding:8px 0 0}
-.clipfull[hidden]{display:none}
+.fulldlg .fulltext{margin-top:12px;font-size:17px;line-height:1.45;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.fulldlg .fullarea{margin-top:12px;text-align:center;font-size:17px;line-height:1.45;min-height:84px;resize:none}
 .clipt{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .clipt.open{white-space:normal;overflow-wrap:anywhere}
 .detrow > span:has(> .clipt){flex:1;min-width:0}
