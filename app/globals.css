@@ -767,8 +767,17 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 .mainmenu{left:auto;right:0;transform-origin:top right;min-width:240px}
 .mainmenu .whoitem svg{color:var(--rasp);flex:none}
 .mainmenu .whoitem svg path,.mainmenu .whoitem svg circle,.mainmenu .whoitem svg rect{stroke:currentColor}
-.menulang{cursor:pointer}
-.menulang select.langsel{flex:1;min-width:0;width:100%;border:none;padding:0 22px 0 0;min-height:0;height:44px;font-size:16px;color:var(--ink);background-color:transparent;background-position:right 2px center;cursor:pointer}
+.menufoot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin:4px 10px 0;padding:6px 0 0}
+.menuflag{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px 0 2px;border-radius:12px;cursor:pointer;color:var(--rasp)}
+.menuflag:hover,.menumail:hover{background:var(--soft)}
+.menuflag svg{flex:none;width:18px;height:18px}
+.menuflag svg:last-of-type{width:14px;height:14px;color:var(--muted)}
+.menuflag svg path,.menuflag svg circle{stroke:currentColor}
+.menuflag .flag{font-size:22px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.menuflag select.langsel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:none;padding:0;min-height:0}
+.menumail{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--rasp)}
+.menumail svg{width:21px;height:21px}
+.menumail svg path,.menumail svg rect{stroke:currentColor}
 .menusep{height:1px;background:var(--line);margin:4px 10px}
 .whorow .shoppair{margin-top:0}
 
