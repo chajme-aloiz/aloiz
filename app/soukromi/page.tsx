@@ -14,7 +14,7 @@ export default async function Soukromi() {
   const p = PRIVACY[lang], m = PRIVACY_MORE[lang];
   const contact = (process.env.CONTACT_EMAIL || "support@aloiz.eu").trim();
   // Údaje provozovatele (jméno, adresa, případně IČO) z Vercelu, jinak obecná věta
-  const operator = (process.env.OPERATOR_INFO || "").trim();
+  const operator = (process.env.OPERATOR_INFO || process.env.NEXT_PUBLIC_OPERATOR_NAME || "").trim();
   return (
     <main style={s.wrap} lang={lang === "zh" ? "zh-Hans" : lang}>
       <p><a href="/" style={{ color: "inherit" }}>{p.back}</a></p>

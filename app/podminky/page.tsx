@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Podminky() {
   const lang = await pageLang();
   const p = TERMS[lang];
-  const operator = (process.env.OPERATOR_INFO || "").trim();
+  const operator = (process.env.OPERATOR_INFO || process.env.NEXT_PUBLIC_OPERATOR_NAME || "").trim();
   const contact = (process.env.CONTACT_EMAIL || "support@aloiz.eu").trim();
   return (
     <main style={s.wrap} lang={lang === "zh" ? "zh-Hans" : lang}>

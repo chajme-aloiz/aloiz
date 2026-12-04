@@ -16,6 +16,7 @@ export default function Home() {
         supabase: browserClient(),
         inboundAddress: process.env.NEXT_PUBLIC_INBOUND_ADDRESS || "",
         whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
+        operatorName: process.env.NEXT_PUBLIC_OPERATOR_NAME || "",
         appEl: app.current, fabEl: fab.current, toastEl: toast.current,
       });
     });
@@ -28,6 +29,7 @@ export default function Home() {
       <div className="ssr-home">
         <h1>Aloiz</h1>
         <p>Aloiz – školní i rodinný život na jednom místě. Pošli fotku, screenshot, e-mail, zprávu nebo hlasovku a Aloiz z nich vyčte události a úkoly a zapíše je do rodinného kalendáře.</p>
+        {process.env.NEXT_PUBLIC_OPERATOR_NAME ? <p>Provozovatel: {process.env.NEXT_PUBLIC_OPERATOR_NAME}</p> : null}
         <p><a href="/soukromi">Ochrana soukromí</a> · <a href="/podminky">Podmínky používání</a></p>
       </div>
       <div className="app" ref={app} />
