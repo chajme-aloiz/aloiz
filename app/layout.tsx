@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description: "Školní i rodinný život na jednom místě. Vyfoťte lísteček, přepošlete e-mail nebo to řekněte nahlas.",
   appleWebApp: { capable: true, title: "Aloiz", statusBarStyle: "default" },
   icons: { icon: "/icon.svg", apple: "/apple-icon.png" },
+  // Ověření domény aloiz.eu u Mety (kvůli ověření firmy pro WhatsApp). Kód není tajný.
+  other: { "facebook-domain-verification": "wo59cp5fkmlsysl1i8cqph6vwmo80t" },
 };
 
 export const viewport: Viewport = {
