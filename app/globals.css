@@ -842,3 +842,8 @@ button.lunchmeal:active{background:var(--soft)}
 .sickcheck small{color:var(--muted);font-size:13px}
 .compact .lunchday{padding:8px 0}
 .compact .lunchmeal{padding:4px 8px}
+/* Dnes: výběr člena vedle menu ≡ na řádku s datem */
+.dateright{display:flex;align-items:center;gap:10px;align-self:flex-end;margin-bottom:4px;min-width:0}
+.dateright .whodd,.dateright .menudd{align-self:center;margin-bottom:0}
+.dateright .chip.who{max-width:min(42vw,200px);height:44px;border-radius:22px;padding:0 14px}
+.dateright .chip.who > :not(svg):not(.dot){overflow:hidden;text-overflow:ellipsis}
