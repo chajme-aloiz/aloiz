@@ -1,4 +1,4 @@
-// Doplňky stránky Ochrana soukromí (29. 11. 2026, EduPage 1. 12. 2026, Škola OnLine 3. 12. 2026): provozovatel, rodina, děti, právní základ,
+// Doplňky stránky Ochrana soukromí (29. 11. 2026, EduPage 1. 12. 2026, Škola OnLine 3. 12. 2026, Strava.cz 4. 12. 2026): provozovatel, rodina, děti, právní základ,
 // přenos mimo EU, doba uchování, stažení dat a práva podle GDPR. Ve všech jazycích aplikace.
 import type { Lang } from "@/lib/i18n-server";
 
@@ -21,7 +21,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Kdo Aloiz provozuje",
     opNone: "Aloiz je ve zkušebním provozu a provozuje ho soukromá osoba, která je správcem tvých údajů. Spojit se s ní můžeš přes Nastavení > Nahlásit chybu / nápad.",
     dataMore: [
-      "Pokud propojíš školní systém: adresu školy a přihlašovací jméno. U Bakalářů a Školy OnLine zašifrovaný přístupový klíč, heslo neukládáme. U EduPage, která aplikacím dlouhodobý klíč nedává, ukládáme zašifrované heslo a přihlášení, aby se Aloiz mohl přihlašovat sám. Klíč k šifře je jen na serveru, ne v databázi, a heslo se smaže, jakmile propojení zrušíš. Zprávy, úkoly a akce ze školy čte Aloiz stejně jako ostatní zdroje.",
+      "Pokud propojíš školní systém: adresu školy a přihlašovací jméno. U Bakalářů a Školy OnLine zašifrovaný přístupový klíč, heslo neukládáme. U EduPage, která aplikacím dlouhodobý klíč nedává, ukládáme zašifrované heslo a přihlášení, aby se Aloiz mohl přihlašovat sám. Klíč k šifře je jen na serveru, ne v databázi, a heslo se smaže, jakmile propojení zrušíš. Zprávy, úkoly a akce ze školy čte Aloiz stejně jako ostatní zdroje. Pokud propojíš školní jídelnu (Strava.cz): číslo jídelny, přihlašovací jméno a zašifrované heslo, protože Strava.cz jiný způsob přihlášení nemá. Aloiz se přihlásí jen, když se díváš na obědy nebo je ruší či objednává (například u nemoci), a heslo smaže, jakmile jídelnu odpojíš.",
       "Kopii tvého přehledu přímo v telefonu nebo počítači, aby Aloiz fungoval i bez signálu. Po odhlášení se smaže.",
       "Telefonní číslo, pokud si propojíš WhatsApp, a zprávy, které Aloizovi na WhatsApp pošleš.",
       "Zprávy, které pošleš přes Nahlásit chybu / nápad, spolu s tvým e-mailem a typem zařízení.",
@@ -44,7 +44,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Who runs Aloiz",
     opNone: "Aloiz is in a trial phase and is run by a private individual who is the controller of your data. You can get in touch via Settings > Report a bug / idea.",
     dataMore: [
-      "If you link a school system: the school address and your username. For Bakaláři and Škola OnLine, an encrypted access key; we don’t store your password. For EduPage, which gives apps no long-term key, we store your password and sign-in session encrypted so Aloiz can sign in on its own. The encryption key is only on the server, not in the database, and the password is deleted as soon as you disconnect. Aloiz reads school messages, homework and events like any other source.",
+      "If you link a school system: the school address and your username. For Bakaláři and Škola OnLine, an encrypted access key; we don’t store your password. For EduPage, which gives apps no long-term key, we store your password and sign-in session encrypted so Aloiz can sign in on its own. The encryption key is only on the server, not in the database, and the password is deleted as soon as you disconnect. Aloiz reads school messages, homework and events like any other source. If you link a school canteen (Strava.cz): the canteen number, your username and your encrypted password, because Strava.cz offers no other way to sign in. Aloiz signs in only when you view lunches or when it cancels or orders them (for example when a child is sick), and deletes the password as soon as you unlink the canteen.",
       "A copy of your overview on your phone or computer, so Aloiz works without a signal. It is deleted when you sign out.",
       "Your phone number, if you link WhatsApp, and the messages you send to Aloiz on WhatsApp.",
       "Messages you send via Report a bug / idea, together with your email and device type.",
@@ -67,7 +67,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Kto Aloiz prevádzkuje",
     opNone: "Aloiz je v skúšobnej prevádzke a prevádzkuje ho súkromná osoba, ktorá je prevádzkovateľom tvojich údajov. Spojiť sa s ňou môžeš cez Nastavenia > Nahlásiť chybu / nápad.",
     dataMore: [
-      "Ak prepojíš školský systém: adresu školy a prihlasovacie meno. Pri Bakalároch a Škole OnLine zašifrovaný prístupový kľúč, heslo neukladáme. Pri EduPage, ktorá aplikáciám nedáva dlhodobý kľúč, ukladáme zašifrované heslo a prihlásenie, aby sa Aloiz mohol prihlasovať sám. Kľúč k šifre je len na serveri, nie v databáze, a heslo sa zmaže, hneď ako prepojenie zrušíš. Správy, úlohy a akcie zo školy číta Aloiz rovnako ako ostatné zdroje.",
+      "Ak prepojíš školský systém: adresu školy a prihlasovacie meno. Pri Bakalároch a Škole OnLine zašifrovaný prístupový kľúč, heslo neukladáme. Pri EduPage, ktorá aplikáciám nedáva dlhodobý kľúč, ukladáme zašifrované heslo a prihlásenie, aby sa Aloiz mohol prihlasovať sám. Kľúč k šifre je len na serveri, nie v databáze, a heslo sa zmaže, hneď ako prepojenie zrušíš. Správy, úlohy a akcie zo školy číta Aloiz rovnako ako ostatné zdroje. Ak prepojíš školskú jedáleň (Strava.cz): číslo jedálne, prihlasovacie meno a zašifrované heslo, pretože Strava.cz iný spôsob prihlásenia nemá. Aloiz sa prihlási, len keď sa pozeráš na obedy alebo ich ruší či objednáva (napríklad pri chorobe), a heslo zmaže, hneď ako jedáleň odpojíš.",
       "Kópiu tvojho prehľadu priamo v telefóne alebo počítači, aby Aloiz fungoval aj bez signálu. Po odhlásení sa zmaže.",
       "Telefónne číslo, ak si prepojíš WhatsApp, a správy, ktoré Aloizovi na WhatsApp pošleš.",
       "Správy, ktoré pošleš cez Nahlásiť chybu / nápad, spolu s tvojím e-mailom a typom zariadenia.",
@@ -90,7 +90,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Kto prowadzi Aloiz",
     opNone: "Aloiz jest w fazie testów i prowadzi go osoba prywatna, która jest administratorem twoich danych. Możesz się z nią skontaktować przez Ustawienia > Zgłoś błąd / pomysł.",
     dataMore: [
-      "Jeśli połączysz system szkolny: adres szkoły i nazwę użytkownika. W przypadku Bakaláři i Škola OnLine zaszyfrowany klucz dostępu, hasła nie zapisujemy. W przypadku EduPage, które nie daje aplikacjom długoterminowego klucza, zapisujemy zaszyfrowane hasło i sesję logowania, aby Aloiz mógł logować się sam. Klucz szyfrujący jest tylko na serwerze, nie w bazie danych, a hasło usuwamy, gdy tylko rozłączysz połączenie. Wiadomości, zadania i wydarzenia ze szkoły Aloiz odczytuje tak jak inne źródła.",
+      "Jeśli połączysz system szkolny: adres szkoły i nazwę użytkownika. W przypadku Bakaláři i Škola OnLine zaszyfrowany klucz dostępu, hasła nie zapisujemy. W przypadku EduPage, które nie daje aplikacjom długoterminowego klucza, zapisujemy zaszyfrowane hasło i sesję logowania, aby Aloiz mógł logować się sam. Klucz szyfrujący jest tylko na serwerze, nie w bazie danych, a hasło usuwamy, gdy tylko rozłączysz połączenie. Wiadomości, zadania i wydarzenia ze szkoły Aloiz odczytuje tak jak inne źródła. Jeśli połączysz stołówkę szkolną (Strava.cz): numer stołówki, nazwę użytkownika i zaszyfrowane hasło, bo Strava.cz nie ma innego sposobu logowania. Aloiz loguje się tylko, gdy przeglądasz obiady albo gdy je odwołuje lub zamawia (np. przy chorobie), a hasło usuwa, gdy tylko odłączysz stołówkę.",
       "Kopię twojego przeglądu w telefonie lub komputerze, żeby Aloiz działał bez zasięgu. Usuwa się po wylogowaniu.",
       "Numer telefonu, jeśli połączysz WhatsApp, oraz wiadomości, które wyślesz do Aloiza na WhatsAppie.",
       "Wiadomości wysłane przez Zgłoś błąd / pomysł, razem z twoim e-mailem i typem urządzenia.",
@@ -113,7 +113,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Wer Aloiz betreibt",
     opNone: "Aloiz ist in der Testphase und wird von einer Privatperson betrieben, die Verantwortliche für deine Daten ist. Du erreichst sie über Einstellungen > Fehler / Idee melden.",
     dataMore: [
-      "Wenn du ein Schulsystem verbindest: die Adresse der Schule und deinen Benutzernamen. Bei Bakaláři und Škola OnLine einen verschlüsselten Zugangsschlüssel, dein Passwort speichern wir nicht. Bei EduPage, das Apps keinen dauerhaften Schlüssel gibt, speichern wir Passwort und Anmeldesitzung verschlüsselt, damit sich Aloiz selbst anmelden kann. Der Schlüssel liegt nur auf dem Server, nicht in der Datenbank, und das Passwort wird gelöscht, sobald du die Verbindung trennst. Nachrichten, Hausaufgaben und Termine der Schule liest Aloiz wie jede andere Quelle.",
+      "Wenn du ein Schulsystem verbindest: die Adresse der Schule und deinen Benutzernamen. Bei Bakaláři und Škola OnLine einen verschlüsselten Zugangsschlüssel, dein Passwort speichern wir nicht. Bei EduPage, das Apps keinen dauerhaften Schlüssel gibt, speichern wir Passwort und Anmeldesitzung verschlüsselt, damit sich Aloiz selbst anmelden kann. Der Schlüssel liegt nur auf dem Server, nicht in der Datenbank, und das Passwort wird gelöscht, sobald du die Verbindung trennst. Nachrichten, Hausaufgaben und Termine der Schule liest Aloiz wie jede andere Quelle. Wenn du eine Schulmensa verbindest (Strava.cz): die Nummer der Mensa, deinen Benutzernamen und dein verschlüsseltes Passwort, weil Strava.cz keine andere Anmeldung anbietet. Aloiz meldet sich nur an, wenn du das Mittagessen ansiehst oder es abbestellt oder bestellt (etwa bei Krankheit), und löscht das Passwort, sobald du die Mensa trennst.",
       "Eine Kopie deiner Übersicht auf deinem Handy oder Computer, damit Aloiz auch ohne Netz funktioniert. Sie wird beim Abmelden gelöscht.",
       "Deine Telefonnummer, wenn du WhatsApp verbindest, und die Nachrichten, die du Aloiz per WhatsApp schickst.",
       "Nachrichten, die du über Fehler / Idee melden sendest, zusammen mit deiner E-Mail und deinem Gerätetyp.",
@@ -136,7 +136,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Quién gestiona Aloiz",
     opNone: "Aloiz está en fase de prueba y lo gestiona una persona particular, que es la responsable de tus datos. Puedes contactar con ella en Ajustes > Informar de un error / idea.",
     dataMore: [
-      "Si vinculas un sistema escolar: la dirección del colegio y tu usuario. En Bakaláři y Škola OnLine, una clave de acceso cifrada; no guardamos tu contraseña. En EduPage, que no da a las apps una clave de larga duración, guardamos cifradas la contraseña y la sesión para que Aloiz pueda iniciar sesión solo. La clave de cifrado está solo en el servidor, no en la base de datos, y la contraseña se borra en cuanto desvinculas. Aloiz lee los mensajes, deberes y eventos del colegio como cualquier otra fuente.",
+      "Si vinculas un sistema escolar: la dirección del colegio y tu usuario. En Bakaláři y Škola OnLine, una clave de acceso cifrada; no guardamos tu contraseña. En EduPage, que no da a las apps una clave de larga duración, guardamos cifradas la contraseña y la sesión para que Aloiz pueda iniciar sesión solo. La clave de cifrado está solo en el servidor, no en la base de datos, y la contraseña se borra en cuanto desvinculas. Aloiz lee los mensajes, deberes y eventos del colegio como cualquier otra fuente. Si vinculas el comedor escolar (Strava.cz): el número del comedor, tu usuario y tu contraseña cifrada, porque Strava.cz no ofrece otra forma de iniciar sesión. Aloiz solo inicia sesión cuando miras las comidas o cuando las anula o pide (por ejemplo, si un niño enferma), y borra la contraseña en cuanto desvinculas el comedor.",
       "Una copia de tu resumen en el móvil o el ordenador, para que Aloiz funcione sin cobertura. Se borra al cerrar sesión.",
       "Tu número de teléfono, si vinculas WhatsApp, y los mensajes que envíes a Aloiz por WhatsApp.",
       "Los mensajes que envíes con Informar de un error / idea, junto con tu correo y el tipo de dispositivo.",
@@ -159,7 +159,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Qui gère Aloiz",
     opNone: "Aloiz est en phase de test et est géré par une personne privée, responsable du traitement de tes données. Tu peux la contacter via Réglages > Signaler un bug / une idée.",
     dataMore: [
-      "Si tu relies un système scolaire : l’adresse de l’école et ton identifiant. Pour Bakaláři et Škola OnLine, une clé d’accès chiffrée ; nous n’enregistrons pas ton mot de passe. Pour EduPage, qui ne donne pas de clé durable aux applications, nous enregistrons ton mot de passe et ta session chiffrés pour qu’Aloiz puisse se connecter tout seul. La clé de chiffrement est uniquement sur le serveur, pas dans la base de données, et le mot de passe est supprimé dès que tu te déconnectes. Aloiz lit les messages, devoirs et événements de l’école comme toute autre source.",
+      "Si tu relies un système scolaire : l’adresse de l’école et ton identifiant. Pour Bakaláři et Škola OnLine, une clé d’accès chiffrée ; nous n’enregistrons pas ton mot de passe. Pour EduPage, qui ne donne pas de clé durable aux applications, nous enregistrons ton mot de passe et ta session chiffrés pour qu’Aloiz puisse se connecter tout seul. La clé de chiffrement est uniquement sur le serveur, pas dans la base de données, et le mot de passe est supprimé dès que tu te déconnectes. Aloiz lit les messages, devoirs et événements de l’école comme toute autre source. Si tu relies la cantine scolaire (Strava.cz) : le numéro de la cantine, ton identifiant et ton mot de passe chiffré, car Strava.cz n’offre pas d’autre moyen de connexion. Aloiz se connecte seulement quand tu consultes les repas ou quand il les annule ou les commande (par exemple en cas de maladie), et supprime le mot de passe dès que tu délies la cantine.",
       "Une copie de ta vue d’ensemble sur ton téléphone ou ordinateur, pour qu’Aloiz fonctionne sans réseau. Elle est supprimée à la déconnexion.",
       "Ton numéro de téléphone, si tu relies WhatsApp, et les messages que tu envoies à Aloiz sur WhatsApp.",
       "Les messages envoyés via Signaler un bug / une idée, avec ton e-mail et le type d’appareil.",
@@ -182,7 +182,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "谁在运营 Aloiz",
     opNone: "Aloiz 目前处于试运行阶段，由一位个人运营，此人是你数据的控制者。你可以通过“设置 > 报告问题 / 提建议”联系对方。",
     dataMore: [
-      "如果你关联了学校系统：学校地址和用户名。对于 Bakaláři 和 Škola OnLine，保存加密的访问密钥，不保存你的密码。EduPage 不给应用长期密钥，因此我们会加密保存你的密码和登录会话，以便 Aloiz 自动登录。加密密钥只在服务器上，不在数据库中，取消关联后密码会立即删除。Aloiz 会像读取其他来源一样读取学校的消息、作业和活动。",
+      "如果你关联了学校系统：学校地址和用户名。对于 Bakaláři 和 Škola OnLine，保存加密的访问密钥，不保存你的密码。EduPage 不给应用长期密钥，因此我们会加密保存你的密码和登录会话，以便 Aloiz 自动登录。加密密钥只在服务器上，不在数据库中，取消关联后密码会立即删除。Aloiz 会像读取其他来源一样读取学校的消息、作业和活动。如果你关联了学校食堂（Strava.cz）：食堂编号、用户名和加密的密码，因为 Strava.cz 没有其他登录方式。Aloiz 只会在你查看午餐或取消、预订午餐时（例如孩子生病时）登录，取消关联食堂后会立即删除密码。",
       "在你的手机或电脑上保存一份日程副本，让 Aloiz 在没有网络时也能使用。退出登录后会删除。",
       "如果你关联了 WhatsApp：你的电话号码，以及你通过 WhatsApp 发给 Aloiz 的消息。",
       "你通过“报告问题 / 提建议”发送的消息，以及你的邮箱和设备类型。",
@@ -205,7 +205,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Aloiz कौन चलाता है",
     opNone: "Aloiz अभी परीक्षण चरण में है और इसे एक निजी व्यक्ति चलाते हैं, जो आपके डेटा के नियंत्रक हैं। आप सेटिंग्स > गड़बड़ी / सुझाव भेजें के ज़रिए उनसे संपर्क कर सकते हैं।",
     dataMore: [
-      "अगर आप स्कूल सिस्टम जोड़ते हैं: स्कूल का पता और आपका यूज़रनेम। Bakaláři और Škola OnLine के लिए एन्क्रिप्ट किया गया एक्सेस की, हम आपका पासवर्ड नहीं सहेजते। EduPage ऐप्स को लंबे समय की कुंजी नहीं देता, इसलिए हम आपका पासवर्ड और लॉगिन सत्र एन्क्रिप्ट करके सहेजते हैं ताकि Aloiz खुद लॉग इन कर सके। एन्क्रिप्शन की कुंजी सिर्फ़ सर्वर पर है, डेटाबेस में नहीं, और कनेक्शन हटाते ही पासवर्ड मिटा दिया जाता है। स्कूल के संदेश, होमवर्क और कार्यक्रम Aloiz बाकी स्रोतों की तरह ही पढ़ता है।",
+      "अगर आप स्कूल सिस्टम जोड़ते हैं: स्कूल का पता और आपका यूज़रनेम। Bakaláři और Škola OnLine के लिए एन्क्रिप्ट किया गया एक्सेस की, हम आपका पासवर्ड नहीं सहेजते। EduPage ऐप्स को लंबे समय की कुंजी नहीं देता, इसलिए हम आपका पासवर्ड और लॉगिन सत्र एन्क्रिप्ट करके सहेजते हैं ताकि Aloiz खुद लॉग इन कर सके। एन्क्रिप्शन की कुंजी सिर्फ़ सर्वर पर है, डेटाबेस में नहीं, और कनेक्शन हटाते ही पासवर्ड मिटा दिया जाता है। स्कूल के संदेश, होमवर्क और कार्यक्रम Aloiz बाकी स्रोतों की तरह ही पढ़ता है। अगर आप स्कूल कैंटीन (Strava.cz) जोड़ते हैं: कैंटीन नंबर, आपका यूज़रनेम और एन्क्रिप्ट किया गया पासवर्ड, क्योंकि Strava.cz में लॉगिन का कोई और तरीका नहीं है। Aloiz सिर्फ़ तब लॉगिन करता है जब आप भोजन देखते हैं या वह भोजन रद्द या बुक करता है (जैसे बीमारी में), और कैंटीन हटाते ही पासवर्ड मिटा देता है।",
       "आपके फ़ोन या कंप्यूटर पर आपके अवलोकन की एक कॉपी, ताकि Aloiz बिना सिग्नल के भी चले। लॉग आउट करने पर यह मिट जाती है।",
       "अगर आप WhatsApp जोड़ते हैं, तो आपका फ़ोन नंबर और WhatsApp पर Aloiz को भेजे गए संदेश।",
       "गड़बड़ी / सुझाव भेजें के ज़रिए भेजे गए संदेश, आपके ईमेल और डिवाइस के प्रकार के साथ।",
