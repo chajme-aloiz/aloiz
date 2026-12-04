@@ -25,7 +25,8 @@ type WaMessage = {
   context?: { forwarded?: boolean; frequently_forwarded?: boolean };
   text?: { body?: string }; image?: WaMedia; document?: WaMedia; audio?: WaMedia; video?: WaMedia;
 };
-type WaPayload = { entry?: { changes?: { value?: { messages?: WaMessage[] } }[] }[] };
+type WaStatus = { id?: string; status?: string; errors?: { code?: number; title?: string; message?: string; error_data?: { details?: string } }[] };
+type WaPayload = { entry?: { changes?: { value?: { messages?: WaMessage[]; statuses?: WaStatus[] } }[] }[] };
 
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
@@ -40,6 +41,10 @@ export async function POST(req: Request) {
   try { body = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
 
   const messages = (body.entry || []).flatMap((e) => (e.changes || []).flatMap((c) => c.value?.messages || []));
+  // Odpověď Aloizu může Meta odmítnout až dodatečně (např. chybí platební metoda) – zapsat do logu, ať je vidět proč
+  for (const st of (body.entry || []).flatMap((e) => (e.changes || []).flatMap((c) => c.value?.statuses || []))) {
+    if (st.status === "failed") console.error("whatsapp delivery failed", JSON.stringify(st.errors || []).slice(0, 500));
+  }
   const origin = new URL(req.url).origin;
   // Meta chce odpověď hned, jinak zprávu posílá znovu. Čtení přes AI proběhne až po odpovědi.
   // Zprávy zpracujeme souběžně, ať se přeposlaná zpráva a připsaný text najdou, i když přijdou v jednom požadavku.
