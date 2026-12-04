@@ -1,10 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "eu.aloiz.app",
       "sha256_cert_fingerprints": [
+        "17:FE:31:43:0C:51:24:DB:AC:7F:F9:AC:EA:63:69:14:2F:8A:31:B6:26:AD:36:61:F4:57:A9:DA:32:C3:6B:A2",
         "84:1E:85:B4:EF:05:B1:6B:BC:C6:35:4E:1F:CF:23:EE:ED:3E:B0:CE:28:7C:CB:50:11:7C:33:89:E9:1E:BF:83"
       ]
     }
