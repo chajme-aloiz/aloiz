@@ -105,6 +105,27 @@ export class Session {
     this.sid = "";
   }
 
+  /** Technický detail pro hledání chyb: co Strava.cz u každého jídla hlásí (bez jmen a cen). */
+  async raw(): Promise<Raw[]> {
+    const raw = await this.post("objednavky", {
+      cislo: this.cislo, sid: this.sid, s5url: this.s5url, lang: LANG, konto: this.account.balance ?? 0, podminka: "", ignoreCert: false,
+    }) as Raw;
+    const out: Raw[] = [];
+    for (const [tk, rows] of Object.entries(raw || {})) {
+      if (!tk.startsWith("table") || !Array.isArray(rows)) continue;
+      for (const r of rows as Raw[]) {
+        const keep: Raw = {};
+        for (const [k, v] of Object.entries(r || {})) {
+          if (["nazev", "alergeny", "popis", "jmeno"].includes(k)) continue;
+          if (v === null || v === "" || (typeof v === "object" && !Array.isArray(v) && !Object.keys(v as object).length)) continue;
+          keep[k] = typeof v === "string" ? v.slice(0, 40) : v;
+        }
+        out.push(keep);
+      }
+    }
+    return out;
+  }
+
   async menu(): Promise<Day[]> {
     const raw = await this.post("objednavky", {
       cislo: this.cislo, sid: this.sid, s5url: this.s5url, lang: LANG, konto: this.account.balance ?? 0, podminka: "", ignoreCert: false,

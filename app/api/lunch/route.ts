@@ -57,6 +57,16 @@ async function gate(req: Request) {
 
 export async function GET(req: Request) {
   const g = await gate(req); if (g.res) return g.res;
+  // ?raw=<id>: technický detail jedné jídelny (co Strava.cz hlásí u každého jídla)
+  const rawId = new URL(req.url).searchParams.get("raw");
+  if (rawId) {
+    const [l] = (/^[\w-]{36}$/.test(rawId) && await linksFor(g.user.id, rawId)) || [];
+    if (!l || !l.token_enc) return Response.json({ error: "not_found" }, { status: 404 });
+    try {
+      const { result, account } = await st.withLogin(canteenOf(l), l.username, pwOf(l), (s) => s.raw());
+      return Response.json({ ok: true, balance: account.balance, rows: result });
+    } catch (e) { return Response.json(errOf(e), { status: 502 }); }
+  }
   const links = await linksFor(g.user.id);
   if (!links) return Response.json({ configured: false, sql: true, links: [] });
   const today = new Date(Date.now() + 3600_000).toISOString().slice(0, 10); // přibližně český den
