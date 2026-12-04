@@ -809,3 +809,36 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 .editdlg{max-width:560px;text-align:left;max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;padding:20px}
 .editdlg .checkbtns{margin-top:18px}
 .tapcard{cursor:pointer}
+/* Obědy (Strava.cz) */
+.lunchic{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+.lunchic svg{width:17px;height:17px}
+.lunchic.off{color:var(--muted)}
+.row.sickrow .lunchic{margin-left:auto}
+.row.sickrow .lunchic + .sickr{margin-left:0}
+.dayhead .lunchics{float:right;display:inline-flex;gap:6px;margin-top:1px}
+.lunchbal{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:14px}
+.lunchday{padding:12px 0;border-bottom:1px solid var(--line)}
+.lunchday:last-child{border-bottom:none}
+.lunchtop{display:flex;align-items:center;gap:10px;min-height:40px}
+.lunchwho{flex:1;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
+.lunchst{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.lunchst svg{width:16px;height:16px}
+.lunchday.none .lunchst{color:var(--muted)}
+.lunchst small{color:var(--muted);font-size:13px}
+.lunchmenu{margin-top:6px;display:flex;flex-direction:column;gap:2px}
+.lunchmeal{display:flex;align-items:flex-start;gap:8px;width:100%;padding:6px 8px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:14px;line-height:1.35;color:var(--muted);text-align:left}
+button.lunchmeal{cursor:pointer}
+button.lunchmeal:active{background:var(--soft)}
+.lunchmeal.on{color:var(--ink);background:var(--soft)}
+.lm-tick{flex:none;width:16px;height:18px;display:inline-flex;align-items:center;color:var(--rasp)}
+.lm-tick svg{width:15px;height:15px}
+.lm-txt{flex:1;min-width:0}
+.lm-txt small{font-size:13px}
+.lm-go{flex:none;color:var(--rasp);font-size:13px;font-weight:600;padding-top:1px}
+.lunchsoup{padding:2px 8px 0 32px;font-size:13px;color:var(--muted)}
+.sickcheck{display:flex;gap:10px;align-items:flex-start;margin-top:14px;cursor:pointer}
+.sickcheck input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--rasp)}
+.sickcheck span{display:flex;flex-direction:column;gap:2px;line-height:1.35}
+.sickcheck small{color:var(--muted);font-size:13px}
+.compact .lunchday{padding:8px 0}
+.compact .lunchmeal{padding:4px 8px}
