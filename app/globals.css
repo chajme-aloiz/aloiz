@@ -849,7 +849,7 @@ button.lunchmeal:active{background:var(--soft)}
 .lunchmeal.on{color:var(--ink);background:var(--soft)}
 .lm-tick{flex:none;width:16px;height:18px;display:inline-flex;align-items:center;color:var(--rasp)}
 .lm-tick svg{width:15px;height:15px}
-.lm-txt{flex:1;min-width:0}
+.lm-txt{flex:1;min-width:0;white-space:pre-line}
 .lm-txt small{font-size:13px}
 .lm-go{flex:none;color:var(--rasp);font-size:13px;font-weight:600;padding-top:1px}
 .lunchsoup{padding:2px 8px 0 32px;font-size:13px;color:var(--muted)}
