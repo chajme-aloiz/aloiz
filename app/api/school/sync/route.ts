@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   if (!emailAllowed(user.email)) return Response.json({ error: "not_allowed" }, { status: 403 });
   const { id } = (await req.json().catch(() => ({}))) as { id?: string };
   const db = adminClient();
-  const { data } = await db.from("school_links").select("*").eq("id", String(id || "")).eq("user_id", user.id).neq("system", "strava").maybeSingle();
+  const { data } = await db.from("school_links").select("*").eq("id", String(id || "")).eq("user_id", user.id).not("system", "in", "(strava,icanteen)").maybeSingle();
   if (!data) return Response.json({ error: "not_found" }, { status: 404 });
   const link = data as SchoolLink;
   // Ochrana před opakovaným klepáním: nejvýš jednou za minutu

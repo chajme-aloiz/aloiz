@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "login" }, { status: 401 });
   if (!secretConfigured()) return Response.json({ configured: false, links: [] });
-  const { data, error } = await adminClient().from("school_links").select(PUBLIC_COLS).eq("user_id", user.id).neq("system", "strava").order("created_at");
+  const { data, error } = await adminClient().from("school_links").select(PUBLIC_COLS).eq("user_id", user.id).not("system", "in", "(strava,icanteen)").order("created_at");
   if (error) return Response.json({ configured: false, sql: true, links: [] });
   return Response.json({ configured: true, links: data || [] });
 }
