@@ -13,6 +13,7 @@ import { needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
 import { assignToLink } from "@/lib/link-who.js";
 import { ownPersonal } from "@/lib/mail-who.js";
 import { announceNew } from "@/lib/news";
+import { checkSize } from "@/lib/msg-limits";
 
 type Db = ReturnType<typeof adminClient>;
 export type SourceFile = { data: Buffer; type: string; name: string };
@@ -66,6 +67,8 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const scope = await scopeOf(db, profile.id);
   // Kdo má v rodině jen čtení (chůva, babička), nic nepřidává
   if (!(await accessFor(db, profile.id)).full) return { items: [], direct: [], review: [], same: [], updated: [], kids: [] };
+  // Moc dlouhá zpráva se nečte a Lojzík se nestrhne (vyhodí TooLongError, lib/msg-limits.ts). Školní systémy se neomezují.
+  if (!["bakalari", "edupage", "skolaonline"].includes(input.kind)) checkSize(input);
   // Došli Lojzíci: AI nepoužijeme (vyhodí NoLojzikError)
   const model = await needLojzik(db, profile);
   const meter = newMeter();

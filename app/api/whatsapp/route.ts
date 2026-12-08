@@ -11,6 +11,7 @@ import { MAX_AUDIO_BYTES, transcribe, transcribeOn } from "@/lib/transcribe";
 import { answerQuestion, intentOf } from "@/lib/ask";
 import { inScope, scopeOf } from "@/lib/family";
 import { NoLojzikError, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
+import { TOO_LONG_TEXT, TooLongError, checkSize } from "@/lib/msg-limits";
 
 export const maxDuration = 60;
 
@@ -121,6 +122,7 @@ async function handle(m: WaMessage, origin: string) {
       // Jen vlastní text nebo hlasovka: dotaz dostane odpověď, jinak se text přečte jako dřív
       text = own.join("\n");
       if (!text) return unsupported ? sendText(from, L.unsupported, m.id) : undefined;
+      checkSize({ text }); // i dotaz má limit délky (lib/msg-limits.ts)
       const meter = newMeter();
       if ((await intentOf(text, meter)) === "question") {
         const answer = await answerQuestion(db, profile as Profile, text, lang, model, meter);
@@ -139,6 +141,7 @@ async function handle(m: WaMessage, origin: string) {
     await sendText(from, echo + reply(r, lang, origin), m.id);
   } catch (e) {
     if (e instanceof NoLojzikError) return sendText(from, L.noLojzik, m.id);
+    if (e instanceof TooLongError) return sendText(from, TOO_LONG_TEXT, m.id);
     console.error("whatsapp handle failed", e instanceof Error ? e.message : e);
     await sendText(from, L.error, m.id);
   }
