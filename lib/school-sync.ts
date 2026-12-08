@@ -1,4 +1,4 @@
-// Stahování ze školních systémů (Bakaláři, EduPage a Škola OnLine): příchozí zprávy (Komens, zprávy a nástěnka EduPage) a akce ze školního
+// Stahování ze školních systémů (Bakaláři, EduPage, Škola OnLine a Twigsee pro školky): příchozí zprávy (Komens, zprávy a nástěnka EduPage) a akce ze školního
 // kalendáře, ne domácí úkoly ani písemky. Všechno nové z jednoho stažení přečte AI najednou (nejvýš 1 Lojzík) a Lojzík se strhne,
 // jen když v tom něco najde (lib/ingest.ts). Nalezené čeká na schválení rodičem.
 import { adminClient, emailAllowed } from "@/lib/supabase-server";
@@ -8,6 +8,7 @@ import { open, seal } from "@/lib/secret-box";
 import * as bk from "@/lib/bakalari";
 import * as ep from "@/lib/edupage";
 import * as so from "@/lib/skolaonline";
+import * as tw from "@/lib/twigsee";
 
 type Db = ReturnType<typeof adminClient>;
 export type SchoolLink = {
@@ -55,11 +56,12 @@ export async function syncLink(db: Db, link: SchoolLink, auto = false): Promise<
 
 async function syncClaimed(db: Db, link: SchoolLink, auto: boolean): Promise<SyncResult> {
   const none = (status: string): SyncResult => ({ ok: false, status, found: 0, saved: 0 });
-  if (!link.token_enc || !["bakalari", "edupage", "skolaonline"].includes(link.system)) return none(link.status);
+  if (!link.token_enc || !["bakalari", "edupage", "skolaonline", "twigsee"].includes(link.system)) return none(link.status);
   const { data: profile } = await db.from("profiles").select("*").eq("id", link.user_id).maybeSingle();
   if (!profile || !emailAllowed(profile.email)) return none("not_allowed");
   if (link.system === "edupage") return syncEduPage(db, link, profile as Profile, auto);
   if (link.system === "skolaonline") return syncSol(db, link, profile as Profile, auto);
+  if (link.system === "twigsee") return syncTw(db, link, profile as Profile, auto);
 
   // 1) Nový přístup. Obnovovací klíč se tím vymění, nový je potřeba uložit hned, jinak by se propojení ztratilo.
   let tokens: bk.Tokens;
@@ -304,6 +306,80 @@ async function syncSol(db: Db, link: SchoolLink, profile: Profile, auto: boolean
   } catch (e) {
     if (e instanceof so.SolAuthError) return relogin();
     const why = e instanceof so.SolError ? "[" + e.reason + "] " : "";
+    await setLink(db, link.id, { last_error: why + errText(e) });
+    return none("error");
+  }
+}
+
+// ---------- Twigsee (mateřské školy) ----------
+export const sealTw = (s: tw.TwSecret, userId: string) => seal(JSON.stringify(s), userId);
+
+async function syncTw(db: Db, link: SchoolLink, profile: Profile, auto: boolean): Promise<SyncResult> {
+  const none = (status: string): SyncResult => ({ ok: false, status, found: 0, saved: 0 });
+  const relogin = async () => { await setLink(db, link.id, { status: "relogin", token_enc: null, last_error: "login" }); return none("relogin"); };
+  let secret: tw.TwSecret;
+  try { secret = JSON.parse(open(link.token_enc!, link.user_id)); } catch { return relogin(); }
+  if (!secret?.hash) return relogin();
+  const conn: tw.TwConn = { ...secret, email: link.username };
+  try {
+    const today = isoDay(new Date());
+    const seen = await seenKeys(db, link.id);
+    const since = sinceDay(seen, link, today);
+    // Příspěvky z nástěnky a akce z kalendáře školky (omluvenky a docházku zadává rodič sám, ty ne). Každá část zvlášť.
+    const kids = await tw.children(conn).catch((e) => { if (e instanceof tw.TwAuthError) throw e; return [] as { id: string; name: string }[]; });
+    const parts = await Promise.allSettled([tw.posts(conn, since), tw.calendar(conn, today, addDays(today, 60))]);
+    // Klíč se mohl při stahování vyměnit (nové přihlášení): uložit hned
+    if (conn.token !== secret.token) await setLink(db, link.id, { token_enc: sealTw({ token: conn.token, hash: conn.hash }, link.user_id) });
+    const auth = parts.find((p) => p.status === "rejected" && p.reason instanceof tw.TwAuthError);
+    if (auth) throw (auth as PromiseRejectedResult).reason;
+    const partErrs = parts.map((p, i) => p.status === "rejected" ? ["příspěvky", "kalendář"][i] + ": " + errText(p.reason) : "").filter(Boolean);
+    if (partErrs.length === parts.length) throw new Error(partErrs.join(" | "));
+    if (partErrs.length) console.error("twigsee sync partial", partErrs.join(" | "));
+    const posts = parts[0].status === "fulfilled" ? parts[0].value as tw.TwPost[] : [];
+    const evs = parts[1].status === "fulfilled" ? parts[1].value as tw.TwEvent[] : [];
+    const kidName = (id?: string) => kids.find((k) => k.id === String(id || ""))?.name || "";
+
+    const fresh: Msg[] = posts.filter((p) => p.postID && !seen.has("tp:" + p.postID)).map((p) => {
+      const forKids = [...new Set((p.children || []).map((c) => kidName(c.childID)).filter(Boolean))];
+      const media = (Array.isArray(p.photos) ? p.photos.length : 0) + (Array.isArray(p.videos) ? p.videos.length : 0);
+      const files = Array.isArray(p.files) ? p.files.length : 0;
+      return {
+        key: "tp:" + p.postID, ev: false, date: day(p.created) || today, title: p.title || "Příspěvek",
+        text: [
+          "Příspěvek z nástěnky školky (Twigsee): " + (p.title || ""),
+          p.created ? "Zveřejněno: " + day(p.created) : "",
+          forKids.length && kids.length > 1 ? "Pro dítě: " + forKids.join(", ") : "",
+          "", bk.htmlToText(p.description || p.descriptionRaw || "").slice(0, MSG_CHARS),
+          files ? "\n(Příspěvek má " + files + " příloh, ty jsou jen v Twigsee.)" : "",
+          media ? "\n(Příspěvek má " + media + " fotek nebo videí, ty jsou jen v Twigsee.)" : "",
+        ].join("\n"),
+      };
+    });
+    const evKey = (e: tw.TwEvent) => "tc:" + e.eventID + ":" + (e.dateTimeFrom || "") + "-" + (e.dateTimeTo || "") + ":" + (e.name || "").slice(0, 60);
+    for (const e of evs.filter((x) => x.eventID != null && !seen.has(evKey(x)) && day(x.dateTimeTo || x.dateTimeFrom) >= today).slice(0, 40)) {
+      const from = day(e.dateTimeFrom), to = day(e.dateTimeTo);
+      const allDay = hm(e.dateTimeFrom) === "00:00" && (!e.dateTimeTo || hm(e.dateTimeTo) === "00:00" || hm(e.dateTimeTo) === "23:59");
+      const when = allDay ? (to && to !== from ? from + " až " + to : from) + " (celý den)"
+        : from + " " + hm(e.dateTimeFrom) + (e.dateTimeTo ? "–" + (to !== from ? to + " " : "") + hm(e.dateTimeTo) : "");
+      fresh.push({ key: evKey(e), ev: true, date: today, title: e.name || "Akce školky",
+        text: "Akce z kalendáře školky (Twigsee)" + (e.type ? " (typ " + e.type + ")" : "") + ": " + (e.name || "") + ", " + when +
+          (e.description ? ". " + bk.htmlToText(e.description).slice(0, 1500) : "") });
+    }
+
+    const { data: kid } = link.child_id ? await db.from("children").select("id,name").eq("id", link.child_id).maybeSingle() : { data: null };
+    const who = kid?.name || "";
+    const names = kids.map((k) => k.name).join(", ");
+    const note = "Zprávy a akce jsou z aplikace mateřské školy Twigsee" + (who ? " a týkají se člena rodiny " + who : "") +
+      (names ? " (v Twigsee " + (kids.length > 1 ? "děti " : "dítě ") + names + ")" : "") +
+      ". Věci, které už proběhly nebo jsou jen informativní bez úkolu či termínu (např. fotky z dne ve školce), vynech.";
+    const r = await readMessages(db, link, profile, { kind: "twigsee", sys: "Twigsee", note, childId: kid?.id || undefined, push: auto }, fresh, today,
+      parts[0].status === "fulfilled");
+    await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), ...(names && names.slice(0, 120) !== link.student_name ? { student_name: names.slice(0, 120) } : {}),
+      last_error: r.error || (partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 400) : null) });
+    return { ok: !r.error, status: r.error === "no_lojzik" ? "no_lojzik" : "ok", found: r.found, saved: r.saved };
+  } catch (e) {
+    if (e instanceof tw.TwAuthError) return relogin();
+    const why = e instanceof tw.TwError ? "[" + e.reason + "] " : "";
     await setLink(db, link.id, { last_error: why + errText(e) });
     return none("error");
   }
