@@ -158,10 +158,10 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     const who = kids.some((k) => k.id === self) ? self : kids[0].id;
     const direct: Found[] = [], updated: Found[] = [], review: Found[] = [];
     const rows = fresh.map((i) => {
-      const noWho = !i.childId && !i.forParents && !i.forKids;
+      // Kde není poznat, pro koho to je, patří záznam tomu, kdo ho zadal („Já“), bez upozornění
       const it = { ...i, childId: i.childId || (i.forParents || i.forKids ? "" : who) };
       return { ...toRow(it, profile.id, input.label, sourceId, now, L.untitled),
-        review: findDup(it, existing) ? mark("dup") : noWho ? mark("who") : mark("new", i.uncertain) };
+        review: findDup(it, existing) ? mark("dup") : mark("new", i.uncertain) };
     });
     if (rows.length) {
       // Řádky mají různé sloupce (for_parents jen u některých): chybějící sloupec = výchozí hodnota, ne null
@@ -187,6 +187,8 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     return { items, direct, review, same, updated, kids };
   }
 
+  // Kde není poznat, pro koho to je, patří záznam tomu, kdo ho zadal („Já“)
+  if (!school && kids.some((k) => k.id === self)) for (const i of fresh) if (!i.childId && !i.forParents && !i.forKids) i.childId = self;
   let direct = fresh.filter((i) => auto.includes(i.type) && isCertain(i) && !findDup(i, existing));
   // Změnu uložené položky provedeme rovnou za stejných podmínek. Zrušení vždy potvrdí rodič.
   const updated: Found[] = [];
