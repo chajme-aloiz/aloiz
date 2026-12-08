@@ -1,4 +1,4 @@
-// Doplňky stránky Ochrana soukromí (29. 11. 2026, EduPage 1. 12. 2026, Škola OnLine 3. 12. 2026, Strava.cz 4. 12. 2026, iCanteen 8. 12. 2026): provozovatel, rodina, děti, právní základ,
+// Doplňky stránky Ochrana soukromí (29. 11. 2026, EduPage 1. 12. 2026, Škola OnLine 3. 12. 2026, Strava.cz 4. 12. 2026, iCanteen a MobilKredit 8. 12. 2026): provozovatel, rodina, děti, právní základ,
 // přenos mimo EU, doba uchování, stažení dat a práva podle GDPR. Ve všech jazycích aplikace.
 import type { Lang } from "@/lib/i18n-server";
 
@@ -21,7 +21,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     opH: "Kdo Aloiz provozuje",
     opNone: "Aloiz je ve zkušebním provozu a provozuje ho soukromá osoba, která je správcem tvých údajů. Spojit se s ní můžeš přes Nastavení > Nahlásit chybu / nápad.",
     dataMore: [
-      "Pokud propojíš školní systém: adresu školy a přihlašovací jméno. U Bakalářů a Školy OnLine zašifrovaný přístupový klíč, heslo neukládáme. U EduPage, která aplikacím dlouhodobý klíč nedává, ukládáme zašifrované heslo a přihlášení, aby se Aloiz mohl přihlašovat sám. Klíč k šifře je jen na serveru, ne v databázi, a heslo se smaže, jakmile propojení zrušíš. Zprávy, úkoly a akce ze školy čte Aloiz stejně jako ostatní zdroje. Pokud propojíš školní jídelnu (Strava.cz nebo iCanteen): číslo nebo adresu jídelny, přihlašovací jméno a zašifrované heslo, protože tyto systémy jiný způsob přihlášení nemá. Aloiz se přihlásí jen, když se díváš na obědy nebo je ruší či objednává (například u nemoci), a heslo smaže, jakmile jídelnu odpojíš.",
+      "Pokud propojíš školní systém: adresu školy a přihlašovací jméno. U Bakalářů a Školy OnLine zašifrovaný přístupový klíč, heslo neukládáme. U EduPage, která aplikacím dlouhodobý klíč nedává, ukládáme zašifrované heslo a přihlášení, aby se Aloiz mohl přihlašovat sám. Klíč k šifře je jen na serveru, ne v databázi, a heslo se smaže, jakmile propojení zrušíš. Zprávy, úkoly a akce ze školy čte Aloiz stejně jako ostatní zdroje. Pokud propojíš školní jídelnu (Strava.cz, iCanteen nebo MobilKredit): číslo nebo adresu jídelny, přihlašovací jméno a zašifrované heslo, protože tyto systémy jiný způsob přihlášení nemá. Aloiz se přihlásí jen, když se díváš na obědy nebo je ruší či objednává (například u nemoci), a heslo smaže, jakmile jídelnu odpojíš.",
       "Kopii tvého přehledu přímo v telefonu nebo počítači, aby Aloiz fungoval i bez signálu. Po odhlášení se smaže.",
       "Telefonní číslo, pokud si propojíš WhatsApp, a zprávy, které Aloizovi na WhatsApp pošleš.",
       "Zprávy, které pošleš přes Nahlásit chybu / nápad, spolu s tvým e-mailem a typem zařízení.",

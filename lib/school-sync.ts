@@ -375,7 +375,7 @@ export async function syncDue(db: Db, budgetMs = 40_000) {
   if (!(process.env.SCHOOL_SECRET || "")) return 0;
   const start = Date.now();
   const before = new Date(Date.now() - SYNC_EVERY_MS).toISOString();
-  const { data, error } = await db.from("school_links").select("*").eq("status", "ok").not("token_enc", "is", null).not("system", "in", "(strava,icanteen)")
+  const { data, error } = await db.from("school_links").select("*").eq("status", "ok").not("token_enc", "is", null).not("system", "in", "(strava,icanteen,webkredit)")
     .or("last_sync.is.null,last_sync.lt." + before).order("last_sync", { ascending: true, nullsFirst: true }).limit(3);
   if (error) return 0; // tabulka ještě není (nespuštěné skola.sql)
   let n = 0;
