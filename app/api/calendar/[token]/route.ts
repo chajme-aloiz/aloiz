@@ -35,7 +35,8 @@ const CAL_NAME: Record<string, { events: string; tasks: string }> = {
   cs: { events: "Události", tasks: "Úkoly" }, sk: { events: "Udalosti", tasks: "Úlohy" },
   en: { events: "Events", tasks: "To-dos" }, pl: { events: "Wydarzenia", tasks: "Zadania" },
   de: { events: "Termine", tasks: "Aufgaben" }, es: { events: "Eventos", tasks: "Tareas" },
-  fr: { events: "Événements", tasks: "À faire" }, zh: { events: "活动", tasks: "任务" },
+  fr: { events: "Événements", tasks: "À faire" }, it: { events: "Eventi", tasks: "Da fare" },
+  tr: { events: "Etkinlikler", tasks: "Yapılacaklar" }, ar: { events: "الأحداث", tasks: "المهام" },
   hi: { events: "कार्यक्रम", tasks: "काम" },
 };
 // Úkol má v názvu zaškrtávací políčko, ať se pozná od události i ve společném kalendáři
