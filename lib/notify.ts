@@ -225,7 +225,7 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
   // Neděle (v místním čase): přehled týdne
   if (s.weekly_on !== false && new Date(local.date + "T12:00:00Z").getUTCDay() === 0 && inSlot(s.weekly_time || "18:00", 90)) {
     const body = weekDigest(items, kidList, local.date, lang);
-    notes.push({ key: "weekly:" + local.date, title: L.week + " · " + dayShort(addDays(local.date, 1), lang) + " – " + dayShort(addDays(local.date, 7), lang), body: body || "", tag: "weekly" });
+    notes.push({ key: "weekly:" + local.date, title: L.week + " · " + dayShort(addDays(local.date, 1), lang) + " – " + dayShort(addDays(local.date, 7), lang), body: body || "", tag: "weekly", url: "/?tyden=" + addDays(local.date, 1) });
   }
 
   const t = now.getTime();

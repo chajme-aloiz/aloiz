@@ -115,7 +115,11 @@ self.addEventListener("notificationclick", (e) => {
       if (!c.url.startsWith(self.location.origin)) continue;
       await c.focus();
       // Např. večerní „Co zabalit“ otevře rovnou seznam (/?zabalit=1)
-      if (url !== new URL("/", self.location.origin).href && "navigate" in c) { try { await c.navigate(url); } catch {} }
+      // Nedělní přehled otevře okno s týdnem (/?tyden=…); běžící apka ho otevře bez nového načtení
+      if (url !== new URL("/", self.location.origin).href) {
+        if (new URL(c.url).pathname === "/") { try { c.postMessage({ type: "aloiz-open", url }); } catch {} }
+        else if ("navigate" in c) { try { await c.navigate(url); } catch {} }
+      }
       return;
     }
     await self.clients.openWindow(url);
