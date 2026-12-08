@@ -13,22 +13,24 @@ import { open, seal, secretConfigured } from "@/lib/secret-box";
 import { accessFor, familiesOf } from "@/lib/family";
 import * as st from "@/lib/strava";
 import * as ic from "@/lib/icanteen";
+import * as wk from "@/lib/webkredit";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 type Link = { id: string; user_id: string; system: string; child_id: string | null; school_name: string; school_url: string; username: string; student_name: string; token_enc: string | null; status: string };
 const COLS = "id,user_id,system,child_id,school_name,school_url,username,student_name,token_enc,status";
-const SYSTEMS = ["strava", "icanteen"];
-const canteenOf = (l: Link) => l.school_url.replace(/^(strava|icanteen):/, "");
-const sysOf = (l: Link) => l.system === "icanteen" ? "icanteen" : "strava";
+const SYSTEMS = ["strava", "icanteen", "webkredit"];
+const canteenOf = (l: Link) => l.school_url.replace(/^(strava|icanteen|webkredit):/, "");
+const sysOf = (l: Link) => l.system === "icanteen" || l.system === "webkredit" ? l.system : "strava";
+type Fns<T> = { strava: (s: st.Session) => Promise<T>; icanteen: (s: ic.Session) => Promise<T>; webkredit: (s: wk.Session) => Promise<T> };
 
 /** Přihlásí se do jídelny podle systému, udělá `fn` a odhlásí se. */
-function withLogin<T>(sys: string, canteen: string, user: string, pw: string,
-  fn: { strava: (s: st.Session) => Promise<T>; icanteen: (s: ic.Session) => Promise<T> }) {
-  return sys === "icanteen" ? ic.withLogin(canteen, user, pw, fn.icanteen) : st.withLogin(canteen, user, pw, fn.strava);
+function withLogin<T>(sys: string, canteen: string, user: string, pw: string, fn: Fns<T>) {
+  return sys === "icanteen" ? ic.withLogin(canteen, user, pw, fn.icanteen)
+    : sys === "webkredit" ? wk.withLogin(canteen, user, pw, fn.webkredit) : st.withLogin(canteen, user, pw, fn.strava);
 }
-const loginOf = <T,>(l: Link, fn: { strava: (s: st.Session) => Promise<T>; icanteen: (s: ic.Session) => Promise<T> }) =>
+const loginOf = <T,>(l: Link, fn: Fns<T>) =>
   withLogin(sysOf(l), canteenOf(l), l.username, pwOf(l), fn);
 const sealPw = (pw: string, userId: string) => seal(JSON.stringify({ pw }), userId);
 const pwOf = (l: Link) => (JSON.parse(open(l.token_enc || "", l.user_id)) as { pw: string }).pw;
@@ -78,7 +80,7 @@ export async function GET(req: Request) {
     const [l] = (/^[\w-]{36}$/.test(rawId) && await linksFor(g.user.id, rawId)) || [];
     if (!l || !l.token_enc) return Response.json({ error: "not_found" }, { status: 404 });
     try {
-      const { result, account } = await loginOf(l, { strava: async (s) => ({ rows: await s.raw() }), icanteen: (s) => s.raw() });
+      const { result, account } = await loginOf(l, { strava: async (s) => ({ rows: await s.raw() }), icanteen: (s) => s.raw(), webkredit: (s) => s.raw() });
       return Response.json({ ok: true, balance: account.balance, ...result });
     } catch (e) { return Response.json(errOf(e), { status: 502 }); }
   }
@@ -89,7 +91,7 @@ export async function GET(req: Request) {
     const base = { ...pub(l), mine: l.user_id === g.user.id };
     if (l.status !== "ok" || !l.token_enc) return { ...base, error: "relogin" };
     try {
-      const { result, account } = await loginOf(l, { strava: (s) => s.menu(), icanteen: (s) => s.menu() });
+      const { result, account } = await loginOf(l, { strava: (s) => s.menu(), icanteen: (s) => s.menu(), webkredit: (s) => s.menu() });
       return { ...base, account, days: result.filter((d) => d.date >= today) };
     } catch (e) {
       if (e instanceof st.StravaAuthError) await adminClient().from("school_links").update({ status: "relogin", last_error: "login" }).eq("id", l.id);
@@ -101,7 +103,7 @@ export async function GET(req: Request) {
 }
 
 const LinkBody = z.object({
-  action: z.literal("link"), id: z.string().uuid().optional(), system: z.enum(["strava", "icanteen"]).default("strava"),
+  action: z.literal("link"), id: z.string().uuid().optional(), system: z.enum(["strava", "icanteen", "webkredit"]).default("strava"),
   canteen: z.string().trim().min(1).max(300), username: z.string().trim().min(1).max(120), password: z.string().min(1).max(200),
   childId: z.string().max(80).nullable().default(null),
 });
@@ -123,7 +125,7 @@ export async function POST(req: Request) {
     if (l.status !== "ok" || !l.token_enc) return Response.json({ error: "relogin" }, { status: 409 });
     try {
       const { cancel, order } = b.data;
-      const { result, account } = await loginOf(l, { strava: (s) => st.change(s, cancel, order), icanteen: (s) => ic.change(s, cancel, order) });
+      const { result, account } = await loginOf(l, { strava: (s) => st.change(s, cancel, order), icanteen: (s) => ic.change(s, cancel, order), webkredit: (s) => wk.change(s, cancel, order) });
       const today = new Date(Date.now() + 3600_000).toISOString().slice(0, 10);
       return Response.json({ ok: true, changed: result.changed, late: result.late, failed: result.failed, account, days: result.days.filter((d) => d.date >= today) });
     } catch (e) {
@@ -138,11 +140,12 @@ export async function POST(req: Request) {
   const b = LinkBody.safeParse(body);
   if (!b.success) return Response.json({ error: "bad_input" }, { status: 400 });
   const { system, username, password } = b.data;
-  const canteen = system === "icanteen" ? ic.canteenUrl(b.data.canteen) : /^\d{1,6}$/.test(b.data.canteen) ? b.data.canteen : null;
-  if (!canteen) return Response.json({ error: system === "icanteen" ? "bad_url" : "bad_input" }, { status: 400 });
+  const canteen = system === "icanteen" ? ic.canteenUrl(b.data.canteen) : system === "webkredit" ? wk.canteenUrl(b.data.canteen)
+    : /^\d{1,6}$/.test(b.data.canteen) ? b.data.canteen : null;
+  if (!canteen) return Response.json({ error: system === "strava" ? "bad_input" : "bad_url" }, { status: 400 });
   let account: st.Account;
   try {
-    account = (await withLogin(system, canteen, username, password, { strava: async () => null, icanteen: async () => null })).account;
+    account = (await withLogin(system, canteen, username, password, { strava: async () => null, icanteen: async () => null, webkredit: async () => null })).account;
   } catch (e) {
     console.error(system + " link failed", e instanceof Error ? e.message : e);
     return Response.json(errOf(e), { status: e instanceof st.StravaAuthError ? 400 : 502 });
@@ -152,7 +155,7 @@ export async function POST(req: Request) {
   if (b.data.id && !((await linksFor(g.user.id, b.data.id)) || []).length) return Response.json({ error: "not_found" }, { status: 404 });
   const row = {
     user_id: g.user.id, system, school_url: system + ":" + canteen,
-    school_name: account.canteen || (system === "icanteen" ? new URL(canteen).hostname : "Strava.cz " + canteen),
+    school_name: account.canteen || (system !== "strava" ? new URL(canteen).hostname : "Strava.cz " + canteen),
     username, student_name: account.name.slice(0, 120), child_id: b.data.childId || null,
     token_enc: sealPw(password, g.user.id), status: "ok", last_error: null,
   };
