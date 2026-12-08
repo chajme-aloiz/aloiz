@@ -14,6 +14,7 @@ import { assignToLink } from "@/lib/link-who.js";
 import { ownPersonal } from "@/lib/mail-who.js";
 import { announceNew } from "@/lib/news";
 import { checkSize } from "@/lib/msg-limits";
+import { sealKeys, sealSource } from "@/lib/source-seal";
 
 type Db = ReturnType<typeof adminClient>;
 export type SourceFile = { data: Buffer; type: string; name: string };
@@ -260,18 +261,24 @@ function toRow(i: Found, userId: string, label: string, sourceId: string | null,
   };
 }
 
-/** Uloží původní zprávu a přílohy, aby se rodič mohl ke zdroji vrátit. Když to nejde, vrátí null a pokračuje se bez něj. */
+/** Uloží původní zprávu a přílohy, aby se rodič mohl ke zdroji vrátit. Když to nejde, vrátí null a pokračuje se bez něj.
+ *  Má-li uživatel v zařízení klíč (lib/source-seal.ts), uloží se text, poznámka i soubory jen zašifrované jeho klíčem. */
 export async function saveSource(db: Db, userId: string, kind: string, label: string, body: string, note: string, files: SourceFile[]) {
   try {
+    const text = { body: body.slice(0, 60000), note: note.slice(0, 4000), names: files.map((f) => (f.name || "").slice(0, 120)) };
+    const seal = sealSource(await sealKeys(db, userId), text);
     const { data, error } = await db.from("sources")
-      .insert({ user_id: userId, kind, label, note: note.slice(0, 4000), body: body.slice(0, 60000) }).select("id").single();
+      .insert({ user_id: userId, kind, label, note: seal ? "" : text.note, body: seal ? "" : text.body, ...(seal ? { enc: seal.enc } : {}) })
+      .select("id").single();
     if (error || !data) { console.error("ingest source failed", error?.message); return null; }
-    const stored: { path: string; type: string; name: string }[] = [];
+    const stored: { path: string; type: string; name: string; enc?: 1 }[] = [];
     for (const [k, f] of files.entries()) {
-      const ext = f.type === "application/pdf" ? "pdf" : f.type.split("/")[1] || "bin";
+      const ext = seal ? "enc" : f.type === "application/pdf" ? "pdf" : f.type.split("/")[1] || "bin";
       const path = `${userId}/${data.id}/${k + 1}.${ext}`;
-      const up = await db.storage.from("sources").upload(path, f.data, { contentType: f.type });
-      if (!up.error) stored.push({ path, type: f.type, name: (f.name || "").slice(0, 120) });
+      const up = seal
+        ? await db.storage.from("sources").upload(path, seal.file(f.data), { contentType: "application/octet-stream" })
+        : await db.storage.from("sources").upload(path, f.data, { contentType: f.type });
+      if (!up.error) stored.push(seal ? { path, type: f.type, name: "", enc: 1 } : { path, type: f.type, name: text.names[k] });
     }
     if (stored.length) await db.from("sources").update({ files: stored }).eq("id", data.id);
     return data.id as string;
