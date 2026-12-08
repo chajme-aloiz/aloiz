@@ -886,3 +886,7 @@ button.lunchmeal:active{background:var(--soft)}
 .wkttl{font-weight:500;line-height:1.3}
 .wksub{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .wkitem>svg{flex:0 0 auto;width:16px;height:16px;color:var(--muted)}
+/* EduPage: rodič píše jen jméno školy, „.edupage.org“ stojí hned za ním */
+.epurl{display:flex;align-items:center;gap:4px}
+.epurl input{flex:1;min-width:0}
+.epurl span{flex:none;color:var(--muted);font-size:16px}
