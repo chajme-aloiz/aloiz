@@ -9,7 +9,6 @@ import { accessOf, familiesOf, kidsAsSeenBy, seesMember, sharedKidsOf } from "@/
 import { normLang } from "@/lib/i18n-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { addDays, dueNotes, localNow, type Item, type Kid, type Settings } from "@/lib/notify";
-import { holidaySkips, memberDistrict } from "@/lib/holidays.js";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -69,10 +68,7 @@ export async function GET(req: Request) {
     // Chůva nebo babička s přístupem jen k vybraným dětem dostává jen jejich věci
     const acc = access.get(p.id);
     const mine = kids.filter((k) => kidOf(k, key));
-    const base = String((p as { district?: string }).district || "");
-    const own = new Map(mine.map((k) => [k.id, String((k as { district?: string }).district || "")]));
-    const userItems = withHolidays(items.filter((i) => itemOf(i, key) && seesMember(acc, i.child_id)),
-      (id) => memberDistrict(base, id ? own.get(id) || "" : ""), localNow(now, "Europe/Prague").date);
+    const userItems = items.filter((i) => itemOf(i, key) && seesMember(acc, i.child_id));
     let notes = dueNotes(now, s, userItems, mine);
     if (!notes.length) continue;
     // Až když je co poslat, zjistíme, jak členy rodiny vidí tento rodič („Já“, vlastní pojmenování)
@@ -93,12 +89,3 @@ export async function GET(req: Request) {
   return Response.json({ ok: true, users: ids.length, sent });
 }
 
-// Rozvrh o prázdninách a svátcích odpadá: ty dny přidá k vynechaným termínům (podle okresu školy dítěte, jinak rodiče)
-function withHolidays<T extends Item & { parent_id?: string | null }>(list: T[], district: (childId: string | null) => string, today: string): T[] {
-  const title = new Map(list.map((i) => [i.id, i.title]));
-  return list.map((i) => {
-    const off = holidaySkips({ date: i.due_date, repeat: i.repeat_rule, until: i.repeat_until, title: i.title },
-      i.parent_id ? title.get(i.parent_id) || "" : "", district(i.child_id), addDays(today, -2), addDays(today, 9));
-    return off.length ? { ...i, skip_dates: [...(i.skip_dates || []), ...off] } : i;
-  });
-}
