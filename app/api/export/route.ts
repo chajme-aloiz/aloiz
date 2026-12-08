@@ -30,6 +30,11 @@ export async function GET(req: Request) {
   const until = new Date(Date.now() + DAYS * 86400 * 1000).toISOString();
   const outSources = [];
   for (const s of sources || []) {
+    // Zašifrovaný zdroj (lib/source-seal.ts): server ho přečíst neumí, otevře ho jen aplikace v zařízení uživatele
+    if (s.enc) {
+      outSources.push({ id: s.id, kind: s.kind, label: s.label, encrypted: true, created_at: s.created_at });
+      continue;
+    }
     const files = [];
     for (const f of (s.files || []) as { path?: string; type?: string; name?: string }[]) {
       let link = "";

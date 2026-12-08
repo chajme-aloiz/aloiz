@@ -31,7 +31,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
     basis: "Údaje zpracováváme proto, abychom ti mohli poskytovat službu, kterou používáš (plnění smlouvy). Zprávy zpětné vazby zpracováváme, abychom mohli opravovat chyby a zlepšovat Aloiz (oprávněný zájem).",
     whoMore: [["Meta (WhatsApp)", "přijímá a doručuje zprávy, pokud si WhatsApp propojíš."]],
     abroad: "Některé služby (Anthropic, Vercel, Meta, Postmark) mohou data zpracovávat i mimo EU, hlavně v USA. Děje se tak na základě standardních smluvních doložek EU nebo rámce EU–USA pro ochranu údajů.",
-    family: "Když do rodiny pozveš dalšího dospělého (třeba partnera), uvidí a může upravovat členy rodiny, události, úkoly i zdroje vaší rodiny. Chůva nebo babička s přístupem jen ke čtení vidí jen vybrané děti a nic nemění. Akci sdílenou odkazem uvidí každý, kdo odkaz má. Z rodiny můžeš kdykoli odejít v Nastavení.",
+    family: "Když do rodiny pozveš dalšího dospělého (třeba partnera), uvidí a může upravovat členy rodiny, události a úkoly vaší rodiny. Původní zdroje (text e-mailů a zpráv, fotky, PDF) jsou zašifrované klíčem toho, kdo je přidal, takže je otevře jen on ve svém zařízení. Chůva nebo babička s přístupem jen ke čtení vidí jen vybrané děti a nic nemění. Akci sdílenou odkazem uvidí každý, kdo odkaz má. Z rodiny můžeš kdykoli odejít v Nastavení.",
     keepH: "Jak dlouho data uchováváme",
     keep: "Dokud máš účet. Smazané položky zůstanou 30 dní v Koši (odtud je můžeš obnovit nebo smazat hned), pak zmizí natrvalo. Po zrušení účtu smažeme všechna tvoje data okamžitě. Pokud poskytovatel databáze vede zálohy, zmizí z nich nejpozději do 30 dnů.",
     exportH: "Stažení dat",

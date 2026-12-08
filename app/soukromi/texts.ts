@@ -13,7 +13,7 @@ export type PrivacyText = {
 
 export const PRIVACY: Record<Lang, PrivacyText> = {
   cs: {
-    title: "Ochrana soukromí", back: "← Zpět do Aloizu", valid: "Platí od 3. prosince 2026.",
+    title: "Ochrana soukromí", back: "← Zpět do Aloizu", valid: "Platí od 8. prosince 2026.",
     intro: "Aloiz pomáhá rodičům mít přehled o událostech a úkolech ve škole, na kroužcích a při dalších aktivitách. Tady najdeš, jaká data Aloiz ukládá, k čemu je používá a kdo je může vidět.",
     dataH: "Jaká data ukládáme",
     data: [
@@ -21,6 +21,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       "Členy rodiny, které zadáš: jméno, případně třídu a školu.",
       "Události a úkoly, včetně poznámek.",
       "Zdroje, ze kterých položky vznikly: nahrané fotky a PDF, vložený nebo namluvený text a přeposlané e-maily. Zdroj uchováváme jen po dobu, kdy je potřeba: smažeme ho den po skončení poslední akce, která z něj vznikla, u úkolů až po jejich splnění. Zdroj, ze kterého nezůstala žádná položka, smažeme po 30 dnech.",
+      "Šifrování zdrojů: původní text e-mailů a zpráv, tvoje poznámky k nim, fotky a PDF ukládáme jen zašifrované klíčem, který vznikne v tvém zařízení (telefonu nebo prohlížeči) a nikdy ho neopustí. Odemknout a zobrazit je umí jen Aloiz v tvém zařízení. My jako provozovatel ani nikdo jiný, kdo by se dostal do databáze nebo záloh, je nepřečte. Poctivě dodáváme: v okamžiku čtení musí zprávu, fotku nebo e-mail vidět náš server a AI (Anthropic), aby z nich vytáhly termíny a úkoly. Nezašifrovaný obsah se pak nikam neukládá. Šifrované nejsou vyčtené události a úkoly ani název zdroje (např. předmět e-mailu), protože z nich Aloiz posílá upozornění a kalendář. Zdroj, který přijde dřív, než si tvoje zařízení klíč vytvoří (například e-mail přeposlaný před prvním otevřením nové verze Aloize), zůstane nezašifrovaný jen do příštího otevření Aloize, kdy se zašifruje. Klíč patří k zařízení: nové zdroje se šifrují pro všechna tvoje zařízení, kde už Aloiz běží, ale v jiném telefonu nebo prohlížeči starší zdroje neotevřeš a Aloiz ti řekne, že je zdroj zašifrovaný. Když vymažeš data prohlížeče nebo aplikaci odinstaluješ, klíč zmizí a dřívější zdroje už otevřít nepůjde (události a úkoly zůstanou). Zdroje, které přidal jiný člen rodiny, jsou zašifrované jeho klíčem.",
       "Pokud zapneš upozornění, technický údaj o zařízení, na které je posíláme, a nastavení upozornění.",
     ],
     useH: "K čemu data používáme",
@@ -35,7 +36,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     ],
     whoNote: "Upozornění doručuje služba výrobce tvého prohlížeče (např. Google nebo Apple).",
     seeH: "Kdo data vidí",
-    see: "Svá data vidíš po přihlášení jen ty a dospělí, které pozveš do rodiny. Odkaz na kalendář k odběru je tajný: kdo ho zná, uvidí tvoje události, proto ho sdílej jen s blízkými.",
+    see: "Svá data vidíš po přihlášení jen ty a dospělí, které pozveš do rodiny. Původní zdroje (text e-mailů a zpráv, fotky, PDF) jsou zašifrované a otevřeš je jen ty ve svém zařízení. Odkaz na kalendář k odběru je tajný: kdo ho zná, uvidí tvoje události, proto ho sdílej jen s blízkými.",
     delH: "Smazání dat",
     del: ["Položky i členy rodiny můžeš kdykoli smazat přímo v aplikaci. Upozornění vypneš v Nastavení. Celý účet se všemi daty (včetně nahraných fotek a e-mailů) zrušíš v Nastavení tlačítkem ", "Zrušit účet", ". Smaže se hned a nejde obnovit. Pokud aplikaci nemůžeš otevřít, napiš z e-mailu svého účtu na support@aloiz.eu a účet smažeme do 30 dnů."],
     cookiesH: "Cookies",
