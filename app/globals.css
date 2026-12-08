@@ -847,3 +847,11 @@ button.lunchmeal:active{background:var(--soft)}
 .dateright .whodd,.dateright .menudd{align-self:center;margin-bottom:0}
 .dateright .chip.who{max-width:min(42vw,200px);height:44px;border-radius:22px;padding:0 14px}
 .dateright .chip.who > :not(svg):not(.dot){overflow:hidden;text-overflow:ellipsis}
+
+/* Zkouška bez registrace */
+.trialcta{margin-top:28px}
+.trialbar{gap:10px}
+.trialbar b{color:#E6215C;font-weight:600;white-space:nowrap}
+.reglock .foldbody,.reglock{position:relative}
+.reglock input,.reglock select,.reglock textarea{cursor:pointer}
+.tsbox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90}

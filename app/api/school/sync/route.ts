@@ -1,5 +1,5 @@
 // POST /api/school/sync {id}: stáhnout teď (tlačítko v Nastavení). Jinak se stahuje samo každé 4 hodiny.
-import { adminClient, emailAllowed, userFromRequest } from "@/lib/supabase-server";
+import { adminClient, emailAllowed, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
 import { syncLink, type SchoolLink } from "@/lib/school-sync";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +8,7 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "login" }, { status: 401 });
+  if (isAnon(user)) return registerOnly(); // zkouška bez registrace
   if (!emailAllowed(user.email)) return Response.json({ error: "not_allowed" }, { status: 403 });
   const { id } = (await req.json().catch(() => ({}))) as { id?: string };
   const db = adminClient();

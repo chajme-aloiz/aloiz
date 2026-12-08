@@ -17,6 +17,9 @@ export default function Home() {
         inboundAddress: process.env.NEXT_PUBLIC_INBOUND_ADDRESS || "",
         whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
         operatorName: process.env.NEXT_PUBLIC_OPERATOR_NAME || "",
+        // Zkouška bez registrace: ochrana proti robotům (Cloudflare Turnstile, nepovinné) a zjištění, jestli je zapnutá
+        turnstileKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "",
+        supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "", supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
         appEl: app.current, fabEl: fab.current, toastEl: toast.current,
       });
     });

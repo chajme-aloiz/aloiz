@@ -5,7 +5,7 @@
 // EduPage: obnovovací klíč nemá, uloží se zašifrované cookies relace a heslo (pro nové přihlášení, až relace vyprší).
 import { after } from "next/server";
 import { z } from "zod";
-import { adminClient, emailAllowed, userFromRequest } from "@/lib/supabase-server";
+import { adminClient, emailAllowed, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
 import { secretConfigured, seal } from "@/lib/secret-box";
 import { PUBLIC_COLS, sealEp, syncLink, type SchoolLink } from "@/lib/school-sync";
 import * as ep from "@/lib/edupage";
@@ -37,6 +37,7 @@ const Body = z.object({
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "login" }, { status: 401 });
+  if (isAnon(user)) return registerOnly(); // zkouška bez registrace
   if (!emailAllowed(user.email)) return Response.json({ error: "not_allowed" }, { status: 403 });
   if (!secretConfigured()) return Response.json({ error: "not_configured" }, { status: 503 });
   const parsed = Body.safeParse(await req.json().catch(() => null));

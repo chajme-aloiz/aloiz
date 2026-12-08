@@ -1,6 +1,6 @@
 // /api/ask: dotaz rodiče nad kalendářem. mode "auto" nejdřív pozná, jestli jde o dotaz,
 // nebo o novou věc k uložení (pak vrátí kind "add" a aplikace ji pošle do /api/extract).
-import { adminClient, emailAllowed, userFromRequest } from "@/lib/supabase-server";
+import { adminClient, emailAllowed, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
 import { normLang } from "@/lib/i18n-server";
 import { answerQuestion, intentOf } from "@/lib/ask";
 import { NoLojzikError, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
@@ -10,6 +10,7 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "login" }, { status: 401 });
+  if (isAnon(user)) return registerOnly(); // zkouška bez registrace
   if (!emailAllowed(user.email)) return Response.json({ error: "not_allowed" }, { status: 403 });
 
   let body: { text?: string; mode?: string; lang?: string };

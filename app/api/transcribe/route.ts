@@ -1,6 +1,6 @@
 // /api/transcribe: aplikace pošle nahranou hlasovou zprávu (tělo = zvuk), vrátí přepsaný text.
 // GET řekne, jestli je přepis zapnutý (jinak aplikace použije diktování prohlížeče).
-import { emailAllowed, userFromRequest, adminClient } from "@/lib/supabase-server";
+import { emailAllowed, userFromRequest, adminClient, isAnon, registerOnly } from "@/lib/supabase-server";
 import { normLang } from "@/lib/i18n-server";
 import { inScope, scopeOf } from "@/lib/family";
 import { transcribe, transcribeOn, TranscribeError } from "@/lib/transcribe";
@@ -15,6 +15,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "login" }, { status: 401 });
+  if (isAnon(user)) return registerOnly(); // zkouška bez registrace
   if (!emailAllowed(user.email)) return Response.json({ error: "not_allowed" }, { status: 403 });
   if (!transcribeOn()) return Response.json({ error: "not_configured" }, { status: 501 });
 

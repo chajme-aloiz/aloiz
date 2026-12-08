@@ -68,7 +68,8 @@ async function handle(m: WaMessage, origin: string) {
   if (!profile) return sendText(from, WA[langFromPhone(from)].unknown, m.id);
   const lang = normLang(profile.lang);
   const L = WA[lang];
-  if (!emailAllowed(profile.email)) return sendText(from, L.unknown, m.id);
+  // Bez e-mailu = účet na zkoušku bez registrace: WhatsApp jen pro registrované
+  if (!profile.email || !emailAllowed(profile.email)) return sendText(from, L.unknown, m.id);
 
   await markRead(m.id);
   // Přeposlaná zpráva a text, který k ní rodič připíše, přijdou jako dvě zprávy. Zprávy těsně po sobě čteme spolu.

@@ -31,3 +31,8 @@ export function emailAllowed(email: string | undefined | null) {
   const list = (process.env.ALLOWED_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   return !list.length || (!!email && list.includes(email.toLowerCase()));
 }
+
+/** Anonymní účet = někdo zkouší Aloiz bez registrace (Supabase anonymous sign-in). */
+export const isAnon = (user: { is_anonymous?: boolean } | null | undefined) => !!user?.is_anonymous;
+/** Odpověď pro funkci, která je jen pro registrované. Aplikace na ni ukáže okno s registrací. */
+export const registerOnly = () => Response.json({ error: "register" }, { status: 403 });
