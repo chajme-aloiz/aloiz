@@ -183,8 +183,11 @@ export function parseItems(html: string, dayHint = ""): Item[] {
     const orderUrl = /ajaxOrder\(\s*this\s*,\s*'([^']+)'/.exec(o)?.[1]?.replace(/&amp;/g, "&") || "";
     const label = clean(/<span class="smallBoldTitle[^"]*"[^>]*>([^<]+)</.exec(o)?.[1] || "");
     const center = /<div class="jidWrapCenter[^>]*>([\s\S]*?)<\/div>/.exec(o)?.[1] || "";
-    const [nameHtml, ...subs] = center.split(/<sub>/i);
-    const name = clean(nameHtml.replace(/<[^>]+>/g, " ")).replace(/\s+,/g, ",").replace(/[,\s]+$/, "");
+    // Za každou částí oběda (polévka, hlavní jídlo, nápoj …) bývají alergeny v <sub>…</sub>: části dáme každou na řádek
+    const subs = [...center.matchAll(/<sub>([\s\S]*?)<\/sub>/gi)].map((m) => m[1]);
+    const name = center.split(/<sub>[\s\S]*?<\/sub>/i)
+      .map((part) => clean(part.replace(/<br\s*\/?>/gi, ",").replace(/<[^>]+>/g, " ")).replace(/\s+,/g, ",").replace(/^[,;\s]+|[,;\s]+$/g, ""))
+      .filter(Boolean).map((p) => p.charAt(0).toLocaleUpperCase("cs") + p.slice(1)).join("\n");
     const allergens = [...new Set(subs.join(" ").replace(/<[^>]+>/g, " ").match(/\b\d{1,2}\b/g) || [])];
     const price = numCz(/Cena (?:objednaného jídla|při objednání jídla)[^>]*>([^<&]+)/i.exec(o)?.[1] || /Cena[^:]*:\s*(?:&nbsp;)?([\d,]+)/i.exec(o)?.[1] || "") || 0;
     if (!name && !orderUrl) continue;
