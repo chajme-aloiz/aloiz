@@ -3,7 +3,7 @@ import { adminClient } from "@/lib/supabase-server";
 import { normLang } from "@/lib/i18n-server";
 import { accessFor, kidsAsSeenBy, inScope, scopeOf, seesMember } from "@/lib/family";
 import { icsWhen } from "@/lib/span.js";
-import { familyHolidays, holidayName, holidaySkips, memberDistrict } from "@/lib/holidays.js";
+import { familyHolidays, holidayName, memberDistrict } from "@/lib/holidays.js";
 import { isRepeat, rrule } from "@/lib/repeat.js";
 
 type Row = {
@@ -62,19 +62,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
   const lang = normLang(profile.lang);
   const name = new Map((await kidsAsSeenBy(db, profile.id, (kids || []) as { id: string; name: string }[], lang)).map((k) => [k.id, k.name]));
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-  // Prázdniny a svátky podle okresu školy; rozvrh v ty dny odpadá (přidá se do vynechaných termínů)
+  // Prázdniny a svátky podle okresu školy
   const base = String(profile.district || "");
   const own = new Map(((kids || []) as { id: string; district?: string }[]).map((k) => [k.id, String(k.district || "")]));
   const districtOf = (id: string | null) => memberDistrict(base, id ? own.get(id) || "" : "");
   const today = new Date().toISOString().slice(0, 10);
   const shift = (d: string, n: number) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-  const [from, to] = [shift(today, -60), shift(today, 400)];
-  const titleOf = new Map(((items || []) as Row[]).map((i) => [i.id, i.title]));
-  for (const it of (items || []) as Row[]) {
-    const off = holidaySkips({ date: it.due_date, repeat: it.repeat_rule, until: it.repeat_until, title: it.title },
-      it.parent_id ? titleOf.get(it.parent_id) || "" : "", districtOf(it.child_id), from, to);
-    if (off.length) it.skip_dates = [...new Set([...(it.skip_dates || []), ...off])];
-  }
+  const to = shift(today, 400);
   // Jarní prázdniny podle okresu dětí, které ho mají zadaný, a podle výchozího okresu z Nastavení
   const withOwn = ((kids || []) as { id: string; name: string }[]).filter((k) => own.get(k.id))
     .map((k) => ({ name: name.get(k.id) || k.name, district: districtOf(k.id) }));

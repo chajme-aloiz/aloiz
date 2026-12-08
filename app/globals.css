@@ -506,7 +506,6 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 
 /* Platby, podpisy, Co zabalit */
 .amt{font-weight:600;color:var(--ink)}
-.termwrap{display:flex;align-items:flex-end;padding-bottom:14px}
 .chiplink{font-size:13px;color:var(--ink);background:var(--soft);border:none;border-radius:14px;padding:7px 12px;text-align:left}
 .paysum{font-size:28px;font-weight:500;letter-spacing:-.01em}
 .paycard .links a{font-size:13px}
@@ -785,15 +784,16 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 .mainmenu .whoitem svg path,.mainmenu .whoitem svg circle,.mainmenu .whoitem svg rect{stroke:currentColor}
 .menufoot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin:4px 10px 0;padding:6px 0 0}
 .menuflag{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px 0 2px;border-radius:12px;cursor:pointer;color:var(--rasp)}
-.menuflag:hover,.menumail:hover{background:var(--soft)}
+.menuflag:hover,.menumail:hover,.menusearch:hover{background:var(--soft)}
 .menuflag svg{flex:none;width:18px;height:18px}
 .menuflag svg:last-of-type{width:14px;height:14px;color:var(--muted)}
 .menuflag svg path,.menuflag svg circle{stroke:currentColor}
 .menuflag .flag{font-size:16px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .menuflag select.langsel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:none;padding:0;min-height:0}
-.menumail{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--rasp)}
-.menumail svg{width:21px;height:21px}
-.menumail svg path,.menumail svg rect{stroke:currentColor}
+.menuicons{display:flex;align-items:center;gap:2px}
+.menumail,.menusearch{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--rasp)}
+.menumail svg,.menusearch svg{width:21px;height:21px}
+.menumail svg path,.menumail svg rect,.menusearch svg path,.menusearch svg circle{stroke:currentColor}
 .whorow .shoppair{margin-top:0}
 
 /* Statický obsah domovské stránky před spuštěním apky: čte ho Google a čtečky, oko ho nevidí */

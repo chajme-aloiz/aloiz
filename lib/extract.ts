@@ -4,7 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { AI_LANG, type Lang } from "./i18n-server";
-import { parseAmount, termEnd } from "./pay.js";
+import { parseAmount } from "./pay.js";
 import { cleanEnd } from "./span.js";
 import { isRepeat, ruleCs } from "./repeat.js";
 
@@ -86,7 +86,6 @@ export function pragueToday(): { iso: string; weekday: string } {
 function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang): string {
   const out = AI_LANG[lang];
   const t = pragueToday();
-  const term = termEnd(t.iso);
   const list = kids.map((c) => ({ id: c.id, jmeno: c.name, prezdivky: c.nicks || "", trida: c.cls || "", skola: c.school || "", ...(c.self ? { ja: true } : {}),
     ...(c.adult !== undefined ? { dospely: !!c.adult } : {}) }));
   const known = events.map((e) => ({
@@ -124,7 +123,6 @@ Pravidla:
 - kind: u úkolu "pay", když se má něco zaplatit (peníze na výlet, divadlo, obědy, kroužek), jinak "" (i u věcí k podpisu: to je obyčejný úkol, např. „Podepsat souhlas s výletem“). U událostí vždy "".
 - kind "parcel": úkol vyzvednout zásilku nebo balík (SMS nebo e-mail od přepravce či e-shopu, že zásilka čeká na výdejním místě, v boxu nebo na poště: AlzaBox, Z-BOX, Zásilkovna, Balíkovna, PPL, DPD, GLS, Česká pošta, InPost, WE|DO apod.). Title např. "Vyzvednout zásilku" (s e-shopem nebo obsahem, když jsou známé, např. "Vyzvednout zásilku z Alzy"). place: výdejní místo nebo box s adresou, jak je ve zprávě. carrier: přepravce nebo síť výdejních míst krátce, jak se běžně píše (např. "Zásilkovna", "DPD", "PPL", "AlzaBox", "Balíkovna", "Česká pošta"), jinak "". parcelCode: číslo zásilky přesně jak je ve zprávě, jinak "". pin: kód, heslo nebo PIN pro vyzvednutí (např. "Kód pro vyzvednutí: 123456"), přesně znak po znaku, jinak "". date: poslední den, kdy se dá zásilka vyzvednout ("uložena do", "vyzvedněte do") s by true; když lhůta není, den doručení s by false. Mimo "parcel" carrier, parcelCode a pin "". Zásilka se neopakuje (repeat "").
 - U platby: amount částka jako číslo (např. 350), currency kód měny ("CZK", "EUR"...), account číslo účtu přesně jak je ve zprávě (např. "123-4567890/0100" nebo IBAN) nebo "", vs variabilní symbol (jen číslice) nebo "", msg zpráva pro příjemce, když ji zpráva předepisuje (např. "do zprávy uveďte jméno a třídu žáka" = jméno a třída dítěte, např. "Ema Nováková 3.B"), jinak "". Platební údaje opisuj pečlivě znak po znaku, z nich vznikne QR kód pro banku. Title platby začni slovesem, např. "Zaplatit divadlo". Když jde o peníze, které má dítě donést v hotovosti, je to taky "pay" bez účtu. Mimo platby amount null a currency, account, vs, msg "".
-- Rozvrh hodin (tabulka předmětů po dnech): pro každý vyučovací den vytvoř jednu událost s repeat "weekly", date nejbližší takový den od dneška (v červenci a srpnu od 1. 9.), time začátek první hodiny, title slovo „Škola“ v jazyce výstupu, dvojtečka a zkratky předmětů toho dne (česky např. "Škola: ČJ, M, AJ, TV"), note předměty s časy, until ${term} (konec pololetí), pokud zpráva neříká jinak. Ke dnům s tělocvikem, plaváním, výtvarnou výchovou nebo pracovními činnostmi přidej opakovaný úkol (repeat "weekly", stejné date a until, eventKey toho dne), co zabalit, např. "Cvičební úbor na TV", s uncertain "Navrženo podle rozvrhu".
 - Kroužky a pravidelné akce: každý den v týdnu je samostatná položka (úterý a čtvrtek = dvě položky).
 - U přeposlaného e-mailu ignoruj podpisy, patičky a historii odpovědí, která se netýká rodiny.
 - action a matchId: každou položku porovnej s už uloženými položkami rodiny.
