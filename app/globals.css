@@ -890,3 +890,6 @@ button.lunchmeal:active{background:var(--soft)}
 .epurl{display:flex;align-items:center;gap:4px}
 .epurl input{flex:1;min-width:0}
 .epurl span{flex:none;color:var(--muted);font-size:16px}
+/* Obědy: nadpis sekce Jídelny jako malé nadpisy (růžové kapitálky), konto tučně */
+.lunchfold .fold summary b{color:var(--rasp);font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;line-height:1.3}
+.lunchbal{font-weight:600;color:var(--ink)}
