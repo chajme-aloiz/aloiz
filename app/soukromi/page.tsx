@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageLang } from "@/lib/page-lang";
+import { isRtl } from "@/lib/i18n-server";
 import { PRIVACY } from "./texts";
 import { PRIVACY_MORE } from "./extra";
 
@@ -16,7 +17,7 @@ export default async function Soukromi() {
   // Údaje provozovatele (jméno, adresa, případně IČO) z Vercelu, jinak obecná věta
   const operator = (process.env.OPERATOR_INFO || process.env.NEXT_PUBLIC_OPERATOR_NAME || "").trim();
   return (
-    <main style={s.wrap} lang={lang === "zh" ? "zh-Hans" : lang}>
+    <main style={s.wrap} lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"}>
       <p><a href="/" style={{ color: "inherit" }}>{p.back}</a></p>
       <h1 style={{ fontSize: 34, marginTop: 16 }}>{p.title}</h1>
       <p className="muted">{p.valid}</p>
@@ -38,7 +39,7 @@ export default async function Soukromi() {
 
       <h2 style={s.h2}>{p.whoH}</h2>
       <ul>
-        {[...p.who, ...m.whoMore].map(([name, what]) => <li key={name}><b>{name}</b>{lang === "zh" ? "：" : ": "}{what}</li>)}
+        {[...p.who, ...m.whoMore].map(([name, what]) => <li key={name}><b>{name}</b>{": "}{what}</li>)}
         <li>{p.whoNote}</li>
       </ul>
       <p>{m.abroad}</p>

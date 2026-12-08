@@ -2,7 +2,7 @@
 // Vidí ji kdokoli s odkazem, i bez účtu. Ukazuje vždy aktuální podobu akce.
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
-import { LANG_CODES, normLang, type Lang } from "@/lib/i18n-server";
+import { LANG_CODES, normLang, isRtl, type Lang } from "@/lib/i18n-server";
 import { loadSharedEvent, type SharedEvent } from "@/lib/shared-event";
 import { SHARE } from "./texts";
 import { eventEnd, plusDays, spanDays } from "@/lib/span.js";
@@ -10,7 +10,7 @@ import { eventEnd, plusDays, spanDays } from "@/lib/span.js";
 export const dynamic = "force-dynamic";
 
 const LOGO = '<svg class="logo" role="img" aria-label="aloiz" width="74" height="32" viewBox="98 236 636 278" fill="none"><circle cx="200" cy="410" r="86.25" stroke="#E6215C" stroke-width="1.8"/><line x1="286.25" y1="320" x2="286.25" y2="500" stroke="#E6215C" stroke-width="1.8"/><line x1="321.75" y1="250" x2="321.75" y2="500" stroke="var(--logo-dark)" stroke-width="1.2"/><circle cx="437.5" cy="410" r="87.5" stroke="var(--logo-dark)" stroke-width="1.2"/><line x1="554.25" y1="320" x2="554.25" y2="500" stroke="#E6215C" stroke-width="1.8"/><path d="M587 326.5 H709 L589.5 496.5 H713" stroke="var(--logo-dark)" stroke-width="1.2"/><circle cx="554.25" cy="290" r="13" fill="#E6215C"/></svg>';
-const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", zh: "zh-CN", hi: "hi-IN" };
+const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN" };
 
 /** Jazyk stránky: volba z Aloize (cookie), jinak jazyk prohlížeče, jinak angličtina. */
 async function pageLang(): Promise<Lang> {
@@ -77,11 +77,11 @@ export default async function SharedEventPage({ params }: { params: Promise<{ to
   const { token } = await params;
   const [ev, lang] = await Promise.all([loadSharedEvent(token), pageLang()]);
   const T = SHARE[lang];
-  const htmlLang = lang === "zh" ? "zh-Hans" : lang;
+  const htmlLang = lang, dir = isRtl(lang) ? "rtl" : "ltr";
   const head = <div className="top"><a href="/" aria-label="Aloiz" dangerouslySetInnerHTML={{ __html: LOGO }} /></div>;
   if (!ev) {
     return (
-      <main style={st.wrap} lang={htmlLang}>
+      <main style={st.wrap} lang={htmlLang} dir={dir}>
         {head}
         <h1 className="h" style={{ marginTop: 40 }}>{T.gone}</h1>
         <p className="lead muted">{T.goneText}</p>
@@ -93,7 +93,7 @@ export default async function SharedEventPage({ params }: { params: Promise<{ to
   const last = when ? endDay(ev, when) : "";
   const maps = ev.place ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ev.place) : "";
   return (
-    <main style={st.wrap} lang={htmlLang}>
+    <main style={st.wrap} lang={htmlLang} dir={dir}>
       {head}
       <section style={{ marginTop: 32 }}>
         <div className="eyebrow">{T.eyebrow}</div>
@@ -123,7 +123,7 @@ export default async function SharedEventPage({ params }: { params: Promise<{ to
       {ev.tasks.length ? (
         <section className="sec" style={{ marginTop: 28 }}>
           <div className="eyebrow">{T.bring}</div>
-          <ul style={{ margin: "10px 0 0", paddingLeft: 20, lineHeight: 1.7 }}>{ev.tasks.map((t, i) => <li key={i}>{t}</li>)}</ul>
+          <ul style={{ margin: "10px 0 0", paddingInlineStart: 20, lineHeight: 1.7 }}>{ev.tasks.map((t, i) => <li key={i}>{t}</li>)}</ul>
         </section>
       ) : null}
       {ev.note ? (

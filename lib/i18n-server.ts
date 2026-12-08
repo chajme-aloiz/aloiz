@@ -1,13 +1,16 @@
 // Texty, které vznikají na serveru: upozornění, kalendář k odběru, přeposlané e-maily, pokyn pro AI.
-export const LANG_CODES = ["cs", "en", "sk", "pl", "de", "es", "fr", "zh", "hi"] as const;
+export const LANG_CODES = ["cs", "en", "sk", "pl", "de", "es", "fr", "it", "tr", "ar", "hi"] as const;
 export type Lang = (typeof LANG_CODES)[number];
-export const normLang = (s: unknown): Lang => (LANG_CODES as readonly string[]).includes(String(s)) ? (s as Lang) : "cs";
+// Čínština (zh) byla zrušena 8. 12. 2026: kdo ji měl, dostane angličtinu
+export const normLang = (s: unknown): Lang => (LANG_CODES as readonly string[]).includes(String(s)) ? (s as Lang) : s === "zh" ? "en" : "cs";
+/** Jazyky psané zprava doleva */
+export const isRtl = (l: Lang) => l === "ar";
 
-const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", zh: "zh-CN", hi: "hi-IN" };
+const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN" };
 /** Název jazyka pro pokyn AI */
 export const AI_LANG: Record<Lang, string> = {
   cs: "čeština", en: "English", sk: "slovenčina", pl: "polski", de: "Deutsch", es: "español", fr: "français",
-  zh: "简体中文 (Simplified Chinese)", hi: "हिन्दी (Hindi, Devanagari script)",
+  it: "italiano", tr: "Türkçe", ar: "العربية (Modern Standard Arabic)", hi: "हिन्दी (Hindi, Devanagari script)",
 };
 
 type Unit = "day" | "week";
@@ -30,6 +33,9 @@ const plPl = (n: number, one: string, few: string, many: string) => {
   if (n === 1) return one; const a = n % 10, b = n % 100;
   return a >= 2 && a <= 4 && !(b >= 12 && b <= 14) ? few : many;
 };
+// Arabské tvary podle počtu: 1, 2, 3–10, 11 a víc
+const arPl = (n: number, one: string, two: string, few: string, many: string) =>
+  n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? n + " " + few : n + " " + many;
 
 export const S: Record<Lang, Pack> = {
   cs: {
@@ -151,22 +157,56 @@ export const S: Record<Lang, Pack> = {
     shareFail: "Je n’ai pas pu le lire, réessaie.", shareNoLojzik: "Tu n’as plus de Lojzíks, je ne peux pas lire ceci.",
     newFound: (n) => "J'ai trouvé " + n + (n === 1 ? " élément" : " éléments") + ". Valide ce que tu veux.",
   },
-  zh: {
-    bring: "要带：", todayL: "今天：", prepTomorrow: "为明天准备：", tomorrowL: "明天：", prep: "要准备：",
-    morning: "早上好", evening: "明天的安排", task: "任务：",
-    now: "现在", inMin: (n) => n + " 分钟后",
-    inHours: (h, m) => m ? h + " 小时 " + m + " 分钟后" : h + " 小时后",
-    inUnits: (n, u) => u === "week" ? n + " 周后" : (n === 1 ? "明天" : n + " 天后"),
-    today: "今天", tomorrow: "明天",
-    testTitle: "Aloiz：测试通知", testBody: "早间摘要会是这样：\n", testEmpty: "一切正常。今天和明天还没有安排。",
-    subject: "主题：", email: "邮件：", noSubject: "无主题", untitled: "未命名",
-    assignTask: (who) => who + " 给你分配了一项任务", assignEvent: (who) => who + " 给你安排了一个活动", someone: "家人",
-    handleYou: (who) => who + " 请你负责这件事", handleTook: (who) => who + " 会负责这件事",
-    pending: (ev) => "明天" + ev + "：还有未完成的事", week: "本周安排", more: (n) => "另有 " + n + " 项",
-    newSaved: (n) => "已保存 " + n + " 项，看看是否正确。",
-    shareAdded: (n) => "已添加 " + n + " 项", shareSame: "日历里已经有了。", shareNone: "里面没有找到任何内容。",
-    shareFail: "无法读取，请再试一次。", shareNoLojzik: "你的 Lojzík 用完了，无法读取。",
-    newFound: (n) => "找到 " + n + " 项，确认你需要的。",
+  it: {
+    bring: "Da portare: ", todayL: "Oggi: ", prepTomorrow: "Da preparare per domani: ", tomorrowL: "Domani: ", prep: "Da preparare: ",
+    morning: "Buongiorno", evening: "Cosa ti aspetta domani", task: "Da fare: ",
+    now: "Adesso", inMin: (n) => "Tra " + n + " min",
+    inHours: (h, m) => m ? "Tra " + h + " h " + m + " min" : h === 1 ? "Tra un’ora" : "Tra " + h + " h",
+    inUnits: (n, u) => u === "week" ? (n === 1 ? "Tra una settimana" : "Tra " + n + " settimane") : (n === 1 ? "Domani" : "Tra " + n + " giorni"),
+    today: "Oggi", tomorrow: "Domani",
+    testTitle: "Aloiz: notifica di prova", testBody: "Ecco come sarà il riepilogo del mattino:\n", testEmpty: "Funziona. Per oggi e domani non hai ancora niente.",
+    subject: "Oggetto: ", email: "email: ", noSubject: "senza oggetto", untitled: "Senza titolo",
+    assignTask: (who) => who + " ti manda un’attività", assignEvent: (who) => who + " ti manda un evento", someone: "Qualcuno della famiglia",
+    handleYou: (who) => who + " ti affida questo", handleTook: (who) => who + " se ne occupa",
+    pending: (ev) => "Domani c’è " + ev + " e manca ancora", week: "La tua settimana", more: (n) => "+" + n + " altri",
+    newSaved: (n) => "Ho salvato " + n + (n === 1 ? " cosa" : " cose") + ", dai un’occhiata.",
+    shareAdded: (n) => "Ho aggiunto " + n + (n === 1 ? " voce" : " voci"), shareSame: "Questo è già nel tuo calendario.", shareNone: "Non ci ho trovato niente.",
+    shareFail: "Non riesco a leggerlo, riprova.", shareNoLojzik: "Hai finito i Lojzík, questo non lo posso leggere.",
+    newFound: (n) => "Ho trovato " + n + (n === 1 ? " cosa" : " cose") + ", guarda e approva quello che vuoi.",
+  },
+  tr: {
+    bring: "Götürülecek: ", todayL: "Bugün: ", prepTomorrow: "Yarın için hazırla: ", tomorrowL: "Yarın: ", prep: "Hazırla: ",
+    morning: "Günaydın", evening: "Yarın seni neler bekliyor", task: "Yapılacak: ",
+    now: "Şimdi", inMin: (n) => n + " dk sonra",
+    inHours: (h, m) => m ? h + " sa " + m + " dk sonra" : h === 1 ? "Bir saat sonra" : h + " saat sonra",
+    inUnits: (n, u) => u === "week" ? (n === 1 ? "Bir hafta sonra" : n + " hafta sonra") : (n === 1 ? "Yarın" : n + " gün sonra"),
+    today: "Bugün", tomorrow: "Yarın",
+    testTitle: "Aloiz: deneme bildirimi", testBody: "Sabah özetin böyle görünecek:\n", testEmpty: "Çalışıyor. Bugün ve yarın için henüz bir şey yok.",
+    subject: "Konu: ", email: "e-posta: ", noSubject: "konusuz", untitled: "Başlıksız",
+    assignTask: (who) => who + " sana bir görev gönderdi", assignEvent: (who) => who + " sana bir etkinlik gönderdi", someone: "Aileden biri",
+    handleYou: (who) => who + " bunu sana bıraktı", handleTook: (who) => who + " bunu halledecek",
+    pending: (ev) => "Yarın " + ev + " var ve hâlâ eksik", week: "Haftan", more: (n) => "+" + n + " tane daha",
+    newSaved: (n) => n + " şey kaydettim, doğru mu diye bir bak.",
+    shareAdded: (n) => n + " öğe ekledim", shareSame: "Bu zaten takviminde var.", shareNone: "İçinde bir şey bulamadım.",
+    shareFail: "Okuyamadım, lütfen tekrar dene.", shareNoLojzik: "Lojzík’lerin bitti, bunu okuyamam.",
+    newFound: (n) => n + " şey buldum, bak ve istediklerini onayla.",
+  },
+  ar: {
+    bring: "للإحضار: ", todayL: "اليوم: ", prepTomorrow: "للتحضير للغد: ", tomorrowL: "غدًا: ", prep: "للتحضير: ",
+    morning: "صباح الخير", evening: "ما ينتظرك غدًا", task: "مهمة: ",
+    now: "الآن", inMin: (n) => "بعد " + n + " د",
+    inHours: (h, m) => m ? "بعد " + h + " س " + m + " د" : h === 1 ? "بعد ساعة" : "بعد " + h + " س",
+    inUnits: (n, u) => u === "week" ? "بعد " + arPl(n, "أسبوع", "أسبوعين", "أسابيع", "أسبوعًا") : (n === 1 ? "غدًا" : "بعد " + arPl(n, "يوم", "يومين", "أيام", "يومًا")),
+    today: "اليوم", tomorrow: "غدًا",
+    testTitle: "Aloiz: إشعار تجريبي", testBody: "هكذا سيبدو ملخص الصباح:\n", testEmpty: "كل شيء يعمل. لا يوجد شيء لليوم أو الغد بعد.",
+    subject: "الموضوع: ", email: "بريد إلكتروني: ", noSubject: "بلا موضوع", untitled: "بلا عنوان",
+    assignTask: (who) => who + " يرسل إليك مهمة", assignEvent: (who) => who + " يرسل إليك حدثًا", someone: "أحد أفراد العائلة",
+    handleYou: (who) => who + " يترك لك هذا الأمر", handleTook: (who) => who + " سيتولى الأمر",
+    pending: (ev) => "غدًا " + ev + " وما زال ينقص", week: "أسبوعك", more: (n) => "+" + n + " أخرى",
+    newSaved: (n) => "حفظتُ " + arPl(n, "عنصرًا واحدًا", "عنصرين", "عناصر", "عنصرًا") + "، ألقِ نظرة سريعة.",
+    shareAdded: (n) => "أضفتُ " + arPl(n, "عنصرًا واحدًا", "عنصرين", "عناصر", "عنصرًا"), shareSame: "هذا موجود في تقويمك بالفعل.", shareNone: "لم أجد فيه شيئًا.",
+    shareFail: "تعذّرت القراءة، حاول مرة أخرى.", shareNoLojzik: "نفدت منك وحدات Lojzík، لا أستطيع قراءة هذا.",
+    newFound: (n) => "وجدتُ " + arPl(n, "عنصرًا واحدًا", "عنصرين", "عناصر", "عنصرًا") + "، راجعها ووافق على ما تريد.",
   },
   hi: {
     bring: "लाना है: ", todayL: "आज: ", prepTomorrow: "कल के लिए तैयारी: ", tomorrowL: "कल: ", prep: "तैयारी: ",
@@ -219,9 +259,9 @@ type WaPack = {
 export const WA: Record<Lang, WaPack> = {
   cs: {
     saved: "Uloženo:", review: "Čeká na kontrolu v aplikaci:", nothing: "V tom jsem nenašel nic k uložení. Pošli obrázek, dokument, text nebo hlasovku, nebo se zeptej, třeba „Kdy má Ema příště tělocvik?“",
-    unknown: "Ahoj, tady Aloiz. Tohle číslo zatím neznám. Propoj ho v aplikaci: Nastavení > WhatsApp.",
-    linked: "Hotovo, WhatsApp je propojený s Aloizem. Pošli mi obrázek, dokument, text nebo hlasovku a já z toho udělám události a úkoly. Můžeš se mě i zeptat, třeba „Co mám tento týden zaplatit?“",
-    badCode: "Tenhle kód neznám nebo už vypršel. V Aloizovi klepni v Nastavení > WhatsApp znovu na Propojit.",
+    unknown: "Ahoj, tady Aloiz. Tohle číslo zatím neznám. Připoj ho v aplikaci: Nastavení > WhatsApp.",
+    linked: "Hotovo, WhatsApp je připojený k Aloizovi. Pošli mi obrázek, dokument, text nebo hlasovku a já z toho udělám události a úkoly. Můžeš se mě i zeptat, třeba „Co mám tento týden zaplatit?“",
+    badCode: "Tenhle kód neznám nebo už vypršel. V Aloizovi klepni v Nastavení > WhatsApp znovu na Připojit WhatsApp.",
     voice: "Hlasové zprávy zatím neumím poslouchat. Napiš mi to prosím, klidně diktováním přes mikrofon na klávesnici.",
     unsupported: "Tohle neumím přečíst. Pošli obrázek, dokument, text nebo hlasovku.",
     tooBig: "Soubor je moc velký. Pošli prosím menší fotku nebo PDF.",
@@ -301,17 +341,41 @@ export const WA: Record<Lang, WaPack> = {
     heard: "J’ai compris :", voiceEmpty: "Je n’ai pas compris le message vocal. Réessaie, ou écris-le.", voiceSource: "WhatsApp, message vocal",
     updated: "Modifié dans ton agenda :", same: "Déjà dans ton agenda, je ne l’ai pas ajouté une deuxième fois :", cancelled: "Annuler :", noLojzik: "Tu n’as plus de Lojzíks, je ne peux donc plus lire de messages avec l’IA ce mois-ci. Ils reviennent au début du mois prochain. En attendant, tu peux tout ajouter à la main dans l’app.",
   },
-  zh: {
-    saved: "已保存：", review: "等待在应用中确认：", nothing: "没有找到需要保存的内容。请发送图片、文档、文字或语音消息，或者问我，例如“Ema 下次体育课是什么时候？”",
-    unknown: "你好，我是 Aloiz。我还不认识这个号码。请在应用中关联：设置 > WhatsApp。",
-    linked: "完成，WhatsApp 已与 Aloiz 关联。给我发图片、文档、文字或语音消息，我会把它们变成活动和任务。你也可以直接问我，例如“这周我要付哪些钱？”",
-    badCode: "这个代码无效或已过期。请在 Aloiz 的 设置 > WhatsApp 中再次点击“关联”。",
-    voice: "我暂时还不能听语音消息。请打字发送，也可以用键盘上的麦克风听写。",
-    unsupported: "我读不了这个。请发送图片、文档、文字或语音消息。",
-    tooBig: "文件太大。请发送更小的照片或 PDF。",
-    error: "出了点问题，请稍后再试。", source: "WhatsApp",
-    heard: "我听到的是：", voiceEmpty: "没听清这条语音消息。请再试一次，或者打字发送。", voiceSource: "WhatsApp 语音消息",
-    updated: "已在日历中更新：", same: "日历里已经有了，没有重复添加：", cancelled: "取消：", noLojzik: "你的 Lojzík 用完了，本月无法再用 AI 读取消息。下个月初会重新发放。在此之前，你可以在应用里手动添加。",
+  it: {
+    saved: "Salvato:", review: "In attesa di controllo nell’app:", nothing: "Non ho trovato niente da salvare. Manda un’immagine, un documento, un testo o un vocale, oppure chiedimi qualcosa, ad esempio «Quando ha Ema la prossima ginnastica?»",
+    unknown: "Ciao, sono Aloiz. Non conosco ancora questo numero. Collegalo nell’app: Impostazioni > WhatsApp.",
+    linked: "Fatto, WhatsApp è collegato ad Aloiz. Mandami un’immagine, un documento, un testo o un vocale e lo trasformerò in eventi e attività. Puoi anche farmi domande, ad esempio «Cosa devo pagare questa settimana?»",
+    badCode: "Non conosco questo codice o è scaduto. In Aloiz vai in Impostazioni > WhatsApp e tocca di nuovo Collega.",
+    voice: "Non so ancora ascoltare i messaggi vocali. Scrivimelo, anche dettandolo con il microfono della tastiera.",
+    unsupported: "Questo non lo so leggere. Manda un’immagine, un documento, un testo o un vocale.",
+    tooBig: "Il file è troppo grande. Manda una foto o un PDF più piccolo.",
+    error: "Qualcosa è andato storto, riprova tra poco.", source: "WhatsApp",
+    heard: "Ho capito:", voiceEmpty: "Non ho capito il vocale. Riprova o scrivimelo.", voiceSource: "WhatsApp, messaggio vocale",
+    updated: "Modificato nel calendario:", same: "Ce l’hai già nel calendario, non l’ho aggiunto di nuovo:", cancelled: "Annullare:", noLojzik: "Hai finito i Lojzík, quindi questo mese non posso più leggere i messaggi con l’IA. Tornano all’inizio del mese prossimo. Nel frattempo puoi aggiungere tutto a mano nell’app.",
+  },
+  tr: {
+    saved: "Kaydedildi:", review: "Uygulamada kontrol bekliyor:", nothing: "Kaydedecek bir şey bulamadım. Bir resim, belge, metin ya da sesli mesaj gönder veya bana sor, örneğin “Ema’nın bir sonraki beden dersi ne zaman?”",
+    unknown: "Merhaba, ben Aloiz. Bu numarayı henüz tanımıyorum. Uygulamada bağla: Ayarlar > WhatsApp.",
+    linked: "Tamam, WhatsApp Aloiz’e bağlandı. Bana bir resim, belge, metin ya da sesli mesaj gönder, ben de etkinliklere ve görevlere dönüştüreyim. Bana soru da sorabilirsin, örneğin “Bu hafta neyi ödemem gerekiyor?”",
+    badCode: "Bu kodu tanımıyorum ya da süresi doldu. Aloiz’de Ayarlar > WhatsApp’a git ve tekrar Bağla’ya dokun.",
+    voice: "Sesli mesajları henüz dinleyemiyorum. Lütfen yaz, istersen klavyedeki mikrofonla dikte et.",
+    unsupported: "Bunu okuyamıyorum. Bir resim, belge, metin ya da sesli mesaj gönder.",
+    tooBig: "Dosya çok büyük. Lütfen daha küçük bir fotoğraf veya PDF gönder.",
+    error: "Bir şeyler ters gitti, lütfen biraz sonra tekrar dene.", source: "WhatsApp",
+    heard: "Duyduğum:", voiceEmpty: "Sesli mesajı anlayamadım. Lütfen tekrar dene ya da yaz.", voiceSource: "WhatsApp, sesli mesaj",
+    updated: "Takvimde güncellendi:", same: "Bu zaten takviminde var, tekrar eklemedim:", cancelled: "İptal et:", noLojzik: "Lojzík’lerin bitti, bu yüzden bu ay mesajları artık yapay zekâ ile okuyamam. Gelecek ayın başında yenilenecekler. O zamana kadar uygulamada elle ekleyebilirsin.",
+  },
+  ar: {
+    saved: "تم الحفظ:", review: "بانتظار المراجعة في التطبيق:", nothing: "لم أجد شيئًا للحفظ. أرسل صورة أو مستندًا أو نصًا أو رسالة صوتية، أو اسألني مثلًا: «متى حصة الرياضة القادمة لإيما؟»",
+    unknown: "مرحبًا، معك Aloiz. لا أعرف هذا الرقم بعد. يمكن ربطه في التطبيق: الإعدادات > WhatsApp.",
+    linked: "تم، أصبح WhatsApp مرتبطًا بـ Aloiz. أرسل لي صورة أو مستندًا أو نصًا أو رسالة صوتية وسأحوّلها إلى أحداث ومهام. يمكنك أيضًا أن تسألني، مثلًا: «ماذا عليّ أن أدفع هذا الأسبوع؟»",
+    badCode: "لا أعرف هذا الرمز أو انتهت صلاحيته. في Aloiz افتح الإعدادات > WhatsApp واضغط على ربط مرة أخرى.",
+    voice: "لا أستطيع الاستماع إلى الرسائل الصوتية بعد. اكتب الرسالة، أو أملِها عبر ميكروفون لوحة المفاتيح.",
+    unsupported: "لا أستطيع قراءة هذا. أرسل صورة أو مستندًا أو نصًا أو رسالة صوتية.",
+    tooBig: "الملف كبير جدًا. أرسل صورة أو ملف PDF أصغر.",
+    error: "حدث خطأ ما، حاول مرة أخرى بعد قليل.", source: "WhatsApp",
+    heard: "سمعتُ:", voiceEmpty: "لم أفهم الرسالة الصوتية. حاول مرة أخرى أو اكتبها.", voiceSource: "WhatsApp، رسالة صوتية",
+    updated: "تم التعديل في التقويم:", same: "موجود في تقويمك بالفعل، لذا لم أضفه مرة أخرى:", cancelled: "إلغاء:", noLojzik: "نفدت وحدات Lojzík، لذا لا أستطيع قراءة الرسائل بالذكاء الاصطناعي حتى نهاية هذا الشهر. ستعود في بداية الشهر القادم. حتى ذلك الحين يمكنك الإضافة يدويًا في التطبيق.",
   },
   hi: {
     saved: "सेव किया:", review: "ऐप में जाँच का इंतज़ार:", nothing: "मुझे सेव करने लायक कुछ नहीं मिला। चित्र, दस्तावेज़, टेक्स्ट या वॉइस मैसेज भेजें, या पूछें, जैसे “Ema की अगली PE क्लास कब है?”",
@@ -329,6 +393,6 @@ export const WA: Record<Lang, WaPack> = {
 
 /** Jazyk pro neznámé číslo podle předvolby, jinak angličtina */
 export function langFromPhone(phone: string): Lang {
-  const p: [string, Lang][] = [["420", "cs"], ["421", "sk"], ["48", "pl"], ["49", "de"], ["43", "de"], ["34", "es"], ["33", "fr"], ["86", "zh"], ["91", "hi"]];
+  const p: [string, Lang][] = [["420", "cs"], ["421", "sk"], ["48", "pl"], ["49", "de"], ["43", "de"], ["34", "es"], ["33", "fr"], ["39", "it"], ["90", "tr"], ["966", "ar"], ["971", "ar"], ["20", "ar"], ["212", "ar"], ["91", "hi"]];
   return p.find(([pre]) => phone.startsWith(pre))?.[1] || "en";
 }
