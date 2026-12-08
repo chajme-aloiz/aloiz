@@ -6,6 +6,7 @@ import { adminClient, emailAllowed, userFromRequest, isAnon, registerOnly } from
 import { ingest, type Profile, type SourceFile } from "@/lib/ingest";
 import type { ImageInput, PdfInput } from "@/lib/extract";
 import { NoLojzikError } from "@/lib/lojzik";
+import { TooLongError, checkSize } from "@/lib/msg-limits";
 import { broadcastNews } from "@/lib/news";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { S, normLang } from "@/lib/i18n-server";
@@ -22,15 +23,19 @@ export async function POST(req: Request) {
 
   let body: { note?: string; label?: string; images?: ImageInput[]; pdfs?: (PdfInput & { name?: string })[] };
   try { body = await req.json(); } catch { return Response.json({ error: "bad_input" }, { status: 400 }); }
-  const images = (body.images || []).filter((i) => IMAGE_TYPES.has(i.media_type) && typeof i.data === "string").slice(0, 6);
-  const pdfs = (body.pdfs || []).filter((p) => typeof p.data === "string").slice(0, 2);
+  const images = (body.images || []).filter((i) => IMAGE_TYPES.has(i.media_type) && typeof i.data === "string").slice(0, 10);
+  const pdfs = (body.pdfs || []).filter((p) => typeof p.data === "string").slice(0, 5);
   if (!images.length && !pdfs.length) return Response.json({ error: "bad_input" }, { status: 400 });
+
+  const note = String(body.note || "").slice(0, 2000);
+  // Limit velikosti (lib/msg-limits.ts): moc dlouhé aplikace ohlásí hned, nic se nečte ani nestrhne
+  try { checkSize({ note, images, pdfs }); }
+  catch (e) { if (e instanceof TooLongError) return Response.json({ error: "too_long" }, { status: 413 }); throw e; }
 
   const db = adminClient();
   const { data: profile } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
   if (!profile) return Response.json({ error: "login" }, { status: 401 });
 
-  const note = String(body.note || "").slice(0, 2000);
   const label = String(body.label || "").slice(0, 140);
   const files: SourceFile[] = [
     ...pdfs.map((p) => ({ data: Buffer.from(p.data, "base64"), type: "application/pdf", name: String(p.name || "dokument.pdf").slice(0, 120) })),

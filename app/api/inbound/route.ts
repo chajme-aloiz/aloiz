@@ -3,6 +3,7 @@
 import type { ImageInput, PdfInput } from "@/lib/extract";
 import { ingest, saveSource, type SourceFile } from "@/lib/ingest";
 import { NoLojzikError } from "@/lib/lojzik";
+import { TOO_LONG_TEXT, TooLongError } from "@/lib/msg-limits";
 import { forwardedTo } from "@/lib/mail-who.js";
 import { adminClient, emailAllowed } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
@@ -70,9 +71,11 @@ export async function POST(req: Request) {
   const kept: SourceFile[] = [];
   for (const a of mail.Attachments || []) {
     if ((a.ContentLength || a.Content.length) > 8_000_000) continue;
+    // Drobné obrázky (logo v podpisu, ikonky) nečteme a do limitu fotek nepočítáme
+    if (/^image\//.test(a.ContentType) && Buffer.byteLength(a.Content || "", "base64") < 20_000) continue;
     const file = { data: Buffer.from(a.Content, "base64"), type: a.ContentType, name: a.Name || "" };
-    if (a.ContentType === "application/pdf" && pdfs.length < 2) { pdfs.push({ data: a.Content }); kept.push(file); }
-    else if (/^image\/(jpeg|png|webp|gif)$/.test(a.ContentType) && images.length < 4) {
+    if (a.ContentType === "application/pdf" && pdfs.length < 5) { pdfs.push({ data: a.Content }); kept.push(file); }
+    else if (/^image\/(jpeg|png|webp|gif)$/.test(a.ContentType) && images.length < 10) {
       images.push({ media_type: a.ContentType as ImageInput["media_type"], data: a.Content }); kept.push(file);
     }
   }
@@ -87,7 +90,26 @@ export async function POST(req: Request) {
       await saveSource(db, profile.id, "email", L.email + (mail.Subject || L.noSubject).slice(0, 120), text, "", kept);
       return Response.json({ ok: true, matched: true, noLojzik: true });
     }
+    // Moc dlouhý e-mail (lib/msg-limits.ts): nic se nečte ani neukládá, rodiči odpovíme hláškou
+    if (e instanceof TooLongError) {
+      await replyMail(from, "Re: " + (mail.Subject || L.noSubject).slice(0, 150), TOO_LONG_TEXT);
+      return Response.json({ ok: true, matched: true, tooLong: true });
+    }
     console.error("inbound extract failed", e instanceof Error ? e.message : e);
     return Response.json({ ok: false }, { status: 200 });
   }
+}
+
+/** Krátká odpověď rodiči přes Postmark (odesílatel jako u zpětné vazby: FEEDBACK_FROM). */
+async function replyMail(to: string, subject: string, text: string) {
+  const token = process.env.POSTMARK_SERVER_TOKEN, sender = (process.env.FEEDBACK_FROM || process.env.FEEDBACK_EMAIL || "").trim();
+  if (!token || !sender || !to) return;
+  try {
+    const r = await fetch("https://api.postmarkapp.com/email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json", "X-Postmark-Server-Token": token },
+      body: JSON.stringify({ From: "Aloiz <" + sender + ">", To: to, Subject: subject, TextBody: text, MessageStream: "outbound" }),
+    });
+    if (!r.ok) console.error("inbound reply failed", r.status, (await r.text()).slice(0, 200));
+  } catch (e) { console.error("inbound reply failed", e instanceof Error ? e.message : e); }
 }

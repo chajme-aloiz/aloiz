@@ -3,6 +3,7 @@ import { extractItems, ExtractError, type ImageInput, type Kid, type KnownEvent,
 import { adminClient, emailAllowed, isAnon, userFromRequest } from "@/lib/supabase-server";
 import { NoLojzikError, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
 import { normLang } from "@/lib/i18n-server";
+import { TooLongError, checkSize } from "@/lib/msg-limits";
 import { TrialError, checkHuman, ipHash, releaseTrial, reserveTrial, trialLimits } from "@/lib/trial";
 
 export const maxDuration = 60;
@@ -17,8 +18,8 @@ export async function POST(req: Request) {
   let body: { text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[]; kids?: Kid[]; events?: KnownEvent[]; lang?: string; kind?: string; label?: string; human?: string };
   try { body = await req.json(); } catch { return Response.json({ error: "bad_input" }, { status: 400 }); }
 
-  const images = (body.images || []).filter((i) => IMAGE_TYPES.has(i.media_type) && typeof i.data === "string").slice(0, 6);
-  const pdfs = (body.pdfs || []).filter((p) => typeof p.data === "string").slice(0, 2);
+  const images = (body.images || []).filter((i) => IMAGE_TYPES.has(i.media_type) && typeof i.data === "string").slice(0, 10);
+  const pdfs = (body.pdfs || []).filter((p) => typeof p.data === "string").slice(0, 5);
   const kids = (body.kids || []).filter((k) => k && typeof k.id === "string" && typeof k.name === "string").slice(0, 12);
   const events = (body.events || []).filter((e) => e && typeof e.id === "string" && typeof e.title === "string")
     .slice(0, 100).map((e) => ({
@@ -37,6 +38,9 @@ export async function POST(req: Request) {
     if (images.length + pdfs.length > 1 || (body.images || []).length > L.images || (body.pdfs || []).length > L.pdfs
       || text.length > L.maxChars || note.length > L.maxNote || pdfBytes > L.maxPdfBytes) return Response.json({ error: "trial_big" }, { status: 413 });
   }
+  // Limit velikosti pro všechny (lib/msg-limits.ts): moc dlouhé se nečte a Lojzík se nestrhne
+  try { checkSize({ text: String(body.text || ""), note: String(body.note || ""), images, pdfs }); }
+  catch (e) { if (e instanceof TooLongError) return Response.json({ error: "too_long" }, { status: 413 }); throw e; }
   const db = adminClient();
   let reserved = false;
   try {
