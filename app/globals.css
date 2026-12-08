@@ -872,3 +872,17 @@ button.lunchmeal:active{background:var(--soft)}
 .reglock .foldbody,.reglock{position:relative}
 .reglock input,.reglock select,.reglock textarea{cursor:pointer}
 .tsbox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90}
+/* Přehled týdne z nedělního upozornění */
+.wkdlg{max-width:440px;text-align:left;padding:20px 8px 12px 20px;display:flex;flex-direction:column;max-height:calc(100dvh - 48px)}
+.wkhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-right:8px}
+.wkhead .dlgttl{margin-top:2px}
+.wklist{overflow-y:auto;margin-top:8px;padding-right:12px;-webkit-overflow-scrolling:touch}
+.wkday{margin-top:16px;padding-bottom:4px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rasp)}
+.wkitem{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.wkday+.wkitem{border-top:0}
+.wkitem:active{opacity:.7}
+.wktime{flex:0 0 42px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.wkbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wkttl{font-weight:500;line-height:1.3}
+.wksub{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.wkitem>svg{flex:0 0 auto;width:16px;height:16px;color:var(--muted)}
