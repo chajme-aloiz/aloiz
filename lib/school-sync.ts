@@ -9,6 +9,7 @@ import * as bk from "@/lib/bakalari";
 import * as ep from "@/lib/edupage";
 import * as so from "@/lib/skolaonline";
 import * as tw from "@/lib/twigsee";
+import { kindOf, noteHealth, tellRelogin, type FailKind } from "@/lib/link-health";
 
 type Db = ReturnType<typeof adminClient>;
 export type SchoolLink = {
@@ -16,7 +17,7 @@ export type SchoolLink = {
   username: string; student_name: string; token_enc: string | null; status: string; last_sync: string | null;
   last_error: string | null; created_at: string; locked_at?: string | null;
 };
-export type SyncResult = { ok: boolean; status: string; found: number; saved: number };
+export type SyncResult = { ok: boolean; status: string; found: number; saved: number; kind?: FailKind | null };
 
 /** Co z propojení smí vidět aplikace (bez zašifrovaného klíče). */
 export const PUBLIC_COLS = "id,child_id,system,school_name,school_url,username,student_name,status,last_sync,last_error,created_at";
@@ -48,7 +49,14 @@ export async function syncLink(db: Db, link: SchoolLink, auto = false): Promise<
     .eq("id", link.id).or("locked_at.is.null,locked_at.lt." + stale).select("*").maybeSingle();
   if (!claimed) return { ok: false, status: "busy", found: 0, saved: 0 };
   try {
-    return await syncClaimed(db, claimed as SchoolLink, auto);
+    const r = await syncClaimed(db, claimed as SchoolLink, auto);
+    // Semafor připojení: zapsat výsledek (jen skutečné pokusy o stažení)
+    if (["ok", "no_lojzik", "error", "relogin"].includes(r.status)) {
+      await noteHealth(db, link.id, r.status === "relogin" ? "login" : r.kind ?? null);
+      // Neplatné heslo jednoho účtu: při stažení na pozadí upozornit jen toho rodiče (z tlačítka to vidí hned)
+      if (r.status === "relogin" && auto && (claimed as SchoolLink).status === "ok") await tellRelogin(db, link);
+    }
+    return r;
   } finally {
     await setLink(db, link.id, { locked_at: null });
   }
@@ -73,7 +81,7 @@ async function syncClaimed(db: Db, link: SchoolLink, auto: boolean): Promise<Syn
       return none("relogin");
     }
     await setLink(db, link.id, { last_error: "refresh: " + errText(e) });
-    return none("error");
+    return { ...none("error"), kind: kindOf(e) };
   }
   await setLink(db, link.id, { token_enc: seal(tokens.refresh, link.user_id) });
 
@@ -126,11 +134,11 @@ async function syncClaimed(db: Db, link: SchoolLink, auto: boolean): Promise<Syn
       parts[0].status === "fulfilled");
     await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(),
       last_error: r.error || (partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 400) : null) });
-    return { ok: !r.error, status: r.error === "no_lojzik" ? "no_lojzik" : "ok", found: r.found, saved: r.saved };
+    return { ok: !r.error, status: r.error === "no_lojzik" ? "no_lojzik" : "ok", found: r.found, saved: r.saved, kind: partErrs.length ? "part" : null };
   } catch (e) {
     if (e instanceof bk.BakalariAuthError) { await setLink(db, link.id, { status: "relogin", token_enc: null, last_error: "login" }); return none("relogin"); }
     await setLink(db, link.id, { last_error: errText(e) });
-    return none("error");
+    return { ...none("error"), kind: kindOf(e) };
   }
 }
 
@@ -236,11 +244,11 @@ async function syncEduPage(db: Db, link: SchoolLink, profile: Profile, auto: boo
     const names = h.user.students.join(", ").slice(0, 120);
     await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), ...(names && names !== link.student_name ? { student_name: names } : {}),
       last_error: r.error || (partErr ? "part: " + partErr.slice(0, 400) : null) });
-    return { ok: !r.error, status: r.error === "no_lojzik" ? "no_lojzik" : "ok", found: r.found, saved: r.saved };
+    return { ok: !r.error, status: r.error === "no_lojzik" ? "no_lojzik" : "ok", found: r.found, saved: r.saved, kind: partErr ? "part" : null };
   } catch (e) {
     const why = e instanceof ep.EduPageError ? "[" + e.reason + "] " : "";
     await setLink(db, link.id, { last_error: why + errText(e) });
-    return none("error");
+    return { ...none("error"), kind: kindOf(e) };
   }
 }
 
@@ -255,7 +263,7 @@ async function syncSol(db: Db, link: SchoolLink, profile: Profile, auto: boolean
   } catch (e) {
     if (e instanceof so.SolAuthError) return relogin();
     await setLink(db, link.id, { last_error: "refresh: " + errText(e) });
-    return none("error");
+    return { ...none("error"), kind: kindOf(e) };
   }
   await setLink(db, link.id, { token_enc: seal(tokens.refresh, link.user_id) });
 
@@ -302,12 +310,12 @@ async function syncSol(db: Db, link: SchoolLink, profile: Profile, auto: boolean
       parts[0].status === "fulfilled");
     await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), ...(names && names.slice(0, 120) !== link.student_name ? { student_name: names.slice(0, 120) } : {}),
       last_error: r.error || (partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 400) : null) });
-    return { ok: !r.error, status: r.error === "no_lojzik" ? "no_lojzik" : "ok", found: r.found, saved: r.saved };
+    return { ok: !r.error, status: r.error === "no_lojzik" ? "no_lojzik" : "ok", found: r.found, saved: r.saved, kind: partErrs.length ? "part" : null };
   } catch (e) {
     if (e instanceof so.SolAuthError) return relogin();
     const why = e instanceof so.SolError ? "[" + e.reason + "] " : "";
     await setLink(db, link.id, { last_error: why + errText(e) });
-    return none("error");
+    return { ...none("error"), kind: kindOf(e) };
   }
 }
 
@@ -376,12 +384,12 @@ async function syncTw(db: Db, link: SchoolLink, profile: Profile, auto: boolean)
       parts[0].status === "fulfilled");
     await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), ...(names && names.slice(0, 120) !== link.student_name ? { student_name: names.slice(0, 120) } : {}),
       last_error: r.error || (partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 400) : null) });
-    return { ok: !r.error, status: r.error === "no_lojzik" ? "no_lojzik" : "ok", found: r.found, saved: r.saved };
+    return { ok: !r.error, status: r.error === "no_lojzik" ? "no_lojzik" : "ok", found: r.found, saved: r.saved, kind: partErrs.length ? "part" : null };
   } catch (e) {
     if (e instanceof tw.TwAuthError) return relogin();
     const why = e instanceof tw.TwError ? "[" + e.reason + "] " : "";
     await setLink(db, link.id, { last_error: why + errText(e) });
-    return none("error");
+    return { ...none("error"), kind: kindOf(e) };
   }
 }
 
@@ -451,8 +459,13 @@ export async function syncDue(db: Db, budgetMs = 40_000) {
   if (!(process.env.SCHOOL_SECRET || "")) return 0;
   const start = Date.now();
   const before = new Date(Date.now() - SYNC_EVERY_MS).toISOString();
-  const { data, error } = await db.from("school_links").select("*").eq("status", "ok").not("token_enc", "is", null).not("system", "in", "(strava,icanteen,webkredit)")
-    .or("last_sync.is.null,last_sync.lt." + before).order("last_sync", { ascending: true, nullsFirst: true }).limit(3);
+  const due = (when: string) => db.from("school_links").select("*").eq("status", "ok").not("token_enc", "is", null).not("system", "in", "(strava,icanteen,webkredit)")
+    .or(when).order("last_sync", { ascending: true, nullsFirst: true }).limit(3);
+  const old = "last_sync.is.null,last_sync.lt." + before;
+  // Propojení, jehož stažení selhalo, se zkusí znovu až za SYNC_EVERY_MS od posledního pokusu (last_try), jinak by
+  // nefunkční účty zabraly řadu ostatním. Bez sloupce last_try (nespuštěné zdravi-pripojeni.sql) se vybírá postaru.
+  let { data, error } = await due("last_try.lt." + before + ",and(last_try.is.null,or(" + old + "))");
+  if (error) ({ data, error } = await due(old));
   if (error) return 0; // tabulka ještě není (nespuštěné skola.sql)
   let n = 0;
   for (const link of (data || []) as SchoolLink[]) {

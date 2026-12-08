@@ -14,6 +14,7 @@ import { accessFor, familiesOf } from "@/lib/family";
 import * as st from "@/lib/strava";
 import * as ic from "@/lib/icanteen";
 import * as wk from "@/lib/webkredit";
+import { kindOf, noteHealth } from "@/lib/link-health";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -92,9 +93,12 @@ export async function GET(req: Request) {
     if (l.status !== "ok" || !l.token_enc) return { ...base, error: "relogin" };
     try {
       const { result, account } = await loginOf(l, { strava: (s) => s.menu(), icanteen: (s) => s.menu(), webkredit: (s) => s.menu() });
+      await noteHealth(adminClient(), l.id, null); // semafor připojení
       return { ...base, account, days: result.filter((d) => d.date >= today) };
     } catch (e) {
       if (e instanceof st.StravaAuthError) await adminClient().from("school_links").update({ status: "relogin", last_error: "login" }).eq("id", l.id);
+      else await adminClient().from("school_links").update({ last_error: (e instanceof Error ? e.message : String(e)).slice(0, 900) }).eq("id", l.id);
+      await noteHealth(adminClient(), l.id, kindOf(e));
       console.error(sysOf(l) + " menu failed", e instanceof Error ? e.message : e);
       return { ...base, ...errOf(e), ...(e instanceof st.StravaAuthError ? { error: "relogin" } : {}) };
     }
