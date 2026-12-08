@@ -264,6 +264,7 @@ select.langsel{width:auto;flex:none;min-height:40px;padding:6px 26px 6px 12px;bo
 .opt b{display:block;font-weight:500}
 .opt small{font-size:13px;color:var(--muted)}
 .srcline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.srcline .donerow{justify-content:flex-start;gap:12px;min-height:44px}
 .srcfiles{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .srcfiles img{width:100%;border-radius:16px;display:block;background:var(--soft)}
 .srctext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:15px;margin:8px 0 0}
