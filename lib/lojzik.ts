@@ -11,7 +11,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Period = "month" | "week" | "day" | "total";
-export type Quota = { unlimited: boolean; limit: number; used: number; left: number; period: Period; resetAt: string | null; on: boolean; smart?: boolean };
+export type Quota = { unlimited: boolean; limit: number; used: number; left: number; period: Period; resetAt: string | null; on: boolean; smart?: boolean; trial?: boolean };
+
+/** Kolik Lojzíků má zkouška bez registrace (celkem). */
+export const TRIAL_LIMIT = 1;
 
 export class NoLojzikError extends Error {
   code = "no_lojzik" as const;
@@ -59,7 +62,13 @@ export function periodWindow(p: Period, now = new Date()): { from: Date | null; 
 }
 
 /** Kolik Lojzíků má uživatel použito a kolik mu zbývá. */
-export async function quota(db: SupabaseClient, user: { id: string; email?: string | null }): Promise<Quota> {
+export async function quota(db: SupabaseClient, user: { id: string; email?: string | null; is_anonymous?: boolean }): Promise<Quota> {
+  // Zkouška bez registrace: jeden Lojzík celkem (lib/trial.ts), bez obnovy a bez výjimek
+  if (user.is_anonymous) {
+    const { count, error } = await db.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", user.id);
+    const used = error ? TRIAL_LIMIT : count || 0;
+    return { unlimited: false, limit: TRIAL_LIMIT, used, left: Math.max(0, TRIAL_LIMIT - used), period: "total", resetAt: null, on: true, trial: true };
+  }
   const p = period();
   const { from, to } = periodWindow(p);
   const resetAt = to ? to.toISOString() : null;
@@ -82,8 +91,9 @@ export const smartModel = () => process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 export const freeModel = () => process.env.CLAUDE_FREE_MODEL || "claude-haiku-5-5";
 
 /** Má uživatel ještě aspoň jednoho Lojzíka? Když ne, vyhodí NoLojzikError. Vrací model, kterým se má číst. */
-export async function needLojzik(db: SupabaseClient, user: { id: string; email?: string | null }): Promise<string> {
+export async function needLojzik(db: SupabaseClient, user: { id: string; email?: string | null; is_anonymous?: boolean }): Promise<string> {
   const q = await quota(db, user);
+  if (q.trial) { if (q.left <= 0) throw new NoLojzikError(); return freeModel(); }
   if (!unlimitedEmail(user.email) && !q.unlimited && q.left <= 0) throw new NoLojzikError();
   // Sonnet jen když je to u účtu v ai_plans výslovně (model = 'sonnet', budoucí placené tarify).
   // Vyšší limit sám model nemění (např. tester se 100 Lojzíky čte dál Haiku).

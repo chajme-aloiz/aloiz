@@ -1,7 +1,7 @@
 // POST /api/feedback: rodič nahlásí chybu nebo pošle nápad (Nastavení > Nahlásit chybu / nápad).
 // Zpráva se uloží do tabulky feedback. Provozovatel (ADMIN_EMAILS) dostane upozornění do telefonu, má-li ho zapnuté,
 // a e-mail na FEEDBACK_EMAIL (odesílá Postmark přes POSTMARK_SERVER_TOKEN).
-import { adminClient, userFromRequest } from "@/lib/supabase-server";
+import { adminClient, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 
 const KINDS = ["bug", "idea", "other"] as const;
@@ -10,6 +10,7 @@ const LABEL: Record<(typeof KINDS)[number], string> = { bug: "Chyba", idea: "Ná
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "login" }, { status: 401 });
+  if (isAnon(user)) return registerOnly(); // zkouška bez registrace
   const body = await req.json().catch(() => ({}));
   const message = String(body.message || "").trim().slice(0, 5000);
   if (!message) return Response.json({ error: "empty" }, { status: 400 });

@@ -2,7 +2,7 @@
 // Aplikace pošle soubory a poznámku a hned se zavře. Přečte se to tady na pozadí (stejně jako WhatsApp)
 // a po dokončení přijde jednořádkové upozornění „Přidal jsem N položek“ (do otevřené aplikace i do telefonu).
 import { after } from "next/server";
-import { adminClient, emailAllowed, userFromRequest } from "@/lib/supabase-server";
+import { adminClient, emailAllowed, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
 import { ingest, type Profile, type SourceFile } from "@/lib/ingest";
 import type { ImageInput, PdfInput } from "@/lib/extract";
 import { NoLojzikError } from "@/lib/lojzik";
@@ -17,6 +17,7 @@ const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "login" }, { status: 401 });
+  if (isAnon(user)) return registerOnly(); // zkouška bez registrace
   if (!emailAllowed(user.email)) return Response.json({ error: "not_allowed" }, { status: 403 });
 
   let body: { note?: string; label?: string; images?: ImageInput[]; pdfs?: (PdfInput & { name?: string })[] };

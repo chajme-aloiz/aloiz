@@ -1,7 +1,7 @@
 // POST /api/push/assign { ids: [...] }: rodič přidělil položky jinému dospělému z rodiny,
 // Upozornění dostanou ti, koho se to týká
 // (každé jen jednou).
-import { adminClient, userFromRequest } from "@/lib/supabase-server";
+import { adminClient, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { S, normLang } from "@/lib/i18n-server";
 import { scopeOf } from "@/lib/family";
@@ -11,6 +11,7 @@ type Member = { user_id: string; self_child_id: string | null; display_name: str
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "login" }, { status: 401 });
+  if (isAnon(user)) return registerOnly(); // zkouška bez registrace
   if (!pushConfigured()) return Response.json({ sent: 0 });
   const body = await req.json().catch(() => ({}));
   const ids = (Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 50);

@@ -1,7 +1,7 @@
 // POST /api/push/test: pošle přihlášenému rodiči zkušební upozornění s dnešním souhrnem.
 // Tělo může nést {endpoint} tohoto zařízení: odpověď pak řekne, jak dopadlo právě tady
 // (here: ok | gone | fail | missing = zařízení u tohoto účtu není uložené).
-import { adminClient, userFromRequest } from "@/lib/supabase-server";
+import { adminClient, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
 import { accessFor, kidsAsSeenBy, inScope, scopeOf, seesMember } from "@/lib/family";
 import { pushConfigured, sendToUserDetailed } from "@/lib/push";
 import { dayDigest, localNow, type Item, type Kid } from "@/lib/notify";
@@ -10,6 +10,7 @@ import { S, normLang } from "@/lib/i18n-server";
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "login" }, { status: 401 });
+  if (isAnon(user)) return registerOnly(); // zkouška bez registrace
   if (!pushConfigured()) return Response.json({ error: "not_configured" }, { status: 503 });
   const b = await req.json().catch(() => ({}));
   const mine = typeof b?.endpoint === "string" ? b.endpoint : "";

@@ -71,7 +71,7 @@ const ItemSchema = z.object({
 const ResultSchema = z.object({ items: z.array(ItemSchema) });
 
 export class ExtractError extends Error {
-  constructor(public code: "refused" | "rate_limited" | "bad_input" | "failed", message: string) { super(message); }
+  constructor(public code: "refused" | "rate_limited" | "bad_input" | "failed" | "too_big", message: string) { super(message); }
 }
 
 const TZ = "Europe/Prague";
@@ -151,8 +151,10 @@ function anthropic() {
 
 export async function extractItems(input: {
   kids: Kid[]; text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[]; events?: KnownEvent[]; lang?: Lang; model?: string; meter?: Meter;
+  /** Zkouška bez registrace: strop vstupních tokenů (jinak "too_big"), kratší odpověď a bez zkoušení dražším modelem */
+  trial?: { maxTokens: number };
 }): Promise<Found[]> {
-  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter } = input;
+  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter, trial } = input;
   if (!text.trim() && !images.length && !pdfs.length) throw new ExtractError("bad_input", "Prázdná zpráva");
 
   const content: Anthropic.ContentBlockParam[] = [];
@@ -165,9 +167,19 @@ export async function extractItems(input: {
   });
 
   const smart = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
+  if (trial) {
+    // Spočítat tokeny zprávy (bez pokynů pro AI) ještě před čtením: počítání je zdarma, velký dokument se vůbec nepošle
+    let n = Infinity;
+    try { n = (await anthropic().messages.countTokens({ model: model || smart, messages: [{ role: "user", content }] })).input_tokens; }
+    catch (e) {
+      if (e instanceof Anthropic.BadRequestError) throw new ExtractError("too_big", e.message);
+      throw new ExtractError("failed", e instanceof Error ? e.message : "count failed");
+    }
+    if (n > trial.maxTokens) throw new ExtractError("too_big", "Zkouška: " + n + " tokenů");
+  }
   const call = (m: string) => anthropic().messages.parse({
     model: m,
-    max_tokens: 16000,
+    max_tokens: trial ? 6000 : 16000,
     system: systemPrompt(kids, events.slice(0, 100), lang),
     messages: [{ role: "user", content }],
     output_config: { effort: "medium", format: zodOutputFormat(ResultSchema) },
@@ -179,7 +191,7 @@ export async function extractItems(input: {
     try { res = await ask(model || smart); }
     catch (e) {
       // Levnější model něco nezvládl (např. velké PDF): zkusíme to jednou chytřejším
-      if (!model || model === smart || e instanceof Anthropic.RateLimitError) throw e;
+      if (trial || !model || model === smart || e instanceof Anthropic.RateLimitError) throw e;
       console.error("extract fallback", model, e instanceof Error ? e.message : e);
       res = await ask(smart);
     }

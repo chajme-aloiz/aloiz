@@ -6,7 +6,7 @@
 // Propojení leží v tabulce school_links (system = "strava", school_url = "strava:<číslo jídelny>"), heslo jen zašifrované.
 // Plánovač je nestahuje: Strava.cz se volá jen, když se rodič dívá nebo něco mění.
 import { z } from "zod";
-import { adminClient, emailAllowed, userFromRequest } from "@/lib/supabase-server";
+import { adminClient, emailAllowed, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
 import { open, seal, secretConfigured } from "@/lib/secret-box";
 import { accessFor, familiesOf } from "@/lib/family";
 import * as st from "@/lib/strava";
@@ -49,6 +49,8 @@ const pub = (l: Link) => ({ id: l.id, childId: l.child_id, canteen: canteenOf(l)
 async function gate(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return { res: Response.json({ error: "login" }, { status: 401 }) };
+  // Zkouška bez registrace: obědy jen ukázat (prázdné), propojit až po registraci
+  if (isAnon(user)) return { res: req.method === "GET" ? Response.json({ configured: true, links: [] }) : registerOnly() };
   if (!secretConfigured()) return { res: Response.json({ configured: false, links: [] }) };
   const acc = await accessFor(adminClient(), user.id);
   if (!acc.full) return { res: Response.json({ configured: true, links: [], ro: true }) };
