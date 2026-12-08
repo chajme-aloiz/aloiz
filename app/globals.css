@@ -893,3 +893,8 @@ button.lunchmeal:active{background:var(--soft)}
 /* Obědy: nadpis sekce Jídelny jako malé nadpisy (růžové kapitálky), konto tučně */
 .lunchfold .fold summary b{color:var(--rasp);font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;line-height:1.3}
 .lunchbal{font-weight:600;color:var(--ink)}
+/* Obědy: Jídelny + konto v jemném rámečku nad jídly */
+.lunchtopbox{margin-top:12px;padding:2px 16px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.lunchtopbox .lunchfold{margin-top:0 !important}
+.lunchtopbox .lunchheads:empty{display:none}
+.lunchtopbox + .sec{margin-top:18px}
