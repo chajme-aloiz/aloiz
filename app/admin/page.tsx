@@ -39,6 +39,7 @@ export default function Semafor() {
       <p style={{ margin: 0 }}><a href="/" style={{ color: "inherit" }}>← Aloiz</a></p>
       <h1 style={{ fontSize: 30, margin: "14px 0 20px" }}>Správa Aloize</h1>
       <Lojzici />
+      <VsichniLojzici />
       <h2 style={{ fontSize: 20, margin: "0 0 4px" }}>Semafor připojení</h2>
       <p style={{ color: "var(--muted)", margin: "0 0 14px", fontSize: 14 }}>
         Podle výsledků běžných stažení za posledních 24 h. Nic se kvůli tomu nestahuje navíc.
@@ -128,6 +129,58 @@ function Lojzici() {
           {row("Zbývá", res.unlimited ? "bez omezení" : res.left)}
           {row("Naposledy", res.lastAt ? fmt(res.lastAt) : "nikdy")}
           {res.lastLabel && <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>{res.lastLabel}</div>}
+        </div>
+      )}
+    </section>
+  );
+}
+
+type Sum = { month: string; total: number; users: number; trial: number; free: number; plan: number; unlimited: number; gone: number };
+const MONTHS = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
+const monthName = (key: string) => { const [y, m] = key.split("-"); return MONTHS[+m - 1] + " " + y; };
+
+/** Všichni Lojzíci všech účtů dohromady: probíhající měsíc, každý uplynulý a celkem. */
+function VsichniLojzici() {
+  const [data, setData] = useState<{ sql: boolean; months: Sum[]; total: Sum; current?: string } | null>(null);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const show = async () => {
+    setBusy(true); setMsg("");
+    const { data: s } = await browserClient().auth.getSession();
+    const token = s.session?.access_token;
+    const r = token ? await fetch("/api/admin/lojzici/vse", { headers: { Authorization: "Bearer " + token } }).catch(() => null) : null;
+    setBusy(false);
+    if (!token) return setMsg("Nejdřív se přihlas v Aloizovi.");
+    if (r?.status === 403) return setMsg("Tohle je jen pro správce Aloize.");
+    if (!r?.ok) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
+    setData(await r.json());
+  };
+  const parts = (s: Sum) => [
+    s.free && "zdarma " + s.free, s.plan && "tarif nebo navíc " + s.plan, s.trial && "zkouška bez registrace " + s.trial,
+    s.unlimited && "bez omezení " + s.unlimited, s.gone && "smazané účty " + s.gone, s.users + (s.users === 1 ? " člověk" : s.users < 5 ? " lidé" : " lidí"),
+  ].filter(Boolean).join(" · ");
+  const line = (title: string, s: Sum, strong = false) => (
+    <div key={title} style={{ padding: "8px 0", borderTop: "1px solid var(--line)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: strong ? 17 : 15 }}>
+        <span style={{ fontWeight: strong ? 700 : 400 }}>{title}</span><b>{s.total}</b>
+      </div>
+      <div style={{ fontSize: 13, color: "var(--muted)" }}>{parts(s)}</div>
+    </div>
+  );
+  return (
+    <section style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 16, padding: "14px 16px", marginBottom: 28 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <h2 style={{ fontSize: 20, margin: 0, flex: 1 }}>Všichni Lojzíci</h2>
+        <button onClick={show} disabled={busy} style={btn}>{busy ? "Počítám…" : data ? "Obnovit" : "Ukázat"}</button>
+      </div>
+      {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
+      {data && !data.sql && <p style={{ margin: "10px 0 0", fontSize: 14 }}>Lojzíci se zatím nepočítají (není spuštěné SQL).</p>}
+      {data?.sql && (
+        <div style={{ marginTop: 10 }}>
+          {data.months.length === 0 && <p style={{ fontSize: 14, color: "var(--muted)" }}>Zatím žádný utracený Lojzík.</p>}
+          {data.months.map((m) => line(monthName(m.month) + (m.month === data.current ? " (probíhá)" : ""), m))}
+          {line("Celkem", data.total, true)}
+          <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>Typ účtu je podle toho, jaký je teď.</p>
         </div>
       )}
     </section>
