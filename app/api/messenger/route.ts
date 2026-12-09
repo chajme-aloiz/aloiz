@@ -61,7 +61,7 @@ async function handle(ev: FbEvent, origin: string) {
   if (!ev.message) return; // tlačítko bez kódu
 
   const { data: profile } = await db.from("profiles").select("*").eq("fb_psid", psid).maybeSingle();
-  if (!profile) return sendText(psid, msPack("cs").unknown);
+  if (!profile) return sendText(psid, both("unknown"));
   const lang = normLang(profile.lang);
   const L = msPack(lang);
   // Bez e-mailu = účet na zkoušku bez registrace: Messenger jen pro registrované
@@ -87,10 +87,13 @@ async function handle(ev: FbEvent, origin: string) {
   await readChat({ db, profile: profile as Profile, parts, lang, L, origin, send: (t) => sendText(psid, t) });
 }
 
+/** Neznámý účet: jazyk neznáme, proto česky i anglicky */
+const both = (k: "unknown" | "badCode") => msPack("cs")[k] + "\n\n" + msPack("en")[k];
+
 async function link(db: ReturnType<typeof adminClient>, psid: string, code: string) {
   const { data: p } = await db.from("profiles").select("id,lang,fb_code_at").eq("fb_code", code).maybeSingle();
   const fresh = p?.fb_code_at && Date.now() - new Date(p.fb_code_at).getTime() < CODE_TTL_MS;
-  if (!p || !fresh) return sendText(psid, msPack(normLang(p?.lang)).badCode);
+  if (!p || !fresh) return sendText(psid, p ? msPack(normLang(p.lang)).badCode : both("badCode"));
   // Jeden účet Messengeru patří jen jednomu účtu Aloizu
   await db.from("profiles").update({ fb_psid: null }).eq("fb_psid", psid).neq("id", p.id);
   const r = await db.from("profiles").update({ fb_psid: psid, fb_code: null, fb_code_at: null }).eq("id", p.id);
