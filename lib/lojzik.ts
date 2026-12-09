@@ -7,11 +7,12 @@
 //   AI_LIMIT_PERIOD   "month" (výchozí), "week", "day" nebo "total" (celkem, bez obnovy)
 //   UNLIMITED_EMAILS  účty bez omezení (čárkami); bez omezení jsou i ADMIN_EMAILS
 //   tabulka ai_plans  vlastní limit jednoho účtu (pro budoucí placené tarify), jinak AI_LIMIT; -1 = bez omezení
+//                     bonus = jednorázoví Lojzíci navíc (dárek, dokoupení), nepropadají, berou se až po měsíčních
 // Dokud není spuštěné supabase/lojzici.sql, nic se nepočítá ani neomezuje.
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Period = "month" | "week" | "day" | "total";
-export type Quota = { unlimited: boolean; limit: number; used: number; left: number; period: Period; resetAt: string | null; on: boolean; smart?: boolean; trial?: boolean };
+export type Quota = { unlimited: boolean; limit: number; used: number; left: number; bonus?: number; monthLeft?: number; period: Period; resetAt: string | null; on: boolean; smart?: boolean; trial?: boolean };
 
 /** Kolik Lojzíků má zkouška bez registrace (celkem). */
 export const TRIAL_LIMIT = 1;
@@ -78,11 +79,14 @@ export async function quota(db: SupabaseClient, user: { id: string; email?: stri
   const used = count || 0;
   // Tabulka ještě není (SQL nespuštěné): nic neomezujeme
   if (error) return { unlimited: true, limit: 0, used: 0, left: 0, period: p, resetAt, on: false };
-  const plan = prof.error ? null : (prof.data as { ai_limit?: number | null; model?: string | null } | null);
+  const plan = prof.error ? null : (prof.data as { ai_limit?: number | null; model?: string | null; bonus?: number | null } | null);
   const own = plan?.ai_limit;
   const limit = typeof own === "number" && own >= 0 ? own : defaultLimit();
   const unlimited = unlimitedEmail(user.email) || (typeof own === "number" && own < 0); // ai_limit -1 = bez omezení
-  return { unlimited, limit, used, left: unlimited ? Infinity : Math.max(0, limit - used), period: p, resetAt, on: true, smart: plan?.model === "sonnet" };
+  // Jednorázoví Lojzíci navíc (sloupec bonus z supabase/lojzici-navic.sql): přičtou se k měsíčním a nepropadají
+  const bonus = Math.max(0, Number(plan?.bonus) || 0);
+  const monthLeft = Math.max(0, limit - used);
+  return { unlimited, limit, used, left: unlimited ? Infinity : monthLeft + bonus, bonus, monthLeft, period: p, resetAt, on: true, smart: plan?.model === "sonnet" };
 }
 
 /** Chytřejší model (Sonnet) pro placené tarify. */
@@ -124,7 +128,23 @@ export async function spendLojzik(db: SupabaseClient, userId: string, what: { ki
   // Sloupce pro tokeny ještě nejsou (SQL nespuštěné): uložit bez nich
   if (r.error && full !== row && (r.error.code === "42703" || r.error.code === "PGRST204")) r = await db.from("ai_usage").insert(row).select("id").single();
   if (r.error) { if (r.error.code !== "42P01") console.error("ai_usage insert failed", r.error.message); return null; }
+  await useBonus(db, userId, r.data.id as string);
   return r.data.id as string;
+}
+
+/** Když měsíční Lojzíci už došli, ubere jednoho jednorázového (bonus). Bez sloupce bonus nic nedělá. */
+async function useBonus(db: SupabaseClient, userId: string, usageId: string) {
+  const plan = await db.from("ai_plans").select("*").eq("user_id", userId).maybeSingle();
+  const p = plan.error ? null : (plan.data as { ai_limit?: number | null; bonus?: number | null } | null);
+  if (!p || !(Number(p.bonus) > 0) || (typeof p.ai_limit === "number" && p.ai_limit < 0)) return;
+  const limit = typeof p.ai_limit === "number" && p.ai_limit >= 0 ? p.ai_limit : defaultLimit();
+  const { from } = periodWindow(period());
+  let q = db.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", userId).neq("id", usageId);
+  if (from) q = q.gte("created_at", from.toISOString());
+  const { count, error } = await q;
+  if (error || (count || 0) < limit) return; // ještě se bralo z měsíčních
+  const u = await db.rpc("use_lojzik_bonus", { uid: userId });
+  if (u.error) console.error("use_lojzik_bonus failed", u.error.message);
 }
 
 /** Pro JSON: Infinity se nedá poslat. */
