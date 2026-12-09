@@ -391,6 +391,17 @@ export const WA: Record<Lang, WaPack> = {
   },
 };
 
+/** Odpovědi Aloizu v Messengeru: stejné jako ve WhatsAppu, jen texty o připojení a zdroji (zatím jen česky) */
+export function msPack(lang: Lang): WaPack {
+  return {
+    ...WA[lang],
+    unknown: "Ahoj, tady Aloiz. Tenhle účet na Messengeru zatím neznám. Připoj ho v aplikaci: Nastavení > Messenger, a pošli mi kód, který tam uvidíš.",
+    linked: "Hotovo, Messenger je připojený k Aloizovi. Přepošli mi zprávu, obrázek, dokument nebo hlasovku a já z toho udělám události a úkoly. Můžeš se mě i zeptat, třeba „Co mám tento týden zaplatit?“",
+    badCode: "Tenhle kód neznám nebo už vypršel. V Aloizovi otevři Nastavení > Messenger a pošli mi nový kód.",
+    source: "Messenger", voiceSource: "Messenger, hlasová zpráva",
+  };
+}
+
 /** Jazyk pro neznámé číslo podle předvolby, jinak angličtina */
 export function langFromPhone(phone: string): Lang {
   const p: [string, Lang][] = [["420", "cs"], ["421", "sk"], ["48", "pl"], ["49", "de"], ["43", "de"], ["34", "es"], ["33", "fr"], ["39", "it"], ["90", "tr"], ["966", "ar"], ["971", "ar"], ["20", "ar"], ["212", "ar"], ["91", "hi"]];

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 export function mount(opts: {
-  supabase: SupabaseClient; inboundAddress: string; whatsappNumber?: string; operatorName?: string;
+  supabase: SupabaseClient; inboundAddress: string; whatsappNumber?: string; messengerPage?: string; operatorName?: string;
   turnstileKey?: string; supabaseUrl?: string; supabaseKey?: string;
   appEl: HTMLElement; fabEl: HTMLElement; toastEl: HTMLElement;
 }): () => void;
