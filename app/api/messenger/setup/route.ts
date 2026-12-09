@@ -24,10 +24,12 @@ function allowed(req: Request) {
 
 export async function POST(req: Request) {
   if (!allowed(req)) return new Response("forbidden", { status: 403 });
-  const action = String((await req.formData()).get("action") || "");
+  const f = await req.formData();
+  const action = String(f.get("action") || "");
+  const pageId = /^\d+$/.test(String(f.get("page") || "")) ? String(f.get("page")) : "me";
   let msg = "";
   if (action === "subscribe") {
-    const r = await graph(`/me/subscribed_apps?subscribed_fields=${FIELDS}`, { method: "POST" });
+    const r = await graph(`/${pageId}/subscribed_apps?subscribed_fields=${FIELDS}`, { method: "POST" });
     msg = r.ok ? "Zprávy ze stránky teď chodí do Aloizu." : "Meta hlásí: " + (r.body.error?.message || "neznámá chyba");
   } else if (action === "profile") {
     const r = await graph(`/me/messenger_profile`, { method: "POST", body: JSON.stringify({
@@ -50,24 +52,33 @@ async function page(req: Request, msg: string) {
   let content = "";
   if (!process.env.MESSENGER_PAGE_TOKEN) content = "<p>Chybí MESSENGER_PAGE_TOKEN ve Vercelu.</p>";
   else {
-    const me = await graph(`/me?fields=id,name,username`);
-    if (!me.ok) content = `<p>Klíč nefunguje. Meta hlásí: ${esc(me.body.error?.message || "neznámá chyba")}</p>`;
+    // Údaje o klíči: ke které stránce patří, jaká má oprávnění a kdy vyprší (nepotřebuje pages_read_engagement)
+    const dbg = await graph(`/debug_token?input_token=${encodeURIComponent(process.env.MESSENGER_PAGE_TOKEN || "")}`);
+    const d = (dbg.body.data || {}) as { is_valid?: boolean; expires_at?: number; profile_id?: string; scopes?: string[]; type?: string; error?: { message?: string } };
+    if (!dbg.ok || d.is_valid === false) content = `<p>Klíč nefunguje. Meta hlásí: ${esc(d.error?.message || dbg.body.error?.message || "neznámá chyba")}</p>`;
     else {
-      const subs = await graph(`/me/subscribed_apps`);
+      const id = String(d.profile_id || "me");
+      // Název a uživatelské jméno stránky jen když to klíč dovolí (pages_read_engagement), jinak stačí ID
+      const me = await graph(`/${id}?fields=id,name,username`);
+      const name = me.ok ? String(me.body.name || "") : "";
+      const handle = String((me.ok && me.body.username) || (id !== "me" ? id : "") || "");
+      const subs = await graph(`/${id}/subscribed_apps`);
       const apps = (subs.body.data as { subscribed_fields?: string[] }[]) || [];
       const on = apps.some((a) => (a.subscribed_fields || []).includes("messages"));
       const prof = await graph(`/me/messenger_profile?fields=get_started`);
       const started = Array.isArray(prof.body.data) && prof.body.data.length > 0;
-      const dbg = await graph(`/debug_token?input_token=${encodeURIComponent(process.env.MESSENGER_PAGE_TOKEN || "")}`);
-      const exp = Number((dbg.body.data as { expires_at?: number })?.expires_at ?? -1);
+      const exp = Number(d.expires_at ?? -1);
       const expText = exp === 0 ? "nikdy nevyprší" : exp > 0 ? "vyprší " + new Date(exp * 1000).toLocaleString("cs-CZ", { timeZone: "Europe/Prague" }) + " – vygenerujte trvalý klíč" : "nepodařilo se zjistit";
-      const handle = String(me.body.username || me.body.id || "");
+      const scopes = d.scopes || [];
+      const missing = ["pages_messaging", "pages_manage_metadata"].filter((x) => !scopes.includes(x));
       const env = process.env.NEXT_PUBLIC_MESSENGER_PAGE || "";
-      content = `<section><h2>${esc(me.body.name)} <small>ID ${esc(me.body.id)}</small></h2>
-        <p>Adresa stránky pro Aloiz: <code>${esc(handle)}</code> ${env === handle ? '<span class="tag">nastaveno ve Vercelu</span>' : "→ dejte ji do Vercelu jako NEXT_PUBLIC_MESSENGER_PAGE a Redeploy"}</p>
+      content = `<section><h2>${esc(name || "Stránka")} <small>ID ${esc(id)}</small></h2>
+        <p>Druh klíče: <b>${esc(d.type === "PAGE" ? "klíč stránky" : d.type || "?")}</b>${d.type && d.type !== "PAGE" ? " – potřeba je klíč stránky (Messenger API Settings > Vygenerovat u stránky Aloiz)" : ""}</p>
+        <p>Adresa stránky pro Aloiz: <code>${esc(handle)}</code> ${env === handle || (env && env === String(me.body.username || "")) ? '<span class="tag">nastaveno ve Vercelu</span>' : "→ dejte ji do Vercelu jako NEXT_PUBLIC_MESSENGER_PAGE a Redeploy (jde i uživatelské jméno stránky)"}</p>
         <p>Klíč stránky: <b>${esc(expText)}</b></p>
-        <p>Příjem zpráv do Aloizu: <b>${on ? "zapnutý" : "vypnutý"}</b></p>
-        ${on ? "" : `<form method="post" action="${esc(self)}"><input type="hidden" name="action" value="subscribe"><button>Zapnout příjem zpráv</button></form>`}
+        <p>Oprávnění klíče: ${esc(scopes.join(", ") || "?")}${missing.length ? ` <b>– chybí ${esc(missing.join(", "))}, vygenerujte klíč znovu</b>` : ""}</p>
+        <p>Příjem zpráv do Aloizu: <b>${on ? "zapnutý" : subs.ok ? "vypnutý" : "nepodařilo se zjistit (" + esc(subs.body.error?.message || "") + ")"}</b></p>
+        ${on ? "" : `<form method="post" action="${esc(self)}"><input type="hidden" name="action" value="subscribe"><input type="hidden" name="page" value="${esc(id)}"><button>Zapnout příjem zpráv</button></form>`}
         <p>Tlačítko Začít a uvítání: <b>${started ? "nastavené" : "chybí"}</b></p>
         ${started ? "" : `<form method="post" action="${esc(self)}"><input type="hidden" name="action" value="profile"><button>Nastavit tlačítko Začít</button></form>`}
       </section>`;
