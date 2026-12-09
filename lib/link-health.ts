@@ -130,7 +130,7 @@ export async function dailyHealthCheck(db: Db) {
     body: JSON.stringify({
       From: (process.env.FEEDBACK_FROM || to).trim(), To: to,
       Subject: "Aloiz · nefunguje " + red.map((s) => s.name).join(", "),
-      TextBody: "Denní kontrola připojení našla výpadek:\n\n" + lines.join("\n\n") + "\n\nSemafor: " + site + "/semafor\n",
+      TextBody: "Denní kontrola připojení našla výpadek:\n\n" + lines.join("\n\n") + "\n\nSemafor: " + site + "/admin\n",
       MessageStream: "outbound",
     }),
   }).catch((e) => { console.error("health email failed", e instanceof Error ? e.message : e); return null; });
