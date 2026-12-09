@@ -392,12 +392,19 @@ export const WA: Record<Lang, WaPack> = {
 };
 
 /** Odpovědi Aloizu v Messengeru: stejné jako ve WhatsAppu, jen texty o připojení a zdroji (zatím jen česky) */
+const MS_EN = {
+  unknown: "Hi, this is Aloiz. I don’t know this Messenger account yet. Connect it in the app: Settings > WhatsApp and Messenger, and send me the code you see there.",
+  linked: "Done, Messenger is connected to Aloiz. Forward me a message, image, document or voice message and I’ll turn it into events and tasks. You can also ask me things, like “What do I need to pay this week?”",
+  badCode: "I don’t know this code or it has expired. In Aloiz, open Settings > WhatsApp and Messenger and send me a new code.",
+  source: "Messenger", voiceSource: "Messenger, voice message",
+};
 export function msPack(lang: Lang): WaPack {
+  if (lang === "en") return { ...WA.en, ...MS_EN };
   return {
     ...WA[lang],
-    unknown: "Ahoj, tady Aloiz. Tenhle účet na Messengeru zatím neznám. Připoj ho v aplikaci: Nastavení > Messenger, a pošli mi kód, který tam uvidíš.",
+    unknown: "Ahoj, tady Aloiz. Tenhle účet na Messengeru zatím neznám. Připoj ho v aplikaci: Nastavení > WhatsApp a Messenger, a pošli mi kód, který tam uvidíš.",
     linked: "Hotovo, Messenger je připojený k Aloizovi. Přepošli mi zprávu, obrázek, dokument nebo hlasovku a já z toho udělám události a úkoly. Můžeš se mě i zeptat, třeba „Co mám tento týden zaplatit?“",
-    badCode: "Tenhle kód neznám nebo už vypršel. V Aloizovi otevři Nastavení > Messenger a pošli mi nový kód.",
+    badCode: "Tenhle kód neznám nebo už vypršel. V Aloizovi otevři Nastavení > WhatsApp a Messenger a pošli mi nový kód.",
     source: "Messenger", voiceSource: "Messenger, hlasová zpráva",
   };
 }
