@@ -918,3 +918,29 @@ button.lunchmeal:active{background:var(--soft)}
 [dir=rtl] input[type=email],[dir=rtl] input[type=tel],[dir=rtl] input[type=url],[dir=rtl] input[type=password],[dir=rtl] code{direction:ltr;text-align:end}
 [dir=rtl] .whomenu{transform-origin:top right}
 [dir=rtl] .datehead .whomenu,[dir=rtl] .navwho .whomenu,[dir=rtl] .mainmenu{transform-origin:top left}
+/* Časté otázky (/faq): veřejná stránka, rozbalovací otázky */
+.faq{max-width:640px;margin:0 auto;padding-block:32px 80px;line-height:1.55}
+.faq a{color:inherit}
+.faqback{text-decoration:none;color:var(--muted)!important;font-size:15px}
+.faqh1{margin-top:16px}
+.faqsearch{width:100%;height:48px;margin-top:24px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.faqsearch:focus{outline:none;border-color:var(--muted)}
+.faqcats{margin-top:16px}
+.faqcats .chip{text-decoration:none;height:auto;min-height:36px;padding-block:6px}
+.faqcat{scroll-margin-top:16px}
+.faqcath{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rasp);margin:36px 0 4px}
+.faqitem{border-bottom:1px solid var(--line);scroll-margin-top:16px}
+.faqitem summary{list-style:none;cursor:pointer;padding:14px 0;padding-inline-end:28px;font-size:17px;font-weight:500;position:relative}
+.faqitem summary::-webkit-details-marker{display:none}
+.faqitem summary::after{content:"+";position:absolute;inset-inline-end:4px;top:12px;font-size:22px;font-weight:300;color:var(--muted)}
+.faqitem[open] summary::after{content:"−"}
+.faqa{padding-bottom:12px;font-size:16px}
+.faqa p{margin:0 0 10px}
+.faqa ul{margin:0 0 10px;padding-inline-start:20px}
+.faqa li{margin:4px 0}
+.faqa a{color:var(--rasp)}
+.faqnone{margin-top:24px}
+.faqend{margin-top:48px;padding:20px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.faqend h2{font-size:20px;font-weight:500;margin:0 0 8px}
+.faqend p{margin:0 0 8px}
+.faqlink{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}

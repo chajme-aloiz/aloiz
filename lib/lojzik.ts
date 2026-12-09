@@ -3,7 +3,7 @@
 // stojí nejvýš jednoho Lojzíka, a to jen když v něm AI něco najde.
 //
 // Nastavení na jednom místě:
-//   AI_LIMIT          kolik Lojzíků za období (výchozí 5)
+//   AI_LIMIT          kolik Lojzíků za období (výchozí 4, uživatel 9. 12.)
 //   AI_LIMIT_PERIOD   "month" (výchozí), "week", "day" nebo "total" (celkem, bez obnovy)
 //   UNLIMITED_EMAILS  účty bez omezení (čárkami); bez omezení jsou i ADMIN_EMAILS
 //   tabulka ai_plans  vlastní limit jednoho účtu (pro budoucí placené tarify), jinak AI_LIMIT; -1 = bez omezení
@@ -26,7 +26,7 @@ const list = (v?: string) => (v || "").split(",").map((s) => s.trim().toLowerCas
 
 export function defaultLimit() {
   const n = parseInt(process.env.AI_LIMIT || "", 10);
-  return Number.isFinite(n) && n >= 0 ? n : 5;
+  return Number.isFinite(n) && n >= 0 ? n : 4;
 }
 export function period(): Period {
   const p = (process.env.AI_LIMIT_PERIOD || "").trim().toLowerCase();
@@ -87,7 +87,7 @@ export async function quota(db: SupabaseClient, user: { id: string; email?: stri
 
 /** Chytřejší model (Sonnet) pro placené tarify. */
 export const smartModel = () => process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
-/** Levnější model (Haiku, asi 20× levnější) pro bezplatných 5 Lojzíků. CLAUDE_FREE_MODEL ho přepíše (např. zpět na Sonnet). */
+/** Levnější model (Haiku, asi 20× levnější) pro bezplatné Lojzíky. CLAUDE_FREE_MODEL ho přepíše (např. zpět na Sonnet). */
 export const freeModel = () => process.env.CLAUDE_FREE_MODEL || "claude-haiku-5-5";
 
 /** Má uživatel ještě aspoň jednoho Lojzíka? Když ne, vyhodí NoLojzikError. Vrací model, kterým se má číst. */
