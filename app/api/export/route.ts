@@ -52,7 +52,7 @@ export async function GET(req: Request) {
       calendar_link: p.feed_token ? new URL("/api/calendar/" + p.feed_token + ".ics", req.url).toString() : "",
       forwarding_senders: p.sender_emails || [], save_without_review: p.auto_types || [],
       notifications: { morning: p.morning_on, morning_time: p.morning_time, evening: p.evening_on, evening_time: p.evening_time, minutes_before_event: p.event_lead, pending_tasks: p.pending_on, pending_time: p.pending_time, weekly_overview: p.weekly_on, weekly_time: p.weekly_time, time_zone: p.tz },
-      whatsapp_number: p.wa_phone || "",
+      whatsapp_number: p.wa_phone || "", messenger_linked: !!p.fb_psid,
     },
     family_adults: (adults.data || []).map((a: { display_name: string; joined_at: string }) => ({ name: a.display_name, joined: a.joined_at })),
     family_members: members.map((k) => {
