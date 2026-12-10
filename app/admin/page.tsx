@@ -194,7 +194,7 @@ const COUNTS = [10, 50, 100, 200, 300, 500, 700, 1000];
 const DPH = 1.21, GOOGLE = 0.15, TAX = 0.15, FREE = 4;
 const kc = (n: number, digits = 0) => new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n) + " Kč";
 const signed = (n: number) => (n > 0.5 ? "+" : n < -0.5 ? "−" : "") + kc(Math.abs(n));
-const num = (v: string) => { const n = parseFloat(v.replace(/\s/g, "").replace(",", ".")); return isFinite(n) && n > 0 ? n : 0; };
+const num = (v: string) => { const n = parseFloat(v.replace(/[^\d,.-]/g, "").replace(",", ".")); return isFinite(n) && n > 0 ? n : 0; };
 
 /** Kalkulačka výdělku: útrata za AI ÷ všichni Lojzíci = cena Lojzíka, z ní zisk nebo ztráta podle počtu platících. */
 function Kalkulacka() {
@@ -202,7 +202,7 @@ function Kalkulacka() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [spent, setSpent] = useState(""); // v dolarech
-  const [rateIn, setRateIn] = useState(""); // ruční kurz, když ČNB nejde načíst
+  const [rateIn, setRateIn] = useState("23"); // ruční kurz, když se kurz nenačte
   const [fixed, setFixed] = useState("");
   const [exact, setExact] = useState("");
   const [bomby, setBomby] = useState("50");
@@ -266,8 +266,8 @@ function Kalkulacka() {
         <>
           {field("Kolik jsem zatím utratil za AI (v dolarech, za celou dobu)", spent, setSpent, "např. 5,40")}
           {data.usd
-            ? <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4 }}>Kurz ČNB {data.usd.date}: 1 $ = {kc(data.usd.rate, 3)}{spentKc ? " · útrata " + kc(spentKc, 2) : ""}</div>
-            : field("Kurz ČNB se nepodařilo načíst, napiš kolik Kč je 1 $", rateIn, setRateIn, "např. 23")}
+            ? <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4 }}>Kurz {data.usd.date}: 1 $ = {kc(data.usd.rate, 3)}{spentKc ? " · útrata " + kc(spentKc, 2) : ""}</div>
+            : field("Kurz se nepodařilo načíst, kolik Kč je 1 $", rateIn, setRateIn, "např. 23")}
           <div style={{ marginTop: 12, fontSize: 15 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
               <span style={{ color: "var(--muted)" }}>Lojzíků od začátku</span><b>{used}</b>
@@ -305,7 +305,7 @@ function Kalkulacka() {
               <button key={c} onClick={() => setConv(c)} style={{ ...btn, fontSize: 14, padding: "6px 12px", ...(conv === c ? { background: "var(--ink)", color: "var(--paper)", borderColor: "var(--ink)" } : {}) }}>{Math.round(c * 100)} %</button>
             ))}
           </div>
-          {!perL && <p style={{ fontSize: 14, color: "var(--muted)", margin: "0 0 6px" }}>Bez útraty za AI počítám, jako by AI nic nestála.</p>}
+          {!perL && <p style={{ fontSize: 14, color: COLOR.red, margin: "0 0 6px" }}>Nahoře chybí útrata za AI v dolarech, zatím počítám, jako by AI nic nestála.</p>}
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 15 }}>
             <thead>
               <tr><th style={{ ...th, textAlign: "left", paddingLeft: 0 }}>Platících</th><th style={th}>Průměrná spotřeba</th><th style={th}>Každý vyčerpá tarif</th></tr>

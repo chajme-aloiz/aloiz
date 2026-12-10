@@ -24,7 +24,18 @@ async function usdRate(): Promise<{ rate: number; date: string } | null> {
     if (!row) return null;
     const [, , amount, , rate] = row.split("|");
     const v = parseFloat(rate.replace(",", ".")) / (parseFloat(amount) || 1);
-    return isFinite(v) && v > 0 ? { rate: v, date: (lines[0] || "").split(" ")[0] } : null;
+    return isFinite(v) && v > 0 ? { rate: v, date: (lines[0] || "").split(" ")[0] + " (ČNB)" } : null;
+  } catch { return null; }
+}
+
+/** Záloha, když ČNB neodpoví: kurz Evropské centrální banky přes Frankfurter. */
+async function usdRateEcb(): Promise<{ rate: number; date: string } | null> {
+  try {
+    const r = await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=CZK", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const v = Number(j?.rates?.CZK);
+    return isFinite(v) && v > 0 ? { rate: v, date: String(j.date || "").split("-").reverse().join(".") + " (ECB)" } : null;
   } catch { return null; }
 }
 
@@ -76,5 +87,5 @@ export async function GET(req: Request) {
   const vals = [...perUserMonth.values()];
   const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
 
-  return Response.json({ sql: true, exact, before, total: exact + before, first, avg, samples: vals.length, usd: await usdRate() });
+  return Response.json({ sql: true, exact, before, total: exact + before, first, avg, samples: vals.length, usd: (await usdRate()) || (await usdRateEcb()) });
 }
