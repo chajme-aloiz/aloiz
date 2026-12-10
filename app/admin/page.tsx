@@ -206,6 +206,7 @@ function Kalkulacka() {
   const [costs, setCosts] = useState<[string, string][]>([["Claude", "550"], ["Vercel", "0"], ["Supabase", "0"], ["Postmark", "0"], ["Hosting", "10"]]);
   const fixed = costs.reduce((a, [, v]) => a + num(v), 0);
   const [exact, setExact] = useState("");
+  const [goal, setGoal] = useState(""); // Sakum prdum: kolik chci mít čistého za měsíc
   const [bomby, setBomby] = useState("50");
   const [pick, setPick] = useState(3); // 0–2 jeden tarif, 3 = mix
   const [conv, setConv] = useState(0.03); // konverze: kolik ze všech uživatelů platí
@@ -236,12 +237,19 @@ function Kalkulacka() {
   const full = (t: Tarif) => t.limit ?? num(bomby);
   // Čistý zisk z jednoho platícího za měsíc před daní: cena bez DPH, minus Google, minus AI
   const one = (t: Tarif, use: number) => (t.price / DPH) * (1 - GOOGLE) - use * perL;
-  const chosen = pick === 3 ? tarifs : [tarifs[pick]];
-  const per = (mode: "avg" | "full") => chosen.reduce((sum, t) => sum + (pick === 3 ? t.share : 1) * one(t, mode === "avg" ? Math.min(avg, full(t)) : full(t)), 0);
+  const perFor = (p: number, mode: "avg" | "full") => (p === 3 ? tarifs : [tarifs[p]])
+    .reduce((sum, t) => sum + (p === 3 ? t.share : 1) * one(t, mode === "avg" ? Math.min(avg, full(t)) : full(t)), 0);
+  const per = (mode: "avg" | "full") => perFor(pick, mode);
   // Uživatelé zdarma: při konverzi 3 % je na 1 platícího asi 32 dalších, každý utratí své Lojzíky zdarma
   const freeOf = (n: number) => Math.round(n / conv) - n;
   const freeUse = (mode: "avg" | "full") => (mode === "avg" ? Math.min(avg, FREE) : FREE) * perL;
   const result = (n: number, mode: "avg" | "full") => { const pre = n * per(mode) - freeOf(n) * freeUse(mode) - fixed; return pre > 0 ? pre * (1 - TAX) : pre; };
+  // Kolik platících je potřeba na čistý zisk „goal“: n × (zisk z platícího − AI jeho lidí zdarma) − náklady = zisk před daní
+  const need = (p: number, mode: "avg" | "full") => {
+    const margin = perFor(p, mode) - (1 / conv - 1) * freeUse(mode);
+    if (margin <= 0) return "nikdy";
+    return Math.ceil((num(goal) / (1 - TAX) + fixed) / margin).toLocaleString("cs-CZ");
+  };
   const people = (k: number) => k.toLocaleString("cs-CZ") + (k === 1 ? " uživatel" : k < 5 ? " uživatelé" : " uživatelů");
   const color = (n: number) => (n > 0.5 ? COLOR.green : n < -0.5 ? COLOR.red : "inherit");
   const field = (label: string, value: string, set: (v: string) => void, hint?: string) => (
@@ -341,6 +349,28 @@ function Kalkulacka() {
               </div>
             </div>
           )}
+
+          {field("Sakum prdum (kolik chci mít čistého za měsíc, Kč)", goal, setGoal, "např. 30000")}
+          {num(goal) > 0 && (
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 15, marginTop: 10 }}>
+              <thead>
+                <tr><th style={{ ...th, textAlign: "left", paddingLeft: 0 }}>Potřeba platících</th><th style={th}>Průměrná spotřeba</th><th style={th}>Úplná spotřeba</th></tr>
+              </thead>
+              <tbody>
+                {["Mix 50 / 35 / 15 %", "Pohodinda", "Zlatá klasika", "Jedu bomby"].map((l, k) => {
+                  const p = k === 0 ? 3 : k - 1;
+                  return (
+                    <tr key={l}>
+                      <td style={{ ...td, textAlign: "left", paddingLeft: 0, fontWeight: 400 }}>{l}</td>
+                      <td style={td}>{need(p, "avg")}</td>
+                      <td style={td}>{need(p, "full")}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+          {num(goal) > 0 && <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4 }}>Při konverzi {Math.round(conv * 100)} %, po dani, DPH, Googlu a všech nákladech.</div>}
         </>
       )}
     </section>
