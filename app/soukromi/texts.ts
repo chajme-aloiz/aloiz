@@ -13,7 +13,7 @@ export type PrivacyText = {
 
 export const PRIVACY: Record<Lang, PrivacyText> = {
   cs: {
-    title: "Ochrana soukromí", back: "← Zpět do Aloizu", valid: "Platí od 8. prosince 2026.",
+    title: "Ochrana soukromí", back: "← Zpět do Aloizu", valid: "Platí od 10. prosince 2026.",
     intro: "Aloiz pomáhá rodičům mít přehled o událostech a úkolech ve škole, na kroužcích a při dalších aktivitách. Tady najdeš, jaká data Aloiz ukládá, k čemu je používá a kdo je může vidět.",
     dataH: "Jaká data ukládáme",
     data: [
@@ -39,7 +39,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     seeH: "Kdo data vidí",
     see: "Svá data vidíš po přihlášení jen ty a dospělí, které pozveš do rodiny. Původní zdroje (text e-mailů a zpráv, fotky, PDF) jsou zašifrované a otevřeš je jen ty ve svém zařízení. Odkaz na kalendář k odběru je tajný: kdo ho zná, uvidí tvoje události, proto ho sdílej jen s blízkými.",
     delH: "Smazání dat",
-    del: ["Položky i členy rodiny můžeš kdykoli smazat přímo v aplikaci. Upozornění vypneš v Nastavení. Celý účet se všemi daty (včetně nahraných fotek a e-mailů) zrušíš v Nastavení tlačítkem ", "Zrušit účet", ". Smaže se hned a nejde obnovit. Pokud aplikaci nemůžeš otevřít, napiš z e-mailu svého účtu na support@aloiz.eu a účet smažeme do 30 dnů."],
+    del: ["Položky i členy rodiny můžeš kdykoli smazat přímo v aplikaci. Upozornění vypneš v Nastavení. Celý účet se všemi daty (včetně nahraných fotek a e-mailů) zrušíš v Nastavení tlačítkem ", "Zrušit účet", ". Smaže se hned a nejde obnovit. Pokud aplikaci nemůžeš otevřít, napiš z e-mailu svého účtu na support@aloiz.eu a účet smažeme do 30 dnů. Zkoušku bez registrace ukončíš a smažeš hned v Nastavení > Účet tlačítkem Ukončit a smazat. Jinak se sama smaže nejpozději do 24 hodin od začátku."],
     cookiesH: "Cookies",
     cookies: "Aloiz neužívá reklamní ani analytické cookies. V prohlížeči si ukládá jen to, co je nutné pro přihlášení a pro tvoje drobná nastavení (např. jazyk).",
     contactH: "Kontakt",

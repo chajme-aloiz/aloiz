@@ -6,11 +6,12 @@ export type TermsText = { title: string; back: string; valid: string; intro: str
 
 export const TERMS: Record<Lang, TermsText> = {
   cs: {
-    title: "Podmínky používání", back: "← Zpět do Aloizu", valid: "Platí od 29. listopadu 2026.",
+    title: "Podmínky používání", back: "← Zpět do Aloizu", valid: "Platí od 10. prosince 2026.",
     intro: "Díky, že používáš Aloiz. Tady je pár jednoduchých pravidel, na kterých se spolu domlouváme.",
     parts: [
       ["Co je Aloiz", "Aloiz pomáhá rodinám mít přehled o událostech a úkolech. Je ve zkušebním provozu a zatím je zdarma. Funkce se můžou měnit a provoz může být i ukončen. O podstatných změnách dáme vědět v aplikaci předem."],
       ["Tvůj účet", "Účet je určený dospělým. Odpovídáš za to, co do Aloizu nahraješ a komu pošleš pozvánku do rodiny. Nahrávej jen to, k čemu máš právo, a údaje o jiných lidech jen v rozsahu, který pro přehled potřebuješ."],
+      ["Zkouška bez registrace", "Aloize můžeš vyzkoušet i bez registrace. Zkouška má omezené funkce a jedno čtení pomocí AI. Pokud se nezaregistruješ, zkouška se i se všemi daty smaže nejpozději do 24 hodin od začátku a obnovit ji nejde. Dřív ji ukončíš a smažeš v Nastavení > Účet tlačítkem Ukončit a smazat. Když se zaregistruješ, všechno vyzkoušené ti zůstane."],
       ["Čtení pomocí AI", "Fotky, dokumenty, e-maily a zprávy čte umělá inteligence. Ta se může splést, třeba v datu nebo čase. Proto si důležité termíny vždy zkontroluj. Aloiz je pomocník, za zmeškanou akci nebo úkol neručí."],
       ["Co nedělat", "Nepoužívej Aloiz k ničemu nezákonnému, nenahrávej obsah, který porušuje práva jiných, a nesnaž se narušit provoz nebo se dostat k cizím datům."],
       ["Zrušení", "Účet můžeš kdykoli zrušit v Nastavení > Účet, data se smažou hned. Při vážném porušení těchto podmínek může provozovatel účet zrušit."],
