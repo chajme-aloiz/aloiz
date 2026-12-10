@@ -292,7 +292,15 @@ function Kalkulacka() {
       {data && !data.sql && <p style={{ margin: "10px 0 0", fontSize: 14 }}>Lojzíci se zatím nepočítají (není spuštěné SQL).</p>}
       {data?.sql && (
         <>
-          {field("Náklady na AI ($)", spent, setSpent, "např. 5,40")}
+          <label style={{ display: "block", marginTop: 10 }}>
+            <span style={{ fontSize: 14, color: "var(--muted)" }}>Náklady na AI ($)</span>
+            <span style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
+              <input inputMode="decimal" value={spent} onChange={(e) => setSpent(e.target.value)} placeholder="např. 5,40"
+                style={{ flex: 1, minWidth: 0, boxSizing: "border-box", font: "inherit", fontSize: 16, padding: "8px 12px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit" }} />
+              <span aria-hidden style={{ color: "var(--muted)" }}>=</span>
+              <output style={{ flex: 1, minWidth: 0, boxSizing: "border-box", fontSize: 16, padding: "8px 12px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--soft)", color: "var(--muted)", whiteSpace: "nowrap", overflow: "hidden" }}>{spentKc ? kc(spentKc, 2) : "– Kč"}</output>
+            </span>
+          </label>
           {data.usd
             ? <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4 }}>1 $ = {kc(data.usd.rate, 3)}</div>
             : field("Kurz se nepodařilo načíst, kolik Kč je 1 $", rateIn, setRateIn, "např. 23")}
