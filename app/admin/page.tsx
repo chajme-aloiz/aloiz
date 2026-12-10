@@ -203,7 +203,7 @@ function Kalkulacka() {
   const [busy, setBusy] = useState(false);
   const [spent, setSpent] = useState(""); // v dolarech
   const [rateIn, setRateIn] = useState("23"); // ruční kurz, když se kurz nenačte
-  const [costs, setCosts] = useState<[string, string][]>([["Claude", "550"], ["Vercel", "0"], ["Supabase", "0"], ["Postmark", "0"], ["Hosting", "120"]]);
+  const [costs, setCosts] = useState<[string, string][]>([["Claude", "550"], ["Vercel", "0"], ["Supabase", "0"], ["Postmark", "0"], ["Hosting", "10"]]);
   const fixed = costs.reduce((a, [, v]) => a + num(v), 0);
   const [exact, setExact] = useState("");
   const [bomby, setBomby] = useState("50");
