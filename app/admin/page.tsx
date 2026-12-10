@@ -188,6 +188,27 @@ function VsichniLojzici() {
   );
 }
 
+// Kdy co dokoupit (ceníky ověřené 10. 12. 2026, kurz ~22,5 Kč/$; počty uživatelů jsou odhad)
+const COST_INFO: Record<string, string> = {
+  Vercel: "Hobby (zdarma) je jen pro nekomerční provoz. Se spuštěním plateb je nutný Pro: 20 $/měsíc (asi 450 Kč) za 1 člena týmu, s měsíčním kreditem na provoz. Ten podle odhadu stačí na tisíce aktivních uživatelů, nad něj se doplácí podle skutečného provozu.",
+  Supabase: "Free (zdarma): do 50 000 uživatelů za měsíc, databáze 500 MB, soubory 1 GB, přenos 5 GB, bez záloh, po týdnu bez provozu se projekt uspí. Pro: 25 $/měsíc (asi 560 Kč): 100 000 uživatelů, databáze 8 GB, soubory 100 GB, přenos 250 GB, denní zálohy. Dřív než uživatelé dojde místo na fotky a dokumenty, odhadem při stovkách aktivních rodin (hlídat v Supabase > Usage). Kvůli zálohám doporučeno už při ostrém startu.",
+  Postmark: "Free: 100 e-mailů za měsíc. Basic: 15 $/měsíc (asi 340 Kč) za 10 000 e-mailů, 55 $ (asi 1 240 Kč) za 50 000, 115 $ (asi 2 590 Kč) za 125 000. Při zhruba 5 e-mailech na uživatele za měsíc (přihlášení, přeposlané e-maily) stačí Basic 10 000 asi na 2 000 uživatelů, 50 000 asi na 10 000.",
+};
+
+/** Ikonka ⓘ: po najetí nebo klepnutí ukáže vysvětlení. */
+function Info({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span style={{ position: "relative", display: "inline-block", marginLeft: 6 }} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" onClick={() => setOpen(!open)} aria-label="Info"
+        style={{ width: 18, height: 18, borderRadius: 99, border: "1px solid var(--line)", background: "none", color: "var(--muted)", font: "inherit", fontSize: 11, lineHeight: "16px", padding: 0, cursor: "pointer" }}>i</button>
+      {open && (
+        <span role="tooltip" style={{ position: "absolute", left: 0, top: 24, zIndex: 10, width: 260, background: "var(--card)", border: "1px solid var(--line)", borderRadius: 12, padding: "8px 10px", fontSize: 13, lineHeight: 1.45, color: "var(--ink)", boxShadow: "0 6px 24px rgba(0,0,0,.12)" }}>{text}</span>
+      )}
+    </span>
+  );
+}
+
 type Calc = { sql: boolean; exact: number; before: number; total: number; first: string | null; avg: number; samples: number; usd?: { rate: number; date: string } | null };
 type Tarif = { name: string; price: number; limit: number | null; share: number };
 const COUNTS = [10, 50, 100, 200, 300, 500, 700, 1000];
@@ -250,7 +271,6 @@ function Kalkulacka() {
     if (margin <= 0) return "nikdy";
     return Math.ceil((num(goal) / (1 - TAX) + fixed) / margin).toLocaleString("cs-CZ");
   };
-  const people = (k: number) => k.toLocaleString("cs-CZ") + (k === 1 ? " uživatel" : k < 5 ? " uživatelé" : " uživatelů");
   const color = (n: number) => (n > 0.5 ? COLOR.green : n < -0.5 ? COLOR.red : "inherit");
   const field = (label: string, value: string, set: (v: string) => void, hint?: string) => (
     <label style={{ display: "block", marginTop: 10 }}>
@@ -303,7 +323,7 @@ function Kalkulacka() {
           <h3 style={{ fontSize: 16, margin: "18px 0 6px" }}>Provozní náklady (Kč/měsíc)</h3>
           {costs.map(([name, v], i) => (
             <div key={name} style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 0", fontSize: 15 }}>
-              <span style={{ flex: 1 }}>{name}</span>
+              <span style={{ flex: 1 }}>{name}{COST_INFO[name] && <Info text={COST_INFO[name]} />}</span>
               <input inputMode="decimal" value={v} onChange={(e) => setCosts(costs.map((c, j) => (j === i ? [c[0], e.target.value] : c)))} style={small} aria-label={name} />
             </div>
           ))}
@@ -329,7 +349,7 @@ function Kalkulacka() {
             <tbody>
               {COUNTS.map((c) => (
                 <tr key={c}>
-                  <td style={{ ...td, textAlign: "left", paddingLeft: 0, fontWeight: 400 }}>{c}<div style={{ fontSize: 12, color: "var(--muted)" }}>+ {people(freeOf(c))} zdarma</div></td>
+                  <td style={{ ...td, textAlign: "left", paddingLeft: 0, fontWeight: 400 }}>{c}<div style={{ fontSize: 12, color: "var(--muted)" }}>+{freeOf(c).toLocaleString("cs-CZ")} zdarma</div></td>
                   <td style={{ ...td, color: color(result(c, "avg")) }}>{signed(result(c, "avg"))}</td>
                   <td style={{ ...td, color: color(result(c, "full")) }}>{signed(result(c, "full"))}</td>
                 </tr>
@@ -340,7 +360,7 @@ function Kalkulacka() {
           {field("Přesný počet platících", exact, setExact, "např. 37")}
           {n > 0 && (
             <div style={{ marginTop: 10, fontSize: 15 }}>
-              <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 4 }}>Při konverzi {Math.round(conv * 100)} % je k tomu {people(freeOf(n))} zdarma.</div>
+              <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 4 }}>+{freeOf(n).toLocaleString("cs-CZ")} zdarma (konverze {Math.round(conv * 100)} %)</div>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
                 <span style={{ color: "var(--muted)" }}>Průměrná spotřeba</span><b style={{ fontSize: 18, color: color(result(n, "avg")) }}>{signed(result(n, "avg"))}</b>
               </div>
@@ -350,11 +370,11 @@ function Kalkulacka() {
             </div>
           )}
 
-          {field("Sakum prdum (kolik chci mít čistého za měsíc, Kč)", goal, setGoal, "např. 30000")}
+          {field("Sakum prdum", goal, setGoal, "např. 30000")}
           {num(goal) > 0 && (
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 15, marginTop: 10 }}>
               <thead>
-                <tr><th style={{ ...th, textAlign: "left", paddingLeft: 0 }}>Potřeba platících</th><th style={th}>Průměrná spotřeba</th><th style={th}>Úplná spotřeba</th></tr>
+                <tr><th style={{ ...th, textAlign: "left", paddingLeft: 0 }}>Platících</th><th style={th}>Průměrná spotřeba</th><th style={th}>Úplná spotřeba</th></tr>
               </thead>
               <tbody>
                 {["Mix 50 / 35 / 15 %", "Pohodinda", "Zlatá klasika", "Jedu bomby"].map((l, k) => {
