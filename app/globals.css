@@ -944,3 +944,8 @@ button.lunchmeal:active{background:var(--soft)}
 .faqend h2{font-size:20px;font-weight:500;margin:0 0 8px}
 .faqend p{margin:0 0 8px}
 .faqlink{display:flex;width:fit-content;align-items:center;gap:4px;margin-top:8px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+/* WhatsApp a Messenger v Nastavení: tlačítka Připojit vedle sebe, stejně široká; na úzkém displeji se text zalomí, neusekne */
+.chatpart + .chatpart{margin-top:22px}
+.chatbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.chatbtns.one{grid-template-columns:auto;justify-content:start}
+.chatbtns .btn{min-width:0;height:auto;min-height:40px;padding:8px 12px;white-space:normal;text-align:center;line-height:1.2}
