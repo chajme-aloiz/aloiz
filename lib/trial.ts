@@ -6,7 +6,8 @@
 //   - nejvýš TRIAL_PER_DAY čtení na zkoušku celkem za 24 hodin (pojistka nákladů)
 //   - Cloudflare Turnstile (ochrana proti robotům), když je nastavený TURNSTILE_SECRET_KEY
 //   - velikost: 1 fotka nebo 1 PDF, text do TRIAL_MAX_CHARS znaků, celkem do TRIAL_MAX_TOKENS tokenů
-// Neregistrované účty se po TRIAL_DAYS dnech samy smažou i s daty (cleanupTrials z /api/push/cron).
+// Neregistrované účty se nejpozději do 24 hodin od založení samy smažou i s daty a soubory (cleanupTrials z /api/push/cron).
+// Aplikace navíc sama hlídá uplynulý čas při každém otevření (trialExpired v lib/aloiz-app.js).
 // Dokud není spuštěné supabase/zkouska.sql, čtení na zkoušku nejde (bez ochrany AI nepouštíme).
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -21,7 +22,8 @@ export const trialLimits = () => ({
   images: 1, pdfs: 1,
   perIp: num(process.env.TRIAL_PER_IP, 3),
   perDay: num(process.env.TRIAL_PER_DAY, 200),
-  days: Math.max(1, num(process.env.TRIAL_DAYS, 3)),
+  // Za kolik hodin od založení se zkouška smaže. Víc než 24 nejde (slibujeme to v aplikaci).
+  hours: Math.min(24, Math.max(1, num(process.env.TRIAL_HOURS, 24))),
 });
 
 export class TrialError extends Error {
@@ -77,10 +79,14 @@ export async function releaseTrial(db: SupabaseClient, userId: string) {
   await db.from("trial_ai").delete().eq("user_id", userId);
 }
 
-/** Smaže neregistrované účty starší než TRIAL_DAYS (i s daty a fotkami) a staré otisky IP. Volá /api/push/cron. */
-export async function cleanupTrials(db: SupabaseClient, max = 10) {
-  const { days } = trialLimits();
-  const r = await db.rpc("trial_stale", { days, max_rows: max });
+/** Smaže neregistrované účty starší než TRIAL_HOURS (i s daty a fotkami) a staré otisky IP. Volá /api/push/cron každých 5 minut.
+ *  Maže se už 15 minut před koncem lhůty, ať se to stihne i s rezervou na plánovač. */
+export async function cleanupTrials(db: SupabaseClient, max = 25) {
+  const { hours } = trialLimits();
+  const minutes = Math.max(30, hours * 60 - 15);
+  let r = await db.rpc("trial_stale_minutes", { minutes, max_rows: max });
+  // Bez spuštěného supabase/zkouska-24h.sql: starší funkce po dnech (1 den = 24 hodin, plus nejvýš 5 minut plánovače)
+  if (r.error && /trial_stale_minutes|schema cache|function/i.test(r.error.message)) r = await db.rpc("trial_stale", { days: 1, max_rows: max });
   if (r.error) { if (!/trial_stale|schema cache/i.test(r.error.message)) console.error("trial cleanup", r.error.message); return { deleted: 0 }; }
   let deleted = 0;
   for (const row of (r.data || []) as ({ id: string } | string)[]) {

@@ -683,7 +683,7 @@ export const FAQ: FaqCat[] = [
     "id": "co-se-stane-s-tim-co",
     "q": "Co se stane s tím, co jsem si vyzkoušel?",
     "a": [
-     "Po registraci ti všechno zůstane. Bez registrace se vyzkoušené za pár dní (3) samo smaže. Zkoušku můžeš ukončit a smazat hned v Nastavení."
+     "Po registraci ti všechno zůstane. Bez registrace se vyzkoušené do 24 hodin od začátku zkoušky samo smaže, i s nahranými obrázky a dokumenty. Zkoušku můžeš ukončit a smazat hned v Nastavení."
     ]
    },
    {
