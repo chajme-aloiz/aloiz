@@ -9,6 +9,7 @@ export type Item = {
   id: string; child_id: string | null; type: string; title: string; due_date: string; due_time: string;
   place: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[] | null; remind?: string | null;
   kind?: string | null; pay?: { amount?: number; currency?: string } | null; done_dates?: string[] | null; parent_id?: string | null;
+  end_date?: string | null;
 };
 export type Settings = {
   morning_on?: boolean; morning_time?: string; evening_on?: boolean; evening_time?: string;
@@ -46,11 +47,21 @@ export function zonedMs(date: string, time: string, tz: string) {
 }
 const minutesOf = (t: string) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 
-/** Rozbalí opakované položky na jednotlivé termíny v rozsahu od–do. */
-export function expand(items: Item[], from: string, to: string) {
+/**
+ * Rozbalí opakované položky na jednotlivé termíny v rozsahu od–do.
+ * S `span` se vícedenní akce (Do kdy) ukáže v každém svém dni (souhrny); další dny bez času začátku.
+ * Bez `span` jen v první den (připomínky, hlídání), aby se nepřipomínala každý den znovu.
+ */
+export function expand(items: Item[], from: string, to: string, span = false) {
   const out: (Item & { occ: string })[] = [];
   for (const it of items) {
     if (!it.due_date) continue;
+    const end = it.end_date || "";
+    if (span && it.type === "udalost" && !isRepeat(it.repeat_rule) && end > it.due_date && end >= from && it.due_date <= to) {
+      for (let d = it.due_date > from ? it.due_date : from; d <= end && d <= to; d = addDays(d, 1))
+        out.push({ ...it, due_date: d, due_time: d === it.due_date ? it.due_time : "", occ: it.due_date });
+      continue;
+    }
     if (isRepeat(it.repeat_rule)) {
       // Opakovaný úkol se odškrtává zvlášť pro každý termín (done_dates)
       for (const d of occurrences(it.repeat_rule, it.due_date, from, to, it.repeat_until || "", it.skip_dates || []))
@@ -91,7 +102,7 @@ export function dayDigest(items: Item[], kidList: Kid[], day: string, lang: Lang
   const L = S[lang];
   const kids = names(kidList);
   const multi = kidList.length > 1;
-  const occ = expand(items, day, addDays(day, 1)).filter(open);
+  const occ = expand(items, day, addDays(day, 1), true).filter(open);
   const today = occ.filter((i) => i.due_date === day).sort(byTime);
   const tomorrow = occ.filter((i) => i.due_date === addDays(day, 1)).sort(byTime);
   const parts: string[] = [];
@@ -109,7 +120,7 @@ export function eveningDigest(items: Item[], kidList: Kid[], day: string, lang: 
   const kids = names(kidList);
   const multi = kidList.length > 1;
   const tm = addDays(day, 1);
-  const list = expand(items, tm, tm).filter(open).sort(byTime);
+  const list = expand(items, tm, tm, true).filter(open).sort(byTime);
   const prep = list.filter((i) => i.type !== "udalost");
   const ev = list.filter((i) => i.type === "udalost");
   const parts: string[] = [];
@@ -154,7 +165,7 @@ export function weekDigest(items: Item[], kidList: Kid[], day: string, lang: Lan
   const L = S[lang];
   const kids = names(kidList);
   const multi = kidList.length > 1;
-  const list = expand(items, addDays(day, 1), addDays(day, 7)).filter(open);
+  const list = expand(items, addDays(day, 1), addDays(day, 7), true).filter(open);
   const parts: string[] = [];
   for (let n = 1; n <= 7; n++) {
     const d = addDays(day, n);
