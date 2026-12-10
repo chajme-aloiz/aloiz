@@ -31,13 +31,20 @@ export async function deleteAccount(db: SupabaseClient, user: { id: string }): P
   const paths = new Set<string>();
   const { data: sources } = await db.from("sources").select("files").eq("user_id", user.id);
   for (const s of sources || []) for (const f of (s.files || []) as { path?: string }[]) if (f.path) paths.add(f.path);
-  const { data: dirs } = await db.storage.from("sources").list(user.id, { limit: 1000 });
+  const { data: dirs, error: dirErr } = await db.storage.from("sources").list(user.id, { limit: 1000 });
+  if (dirErr) { console.error("account files list failed", dirErr.message); return false; }
   for (const d of dirs || []) {
-    const { data: files } = await db.storage.from("sources").list(user.id + "/" + d.name, { limit: 1000 });
+    const { data: files, error } = await db.storage.from("sources").list(user.id + "/" + d.name, { limit: 1000 });
+    if (error) { console.error("account files list failed", error.message); return false; }
     for (const f of files || []) paths.add(user.id + "/" + d.name + "/" + f.name);
   }
   const list = [...paths].filter((p) => p.startsWith(user.id + "/") && !keep.has(p));
-  for (let i = 0; i < list.length; i += 100) await db.storage.from("sources").remove(list.slice(i, i + 100));
+  // Soubory musí opravdu zmizet dřív, než smažeme účet (potom by po nich nezůstala stopa a ležely by v úložišti navždy).
+  // Když se to nepovede, účet zůstane a smazání se zopakuje (tlačítko znovu, úklid zkoušek při dalším běhu).
+  for (let i = 0; i < list.length; i += 100) {
+    const { error } = await db.storage.from("sources").remove(list.slice(i, i + 100));
+    if (error) { console.error("account files delete failed", error.message); return false; }
+  }
 
   const { error } = await db.auth.admin.deleteUser(user.id);
   if (error) { console.error("account delete failed", error.message); return false; }

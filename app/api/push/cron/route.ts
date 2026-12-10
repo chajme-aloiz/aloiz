@@ -28,7 +28,7 @@ export async function GET(req: Request) {
     // Semafor připojení: když některý školní systém nebo jídelna celý den nefunguje, e-mail správci
     after(() => dailyHealthCheck(db).then((r) => { if (r.red) console.log("link health", r); }, (e) => console.error("link health failed", e)));
   }
-  // Neregistrované účty na zkoušku starší než TRIAL_DAYS: smazat i s daty (pár v každém běhu)
+  // Neregistrované účty na zkoušku: nejpozději do 24 hodin od založení smazat i s daty a soubory (pár v každém běhu)
   after(() => cleanupTrials(db).then((r) => { if (r.deleted) console.log("trial cleanup", r); }, (e) => console.error("trial cleanup failed", e)));
   if (!pushConfigured()) return Response.json({ ok: false, error: "not_configured" });
 

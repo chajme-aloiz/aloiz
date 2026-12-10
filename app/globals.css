@@ -949,3 +949,8 @@ button.lunchmeal:active{background:var(--soft)}
 .chatbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .chatbtns.one{grid-template-columns:auto;justify-content:start}
 .chatbtns .btn{min-width:0;height:auto;min-height:40px;padding:8px 12px;white-space:normal;text-align:center;line-height:1.2}
+/* Zkouška bez registrace v Nastavení > Účet: dvě stejně velká tlačítka vedle sebe, text se nezalamuje */
+.trialbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trialbtns .btn{min-width:0;width:100%;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12.5px,3.6vw,14px)}
+.trialbtns.ask{grid-template-columns:auto auto;justify-content:start}
+.trialbtns.ask .btn{padding:0 14px}
