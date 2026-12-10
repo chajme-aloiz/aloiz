@@ -203,7 +203,8 @@ function Kalkulacka() {
   const [busy, setBusy] = useState(false);
   const [spent, setSpent] = useState(""); // v dolarech
   const [rateIn, setRateIn] = useState("23"); // ruční kurz, když se kurz nenačte
-  const [fixed, setFixed] = useState("");
+  const [costs, setCosts] = useState<[string, string][]>([["Claude", "550"], ["Vercel", "0"], ["Supabase", "0"], ["Postmark", "0"], ["Hosting", "120"]]);
+  const fixed = costs.reduce((a, [, v]) => a + num(v), 0);
   const [exact, setExact] = useState("");
   const [bomby, setBomby] = useState("50");
   const [pick, setPick] = useState(3); // 0–2 jeden tarif, 3 = mix
@@ -240,7 +241,7 @@ function Kalkulacka() {
   // Uživatelé zdarma: při konverzi 3 % je na 1 platícího asi 32 dalších, každý utratí své Lojzíky zdarma
   const freeOf = (n: number) => Math.round(n / conv) - n;
   const freeUse = (mode: "avg" | "full") => (mode === "avg" ? Math.min(avg, FREE) : FREE) * perL;
-  const result = (n: number, mode: "avg" | "full") => { const pre = n * per(mode) - freeOf(n) * freeUse(mode) - num(fixed); return pre > 0 ? pre * (1 - TAX) : pre; };
+  const result = (n: number, mode: "avg" | "full") => { const pre = n * per(mode) - freeOf(n) * freeUse(mode) - fixed; return pre > 0 ? pre * (1 - TAX) : pre; };
   const people = (k: number) => k.toLocaleString("cs-CZ") + (k === 1 ? " uživatel" : k < 5 ? " uživatelé" : " uživatelů");
   const color = (n: number) => (n > 0.5 ? COLOR.green : n < -0.5 ? COLOR.red : "inherit");
   const field = (label: string, value: string, set: (v: string) => void, hint?: string) => (
@@ -258,15 +259,14 @@ function Kalkulacka() {
   return (
     <section style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 16, padding: "14px 16px", marginBottom: 28 }}>
       <h2 style={{ fontSize: 20, margin: "0 0 4px" }}>Kalkulačka výdělku</h2>
-      <p style={{ color: "var(--muted)", margin: 0, fontSize: 14 }}>Napiš, kolik jsi zatím zaplatil za AI, a uvidíš, kolik vydělá daný počet platících.</p>
       {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg} <button onClick={load} style={btn}>Zkusit znovu</button></p>}
       {busy && !data && <p style={{ color: "var(--muted)", fontSize: 14 }}>Počítám Lojzíky…</p>}
       {data && !data.sql && <p style={{ margin: "10px 0 0", fontSize: 14 }}>Lojzíci se zatím nepočítají (není spuštěné SQL).</p>}
       {data?.sql && (
         <>
-          {field("Kolik jsem zatím utratil za AI (v dolarech, za celou dobu)", spent, setSpent, "např. 5,40")}
+          {field("Náklady na AI ($)", spent, setSpent, "např. 5,40")}
           {data.usd
-            ? <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4 }}>Kurz {data.usd.date}: 1 $ = {kc(data.usd.rate, 3)}{spentKc ? " · útrata " + kc(spentKc, 2) : ""}</div>
+            ? <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4 }}>1 $ = {kc(data.usd.rate, 3)}</div>
             : field("Kurz se nepodařilo načíst, kolik Kč je 1 $", rateIn, setRateIn, "např. 23")}
           <div style={{ marginTop: 12, fontSize: 15 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
@@ -274,14 +274,14 @@ function Kalkulacka() {
             </div>
             {data.before > 0 && <div style={{ fontSize: 13, color: "var(--muted)", marginTop: -2, paddingBottom: 4 }}>{data.exact} přesně zapsaných a asi {data.before} odhadem z doby předtím</div>}
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
-              <span style={{ color: "var(--muted)" }}>Cena za 1 Lojzíka</span><b>{perL ? kc(perL, 2) : "–"}</b>
+              <span style={{ color: "var(--muted)" }}>1 Lojzík</span><b>{perL ? kc(perL, 2) : "–"}</b>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
               <span style={{ color: "var(--muted)" }}>Průměrný uživatel za měsíc</span><b>{avg.toLocaleString("cs-CZ", { maximumFractionDigits: 1 })} Lojzíků{perL ? " = " + kc(avg * perL, 2) : ""}</b>
             </div>
           </div>
 
-          <h3 style={{ fontSize: 16, margin: "18px 0 6px" }}>Předplatné (Kč měsíčně vč. DPH)</h3>
+          <h3 style={{ fontSize: 16, margin: "18px 0 6px" }}>Předplatné (Kč/měsíc vč. DPH)</h3>
           {tarifs.map((t, i) => (
             <div key={t.name} style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 0", fontSize: 15 }}>
               <span style={{ flex: 1 }}>{t.name} <span style={{ color: "var(--muted)", fontSize: 13 }}>{t.limit ? t.limit + " Lojzíků" : "neomezeně"} · v mixu {Math.round(t.share * 100)} %</span></span>
@@ -292,23 +292,31 @@ function Kalkulacka() {
             <span style={{ flex: 1 }}>Jedu bomby vyčerpá za měsíc <span style={{ color: "var(--muted)", fontSize: 13 }}>Lojzíků</span></span>
             <input inputMode="numeric" value={bomby} onChange={(e) => setBomby(e.target.value)} style={small} aria-label="Jedu bomby vyčerpá" />
           </div>
-          {field("Stálé náklady za měsíc (Kč, nepovinné)", fixed, setFixed, "např. 650")}
-
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "16px 0 8px" }}>
-            {["Pohodinda", "Zlatá klasika", "Jedu bomby", "Mix 50 / 35 / 15 %"].map((l, i) => (
-              <button key={l} onClick={() => setPick(i)} style={{ ...btn, fontSize: 14, padding: "6px 12px", ...(pick === i ? { background: "var(--ink)", color: "var(--paper)", borderColor: "var(--ink)" } : {}) }}>{l}</button>
-            ))}
+          <h3 style={{ fontSize: 16, margin: "18px 0 6px" }}>Provozní náklady (Kč/měsíc)</h3>
+          {costs.map(([name, v], i) => (
+            <div key={name} style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 0", fontSize: 15 }}>
+              <span style={{ flex: 1 }}>{name}</span>
+              <input inputMode="decimal" value={v} onChange={(e) => setCosts(costs.map((c, j) => (j === i ? [c[0], e.target.value] : c)))} style={small} aria-label={name} />
+            </div>
+          ))}
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "6px 0 0", fontSize: 15, borderTop: "1px solid var(--line)", marginTop: 4 }}>
+            <span style={{ color: "var(--muted)" }}>Celkem</span><b>{kc(fixed)}</b>
           </div>
+
+          <select value={pick} onChange={(e) => setPick(+e.target.value)} aria-label="Tarif"
+            style={{ display: "block", width: "100%", margin: "16px 0 8px", font: "inherit", fontSize: 16, padding: "8px 12px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit" }}>
+            {["Pohodinda", "Zlatá klasika", "Jedu bomby", "Mix 50 / 35 / 15 %"].map((l, i) => <option key={l} value={i}>{l}</option>)}
+          </select>
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", margin: "0 0 8px", fontSize: 14 }}>
-            <span style={{ color: "var(--muted)" }}>Konverze (kolik ze všech platí):</span>
-            {[0.03, 0.05].map((c) => (
+            <span style={{ color: "var(--muted)" }}>Konverze:</span>
+            {[0.03, 0.05, 0.07, 0.1].map((c) => (
               <button key={c} onClick={() => setConv(c)} style={{ ...btn, fontSize: 14, padding: "6px 12px", ...(conv === c ? { background: "var(--ink)", color: "var(--paper)", borderColor: "var(--ink)" } : {}) }}>{Math.round(c * 100)} %</button>
             ))}
           </div>
-          {!perL && <p style={{ fontSize: 14, color: COLOR.red, margin: "0 0 6px" }}>Nahoře chybí útrata za AI v dolarech, zatím počítám, jako by AI nic nestála.</p>}
+          {!perL && <p style={{ fontSize: 14, color: COLOR.red, margin: "0 0 6px" }}>Nahoře chybí Náklady na AI, zatím počítám, jako by Lojzíci nic nestáli.</p>}
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 15 }}>
             <thead>
-              <tr><th style={{ ...th, textAlign: "left", paddingLeft: 0 }}>Platících</th><th style={th}>Průměrná spotřeba</th><th style={th}>Každý vyčerpá tarif</th></tr>
+              <tr><th style={{ ...th, textAlign: "left", paddingLeft: 0 }}>Platících</th><th style={th}>Průměrná spotřeba</th><th style={th}>Úplná spotřeba</th></tr>
             </thead>
             <tbody>
               {COUNTS.map((c) => (
@@ -326,17 +334,13 @@ function Kalkulacka() {
             <div style={{ marginTop: 10, fontSize: 15 }}>
               <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 4 }}>Při konverzi {Math.round(conv * 100)} % je k tomu {people(freeOf(n))} zdarma.</div>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
-                <span style={{ color: "var(--muted)" }}>Při průměrné spotřebě</span><b style={{ fontSize: 18, color: color(result(n, "avg")) }}>{signed(result(n, "avg"))}</b>
+                <span style={{ color: "var(--muted)" }}>Průměrná spotřeba</span><b style={{ fontSize: 18, color: color(result(n, "avg")) }}>{signed(result(n, "avg"))}</b>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
-                <span style={{ color: "var(--muted)" }}>Když každý vyčerpá tarif</span><b style={{ fontSize: 18, color: color(result(n, "full")) }}>{signed(result(n, "full"))}</b>
+                <span style={{ color: "var(--muted)" }}>Úplná spotřeba</span><b style={{ fontSize: 18, color: color(result(n, "full")) }}>{signed(result(n, "full"))}</b>
               </div>
             </div>
           )}
-          <p style={{ fontSize: 12, color: "var(--muted)", margin: "12px 0 0", lineHeight: 1.5 }}>
-            Za měsíc, čistě: cena bez DPH (21 %), minus 15 % Googlu, minus AI platících i uživatelů zdarma (každý nejvýš 4 Lojzíky, ve sloupci „vyčerpá“ všechny 4), minus stálé náklady, z kladného výsledku 15 % daň z příjmu.
-            Roční předplatné se nepočítá. Odhad před přesným zapisováním se časem zmenšuje, protože se staré zdroje uklízejí.
-          </p>
         </>
       )}
     </section>
