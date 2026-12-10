@@ -191,7 +191,7 @@ function VsichniLojzici() {
 type Calc = { sql: boolean; exact: number; before: number; total: number; first: string | null; avg: number; samples: number };
 type Tarif = { name: string; price: number; limit: number | null; share: number };
 const COUNTS = [10, 50, 100, 200, 300, 500, 700, 1000];
-const DPH = 1.21, GOOGLE = 0.15, TAX = 0.15;
+const DPH = 1.21, GOOGLE = 0.15, TAX = 0.15, FREE = 4;
 const kc = (n: number, digits = 0) => new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n) + " Kč";
 const signed = (n: number) => (n > 0.5 ? "+" : n < -0.5 ? "−" : "") + kc(Math.abs(n));
 const num = (v: string) => { const n = parseFloat(v.replace(/\s/g, "").replace(",", ".")); return isFinite(n) && n > 0 ? n : 0; };
@@ -206,6 +206,7 @@ function Kalkulacka() {
   const [exact, setExact] = useState("");
   const [bomby, setBomby] = useState("50");
   const [pick, setPick] = useState(3); // 0–2 jeden tarif, 3 = mix
+  const [conv, setConv] = useState(0.03); // konverze: kolik ze všech uživatelů platí
   const [prices, setPrices] = useState(["49", "89", "199"]);
   const load = async () => {
     setBusy(true); setMsg("");
@@ -233,7 +234,11 @@ function Kalkulacka() {
   const one = (t: Tarif, use: number) => (t.price / DPH) * (1 - GOOGLE) - use * perL;
   const chosen = pick === 3 ? tarifs : [tarifs[pick]];
   const per = (mode: "avg" | "full") => chosen.reduce((sum, t) => sum + (pick === 3 ? t.share : 1) * one(t, mode === "avg" ? Math.min(avg, full(t)) : full(t)), 0);
-  const result = (n: number, mode: "avg" | "full") => { const pre = n * per(mode) - num(fixed); return pre > 0 ? pre * (1 - TAX) : pre; };
+  // Uživatelé zdarma: při konverzi 3 % je na 1 platícího asi 32 dalších, každý utratí své Lojzíky zdarma
+  const freeOf = (n: number) => Math.round(n / conv) - n;
+  const freeUse = (mode: "avg" | "full") => (mode === "avg" ? Math.min(avg, FREE) : FREE) * perL;
+  const result = (n: number, mode: "avg" | "full") => { const pre = n * per(mode) - freeOf(n) * freeUse(mode) - num(fixed); return pre > 0 ? pre * (1 - TAX) : pre; };
+  const people = (k: number) => k.toLocaleString("cs-CZ") + (k === 1 ? " uživatel" : k < 5 ? " uživatelé" : " uživatelů");
   const color = (n: number) => (n > 0.5 ? COLOR.green : n < -0.5 ? COLOR.red : "inherit");
   const field = (label: string, value: string, set: (v: string) => void, hint?: string) => (
     <label style={{ display: "block", marginTop: 10 }}>
@@ -288,6 +293,12 @@ function Kalkulacka() {
               <button key={l} onClick={() => setPick(i)} style={{ ...btn, fontSize: 14, padding: "6px 12px", ...(pick === i ? { background: "var(--ink)", color: "var(--paper)", borderColor: "var(--ink)" } : {}) }}>{l}</button>
             ))}
           </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", margin: "0 0 8px", fontSize: 14 }}>
+            <span style={{ color: "var(--muted)" }}>Konverze (kolik ze všech platí):</span>
+            {[0.03, 0.05].map((c) => (
+              <button key={c} onClick={() => setConv(c)} style={{ ...btn, fontSize: 14, padding: "6px 12px", ...(conv === c ? { background: "var(--ink)", color: "var(--paper)", borderColor: "var(--ink)" } : {}) }}>{Math.round(c * 100)} %</button>
+            ))}
+          </div>
           {!perL && <p style={{ fontSize: 14, color: "var(--muted)", margin: "0 0 6px" }}>Bez útraty za AI počítám, jako by AI nic nestála.</p>}
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 15 }}>
             <thead>
@@ -296,7 +307,7 @@ function Kalkulacka() {
             <tbody>
               {COUNTS.map((c) => (
                 <tr key={c}>
-                  <td style={{ ...td, textAlign: "left", paddingLeft: 0, fontWeight: 400 }}>{c}</td>
+                  <td style={{ ...td, textAlign: "left", paddingLeft: 0, fontWeight: 400 }}>{c}<div style={{ fontSize: 12, color: "var(--muted)" }}>+ {people(freeOf(c))} zdarma</div></td>
                   <td style={{ ...td, color: color(result(c, "avg")) }}>{signed(result(c, "avg"))}</td>
                   <td style={{ ...td, color: color(result(c, "full")) }}>{signed(result(c, "full"))}</td>
                 </tr>
@@ -307,6 +318,7 @@ function Kalkulacka() {
           {field("Přesný počet platících", exact, setExact, "např. 37")}
           {n > 0 && (
             <div style={{ marginTop: 10, fontSize: 15 }}>
+              <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 4 }}>Při konverzi {Math.round(conv * 100)} % je k tomu {people(freeOf(n))} zdarma.</div>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
                 <span style={{ color: "var(--muted)" }}>Při průměrné spotřebě</span><b style={{ fontSize: 18, color: color(result(n, "avg")) }}>{signed(result(n, "avg"))}</b>
               </div>
@@ -316,8 +328,8 @@ function Kalkulacka() {
             </div>
           )}
           <p style={{ fontSize: 12, color: "var(--muted)", margin: "12px 0 0", lineHeight: 1.5 }}>
-            Za měsíc, čistě: cena bez DPH (21 %), minus 15 % Googlu, minus AI platících, minus stálé náklady, z kladného výsledku 15 % daň z příjmu.
-            Uživatelé zdarma ani roční předplatné se nepočítají. Odhad před přesným zapisováním se časem zmenšuje, protože se staré zdroje uklízejí.
+            Za měsíc, čistě: cena bez DPH (21 %), minus 15 % Googlu, minus AI platících i uživatelů zdarma (každý nejvýš 4 Lojzíky, ve sloupci „vyčerpá“ všechny 4), minus stálé náklady, z kladného výsledku 15 % daň z příjmu.
+            Roční předplatné se nepočítá. Odhad před přesným zapisováním se časem zmenšuje, protože se staré zdroje uklízejí.
           </p>
         </>
       )}
