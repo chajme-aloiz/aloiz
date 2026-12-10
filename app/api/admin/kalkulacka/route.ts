@@ -1,0 +1,66 @@
+// GET /api/admin/kalkulacka: podklady pro kalkulačku výdělku na /admin (jen ADMIN_EMAILS).
+// Kolik Lojzíků se použilo od začátku (přesně z ai_usage, před ní odhad z uložených zdrojů)
+// a kolik průměrně utratí jeden běžný uživatel za měsíc. Jen čte, nic nemění.
+import { adminClient, userFromRequest } from "@/lib/supabase-server";
+import { isAdmin } from "@/lib/link-health";
+import { unlimitedEmail } from "@/lib/lojzik";
+
+export const dynamic = "force-dynamic";
+
+/** Měsíc podle pražského času, např. "2026-12". */
+const monthKey = (iso: string) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Prague", year: "numeric", month: "2-digit" })
+    .formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return p.year + "-" + p.month;
+};
+
+export async function GET(req: Request) {
+  const me = await userFromRequest(req);
+  if (!me) return Response.json({ error: "login" }, { status: 401 });
+  if (!isAdmin(me.email)) return Response.json({ error: "forbidden" }, { status: 403 });
+  const db = adminClient();
+
+  // Kdo se do průměru nepočítá: zkoušky bez registrace, účty bez omezení (správce, testeři) a smazané účty
+  const skip = new Set<string>();
+  const known = new Set<string>();
+  for (let page = 1; page <= 50; page++) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) return Response.json({ error: "users" }, { status: 500 });
+    for (const u of data.users) {
+      known.add(u.id);
+      if (u.is_anonymous || unlimitedEmail(u.email)) skip.add(u.id);
+    }
+    if (data.users.length < 1000) break;
+  }
+  const pl = await db.from("ai_plans").select("user_id, ai_limit");
+  ((pl.data || []) as { user_id: string; ai_limit: number | null }[]).forEach((p) => { if (typeof p.ai_limit === "number" && p.ai_limit < 0) skip.add(p.user_id); });
+
+  // Přesně zapsaná použití AI (od spuštění lojzici.sql)
+  let exact = 0;
+  let first: string | null = null;
+  const perUserMonth = new Map<string, number>(); // "měsíc|uživatel" -> počet
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from("ai_usage").select("user_id, created_at").order("created_at", { ascending: true }).range(from, from + 999);
+    if (error) return Response.json({ sql: false });
+    for (const u of data as { user_id: string; created_at: string }[]) {
+      exact++;
+      if (!first) first = u.created_at;
+      if (skip.has(u.user_id) || !known.has(u.user_id)) continue;
+      const k = monthKey(u.created_at) + "|" + u.user_id;
+      perUserMonth.set(k, (perUserMonth.get(k) || 0) + 1);
+    }
+    if (data.length < 1000) break;
+  }
+
+  // Odhad před tím: uložené zdroje (zdroj se ukládal, jen když AI něco našla; uklizené zdroje chybí)
+  let before = 0;
+  const q = db.from("sources").select("id", { count: "exact", head: true });
+  const { count } = first ? await q.lt("created_at", first) : await q;
+  before = count || 0;
+
+  // Průměr na uživatele za měsíc: jen měsíce, kdy uživatel AI aspoň jednou použil
+  const vals = [...perUserMonth.values()];
+  const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+
+  return Response.json({ sql: true, exact, before, total: exact + before, first, avg, samples: vals.length });
+}

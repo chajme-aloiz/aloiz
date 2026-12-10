@@ -625,10 +625,10 @@ export const FAQ: FaqCat[] = [
     "a": [
      "Placené tarify plánujeme spustit **koncem prosince 2026**. Do té doby je Aloiz jen ve verzi zdarma.",
      "- **Zdarma**: 0 Kč, 4 Lojzíky měsíčně",
-     "- **Pohodinda**: 49 Kč měsíčně nebo 490 Kč ročně, 15 Lojzíků měsíčně (jen pro tebe)",
-     "- **Zlatá klasika**: 99 Kč měsíčně nebo 990 Kč ročně, 40 Lojzíků měsíčně (pro celou rodinu)",
-     "- **Jedu bomby**: 199 Kč měsíčně nebo 1 990 Kč ročně, 100 Lojzíků měsíčně (pro celou rodinu)",
-     "Ceny jsou včetně DPH. Roční platba = 2 měsíce zdarma. Lojzíci z tarifu se obnovují každý měsíc a nevyužití na konci měsíce propadají."
+     "- **Pohodinda**: 49 Kč měsíčně nebo 490 Kč ročně, 25 Lojzíků měsíčně (jen pro tebe)",
+     "- **Zlatá klasika**: 89 Kč měsíčně nebo 890 Kč ročně, 50 Lojzíků měsíčně (pro celou rodinu)",
+     "- **Jedu bomby**: 199 Kč měsíčně nebo 1 990 Kč ročně, Lojzíci bez omezení (pro celou rodinu, s pojistkou férového používání)",
+     "Ceny jsou včetně DPH. Roční platba = 2 měsíce zdarma. Lojzíci z tarifu se obnovují každý měsíc a nevyužití na konci měsíce propadají. U Jedu bomby hlídá pojistka férového používání denní počet, aby AI nikdo nezneužíval. Při běžném rodinném používání na ni nenarazíš."
     ]
    },
    {
