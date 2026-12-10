@@ -40,6 +40,7 @@ export default function Semafor() {
       <h1 style={{ fontSize: 30, margin: "14px 0 20px" }}>Správa Aloize</h1>
       <Lojzici />
       <VsichniLojzici />
+      <Kalkulacka />
       <h2 style={{ fontSize: 20, margin: "0 0 4px" }}>Semafor připojení</h2>
       <p style={{ color: "var(--muted)", margin: "0 0 14px", fontSize: 14 }}>
         Podle výsledků běžných stažení za posledních 24 h. Nic se kvůli tomu nestahuje navíc.
@@ -182,6 +183,143 @@ function VsichniLojzici() {
           {line("Celkem", data.total, true)}
           <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>Typ účtu je podle toho, jaký je teď.</p>
         </div>
+      )}
+    </section>
+  );
+}
+
+type Calc = { sql: boolean; exact: number; before: number; total: number; first: string | null; avg: number; samples: number };
+type Tarif = { name: string; price: number; limit: number | null; share: number };
+const COUNTS = [10, 50, 100, 200, 300, 500, 700, 1000];
+const DPH = 1.21, GOOGLE = 0.15, TAX = 0.15;
+const kc = (n: number, digits = 0) => new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n) + " Kč";
+const signed = (n: number) => (n > 0.5 ? "+" : n < -0.5 ? "−" : "") + kc(Math.abs(n));
+const num = (v: string) => { const n = parseFloat(v.replace(/\s/g, "").replace(",", ".")); return isFinite(n) && n > 0 ? n : 0; };
+
+/** Kalkulačka výdělku: útrata za AI ÷ všichni Lojzíci = cena Lojzíka, z ní zisk nebo ztráta podle počtu platících. */
+function Kalkulacka() {
+  const [data, setData] = useState<Calc | null>(null);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [spent, setSpent] = useState("");
+  const [fixed, setFixed] = useState("");
+  const [exact, setExact] = useState("");
+  const [bomby, setBomby] = useState("50");
+  const [pick, setPick] = useState(3); // 0–2 jeden tarif, 3 = mix
+  const [prices, setPrices] = useState(["49", "89", "199"]);
+  const load = async () => {
+    setBusy(true); setMsg("");
+    const { data: s } = await browserClient().auth.getSession();
+    const token = s.session?.access_token;
+    const r = token ? await fetch("/api/admin/kalkulacka", { headers: { Authorization: "Bearer " + token } }).catch(() => null) : null;
+    setBusy(false);
+    if (!token) return setMsg("Nejdřív se přihlas v Aloizovi.");
+    if (r?.status === 403) return setMsg("Tohle je jen pro správce Aloize.");
+    if (!r?.ok) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
+    setData(await r.json());
+  };
+  useEffect(() => { load(); }, []);
+
+  const tarifs: Tarif[] = [
+    { name: "Pohodinda", price: num(prices[0]), limit: 25, share: 0.5 },
+    { name: "Zlatá klasika", price: num(prices[1]), limit: 50, share: 0.35 },
+    { name: "Jedu bomby", price: num(prices[2]), limit: null, share: 0.15 },
+  ];
+  const used = data?.total || 0;
+  const perL = used ? num(spent) / used : 0;
+  const avg = data?.avg || 0;
+  const full = (t: Tarif) => t.limit ?? num(bomby);
+  // Čistý zisk z jednoho platícího za měsíc před daní: cena bez DPH, minus Google, minus AI
+  const one = (t: Tarif, use: number) => (t.price / DPH) * (1 - GOOGLE) - use * perL;
+  const chosen = pick === 3 ? tarifs : [tarifs[pick]];
+  const per = (mode: "avg" | "full") => chosen.reduce((sum, t) => sum + (pick === 3 ? t.share : 1) * one(t, mode === "avg" ? Math.min(avg, full(t)) : full(t)), 0);
+  const result = (n: number, mode: "avg" | "full") => { const pre = n * per(mode) - num(fixed); return pre > 0 ? pre * (1 - TAX) : pre; };
+  const color = (n: number) => (n > 0.5 ? COLOR.green : n < -0.5 ? COLOR.red : "inherit");
+  const field = (label: string, value: string, set: (v: string) => void, hint?: string) => (
+    <label style={{ display: "block", marginTop: 10 }}>
+      <span style={{ fontSize: 14, color: "var(--muted)" }}>{label}</span>
+      <input inputMode="decimal" value={value} onChange={(e) => set(e.target.value)} placeholder={hint}
+        style={{ display: "block", width: "100%", boxSizing: "border-box", font: "inherit", fontSize: 16, padding: "8px 12px", marginTop: 4, borderRadius: 12, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit" }} />
+    </label>
+  );
+  const small = { width: 70, font: "inherit", fontSize: 14, padding: "4px 8px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit", textAlign: "right" } as const;
+  const th = { textAlign: "right", padding: "6px 0 6px 10px", fontSize: 13, color: "var(--muted)", fontWeight: 400 } as const;
+  const td = { textAlign: "right", padding: "6px 0 6px 10px", borderTop: "1px solid var(--line)", fontWeight: 600 } as const;
+  const n = Math.round(num(exact));
+
+  return (
+    <section style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 16, padding: "14px 16px", marginBottom: 28 }}>
+      <h2 style={{ fontSize: 20, margin: "0 0 4px" }}>Kalkulačka výdělku</h2>
+      <p style={{ color: "var(--muted)", margin: 0, fontSize: 14 }}>Napiš, kolik jsi zatím zaplatil za AI, a uvidíš, kolik vydělá daný počet platících.</p>
+      {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg} <button onClick={load} style={btn}>Zkusit znovu</button></p>}
+      {busy && !data && <p style={{ color: "var(--muted)", fontSize: 14 }}>Počítám Lojzíky…</p>}
+      {data && !data.sql && <p style={{ margin: "10px 0 0", fontSize: 14 }}>Lojzíci se zatím nepočítají (není spuštěné SQL).</p>}
+      {data?.sql && (
+        <>
+          {field("Kolik jsem zatím utratil za AI (Kč, za celou dobu)", spent, setSpent, "např. 120")}
+          <div style={{ marginTop: 12, fontSize: 15 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
+              <span style={{ color: "var(--muted)" }}>Lojzíků od začátku</span><b>{used}</b>
+            </div>
+            {data.before > 0 && <div style={{ fontSize: 13, color: "var(--muted)", marginTop: -2, paddingBottom: 4 }}>{data.exact} přesně zapsaných a asi {data.before} odhadem z doby předtím</div>}
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
+              <span style={{ color: "var(--muted)" }}>Cena za 1 Lojzíka</span><b>{perL ? kc(perL, 2) : "–"}</b>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
+              <span style={{ color: "var(--muted)" }}>Průměrný uživatel za měsíc</span><b>{avg.toLocaleString("cs-CZ", { maximumFractionDigits: 1 })} Lojzíků{perL ? " = " + kc(avg * perL, 2) : ""}</b>
+            </div>
+          </div>
+
+          <h3 style={{ fontSize: 16, margin: "18px 0 6px" }}>Předplatné (Kč měsíčně vč. DPH)</h3>
+          {tarifs.map((t, i) => (
+            <div key={t.name} style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 0", fontSize: 15 }}>
+              <span style={{ flex: 1 }}>{t.name} <span style={{ color: "var(--muted)", fontSize: 13 }}>{t.limit ? t.limit + " Lojzíků" : "neomezeně"} · v mixu {Math.round(t.share * 100)} %</span></span>
+              <input inputMode="decimal" value={prices[i]} onChange={(e) => setPrices(prices.map((p, j) => (j === i ? e.target.value : p)))} style={small} aria-label={"Cena " + t.name} />
+            </div>
+          ))}
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 0", fontSize: 15 }}>
+            <span style={{ flex: 1 }}>Jedu bomby vyčerpá za měsíc <span style={{ color: "var(--muted)", fontSize: 13 }}>Lojzíků</span></span>
+            <input inputMode="numeric" value={bomby} onChange={(e) => setBomby(e.target.value)} style={small} aria-label="Jedu bomby vyčerpá" />
+          </div>
+          {field("Stálé náklady za měsíc (Kč, nepovinné)", fixed, setFixed, "např. 650")}
+
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "16px 0 8px" }}>
+            {["Pohodinda", "Zlatá klasika", "Jedu bomby", "Mix 50 / 35 / 15 %"].map((l, i) => (
+              <button key={l} onClick={() => setPick(i)} style={{ ...btn, fontSize: 14, padding: "6px 12px", ...(pick === i ? { background: "var(--ink)", color: "var(--paper)", borderColor: "var(--ink)" } : {}) }}>{l}</button>
+            ))}
+          </div>
+          {!perL && <p style={{ fontSize: 14, color: "var(--muted)", margin: "0 0 6px" }}>Bez útraty za AI počítám, jako by AI nic nestála.</p>}
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 15 }}>
+            <thead>
+              <tr><th style={{ ...th, textAlign: "left", paddingLeft: 0 }}>Platících</th><th style={th}>Průměrná spotřeba</th><th style={th}>Každý vyčerpá tarif</th></tr>
+            </thead>
+            <tbody>
+              {COUNTS.map((c) => (
+                <tr key={c}>
+                  <td style={{ ...td, textAlign: "left", paddingLeft: 0, fontWeight: 400 }}>{c}</td>
+                  <td style={{ ...td, color: color(result(c, "avg")) }}>{signed(result(c, "avg"))}</td>
+                  <td style={{ ...td, color: color(result(c, "full")) }}>{signed(result(c, "full"))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {field("Přesný počet platících", exact, setExact, "např. 37")}
+          {n > 0 && (
+            <div style={{ marginTop: 10, fontSize: 15 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
+                <span style={{ color: "var(--muted)" }}>Při průměrné spotřebě</span><b style={{ fontSize: 18, color: color(result(n, "avg")) }}>{signed(result(n, "avg"))}</b>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
+                <span style={{ color: "var(--muted)" }}>Když každý vyčerpá tarif</span><b style={{ fontSize: 18, color: color(result(n, "full")) }}>{signed(result(n, "full"))}</b>
+              </div>
+            </div>
+          )}
+          <p style={{ fontSize: 12, color: "var(--muted)", margin: "12px 0 0", lineHeight: 1.5 }}>
+            Za měsíc, čistě: cena bez DPH (21 %), minus 15 % Googlu, minus AI platících, minus stálé náklady, z kladného výsledku 15 % daň z příjmu.
+            Uživatelé zdarma ani roční předplatné se nepočítají. Odhad před přesným zapisováním se časem zmenšuje, protože se staré zdroje uklízejí.
+          </p>
+        </>
       )}
     </section>
   );
