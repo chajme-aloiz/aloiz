@@ -188,7 +188,7 @@ function VsichniLojzici() {
   );
 }
 
-type Calc = { sql: boolean; exact: number; before: number; total: number; first: string | null; avg: number; samples: number };
+type Calc = { sql: boolean; exact: number; before: number; total: number; first: string | null; avg: number; samples: number; usd?: { rate: number; date: string } | null };
 type Tarif = { name: string; price: number; limit: number | null; share: number };
 const COUNTS = [10, 50, 100, 200, 300, 500, 700, 1000];
 const DPH = 1.21, GOOGLE = 0.15, TAX = 0.15, FREE = 4;
@@ -201,7 +201,8 @@ function Kalkulacka() {
   const [data, setData] = useState<Calc | null>(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const [spent, setSpent] = useState("");
+  const [spent, setSpent] = useState(""); // v dolarech
+  const [rateIn, setRateIn] = useState(""); // ruční kurz, když ČNB nejde načíst
   const [fixed, setFixed] = useState("");
   const [exact, setExact] = useState("");
   const [bomby, setBomby] = useState("50");
@@ -227,7 +228,9 @@ function Kalkulacka() {
     { name: "Jedu bomby", price: num(prices[2]), limit: null, share: 0.15 },
   ];
   const used = data?.total || 0;
-  const perL = used ? num(spent) / used : 0;
+  const rate = data?.usd?.rate || num(rateIn);
+  const spentKc = num(spent) * rate;
+  const perL = used ? spentKc / used : 0;
   const avg = data?.avg || 0;
   const full = (t: Tarif) => t.limit ?? num(bomby);
   // Čistý zisk z jednoho platícího za měsíc před daní: cena bez DPH, minus Google, minus AI
@@ -261,7 +264,10 @@ function Kalkulacka() {
       {data && !data.sql && <p style={{ margin: "10px 0 0", fontSize: 14 }}>Lojzíci se zatím nepočítají (není spuštěné SQL).</p>}
       {data?.sql && (
         <>
-          {field("Kolik jsem zatím utratil za AI (Kč, za celou dobu)", spent, setSpent, "např. 120")}
+          {field("Kolik jsem zatím utratil za AI (v dolarech, za celou dobu)", spent, setSpent, "např. 5,40")}
+          {data.usd
+            ? <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4 }}>Kurz ČNB {data.usd.date}: 1 $ = {kc(data.usd.rate, 3)}{spentKc ? " · útrata " + kc(spentKc, 2) : ""}</div>
+            : field("Kurz ČNB se nepodařilo načíst, napiš kolik Kč je 1 $", rateIn, setRateIn, "např. 23")}
           <div style={{ marginTop: 12, fontSize: 15 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
               <span style={{ color: "var(--muted)" }}>Lojzíků od začátku</span><b>{used}</b>

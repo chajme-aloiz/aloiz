@@ -14,6 +14,20 @@ const monthKey = (iso: string) => {
   return p.year + "-" + p.month;
 };
 
+/** Dnešní kurz dolaru podle ČNB (Kč za 1 USD), při chybě null. */
+async function usdRate(): Promise<{ rate: number; date: string } | null> {
+  try {
+    const r = await fetch("https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/denni_kurz.txt", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    if (!r.ok) return null;
+    const lines = (await r.text()).split("\n");
+    const row = lines.find((l) => l.split("|")[3] === "USD");
+    if (!row) return null;
+    const [, , amount, , rate] = row.split("|");
+    const v = parseFloat(rate.replace(",", ".")) / (parseFloat(amount) || 1);
+    return isFinite(v) && v > 0 ? { rate: v, date: (lines[0] || "").split(" ")[0] } : null;
+  } catch { return null; }
+}
+
 export async function GET(req: Request) {
   const me = await userFromRequest(req);
   if (!me) return Response.json({ error: "login" }, { status: 401 });
@@ -62,5 +76,5 @@ export async function GET(req: Request) {
   const vals = [...perUserMonth.values()];
   const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
 
-  return Response.json({ sql: true, exact, before, total: exact + before, first, avg, samples: vals.length });
+  return Response.json({ sql: true, exact, before, total: exact + before, first, avg, samples: vals.length, usd: await usdRate() });
 }
