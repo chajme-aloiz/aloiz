@@ -42,7 +42,7 @@ export default function Semafor() {
       <VsichniLojzici />
       <Aktivita />
       <Kalkulacka />
-      <h2 style={{ fontSize: 20, margin: "0 0 4px" }}>Semafor připojení</h2>
+      <Fold title="Semafor připojení">
       <p style={{ color: "var(--muted)", margin: "0 0 14px", fontSize: 14 }}>
         Podle výsledků běžných stažení za posledních 24 h. Nic se kvůli tomu nestahuje navíc.
       </p>
@@ -81,6 +81,8 @@ export default function Semafor() {
           <br />Když některý systém svítí červeně, ve 3:00 přijde e-mail.
         </p>
       )}
+      </Fold>
+      <style>{"details.fold>summary{list-style:none;cursor:pointer}details.fold>summary::-webkit-details-marker{display:none}details.fold[open]>summary .chev{transform:rotate(90deg)}details.fold[open]>summary{margin-bottom:10px}"}</style>
     </main>
   );
 }
@@ -114,8 +116,7 @@ function Lojzici() {
     </div>
   );
   return (
-    <section style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 16, padding: "14px 16px", marginBottom: 28 }}>
-      <h2 style={{ fontSize: 20, margin: "0 0 10px" }}>Lojzíci podle e-mailu</h2>
+    <Fold title="Lojzíci podle e-mailu">
       <form onSubmit={find} style={{ display: "flex", gap: 8 }}>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="e-mail účtu" autoCapitalize="off"
           style={{ flex: 1, minWidth: 0, font: "inherit", fontSize: 15, padding: "8px 12px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit" }} />
@@ -133,7 +134,7 @@ function Lojzici() {
           {res.lastLabel && <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>{res.lastLabel}</div>}
         </div>
       )}
-    </section>
+    </Fold>
   );
 }
 
@@ -155,11 +156,8 @@ function Aktivita() {
     setList((await r.json()).items || []);
   };
   return (
-    <section style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 16, padding: "14px 16px", marginBottom: 28 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <h2 style={{ fontSize: 20, margin: 0, flex: 1 }}>Aktivita uživatelů</h2>
-        <button onClick={show} disabled={busy} style={btn}>{busy ? "Načítám…" : list ? "Obnovit" : "Ukázat"}</button>
-      </div>
+    <Fold title="Aktivita uživatelů">
+      <button onClick={show} disabled={busy} style={btn}>{busy ? "Načítám…" : list ? "Obnovit" : "Ukázat"}</button>
       {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
       {list && (
         <div style={{ marginTop: 10 }}>
@@ -178,7 +176,7 @@ function Aktivita() {
           </p>
         </div>
       )}
-    </section>
+    </Fold>
   );
 }
 
@@ -214,11 +212,8 @@ function VsichniLojzici() {
     </div>
   );
   return (
-    <section style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 16, padding: "14px 16px", marginBottom: 28 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <h2 style={{ fontSize: 20, margin: 0, flex: 1 }}>Všichni Lojzíci</h2>
-        <button onClick={show} disabled={busy} style={btn}>{busy ? "Počítám…" : data ? "Obnovit" : "Ukázat"}</button>
-      </div>
+    <Fold title="Všichni Lojzíci">
+      <button onClick={show} disabled={busy} style={btn}>{busy ? "Počítám…" : data ? "Obnovit" : "Ukázat"}</button>
       {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
       {data && !data.sql && <p style={{ margin: "10px 0 0", fontSize: 14 }}>Lojzíci se zatím nepočítají (není spuštěné SQL).</p>}
       {data?.sql && (
@@ -229,7 +224,7 @@ function VsichniLojzici() {
           <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>Typ účtu je podle toho, jaký je teď.</p>
         </div>
       )}
-    </section>
+    </Fold>
   );
 }
 
@@ -330,8 +325,7 @@ function Kalkulacka() {
   const n = Math.round(num(exact));
 
   return (
-    <section style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 16, padding: "14px 16px", marginBottom: 28 }}>
-      <h2 style={{ fontSize: 20, margin: "0 0 4px" }}>Kalkulačka výdělku</h2>
+    <Fold title="Kalkulačka výdělku">
       {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg} <button onClick={load} style={btn}>Zkusit znovu</button></p>}
       {busy && !data && <p style={{ color: "var(--muted)", fontSize: 14 }}>Počítám Lojzíky…</p>}
       {data && !data.sql && <p style={{ margin: "10px 0 0", fontSize: 14 }}>Lojzíci se zatím nepočítají (není spuštěné SQL).</p>}
@@ -446,7 +440,20 @@ function Kalkulacka() {
           {num(goal) > 0 && <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4 }}>Při konverzi {Math.round(conv * 100)} %, po dani, DPH, Googlu a všech nákladech.</div>}
         </>
       )}
-    </section>
+    </Fold>
+  );
+}
+
+/** Sbalitelná karta Adminu: klepnutím na nadpis se rozbalí a znovu sbalí. */
+function Fold({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="fold" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 16, padding: "14px 16px", marginBottom: 16 }}>
+      <summary style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <h2 style={{ fontSize: 20, margin: 0, flex: 1 }}>{title}</h2>
+        <span className="chev" aria-hidden style={{ fontSize: 22, color: "var(--muted)", transition: "transform .2s" }}>›</span>
+      </summary>
+      {children}
+    </details>
   );
 }
 
