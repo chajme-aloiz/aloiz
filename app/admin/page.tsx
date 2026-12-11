@@ -156,8 +156,9 @@ function Aktivita() {
     setList((await r.json()).items || []);
   };
   return (
-    <Fold title="Aktivita uživatelů">
-      <button onClick={show} disabled={busy} style={btn}>{busy ? "Načítám…" : list ? "Obnovit" : "Ukázat"}</button>
+    <Fold title="Aktivita uživatelů" onOpen={() => { if (!list) show(); }}>
+      {busy && !list && <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>Načítám…</p>}
+      {list && <button onClick={show} disabled={busy} style={btn}>{busy ? "Načítám…" : "Obnovit"}</button>}
       {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
       {list && (
         <div style={{ marginTop: 10 }}>
@@ -212,8 +213,9 @@ function VsichniLojzici() {
     </div>
   );
   return (
-    <Fold title="Všichni Lojzíci">
-      <button onClick={show} disabled={busy} style={btn}>{busy ? "Počítám…" : data ? "Obnovit" : "Ukázat"}</button>
+    <Fold title="Všichni Lojzíci" onOpen={() => { if (!data) show(); }}>
+      {busy && !data && <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>Počítám…</p>}
+      {data && <button onClick={show} disabled={busy} style={btn}>{busy ? "Počítám…" : "Obnovit"}</button>}
       {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
       {data && !data.sql && <p style={{ margin: "10px 0 0", fontSize: 14 }}>Lojzíci se zatím nepočítají (není spuštěné SQL).</p>}
       {data?.sql && (
@@ -445,9 +447,9 @@ function Kalkulacka() {
 }
 
 /** Sbalitelná karta Adminu: klepnutím na nadpis se rozbalí a znovu sbalí. */
-function Fold({ title, children }: { title: string; children: ReactNode }) {
+function Fold({ title, onOpen, children }: { title: string; onOpen?: () => void; children: ReactNode }) {
   return (
-    <details className="afold" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14, padding: "0 16px", marginBottom: 10 }}>
+    <details className="afold" onToggle={(e) => { if (e.currentTarget.open) onOpen?.(); }} style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14, padding: "0 16px", marginBottom: 10 }}>
       <summary style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 0" }}>
         <h2 style={{ fontSize: 17, fontWeight: 600, margin: 0, flex: 1, minWidth: 0 }}>{title}</h2>
         <span className="chev" aria-hidden style={{ flex: "none", fontSize: 20, lineHeight: 1, color: "var(--muted)", transition: "transform .2s" }}>›</span>
