@@ -344,6 +344,9 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 @media (prefers-reduced-motion:reduce){.aiw-dot,.aiw-halo{animation:none}}
 /* Zadat ručně: bílé pozadí, text, ikona i linka malinové jako Vložit */
 .btn.ghost.manual{background:#FFFFFF;color:var(--rasp-btn);border-color:var(--rasp-btn)}
+/* Vyfotit a Nahrát na Přidat: stejné barvy jako Zadat ručně (linka přes stín, aby se nezměnila velikost) */
+.tile{background:#FFFFFF;color:var(--rasp-btn);box-shadow:inset 0 0 0 1px var(--rasp-btn)}
+.tile small{color:var(--rasp-btn);opacity:.8}
 /* Úvod: jeden výběr člena + odkaz na celý přehled, nadpisy Dnes / Další 2 týdny */
 .chip.who svg{width:16px;height:16px;transform:rotate(90deg);margin-inline-start:2px;margin-inline-end:-4px;transition:transform .15s}
 .chip.who[aria-expanded="true"] svg{transform:rotate(-90deg)}
