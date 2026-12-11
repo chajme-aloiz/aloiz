@@ -382,7 +382,7 @@ function Kalkulacka() {
           {num(goal) > 0 && (
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 15, marginTop: 10 }}>
               <thead>
-                <tr><th style={{ ...th, textAlign: "left", paddingLeft: 0 }}>Platících</th><th style={th}>Průměrná spotřeba</th><th style={th}>Úplná spotřeba</th></tr>
+                <tr><th style={{ ...th, textAlign: "left", paddingLeft: 0 }}>Tarif</th><th style={th}>Průměrná spotřeba</th><th style={th}>Úplná spotřeba</th></tr>
               </thead>
               <tbody>
                 {["Mix 50 / 35 / 15 %", "Pohodinda", "Zlatá klasika", "Jedu bomby"].map((l, k) => {

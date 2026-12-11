@@ -190,7 +190,7 @@ export const FAQ: FaqCat[] = [
     "id": "kde-vidim-z-ceho-zaznam-vznikl",
     "q": "Kde vidím, z čeho záznam vznikl?",
     "a": [
-     "V úpravě záznamu klepni na **Zobrazit zdroj**. Uvidíš původní fotku, e-mail nebo text a všechno, co z něj vzniklo. Když Aloiz něco přečetl špatně, klepni na **Přečíst znovu**."
+     "V úpravě záznamu klepni vpravo nahoře na **Zdroj**. Uvidíš původní fotku, e-mail nebo text a všechno, co z něj vzniklo. Když Aloiz něco přečetl špatně, klepni na **Přečíst znovu**."
     ]
    },
    {
