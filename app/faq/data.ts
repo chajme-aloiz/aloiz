@@ -627,8 +627,9 @@ export const FAQ: FaqCat[] = [
      "- **Zdarma**: 0 Kč, 4 Lojzíky měsíčně",
      "- **Pohodinda**: 49 Kč měsíčně nebo 490 Kč ročně, 25 Lojzíků měsíčně (jen pro tebe)",
      "- **Zlatá klasika**: 89 Kč měsíčně nebo 890 Kč ročně, 50 Lojzíků měsíčně (pro celou rodinu)",
-     "- **Jedu bomby**: 199 Kč měsíčně nebo 1 990 Kč ročně, Lojzíci bez omezení (pro celou rodinu, s pojistkou férového používání)",
-     "Ceny jsou včetně DPH. Roční platba = 2 měsíce zdarma. Lojzíci z tarifu se obnovují každý měsíc a nevyužití na konci měsíce propadají. U Jedu bomby hlídá pojistka férového používání denní počet, aby AI nikdo nezneužíval. Při běžném rodinném používání na ni nenarazíš."
+     "- **Jedu bomby**: 199 Kč měsíčně nebo 1 990 Kč ročně, Lojzíci bez omezení (pro celou rodinu, s pojistkou férového používání 20 Lojzíků denně)",
+     "**Úvodní akce:** kdo si předplatné objedná do **30. 6. 2027**, má první měsíc za čtvrtinu ceny: Pohodinda 12 Kč, Zlatá klasika 22 Kč, Jedu bomby 50 Kč. Platí pro měsíční předplatné, jednou pro každého nového předplatitele. Od druhého měsíce platíš běžnou cenu.",
+     "Ceny jsou včetně DPH. Roční platba = 2 měsíce zdarma. Lojzíci z tarifu se obnovují každý měsíc a nevyužití na konci měsíce propadají. U Jedu bomby hlídá pojistka férového používání, aby AI nikdo nezneužíval: za jeden den může rodina použít nejvýš 20 Lojzíků, další den je to zase 20. Při běžném rodinném používání na ni nenarazíš."
     ]
    },
    {
