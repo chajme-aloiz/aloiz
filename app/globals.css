@@ -749,7 +749,7 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 .subhead{color:var(--rasp);font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;line-height:1.3;margin-top:30px}
 .compact .subhead{font-size:12px;margin-top:20px}
 .subhead + .sec{margin-top:2px}
-.tasksview .nodatehead .eyebrow{color:var(--rasp)}
+.nodatehead .eyebrow{color:var(--rasp)}
 .archhead{display:flex;align-items:center;gap:14px;margin-top:6px}
 .archhead .note{flex:1;min-width:0;margin:0}
 .archhead .navcard{flex:none}
