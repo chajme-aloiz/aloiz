@@ -40,6 +40,7 @@ export default function Semafor() {
       <h1 style={{ fontSize: 30, margin: "14px 0 20px" }}>Správa Aloize</h1>
       <Lojzici />
       <VsichniLojzici />
+      <Aktivita />
       <Kalkulacka />
       <h2 style={{ fontSize: 20, margin: "0 0 4px" }}>Semafor připojení</h2>
       <p style={{ color: "var(--muted)", margin: "0 0 14px", fontSize: 14 }}>
@@ -137,6 +138,50 @@ function Lojzici() {
 }
 
 type Sum = { month: string; total: number; users: number; trial: number; free: number; plan: number; unlimited: number; gone: number };
+/** Posledních 20 záznamů o tom, co dělali ostatní uživatelé (bez správců). Jen druh akce, ne obsah. */
+function Aktivita() {
+  const [list, setList] = useState<{ at: string; email: string; trial: boolean; what: string }[] | null>(null);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const show = async () => {
+    setBusy(true); setMsg("");
+    const { data: s } = await browserClient().auth.getSession();
+    const token = s.session?.access_token;
+    const r = token ? await fetch("/api/admin/aktivita", { headers: { Authorization: "Bearer " + token } }).catch(() => null) : null;
+    setBusy(false);
+    if (!token) return setMsg("Nejdřív se přihlas v Aloizovi.");
+    if (r?.status === 403) return setMsg("Tohle je jen pro správce Aloize.");
+    if (!r?.ok) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
+    setList((await r.json()).items || []);
+  };
+  return (
+    <section style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 16, padding: "14px 16px", marginBottom: 28 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <h2 style={{ fontSize: 20, margin: 0, flex: 1 }}>Aktivita uživatelů</h2>
+        <button onClick={show} disabled={busy} style={btn}>{busy ? "Načítám…" : list ? "Obnovit" : "Ukázat"}</button>
+      </div>
+      {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
+      {list && (
+        <div style={{ marginTop: 10 }}>
+          {list.length === 0 && <p style={{ fontSize: 14, color: "var(--muted)" }}>Zatím žádná aktivita jiných uživatelů.</p>}
+          {list.map((a, i) => (
+            <div key={i} style={{ padding: "8px 0", borderTop: "1px solid var(--line)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 15 }}>
+                <b style={{ wordBreak: "break-all" }}>{a.email || (a.trial ? "zkouška bez registrace" : "bez e-mailu")}</b>
+                <span style={{ fontSize: 13, color: "var(--muted)", whiteSpace: "nowrap" }}>{fmt(a.at)}</span>
+              </div>
+              <div style={{ fontSize: 14, color: "var(--muted)" }}>{a.what}</div>
+            </div>
+          ))}
+          <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>
+            Jen co a kdy, nikdy obsah zpráv. Bez správců. Přihlášení je jen to poslední.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 const MONTHS = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
 const monthName = (key: string) => { const [y, m] = key.split("-"); return MONTHS[+m - 1] + " " + y; };
 
