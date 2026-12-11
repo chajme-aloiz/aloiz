@@ -1,0 +1,737 @@
+// Časté otázky – en (překlad z data.ts, 11. 12. 2026; má pročíst rodilý mluvčí)
+import type { FaqCat } from "../data";
+
+const FAQ: FaqCat[] = [
+ {
+  "id": "aloiz",
+  "title": "What Aloiz is and what it can do",
+  "items": [
+   {
+    "id": "co-je-aloiz",
+    "q": "What is Aloiz?",
+    "a": [
+     "Aloiz is a helper for school and family life. Send it a photo of a note, a screenshot, an email from school, a message or a voice message, and it picks out what is happening when, who needs to go where and what needs to be taken care of. It writes everything into a calendar and a task list for the whole family."
+    ]
+   },
+   {
+    "id": "pro-koho-je",
+    "q": "Who is it for?",
+    "a": [
+     "For parents of children in nursery and at school, and for everyone who helps: a partner, grandma, grandpa or a sitter. It can handle shared custody too."
+    ]
+   },
+   {
+    "id": "jake-zaznamy-aloiz-vytvari",
+    "q": "What kind of entries does Aloiz create?",
+    "a": [
+     "Just two kinds, to keep it simple:",
+     "- **Event** = what is happening, who should be where and when (swimming, a school show, a meeting). Without a time it lasts all day, and it can span several days.",
+     "- **Task** = what needs to be taken care of (sign, pay, bring, buy, drive). It has either a specific day (“On the day”), a deadline (“By a deadline”), or no date.",
+     "Example: “drive Kuba to swimming on Monday at 5” = the event Swimming for Kuba + the task Drive for you."
+    ]
+   },
+   {
+    "id": "co-dalsiho-umi",
+    "q": "What else can it do?",
+    "a": [
+     "- Finds a payment in an invitation and prepares a **QR code** for your banking app (Czechia and Slovakia).",
+     "- Recognises a **parcel pickup** and saves the carrier, parcel number and code.",
+     "- Watches for **duplicates, changes, cancellations and clashes** (two things at the same time).",
+     "- **Sick child**: logs the illness with one tap, prepares an absence note to copy and cancels lunches at a connected canteen.",
+     "- **School holidays and public holidays** by your child’s district (Czechia and Slovakia).",
+     "- **Ask Aloiz**: “When is Ema’s next swimming lesson?”, “What do I need to pay this week?” (also by voice or via WhatsApp).",
+     "- Works **even without a signal** (shows the last state and sends changes later).",
+     "- Speaks 11 languages."
+    ]
+   },
+   {
+    "id": "musim-si-neco-instalovat",
+    "q": "Do I need to install anything?",
+    "a": [
+     "No. Aloiz runs in the browser at aloiz.eu. On your phone, add it to your home screen (in Safari Share > Add to Home Screen, in Chrome menu > Add to Home screen) and it then behaves like an app. For Android it will soon be on Google Play too."
+    ]
+   },
+   {
+    "id": "funguje-na-iphonu-i-androidu-a",
+    "q": "Does it work on iPhone and Android? And on a computer?",
+    "a": [
+     "Yes, on anything with a modern browser. On iPhone, notifications only work if you open Aloiz from the icon on your home screen."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pridavani-zaznamu",
+  "title": "Adding entries",
+  "items": [
+   {
+    "id": "pridani",
+    "q": "How do I add an entry?",
+    "a": [
+     "Tap **Add** and choose:",
+     "- **Take photo** – a note, a noticeboard, an exercise book (up to 3 photos at once),",
+     "- **Upload** – an image, screenshot or PDF,",
+     "- **Your own text** – paste a copied message,",
+     "- **Voice message** – tap the microphone and say it (“Kuba has the dentist on Wednesday at ten”),",
+     "- **Enter manually** – fill in the form yourself, without AI."
+    ]
+   },
+   {
+    "id": "co-je-pole-dalsi-kontext",
+    "q": "What is the “More context” field?",
+    "a": [
+     "An optional note for Aloiz, e.g. “This is only about Ema” or “We’ve already paid”. It takes priority over what the message says."
+    ]
+   },
+   {
+    "id": "musim-kazdy-zaznam-schvalovat",
+    "q": "Do I have to approve every entry?",
+    "a": [
+     "No. Whatever Aloiz reads, it saves right away and marks with a **“not checked” dot**. You take a quick look to see if it’s right, and the dot disappears when you confirm or edit the entry. You’ll find everything unchecked on the **To check** screen. The exception is messages from school systems: Aloiz shows you those for approval first."
+    ]
+   },
+   {
+    "id": "jak-aloiz-pozna-pro-koho-to",
+    "q": "How does Aloiz know who it’s for?",
+    "a": [
+     "From the names, nicknames, class and school you fill in for your family members. If it can’t tell, it gives the entry to you (“Me”) and you can move it."
+    ]
+   },
+   {
+    "id": "muzu-sdilet-fotku-primo-z-galerie",
+    "q": "Can I share a photo straight from the gallery or from Messenger?",
+    "a": [
+     "Yes. In your gallery or another app, tap **Share > Aloiz**, add some context if you like, and send. Aloiz reads it in the background and lets you know how many items it added. (On Android, where Aloiz is added to the home screen or installed from Google Play.)"
+    ]
+   },
+   {
+    "id": "muzu-poslat-zpravu-e-mailem-nebo",
+    "q": "Can I send a message by email or via WhatsApp?",
+    "a": [
+     "Yes, see the section on connecting a canteen, email, WhatsApp and calendar."
+    ]
+   },
+   {
+    "id": "jak-dlouhou-zpravu-aloiz-precte",
+    "q": "How long a message can Aloiz read?",
+    "a": [
+     "At most 3 photos at once, a PDF of up to 5 pages and 3 MB, or text up to 8,000 characters. For longer things, send just the part with the dates."
+    ]
+   },
+   {
+    "id": "co-znamena-x-dni-predem-ve",
+    "q": "What does “X days in advance” in a message mean?",
+    "a": [
+     "If the school writes, for example, “hand in the forms 3 days in advance”, Aloiz gives the task a date 3 days before the event."
+    ]
+   },
+   {
+    "id": "pozna-aloiz-opakovane-akce",
+    "q": "Does Aloiz recognise recurring events?",
+    "a": [
+     "Yes: every day, week, 2 weeks, month (for example every first Tuesday or last Friday) and year. You can also set the repetition by hand, including “Repeat until”."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "uprava-a-mazani",
+  "title": "Editing, deleting, marking done",
+  "items": [
+   {
+    "id": "uprava",
+    "q": "How do I edit an entry?",
+    "a": [
+     "Tap anywhere on the entry’s row. The edit view opens, where you can change the title, type, who it’s for, date, time, place, repetition, reminder and note. Then tap **Save**."
+    ]
+   },
+   {
+    "id": "mazani",
+    "q": "How do I delete an entry?",
+    "a": [
+     "Two ways:",
+     "- **Swipe the row sideways** (left or right) and confirm the deletion.",
+     "- Or open the entry and tap **Delete item** at the bottom.",
+     "Right after deleting, you can tap **Undo**."
+    ]
+   },
+   {
+    "id": "smazal-jsem-omylem-jde-to-vratit",
+    "q": "I deleted something by mistake. Can I get it back?",
+    "a": [
+     "Yes. Deleted entries stay in the **Bin** for 30 days (menu ≡ > Bin). Tap **Restore**. After 30 days they disappear by themselves."
+    ]
+   },
+   {
+    "id": "jak-smazu-jen-jeden-termin-opakovane",
+    "q": "How do I delete just one date of a recurring event?",
+    "a": [
+     "When you delete a recurring event, Aloiz asks whether to delete just this day or the whole recurring event."
+    ]
+   },
+   {
+    "id": "jak-oznacim-ukol-jako-hotovy",
+    "q": "How do I mark a task as done?",
+    "a": [
+     "Tap the circle next to the task. The task moves to **Done** (with the option to Undo). The task edit view also has a **Done** switch. For a recurring task, only that date is marked done."
+    ]
+   },
+   {
+    "id": "kde-najdu-hotove-ukoly-a-jak",
+    "q": "Where do I find done tasks and how do I bring them back?",
+    "a": [
+     "On the **Tasks** screen, tap **Done** at the bottom (or on the family member’s card). Tap the circle to bring a task back. The **Clear done items** button deletes them."
+    ]
+   },
+   {
+    "id": "kde-vidim-z-ceho-zaznam-vznikl",
+    "q": "Where can I see what an entry came from?",
+    "a": [
+     "In the entry’s edit view, tap **Source** at the top right. You’ll see the original photo, email or text and everything that came from it. If Aloiz read something wrong, tap **Read again**."
+    ]
+   },
+   {
+    "id": "proc-u-zdroje-vidim-zdroj-je",
+    "q": "Why does the source say “The source is encrypted”?",
+    "a": [
+     "Original messages and photos are encrypted with a key that exists only on the device where you uploaded them (see the section on data and privacy). That’s why you can’t open them on another phone or browser. The entries themselves (events and tasks) are visible everywhere."
+    ]
+   },
+   {
+    "id": "jak-smazu-clena-rodiny",
+    "q": "How do I delete a family member?",
+    "a": [
+     "Settings > Family > tap the member > delete. Their entries are deleted too. If someone is in the family twice, use **Merge with…** and the entries move to one of them."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "seznamy-a-obrazovky",
+  "title": "Lists and screens",
+  "items": [
+   {
+    "id": "seznamy",
+    "q": "What lists and views does Aloiz have?",
+    "a": [
+     "- **Today** – what’s on today, the **Get ready for tomorrow** card, tasks with an approaching deadline (3 days or less) and below that, day by day, **Coming up**. Scrolling down loads further weeks.",
+     "- **Calendar** – a monthly overview. Tap a day to see what’s on it and add an entry to it.",
+     "- **Tasks** – all open tasks: on a specific day, with a deadline (“Due by”) and **No date**. Choose a family member at the top.",
+     "- **To buy** – a shopping list. Tasks like “Buy swimsuit” gather here by themselves, and you can add other things by hand.",
+     "- **Get ready for tomorrow / To complete** – what needs to be packed or prepared for tomorrow. Tick off what’s sorted.",
+     "- **Done** – completed tasks.",
+     "- **To check** – entries with a dot that you haven’t checked yet.",
+     "- **Family member card** – what’s coming up for them this week and in the next 3 weeks, and their tasks. The overview can be copied and sent to the other parent.",
+     "- **Lunches** – who has lunch ordered on which day (when you connect a canteen).",
+     "- **Archive** – all the photos, files and emails Aloiz has read, by month.",
+     "- **Bin** – entries deleted in the last 30 days.",
+     "- **Search** – the magnifying glass at the bottom: searches entries and uploaded messages."
+    ]
+   },
+   {
+    "id": "jak-vidim-jen-veci-jednoho-ditete",
+    "q": "How do I see only one child’s things?",
+    "a": [
+     "On Today, in the Calendar and in Tasks, choose the family member in the menu at the top."
+    ]
+   },
+   {
+    "id": "pro-koho-muze-byt-ukol",
+    "q": "Who can a task be for?",
+    "a": [
+     "For a specific member, for **Parents** (all adults see it), for **Kids** or for the **Whole family**."
+    ]
+   },
+   {
+    "id": "jak-skryju-co-nechci-videt",
+    "q": "How do I hide what I don’t want to see?",
+    "a": [
+     "“No date”, “Due by”, the “Get ready for tomorrow” card and individual months have an eye icon that hides that section."
+    ]
+   },
+   {
+    "id": "da-se-zobrazeni-zhustit-nebo-prepnout",
+    "q": "Can the view be made more compact or switched to dark?",
+    "a": [
+     "Yes. Settings > Layout: **Airy / Compact** and **Day / Night**."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "skolni-systemy",
+  "title": "Connecting school systems",
+  "items": [
+   {
+    "id": "skoly",
+    "q": "Which school systems can you connect?",
+    "a": [
+     "**Bakaláři, EduPage, Škola OnLine** and, for nurseries, **Twigsee**. We’re preparing more (e.g. Edookit). For now these are systems used in Czechia and Slovakia."
+    ]
+   },
+   {
+    "id": "jak-skolni-system-pripojim",
+    "q": "How do I connect a school system?",
+    "a": [
+     "Menu ≡ > Settings > **School systems** > Connect. Choose the system, find the school (for Bakaláři by town) and enter the same username and password as in the school app. For Twigsee it’s your email and password."
+    ]
+   },
+   {
+    "id": "co-aloiz-ze-skoly-stahuje",
+    "q": "What does Aloiz download from school?",
+    "a": [
+     "Messages from the school and events from the school calendar (for Twigsee, noticeboard posts and nursery events). It doesn’t download grades, homework or tests."
+    ]
+   },
+   {
+    "id": "jak-casto",
+    "q": "How often?",
+    "a": [
+     "By itself several times a day (roughly every 4 hours). You can tap **Download now** at any time."
+    ]
+   },
+   {
+    "id": "ulozi-se-to-samo",
+    "q": "Is it saved automatically?",
+    "a": [
+     "No. Whatever Aloiz finds at school, it shows you for approval first. You save, edit or delete each item."
+    ]
+   },
+   {
+    "id": "je-moje-heslo-do-skoly-v",
+    "q": "Is my school password safe?",
+    "a": [
+     "For Bakaláři, Aloiz doesn’t store your password: it uses it only to sign in and then keeps just an encrypted access key. Where a system can’t do a lasting sign-in, Aloiz stores the password encrypted on the server only. Disconnecting deletes everything. Details are in the Privacy policy."
+    ]
+   },
+   {
+    "id": "co-kdyz-zmenim-heslo-do-skoly",
+    "q": "What if I change my school password?",
+    "a": [
+     "Aloiz lets you know with a notification, and in Settings > School systems you’ll see **Sign in again**."
+    ]
+   },
+   {
+    "id": "stoji-stahovani-lojziky",
+    "q": "Does downloading cost Lojzíks?",
+    "a": [
+     "One download costs at most one Lojzík, and only if Aloiz finds something new in it."
+    ]
+   },
+   {
+    "id": "jak-pripojeni-zrusim",
+    "q": "How do I cancel the connection?",
+    "a": [
+     "Settings > School systems > **Disconnect**."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pripojeni",
+  "title": "Connecting a canteen, email, WhatsApp and calendar",
+  "items": [
+   {
+    "id": "obedy",
+    "q": "Which canteens can you work with?",
+    "a": [
+     "**Strava.cz, iCanteen and MobilKredit** (school canteen systems in Czechia and Slovakia)."
+    ]
+   },
+   {
+    "id": "co-v-obedech-muzu-delat",
+    "q": "What can I do in Lunches?",
+    "a": [
+     "You can see who has lunch on which day, the menu and the account balance. You can **order, cancel or swap** lunches. After the canteen’s deadline this isn’t possible."
+    ]
+   },
+   {
+    "id": "jak-jidelnu-pripojim",
+    "q": "How do I connect a canteen?",
+    "a": [
+     "On Today, tap **Lunches** > Link a canteen. Choose the system, enter the canteen’s number or address, your username and password, and choose whose account it is. You can have more than one canteen."
+    ]
+   },
+   {
+    "id": "zrusi-aloiz-obedy-kdyz-je-dite",
+    "q": "Will Aloiz cancel lunches when my child is sick?",
+    "a": [
+     "Yes. When logging the illness, tick **Cancel lunches for these days**. It warns you if the deadline for a day has already passed or if a lunch can’t be refunded."
+    ]
+   },
+   {
+    "id": "email",
+    "q": "How do I send Aloiz an email?",
+    "a": [
+     "Forward it to **aloiz@aloiz.eu** from the address you use in Aloiz. You can add your other addresses in Settings > Forwarding emails. In a moment, the entries appear in the app. Personal things from a forwarded email belong to the person it was originally meant for."
+    ]
+   },
+   {
+    "id": "whatsapp",
+    "q": "How do I connect WhatsApp?",
+    "a": [
+     "Settings > **WhatsApp** > Connect. WhatsApp opens with a prepared message containing a code; just send it (the code is valid for an hour). Then you send Aloiz photos, documents, text and voice messages, or ask it questions directly. A forwarded message and the text you add to it are read together. You can disconnect in Settings."
+    ]
+   },
+   {
+    "id": "kalendar",
+    "q": "How do I get entries into my own calendar (Google, iPhone, Outlook)?",
+    "a": [
+     "Settings > **Calendar on your phone**. Choose what you want: **All, Events only, or Tasks only** (tasks have ☐ in their title). Then:",
+     "- **iPhone and Mac**: tap iPhone and Mac and confirm Subscribe.",
+     "- **Google Calendar**: a subscription can only be added in a browser (ideally on a computer). Aloiz copies the address and you paste it into “From URL”. The calendar then shows up on your phone too.",
+     "Tip: add Events and Tasks separately and give each a different colour."
+    ]
+   },
+   {
+    "id": "proc-se-zmena-v-google-kalendari",
+    "q": "Why didn’t a change show up in Google Calendar right away?",
+    "a": [
+     "Google only refreshes subscribed calendars once every few hours. In Aloiz, the change is there immediately."
+    ]
+   },
+   {
+    "id": "muzu-zaznamy-upravovat-primo-v-google",
+    "q": "Can I edit entries directly in Google Calendar?",
+    "a": [
+     "Not yet; the calendar is read-only. Make your changes in Aloiz."
+    ]
+   },
+   {
+    "id": "muzu-si-stahnout-kalendar-jako-soubor",
+    "q": "Can I download the calendar as a file?",
+    "a": [
+     "Yes: Settings > My data > Download calendar (.ics)."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rodina",
+  "title": "Family and sharing",
+  "items": [
+   {
+    "id": "jak-pridam-cleny-rodiny",
+    "q": "How do I add family members?",
+    "a": [
+     "Menu ≡ > **Family** > Add. Choose a colour, Adult or Child, a name, nicknames (what the child is called at school) and, for children, class and school. The more you fill in, the more accurately Aloiz knows what belongs to whom."
+    ]
+   },
+   {
+    "id": "jak-pozvu-partnera",
+    "q": "How do I invite my partner?",
+    "a": [
+     "Settings > Share family > **Invite to family** > A partner or another parent. Send them the link or QR code. The link is valid for 7 days and can be used only once. Your partner sees and edits everything and can invite others."
+    ]
+   },
+   {
+    "id": "muzu-pozvat-babicku-nebo-chuvu-aby",
+    "q": "Can I invite a grandparent or a sitter just to view?",
+    "a": [
+     "Yes, choose **A sitter or grandparent**. They have **read-only** access and see only the children you choose."
+    ]
+   },
+   {
+    "id": "jak-funguje-stridava-pece",
+    "q": "How does shared custody work?",
+    "a": [
+     "Invite **the other parent from another household** and choose the shared children. You will both see and edit only these children’s entries; everything else stays separate for each of you. Sharing can be ended at any time, and both of you keep a copy of what has already been entered."
+    ]
+   },
+   {
+    "id": "musi-mit-kazdy-clen-rodiny-ucet",
+    "q": "Does every family member need an account?",
+    "a": [
+     "No. Children are in Aloiz as family members without an account. Only the people you invite need an account."
+    ]
+   },
+   {
+    "id": "jak-poslu-akci-rodicum-kteri-aloize",
+    "q": "How do I send an event to parents who don’t have Aloiz?",
+    "a": [
+     "Open the event > **Share by link**. Anyone with the link sees the title, date, place, note and what to bring, but not the children’s names. They can add the event to their calendar. The link can be revoked."
+    ]
+   },
+   {
+    "id": "jak-z-rodiny-odejdu-nebo-nekoho",
+    "q": "How do I leave the family or remove someone?",
+    "a": [
+     "Settings > Share family > Leave family, or for a member **Remove from family**. What they added stays."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "upozorneni-a-pripominky",
+  "title": "Notifications and reminders",
+  "items": [
+   {
+    "id": "upozorneni",
+    "q": "What notifications will Aloiz send me?",
+    "a": [
+     "- **In the morning** (7:00): what’s on today.",
+     "- **In the evening** (19:00): what’s waiting for you tomorrow and what to pack.",
+     "- **The day before an event** (18:00): what still isn’t sorted for it.",
+     "- **On Sunday** (18:00): an overview of the whole week.",
+     "- **Reminders** for individual entries.",
+     "- **New entries** from email, WhatsApp and school.",
+     "Each can be turned on or off in Settings > Notifications."
+    ]
+   },
+   {
+    "id": "jak-upozorneni-zapnu",
+    "q": "How do I turn notifications on?",
+    "a": [
+     "Settings > Notifications > **Turn on notifications** and allow them in the browser. Turn it on on every device where you want them. Use **Send a test** to check that they arrive."
+    ]
+   },
+   {
+    "id": "upozorneni-mi-nechodi-co-s-tim",
+    "q": "Notifications aren’t arriving. What can I do?",
+    "a": [
+     "In Settings > Notifications, tap **Nothing popped up?** Aloiz shows you the steps for your exact phone or computer. On iPhone, Aloiz must be opened from the icon on the home screen."
+    ]
+   },
+   {
+    "id": "jak-nastavim-pripominku-u-konkretni-veci",
+    "q": "How do I set a reminder for a specific thing?",
+    "a": [
+     "In the entry’s edit view, choose **Reminder**: at the start time, X minutes/hours before, the evening before, a week before, only in the morning summary, or custom."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dotazy-a-hledani",
+  "title": "Ask Aloiz and search",
+  "items": [
+   {
+    "id": "na-co-se-muzu-aloize-zeptat",
+    "q": "What can I ask Aloiz?",
+    "a": [
+     "Anything about your calendar and tasks: “When is Ema’s next swimming lesson?”, “What do I need to pay this week?”. You can type, speak or use WhatsApp. Each answer costs one Lojzík."
+    ]
+   },
+   {
+    "id": "jak-najdu-stary-zaznam-nebo-zpravu",
+    "q": "How do I find an old entry or message?",
+    "a": [
+     "Tap the magnifying glass at the bottom. It searches upcoming and past entries as well as uploaded messages and photos."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "soukromi-a-data",
+  "title": "Data and privacy",
+  "items": [
+   {
+    "id": "data",
+    "q": "Who sees my data?",
+    "a": [
+     "Only you and the people you invite to your family (grandparents and sitters only the children you choose for them)."
+    ]
+   },
+   {
+    "id": "kde-jsou-data-ulozena",
+    "q": "Where is the data stored?",
+    "a": [
+     "On servers in the EU (Frankfurt, Supabase service)."
+    ]
+   },
+   {
+    "id": "cte-moje-zpravy-umela-inteligence-uci",
+    "q": "Does artificial intelligence read my messages? Does it learn from them?",
+    "a": [
+     "A photo, PDF, text or email is read by AI (Claude from Anthropic) only at the moment of reading, to pick out dates and tasks. Anthropic doesn’t use your content to train its models."
+    ]
+   },
+   {
+    "id": "jsou-moje-fotky-a-e-maily",
+    "q": "Are my photos and emails encrypted?",
+    "a": [
+     "Yes. We store the original text of emails and messages, your notes, photos and PDFs only encrypted with a key that is created on your device and never leaves it. Nobody else can open them, not even us. Events and tasks aren’t encrypted, so that they can be shared with your family, sent in notifications and to your calendar.",
+     "Note: if you clear your browser data or change your phone, you won’t be able to open old sources. The entries from them stay."
+    ]
+   },
+   {
+    "id": "jak-dlouho-fotky-a-e-maily",
+    "q": "How long do you keep photos and emails?",
+    "a": [
+     "Only as long as they’re needed. A source deletes itself the day after the last event created from it ends, and for tasks once they’re done. A source from which nothing remained is deleted after 30 days. In addition, forwarded emails are kept for 45 days by the Postmark service (which receives emails) to protect against spam."
+    ]
+   },
+   {
+    "id": "muzu-si-stahnout-svoje-data",
+    "q": "Can I download my data?",
+    "a": [
+     "Yes: Settings > **My data** > Download everything (JSON) or the calendar (.ics)."
+    ]
+   },
+   {
+    "id": "jak-zrusim-ucet",
+    "q": "How do I delete my account?",
+    "a": [
+     "Settings > Account > **Delete account**. Everything is deleted (family, entries, photos, emails, settings) and it can’t be undone."
+    ]
+   },
+   {
+    "id": "kde-najdu-cele-zasady",
+    "q": "Where can I find the full policies?",
+    "a": [
+     "On the **Privacy** (aloiz.eu/soukromi) and **Terms of use** (aloiz.eu/podminky) pages."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cena",
+  "title": "What’s free and what’s paid",
+  "items": [
+   {
+    "id": "zdarma",
+    "q": "Is Aloiz free?",
+    "a": [
+     "Yes. Everything is free: calendar, tasks, lists, family and sharing, notifications, connecting schools, canteens, email, WhatsApp and calendar, manual entry. Only the use of artificial intelligence (Lojzíks) is limited."
+    ]
+   },
+   {
+    "id": "lojzici",
+    "q": "What are Lojzíks?",
+    "a": [
+     "A Lojzík is one use of AI: reading a photo, document, text, voice message or email, or answering a question. You get **4 Lojzíks every month** for free. Unused monthly Lojzíks expire at the end of the month. You can see how many you have left and what the AI worked on in Settings > Lojzíks."
+    ]
+   },
+   {
+    "id": "co-se-nepocita-jako-lojzik",
+    "q": "What doesn’t count as a Lojzík?",
+    "a": [
+     "Manual entry and edits, a school download in which Aloiz found nothing, and recognising whether something is a question or a new item."
+    ]
+   },
+   {
+    "id": "co-se-stane-kdyz-mi-lojzici",
+    "q": "What happens when I run out of Lojzíks?",
+    "a": [
+     "Aloiz keeps running without AI: everything else works, you just add new entries by hand. Forwarded emails are saved to the Archive without being read, and school messages wait. New Lojzíks arrive at the start of the next month. Once payments launch, you’ll also be able to buy more or switch to a higher plan."
+    ]
+   },
+   {
+    "id": "tarify",
+    "q": "What are the paid plans?",
+    "a": [
+     "We plan to launch paid plans at the **end of December 2026**. Until then, Aloiz is available only in the free version.",
+     "- **Free**: CZK 0, 4 Lojzíks per month",
+     "- **Pohodinda**: CZK 49 per month or CZK 490 per year, 25 Lojzíks per month (just for you)",
+     "- **Zlatá klasika**: CZK 89 per month or CZK 890 per year, 50 Lojzíks per month (for the whole family)",
+     "- **Jedu bomby**: CZK 199 per month or CZK 1,990 per year, unlimited Lojzíks (for the whole family, with a fair use safeguard)",
+     "Prices include VAT. Paying yearly = 2 months free. Lojzíks from a plan renew every month, and unused ones expire at the end of the month. With Jedu bomby, a fair use safeguard watches the daily count so that nobody abuses the AI. With normal family use you won’t run into it."
+    ]
+   },
+   {
+    "id": "sdili-se-lojzici-s-rodinou",
+    "q": "Are Lojzíks shared with the family?",
+    "a": [
+     "With the Pohodinda plan, the Lojzíks are only for the paying account. With Zlatá klasika and Jedu bomby, all adults with full access in the family share one common pool. Grandparents and sitters (read-only) don’t use the AI. The second household in shared custody has its own plan."
+    ]
+   },
+   {
+    "id": "muzu-si-lojziky-dokoupit-bez-predplatneho",
+    "q": "Can I buy Lojzíks without a subscription?",
+    "a": [
+     "Yes, **10 Lojzíks for CZK 39** as a one-off purchase (once payments launch). Purchased Lojzíks **don’t expire**. Aloiz uses up the monthly Lojzíks first and only then the purchased ones."
+    ]
+   },
+   {
+    "id": "jak-se-plati-a-jak-predplatne",
+    "q": "How do I pay and how do I cancel a subscription?",
+    "a": [
+     "Via Google Play. The subscription **renews automatically** (monthly every month, yearly every year) until you cancel it. You can cancel at any time in Google Play > Payments & subscriptions. Your plan then stays active until the end of the paid period, after which you move to Free and keep your data."
+    ]
+   },
+   {
+    "id": "prijdu-o-data-kdyz-prestanu-platit",
+    "q": "Will I lose my data if I stop paying?",
+    "a": [
+     "No. Your data stays; you just go back to 4 Lojzíks per month. Purchased Lojzíks stay with you."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bez-registrace",
+  "title": "Trial without signing up",
+  "items": [
+   {
+    "id": "zkouska",
+    "q": "Can I try Aloiz without signing up?",
+    "a": [
+     "Yes. Just open aloiz.eu and you’re straight in the app. You can look around everything, and **Aloiz will read one photo or message for you for free**."
+    ]
+   },
+   {
+    "id": "co-na-zkousku-jde-a-co",
+    "q": "What works in the trial and what doesn’t?",
+    "a": [
+     "In the trial you can send a smaller message: 1 photo, a PDF up to 1.5 MB or text up to 4,000 characters. Notifications, family, school, lunches, WhatsApp and other features work only after you sign up."
+    ]
+   },
+   {
+    "id": "co-se-stane-s-tim-co",
+    "q": "What happens to what I tried?",
+    "a": [
+     "After you sign up, everything stays. Without signing up, what you tried deletes itself within 24 hours of starting the trial, including uploaded images and documents. You can end and delete the trial right away in Settings."
+    ]
+   },
+   {
+    "id": "jak-se-zaregistruju",
+    "q": "How do I sign up?",
+    "a": [
+     "Tap **Sign up** (or Sign up for free) and continue with Google or email. Signing up is free and you get 4 Lojzíks per month."
+    ]
+   },
+   {
+    "id": "uz-mam-ucet-prenese-se-do",
+    "q": "I already have an account. Will the trial carry over to it?",
+    "a": [
+     "No. If you sign in to an existing account during the trial, what you tried isn’t carried over to it."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ucet",
+  "title": "Account and signing in",
+  "items": [
+   {
+    "id": "jak-se-prihlasim",
+    "q": "How do I sign in?",
+    "a": [
+     "With Google, or by email: enter your address and tap the link you receive. There’s no password to remember."
+    ]
+   },
+   {
+    "id": "odkaz-mi-neprisel",
+    "q": "The link didn’t arrive.",
+    "a": [
+     "Check your spam or promotions folder. You can send a new link after a minute."
+    ]
+   },
+   {
+    "id": "jak-zmenim-jazyk",
+    "q": "How do I change the language?",
+    "a": [
+     "At the bottom of the menu ≡ (the globe) or in Settings > Language. Newly read entries and notifications will also be in the chosen language."
+    ]
+   },
+   {
+    "id": "jak-nahlasim-chybu-nebo-poslu-napad",
+    "q": "How do I report a bug or send an idea?",
+    "a": [
+     "At the bottom of the menu ≡, tap the envelope **Contact me**, or write to support@aloiz.eu. We read every message."
+    ]
+   }
+  ]
+ }
+];
+export default FAQ;

@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
-import { FAQ } from "./data";
+import type { FaqCat } from "./data";
+import type { FaqUi } from "./faq-lang";
 
 // **tučně** a odkazy na e-mail / stránky Aloize
 function inline(s: string): ReactNode[] {
@@ -30,10 +31,10 @@ function answer(lines: string[]) {
 }
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-export default function FaqList() {
+export default function FaqList({ faq: FAQ, ui }: { faq: FaqCat[]; ui: FaqUi }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<Set<string>>(new Set());
-  const index = useMemo(() => FAQ.map((c) => ({ ...c, items: c.items.map((it) => ({ ...it, text: norm(it.q + " " + it.a.join(" ")) })) })), []);
+  const index = useMemo(() => FAQ.map((c) => ({ ...c, items: c.items.map((it) => ({ ...it, text: norm(it.q + " " + it.a.join(" ")) })) })), [FAQ]);
 
   // Odkaz na konkrétní otázku (/faq#lojzici): otevřít ji a posunout k ní
   useEffect(() => {
@@ -46,7 +47,7 @@ export default function FaqList() {
     go();
     window.addEventListener("hashchange", go);
     return () => window.removeEventListener("hashchange", go);
-  }, []);
+  }, [FAQ]);
 
   const words = norm(q).split(/\s+/).filter(Boolean);
   const found = index.map((c) => ({ ...c, items: c.items.filter((it) => words.every((w) => it.text.includes(w))) })).filter((c) => c.items.length);
@@ -55,14 +56,14 @@ export default function FaqList() {
 
   return (
     <>
-      <input className="faqsearch" type="search" placeholder="Hledat v otázkách, např. smazat, obědy, Lojzík" aria-label="Hledat v otázkách"
+      <input className="faqsearch" type="search" placeholder={ui.ph} aria-label={ui.search}
         value={q} onChange={(e) => setQ(e.target.value)} />
       {!searching && (
-        <nav className="chips faqcats" aria-label="Kategorie">
+        <nav className="chips faqcats" aria-label={ui.cats}>
           {FAQ.map((c) => <a key={c.id} className="chip" href={"#" + c.id}>{c.title}</a>)}
         </nav>
       )}
-      {searching && !found.length && <p className="muted faqnone">Na „{q}“ jsem nic nenašel. Zkus jiné slovo, nebo nám napiš.</p>}
+      {searching && !found.length && <p className="muted faqnone">{ui.none.replace("{q}", q)}</p>}
       {found.map((c) => (
         <section key={c.id} id={c.id} className="faqcat">
           <h2 className="faqcath">{c.title}</h2>

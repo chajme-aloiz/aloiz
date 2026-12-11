@@ -272,7 +272,7 @@ export const WA: Record<Lang, WaPack> = {
   sk: {
     saved: "Uložené:", review: "Čaká na kontrolu v aplikácii:", nothing: "Nenašiel som v tom nič na uloženie. Pošli obrázok, dokument, text alebo hlasovú správu, alebo sa opýtaj, napríklad „Kedy má Ema najbližšie telocvik?“",
     unknown: "Ahoj, tu Aloiz. Toto číslo zatiaľ nepoznám. Prepoj ho v aplikácii: Nastavenia > WhatsApp.",
-    linked: "Hotovo, WhatsApp je prepojený s Aloizom. Pošli mi obrázok, dokument, text alebo hlasovú správu a ja z toho urobím udalosti a úlohy. Môžeš sa ma aj opýtať, napríklad „Čo mám tento týždeň zaplatiť?“",
+    linked: "Hotovo, WhatsApp je pripojený k Aloizovi. Pošli mi obrázok, dokument, text alebo hlasovú správu a ja z toho urobím udalosti a úlohy. Môžeš sa ma aj opýtať, napríklad „Čo mám tento týždeň zaplatiť?“",
     badCode: "Tento kód nepoznám alebo už vypršal. V Aloizovi ťukni v Nastavenia > WhatsApp znova na Prepojiť.",
     voice: "Hlasové správy zatiaľ neviem počúvať. Napíš mi to, pokojne diktovaním cez mikrofón na klávesnici.",
     unsupported: "Toto neviem prečítať. Pošli obrázok, dokument, text alebo hlasovú správu.",
@@ -391,22 +391,78 @@ export const WA: Record<Lang, WaPack> = {
   },
 };
 
-/** Odpovědi Aloizu v Messengeru: stejné jako ve WhatsAppu, jen texty o připojení a zdroji (zatím jen česky) */
-const MS_EN = {
-  unknown: "Hi, this is Aloiz. I don’t know this Messenger account yet. Connect it in the app: Settings > WhatsApp and Messenger, and send me the code you see there.",
-  linked: "Done, Messenger is connected to Aloiz. Forward me a message, image, document or voice message and I’ll turn it into events and tasks. You can also ask me things, like “What do I need to pay this week?”",
-  badCode: "I don’t know this code or it has expired. In Aloiz, open Settings > WhatsApp and Messenger and send me a new code.",
-  source: "Messenger", voiceSource: "Messenger, voice message",
-};
-export function msPack(lang: Lang): WaPack {
-  if (lang === "en") return { ...WA.en, ...MS_EN };
-  return {
-    ...WA[lang],
+/** Odpovědi Aloizu v Messengeru: stejné jako ve WhatsAppu, jen texty o připojení a zdroji */
+type MsTexts = Pick<WaPack, "unknown" | "linked" | "badCode" | "source" | "voiceSource">;
+const MS: Record<Lang, MsTexts> = {
+  cs: {
     unknown: "Ahoj, tady Aloiz. Tenhle účet na Messengeru zatím neznám. Připoj ho v aplikaci: Nastavení > WhatsApp a Messenger, a pošli mi kód, který tam uvidíš.",
     linked: "Hotovo, Messenger je připojený k Aloizovi. Přepošli mi zprávu, obrázek, dokument nebo hlasovku a já z toho udělám události a úkoly. Můžeš se mě i zeptat, třeba „Co mám tento týden zaplatit?“",
     badCode: "Tenhle kód neznám nebo už vypršel. V Aloizovi otevři Nastavení > WhatsApp a Messenger a pošli mi nový kód.",
     source: "Messenger", voiceSource: "Messenger, hlasová zpráva",
-  };
+  },
+  en: {
+    unknown: "Hi, this is Aloiz. I don’t know this Messenger account yet. Connect it in the app: Settings > WhatsApp and Messenger, and send me the code you see there.",
+    linked: "Done, Messenger is connected to Aloiz. Forward me a message, image, document or voice message and I’ll turn it into events and tasks. You can also ask me things, like “What do I need to pay this week?”",
+    badCode: "I don’t know this code or it has expired. In Aloiz, open Settings > WhatsApp and Messenger and send me a new code.",
+    source: "Messenger", voiceSource: "Messenger, voice message",
+  },
+  sk: {
+    unknown: "Ahoj, tu Aloiz. Tento účet na Messengeri zatiaľ nepoznám. Pripoj ho v aplikácii: Nastavenia > WhatsApp a Messenger, a pošli mi kód, ktorý tam uvidíš.",
+    linked: "Hotovo, Messenger je pripojený k Aloizovi. Prepošli mi správu, obrázok, dokument alebo hlasovku a ja z toho urobím udalosti a úlohy. Môžeš sa ma aj opýtať, napríklad „Čo mám tento týždeň zaplatiť?“",
+    badCode: "Tento kód nepoznám alebo už vypršal. V Aloizovi otvor Nastavenia > WhatsApp a Messenger a pošli mi nový kód.",
+    source: "Messenger", voiceSource: "Messenger, hlasová správa",
+  },
+  pl: {
+    unknown: "Cześć, tu Aloiz. Jeszcze nie znam tego konta w Messengerze. Połącz je w aplikacji: Ustawienia > WhatsApp i Messenger, i wyślij mi kod, który tam zobaczysz.",
+    linked: "Gotowe, Messenger jest połączony z Aloizem. Prześlij mi wiadomość, obraz, dokument lub wiadomość głosową, a zrobię z tego wydarzenia i zadania. Możesz też mnie zapytać, np. „Co mam zapłacić w tym tygodniu?”",
+    badCode: "Nie znam tego kodu albo już wygasł. W Aloizie otwórz Ustawienia > WhatsApp i Messenger i wyślij mi nowy kod.",
+    source: "Messenger", voiceSource: "Messenger, wiadomość głosowa",
+  },
+  de: {
+    unknown: "Hallo, hier ist Aloiz. Dieses Messenger-Konto kenne ich noch nicht. Verbinde es in der App: Einstellungen > WhatsApp und Messenger, und schick mir den Code, den du dort siehst.",
+    linked: "Fertig, der Messenger ist mit Aloiz verbunden. Leite mir eine Nachricht, ein Bild, ein Dokument oder eine Sprachnachricht weiter, und ich mache daraus Termine und Aufgaben. Du kannst mich auch etwas fragen, z. B. „Was muss ich diese Woche bezahlen?“",
+    badCode: "Diesen Code kenne ich nicht oder er ist abgelaufen. Öffne in Aloiz Einstellungen > WhatsApp und Messenger und schick mir einen neuen Code.",
+    source: "Messenger", voiceSource: "Messenger, Sprachnachricht",
+  },
+  es: {
+    unknown: "Hola, soy Aloiz. Todavía no conozco esta cuenta de Messenger. Conéctala en la app: Ajustes > WhatsApp y Messenger, y envíame el código que verás allí.",
+    linked: "Listo, Messenger está conectado a Aloiz. Reenvíame un mensaje, una imagen, un documento o un mensaje de voz y lo convertiré en eventos y tareas. También puedes preguntarme, por ejemplo «¿Qué tengo que pagar esta semana?»",
+    badCode: "No conozco este código o ya ha caducado. En Aloiz, abre Ajustes > WhatsApp y Messenger y envíame un código nuevo.",
+    source: "Messenger", voiceSource: "Messenger, mensaje de voz",
+  },
+  fr: {
+    unknown: "Salut, c’est Aloiz. Je ne connais pas encore ce compte Messenger. Connecte-le dans l’application : Réglages > WhatsApp et Messenger, et envoie-moi le code que tu y verras.",
+    linked: "C’est fait, Messenger est connecté à Aloiz. Transfère-moi un message, une image, un document ou un message vocal et j’en ferai des événements et des tâches. Tu peux aussi me poser des questions, par exemple « Qu’est-ce que je dois payer cette semaine ? »",
+    badCode: "Je ne connais pas ce code ou il a expiré. Dans Aloiz, ouvre Réglages > WhatsApp et Messenger et envoie-moi un nouveau code.",
+    source: "Messenger", voiceSource: "Messenger, message vocal",
+  },
+  it: {
+    unknown: "Ciao, sono Aloiz. Non conosco ancora questo account Messenger. Collegalo nell’app: Impostazioni > WhatsApp e Messenger, e mandami il codice che vedi lì.",
+    linked: "Fatto, Messenger è collegato ad Aloiz. Inoltrami un messaggio, un’immagine, un documento o un vocale e ne farò eventi e attività. Puoi anche farmi domande, ad esempio «Cosa devo pagare questa settimana?»",
+    badCode: "Non conosco questo codice oppure è scaduto. In Aloiz apri Impostazioni > WhatsApp e Messenger e mandami un nuovo codice.",
+    source: "Messenger", voiceSource: "Messenger, messaggio vocale",
+  },
+  tr: {
+    unknown: "Merhaba, ben Aloiz. Bu Messenger hesabını henüz tanımıyorum. Uygulamada bağla: Ayarlar > WhatsApp ve Messenger, sonra orada gördüğün kodu bana gönder.",
+    linked: "Tamam, Messenger Aloiz’e bağlandı. Bana bir mesaj, görsel, belge veya sesli mesaj ilet, ondan etkinlik ve görev oluşturayım. Bana soru da sorabilirsin, örneğin “Bu hafta ne ödemem gerekiyor?”",
+    badCode: "Bu kodu tanımıyorum ya da süresi doldu. Aloiz’de Ayarlar > WhatsApp ve Messenger’ı aç ve bana yeni bir kod gönder.",
+    source: "Messenger", voiceSource: "Messenger, sesli mesaj",
+  },
+  ar: {
+    unknown: "مرحبًا، أنا Aloiz. لا أعرف حساب Messenger هذا بعد. اربطه في التطبيق: الإعدادات > WhatsApp وMessenger، وأرسل لي الرمز الذي ستراه هناك.",
+    linked: "تم، أصبح Messenger مرتبطًا بـ Aloiz. أعِد توجيه رسالة أو صورة أو مستند أو رسالة صوتية إليّ وسأحوّلها إلى أحداث ومهام. يمكنك أيضًا أن تسألني، مثلًا «ماذا عليّ أن أدفع هذا الأسبوع؟»",
+    badCode: "لا أعرف هذا الرمز أو انتهت صلاحيته. افتح في Aloiz الإعدادات > WhatsApp وMessenger وأرسل لي رمزًا جديدًا.",
+    source: "Messenger", voiceSource: "Messenger، رسالة صوتية",
+  },
+  hi: {
+    unknown: "नमस्ते, मैं Aloiz हूँ। मैं इस Messenger अकाउंट को अभी नहीं जानता। इसे ऐप में जोड़ें: सेटिंग्स > WhatsApp और Messenger, और वहाँ दिखने वाला कोड मुझे भेजें।",
+    linked: "हो गया, Messenger Aloiz से जुड़ गया है। मुझे कोई संदेश, तस्वीर, दस्तावेज़ या वॉइस मैसेज फ़ॉरवर्ड करें, मैं उससे कार्यक्रम और काम बना दूँगा। आप मुझसे पूछ भी सकते हैं, जैसे “इस हफ़्ते मुझे क्या भुगतान करना है?”",
+    badCode: "मैं यह कोड नहीं जानता या इसकी अवधि खत्म हो गई है। Aloiz में सेटिंग्स > WhatsApp और Messenger खोलें और मुझे नया कोड भेजें।",
+    source: "Messenger", voiceSource: "Messenger, वॉइस मैसेज",
+  },
+};
+export function msPack(lang: Lang): WaPack {
+  return { ...WA[lang], ...MS[lang] };
 }
 
 /** Jazyk pro neznámé číslo podle předvolby, jinak angličtina */
