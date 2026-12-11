@@ -82,7 +82,7 @@ export default function Semafor() {
         </p>
       )}
       </Fold>
-      <style>{"details.fold>summary{list-style:none;cursor:pointer}details.fold>summary::-webkit-details-marker{display:none}details.fold[open]>summary .chev{transform:rotate(90deg)}details.fold[open]>summary{margin-bottom:10px}"}</style>
+      <style>{"details.afold>summary{list-style:none;cursor:pointer}details.afold>summary::-webkit-details-marker{display:none}details.afold[open]>summary .chev{transform:rotate(90deg)}details.afold[open]{padding-bottom:14px!important}"}</style>
     </main>
   );
 }
@@ -447,10 +447,10 @@ function Kalkulacka() {
 /** Sbalitelná karta Adminu: klepnutím na nadpis se rozbalí a znovu sbalí. */
 function Fold({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="fold" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 16, padding: "14px 16px", marginBottom: 16 }}>
-      <summary style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <h2 style={{ fontSize: 20, margin: 0, flex: 1 }}>{title}</h2>
-        <span className="chev" aria-hidden style={{ fontSize: 22, color: "var(--muted)", transition: "transform .2s" }}>›</span>
+    <details className="afold" style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14, padding: "0 16px", marginBottom: 10 }}>
+      <summary style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 0" }}>
+        <h2 style={{ fontSize: 17, fontWeight: 600, margin: 0, flex: 1, minWidth: 0 }}>{title}</h2>
+        <span className="chev" aria-hidden style={{ flex: "none", fontSize: 20, lineHeight: 1, color: "var(--muted)", transition: "transform .2s" }}>›</span>
       </summary>
       {children}
     </details>
