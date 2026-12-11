@@ -270,7 +270,7 @@ function Kalkulacka() {
   const fixed = costs.reduce((a, [, v]) => a + num(v), 0);
   const [exact, setExact] = useState("");
   const [goal, setGoal] = useState(""); // Sakum prdum: kolik chci mít čistého za měsíc
-  const [bomby, setBomby] = useState("50");
+  const [bomby, setBomby] = useState("20"); // pojistka Jedu bomby: Lojzíků za den
   const [pick, setPick] = useState(3); // 0–2 jeden tarif, 3 = mix
   const [conv, setConv] = useState(0.03); // konverze: kolik ze všech uživatelů platí
   const [prices, setPrices] = useState(["49", "89", "199"]);
@@ -297,7 +297,7 @@ function Kalkulacka() {
   const spentKc = num(spent) * rate;
   const perL = used ? spentKc / used : 0;
   const avg = data?.avg || 0;
-  const full = (t: Tarif) => t.limit ?? num(bomby);
+  const full = (t: Tarif) => t.limit ?? num(bomby) * 30; // Jedu bomby naplno = pojistka každý den v měsíci
   // Čistý zisk z jednoho platícího za měsíc před daní: cena bez DPH, minus Google, minus AI
   const one = (t: Tarif, use: number) => (t.price / DPH) * (1 - GOOGLE) - use * perL;
   const perFor = (p: number, mode: "avg" | "full") => (p === 3 ? tarifs : [tarifs[p]])
@@ -366,8 +366,11 @@ function Kalkulacka() {
             </div>
           ))}
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 0", fontSize: 15 }}>
-            <span style={{ flex: 1 }}>Jedu bomby vyčerpá za měsíc <span style={{ color: "var(--muted)", fontSize: 13 }}>Lojzíků</span></span>
-            <input inputMode="numeric" value={bomby} onChange={(e) => setBomby(e.target.value)} style={small} aria-label="Jedu bomby vyčerpá" />
+            <span style={{ flex: 1 }}>Jedu bomby pojistka denně <span style={{ color: "var(--muted)", fontSize: 13 }}>Lojzíků · naplno {(num(bomby) * 30).toLocaleString("cs-CZ")} za měsíc</span></span>
+            <input inputMode="numeric" value={bomby} onChange={(e) => setBomby(e.target.value)} style={small} aria-label="Jedu bomby pojistka denně" />
+          </div>
+          <div style={{ fontSize: 13, color: "var(--muted)", padding: "2px 0 4px" }}>
+            Úvodní akce do 30. 6. 2027: první měsíc za 25 % ({tarifs.map((t) => t.name + " " + Math.round(t.price * 0.25) + " Kč").join(", ")}). Kalkulačka počítá s běžnou cenou.
           </div>
           <h3 style={{ fontSize: 16, margin: "18px 0 6px" }}>Provozní náklady (Kč/měsíc)</h3>
           {costs.map(([name, v], i) => (
