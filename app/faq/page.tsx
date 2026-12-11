@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
+import { pageLang } from "@/lib/page-lang";
+import { isRtl } from "@/lib/i18n-server";
 import FaqList from "./faq-list";
+import { FAQS, FAQ_UI } from "./faq-lang";
 
-// Časté otázky: veřejná stránka (bez přihlášení), zatím jen česky
-export const metadata: Metadata = {
-  title: "Časté otázky · Aloiz",
-  description: "Jak Aloiz funguje: přidávání a mazání záznamů, seznamy, připojení školy, jídelny, e-mailu a kalendáře, rodina, data a soukromí, Lojzíci a ceny.",
-};
+// Časté otázky: veřejná stránka (bez přihlášení) v jazyce z aplikace / prohlížeče
+export async function generateMetadata(): Promise<Metadata> {
+  const ui = FAQ_UI[await pageLang()];
+  return { title: ui.title + " · Aloiz", description: ui.desc };
+}
 
-export default function Faq() {
+export default async function Faq() {
+  const lang = await pageLang();
+  const ui = FAQ_UI[lang];
   const contact = (process.env.CONTACT_EMAIL || "support@aloiz.eu").trim();
   return (
-    <main className="faq" lang="cs">
-      <p><a href="/" className="faqback">← Zpět do Aloize</a></p>
-      <h1 className="h faqh1">Časté otázky</h1>
-      <p className="lead">Jak Aloiz funguje, co umí, jak zachází s daty a co je zdarma.</p>
-      <FaqList />
+    <main className="faq" lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"}>
+      <p><a href="/" className="faqback">{ui.back}</a></p>
+      <h1 className="h faqh1">{ui.title}</h1>
+      <p className="lead">{ui.lead}</p>
+      <FaqList faq={FAQS[lang]} ui={ui} />
       <section className="faqend">
-        <h2>Nenašel jsi odpověď?</h2>
-        <p>Napiš nám na <a href={"mailto:" + contact}>{contact}</a> nebo v aplikaci v menu ≡ klepni na obálku Kontaktuj mě. Každou zprávu čteme.</p>
-        <p className="note"><a href="/soukromi">Ochrana soukromí</a> · <a href="/podminky">Podmínky používání</a></p>
+        <h2>{ui.endH}</h2>
+        <p>{ui.endPre} <a href={"mailto:" + contact}>{contact}</a> {ui.endPost}</p>
+        <p className="note"><a href="/soukromi">{ui.privacy}</a> · <a href="/podminky">{ui.terms}</a></p>
       </section>
     </main>
   );

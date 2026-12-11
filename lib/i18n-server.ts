@@ -272,7 +272,7 @@ export const WA: Record<Lang, WaPack> = {
   sk: {
     saved: "Uložené:", review: "Čaká na kontrolu v aplikácii:", nothing: "Nenašiel som v tom nič na uloženie. Pošli obrázok, dokument, text alebo hlasovú správu, alebo sa opýtaj, napríklad „Kedy má Ema najbližšie telocvik?“",
     unknown: "Ahoj, tu Aloiz. Toto číslo zatiaľ nepoznám. Prepoj ho v aplikácii: Nastavenia > WhatsApp.",
-    linked: "Hotovo, WhatsApp je prepojený s Aloizom. Pošli mi obrázok, dokument, text alebo hlasovú správu a ja z toho urobím udalosti a úlohy. Môžeš sa ma aj opýtať, napríklad „Čo mám tento týždeň zaplatiť?“",
+    linked: "Hotovo, WhatsApp je pripojený k Aloizovi. Pošli mi obrázok, dokument, text alebo hlasovú správu a ja z toho urobím udalosti a úlohy. Môžeš sa ma aj opýtať, napríklad „Čo mám tento týždeň zaplatiť?“",
     badCode: "Tento kód nepoznám alebo už vypršal. V Aloizovi ťukni v Nastavenia > WhatsApp znova na Prepojiť.",
     voice: "Hlasové správy zatiaľ neviem počúvať. Napíš mi to, pokojne diktovaním cez mikrofón na klávesnici.",
     unsupported: "Toto neviem prečítať. Pošli obrázok, dokument, text alebo hlasovú správu.",

@@ -1,4 +1,4 @@
-// Časté otázky (FAQ) – zatím jen česky (překlady později, uživatel 9. 12.).
+// Časté otázky (FAQ) – česky; překlady v i18n/<jazyk>.ts (stejná id), výběr ve faq-lang.ts. Změnu otázek dělat ve všech jazycích.
 // Odpověď = řádky; „- “ na začátku = odrážka, **tučně**. Id otázky = kotva (/faq#lojzici).
 // SE SPUŠTĚNÍM PLATEB přepsat otázky v kategorii „Co je zdarma a co se platí“ (teď: „plánujeme spustit koncem prosince“).
 export type FaqItem = { id: string; q: string; a: string[] };

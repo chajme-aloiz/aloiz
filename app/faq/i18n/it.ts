@@ -1,0 +1,737 @@
+// Časté otázky – it (překlad z data.ts, 11. 12. 2026; má pročíst rodilý mluvčí)
+import type { FaqCat } from "../data";
+
+const FAQ: FaqCat[] = [
+ {
+  "id": "aloiz",
+  "title": "Cos’è Aloiz e cosa sa fare",
+  "items": [
+   {
+    "id": "co-je-aloiz",
+    "q": "Cos’è Aloiz?",
+    "a": [
+     "Aloiz è un aiutante per la vita scolastica e familiare. Gli mandi la foto di un avviso, uno screenshot, un’email della scuola, un messaggio o un vocale e lui ne ricava cosa succede e quando, chi deve andare dove e cosa bisogna sbrigare. Segna tutto in un calendario e in un elenco di attività per tutta la famiglia."
+    ]
+   },
+   {
+    "id": "pro-koho-je",
+    "q": "Per chi è?",
+    "a": [
+     "Per i genitori di bambini all’asilo e a scuola e per chiunque dia una mano: partner, nonna, nonno o babysitter. Gestisce anche l’affido condiviso."
+    ]
+   },
+   {
+    "id": "jake-zaznamy-aloiz-vytvari",
+    "q": "Che tipo di voci crea Aloiz?",
+    "a": [
+     "Solo due tipi, per restare semplice:",
+     "- **Evento** = cosa succede, chi deve essere dove e quando (piscina, recita, riunione). Senza orario vale tutto il giorno e può durare anche più giorni.",
+     "- **Attività** = cosa bisogna sbrigare (firmare, pagare, portare, comprare, accompagnare). Ha un giorno preciso («Nel giorno»), una scadenza («Entro una scadenza») oppure nessuna data.",
+     "Esempio: «lunedì alle 5 portare Kuba in piscina» = evento Piscina per Kuba + attività Accompagnare per te."
+    ]
+   },
+   {
+    "id": "co-dalsiho-umi",
+    "q": "Cos’altro sa fare?",
+    "a": [
+     "- Trova un pagamento in un invito e prepara un **codice QR** per l’app della banca (Repubblica Ceca e Slovacchia).",
+     "- Riconosce il **ritiro di un pacco** e salva corriere, numero di spedizione e codice.",
+     "- Tiene d’occhio **doppioni, modifiche, annullamenti e sovrapposizioni** (due cose alla stessa ora).",
+     "- **Bambino malato**: con un tocco segna la malattia, prepara una giustificazione da copiare e disdice i pasti nella mensa collegata.",
+     "- **Vacanze scolastiche e festività** secondo il distretto di tuo figlio (Repubblica Ceca e Slovacchia).",
+     "- **Chiedi ad Aloiz**: «Quando ha di nuovo piscina Ema?», «Cosa devo pagare questa settimana?» (anche a voce o via WhatsApp).",
+     "- Funziona **anche senza segnale** (mostra l’ultimo stato e invia le modifiche più tardi).",
+     "- Parla 11 lingue."
+    ]
+   },
+   {
+    "id": "musim-si-neco-instalovat",
+    "q": "Devo installare qualcosa?",
+    "a": [
+     "No. Aloiz funziona nel browser su aloiz.eu. Sul telefono lo aggiungi alla schermata Home (in Safari Condividi > Aggiungi alla schermata Home, in Chrome menu > Aggiungi a schermata Home) e da lì si comporta come un’app. Per Android sarà presto anche su Google Play."
+    ]
+   },
+   {
+    "id": "funguje-na-iphonu-i-androidu-a",
+    "q": "Funziona su iPhone e Android? E sul computer?",
+    "a": [
+     "Sì, su qualsiasi dispositivo con un browser moderno. Su iPhone le notifiche funzionano solo se apri Aloiz dall’icona nella schermata Home."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pridavani-zaznamu",
+  "title": "Aggiungere voci",
+  "items": [
+   {
+    "id": "pridani",
+    "q": "Come aggiungo una voce?",
+    "a": [
+     "Tocca **Aggiungi** e scegli:",
+     "- **Scatta una foto** – un avviso, una bacheca, un quaderno (fino a 3 foto alla volta),",
+     "- **Carica** – un’immagine, uno screenshot o un PDF,",
+     "- **Testo tuo** – incolli un messaggio copiato,",
+     "- **Vocale** – tocchi il microfono e lo dici («Kuba ha il dentista mercoledì alle dieci»),",
+     "- **Inserisci a mano** – compili tu il modulo, senza IA."
+    ]
+   },
+   {
+    "id": "co-je-pole-dalsi-kontext",
+    "q": "Cos’è il campo «Altro contesto»?",
+    "a": [
+     "Una nota facoltativa per Aloiz, ad es. «Riguarda solo Ema» o «Abbiamo già pagato». Ha la precedenza su quello che c’è nel messaggio."
+    ]
+   },
+   {
+    "id": "musim-kazdy-zaznam-schvalovat",
+    "q": "Devo approvare ogni voce?",
+    "a": [
+     "No. Quello che Aloiz legge lo salva subito e lo segna con un **puntino «non controllato»**. Dai un’occhiata se è giusto, e il puntino sparisce quando confermi o modifichi la voce. Tutto ciò che non è verificato lo trovi nella schermata **Da controllare**. L’eccezione sono i messaggi dei sistemi scolastici: quelli Aloiz te li mostra prima da approvare."
+    ]
+   },
+   {
+    "id": "jak-aloiz-pozna-pro-koho-to",
+    "q": "Come capisce Aloiz per chi è?",
+    "a": [
+     "Dai nomi, soprannomi, classe e scuola che inserisci per i membri della famiglia. Se non lo capisce, assegna la voce a te («Io») e puoi spostarla."
+    ]
+   },
+   {
+    "id": "muzu-sdilet-fotku-primo-z-galerie",
+    "q": "Posso condividere una foto direttamente dalla galleria o da Messenger?",
+    "a": [
+     "Sì. Nella galleria o in un’altra app tocca **Condividi > Aloiz**, aggiungi se vuoi un contesto e invia. Aloiz lo legge in background e ti dice quante voci ha aggiunto. (Su Android, dove Aloiz è aggiunto alla schermata Home o installato da Google Play.)"
+    ]
+   },
+   {
+    "id": "muzu-poslat-zpravu-e-mailem-nebo",
+    "q": "Posso inviare un messaggio via email o WhatsApp?",
+    "a": [
+     "Sì, vedi la parte sul collegamento di mensa, email, WhatsApp e calendario."
+    ]
+   },
+   {
+    "id": "jak-dlouhou-zpravu-aloiz-precte",
+    "q": "Quanto può essere lungo un messaggio che Aloiz legge?",
+    "a": [
+     "Al massimo 3 foto alla volta, un PDF fino a 5 pagine e 3 MB, oppure un testo fino a 8.000 caratteri. Per cose più lunghe invia solo la parte con le date."
+    ]
+   },
+   {
+    "id": "co-znamena-x-dni-predem-ve",
+    "q": "Cosa significa «X giorni prima» in un messaggio?",
+    "a": [
+     "Se la scuola scrive per esempio «consegnate le iscrizioni 3 giorni prima», Aloiz dà all’attività una data 3 giorni prima dell’evento."
+    ]
+   },
+   {
+    "id": "pozna-aloiz-opakovane-akce",
+    "q": "Aloiz riconosce gli eventi ricorrenti?",
+    "a": [
+     "Sì: ogni giorno, settimana, 2 settimane, mese (ad esempio ogni primo martedì o ultimo venerdì) e anno. La ripetizione si può impostare anche a mano, compreso «Ripeti fino a»."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "uprava-a-mazani",
+  "title": "Modificare, eliminare, segnare come fatto",
+  "items": [
+   {
+    "id": "uprava",
+    "q": "Come modifico una voce?",
+    "a": [
+     "Tocca un punto qualsiasi della riga della voce. Si apre la modifica, dove cambi titolo, tipo, per chi, data, ora, luogo, ripetizione, promemoria e nota. Poi **Salva**."
+    ]
+   },
+   {
+    "id": "mazani",
+    "q": "Come elimino una voce?",
+    "a": [
+     "Due modi:",
+     "- **Fai scorrere la riga di lato** (a sinistra o a destra) e conferma l’eliminazione.",
+     "- Oppure apri la voce e in basso tocca **Elimina voce**.",
+     "Subito dopo l’eliminazione puoi toccare **Annulla**."
+    ]
+   },
+   {
+    "id": "smazal-jsem-omylem-jde-to-vratit",
+    "q": "Ho eliminato qualcosa per errore. Si può recuperare?",
+    "a": [
+     "Sì. Le voci eliminate restano 30 giorni nel **Cestino** (menu ≡ > Cestino). Tocca **Ripristina**. Dopo 30 giorni spariscono da sole."
+    ]
+   },
+   {
+    "id": "jak-smazu-jen-jeden-termin-opakovane",
+    "q": "Come elimino una sola data di un evento ricorrente?",
+    "a": [
+     "Quando elimini un evento ricorrente, Aloiz ti chiede se eliminare solo questo giorno o l’intero evento ricorrente."
+    ]
+   },
+   {
+    "id": "jak-oznacim-ukol-jako-hotovy",
+    "q": "Come segno un’attività come fatta?",
+    "a": [
+     "Tocca il cerchio accanto all’attività. L’attività passa in **Fatto** (con la possibilità di Annullare). Nella modifica dell’attività c’è anche l’interruttore **Fatto**. Per un’attività ricorrente si segna solo quella data."
+    ]
+   },
+   {
+    "id": "kde-najdu-hotove-ukoly-a-jak",
+    "q": "Dove trovo le attività fatte e come le ripristino?",
+    "a": [
+     "Nella schermata **Attività** tocca in basso **Fatto** (oppure sulla scheda del membro della famiglia). Toccando il cerchio riporti indietro l’attività. Con **Elimina le voci fatte** le cancelli."
+    ]
+   },
+   {
+    "id": "kde-vidim-z-ceho-zaznam-vznikl",
+    "q": "Dove vedo da cosa è nata una voce?",
+    "a": [
+     "Nella modifica della voce tocca in alto a destra **Fonte**. Vedrai la foto, l’email o il testo originale e tutto ciò che ne è nato. Se Aloiz ha letto male qualcosa, tocca **Rileggi**."
+    ]
+   },
+   {
+    "id": "proc-u-zdroje-vidim-zdroj-je",
+    "q": "Perché nella fonte vedo «La fonte è cifrata»?",
+    "a": [
+     "I messaggi e le foto originali sono cifrati con una chiave che si trova solo sul dispositivo da cui li hai caricati (vedi la parte su dati e privacy). Per questo non li apri su un altro telefono o browser. Le voci stesse (eventi e attività) le vedi ovunque."
+    ]
+   },
+   {
+    "id": "jak-smazu-clena-rodiny",
+    "q": "Come elimino un membro della famiglia?",
+    "a": [
+     "Impostazioni > Famiglia > tocca il membro > elimina. Vengono eliminate anche le sue voci. Se qualcuno è in famiglia due volte, usa **Unisci con…** e le voci passano a uno solo."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "seznamy-a-obrazovky",
+  "title": "Elenchi e schermate",
+  "items": [
+   {
+    "id": "seznamy",
+    "q": "Quali elenchi e viste ha Aloiz?",
+    "a": [
+     "- **Oggi** – cosa c’è oggi, la scheda **Da preparare per domani**, le attività con scadenza vicina (3 giorni o meno) e sotto, giorno per giorno, **Prossimi giorni**. Scorrendo verso il basso si caricano altre settimane.",
+     "- **Calendario** – panoramica mensile. Toccando un giorno vedi cosa c’è e puoi aggiungervi una voce.",
+     "- **Attività** – tutte le attività in sospeso: in un giorno preciso, con scadenza («Entro») e **Senza data**. In alto scegli il membro della famiglia.",
+     "- **Da comprare** – lista della spesa. Attività come «Comprare il costume» finiscono qui da sole, altre cose le aggiungi a mano.",
+     "- **Da preparare per domani / Da completare** – cosa preparare o mettere in borsa per domani. Spunti ciò che è sistemato.",
+     "- **Fatto** – attività sbrigate.",
+     "- **Da controllare** – voci con il puntino che non hai ancora controllato.",
+     "- **Scheda del membro della famiglia** – cosa lo aspetta questa settimana e nelle prossime 3 e le sue attività. La panoramica si può copiare e mandare all’altro genitore.",
+     "- **Pasti** – chi ha il pasto prenotato in quale giorno (se colleghi una mensa).",
+     "- **Archivio** – tutte le foto, i file e le email letti da Aloiz, per mese.",
+     "- **Cestino** – voci eliminate negli ultimi 30 giorni.",
+     "- **Cerca** – la lente in basso: cerca nelle voci e nei messaggi caricati."
+    ]
+   },
+   {
+    "id": "jak-vidim-jen-veci-jednoho-ditete",
+    "q": "Come vedo solo le cose di un figlio?",
+    "a": [
+     "In Oggi, nel Calendario e in Attività scegli il membro della famiglia nel menu in alto."
+    ]
+   },
+   {
+    "id": "pro-koho-muze-byt-ukol",
+    "q": "Per chi può essere un’attività?",
+    "a": [
+     "Per un membro preciso, per i **Genitori** (la vedono tutti gli adulti), per i **Figli** o per **Tutta la famiglia**."
+    ]
+   },
+   {
+    "id": "jak-skryju-co-nechci-videt",
+    "q": "Come nascondo quello che non voglio vedere?",
+    "a": [
+     "Accanto a «Senza data», «Entro», alla scheda «Da preparare per domani» e ai singoli mesi c’è l’icona di un occhio che nasconde quella parte."
+    ]
+   },
+   {
+    "id": "da-se-zobrazeni-zhustit-nebo-prepnout",
+    "q": "Si può rendere la vista più compatta o passare al tema scuro?",
+    "a": [
+     "Sì. Impostazioni > Visualizzazione: **Ariosa / Compatta** e **Giorno / Notte**."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "skolni-systemy",
+  "title": "Collegare i sistemi scolastici",
+  "items": [
+   {
+    "id": "skoly",
+    "q": "Quali sistemi scolastici puoi collegare?",
+    "a": [
+     "**Bakaláři, EduPage, Škola OnLine** e, per gli asili, **Twigsee**. Ne stiamo preparando altri (ad es. Edookit). Per ora sono sistemi usati in Repubblica Ceca e Slovacchia."
+    ]
+   },
+   {
+    "id": "jak-skolni-system-pripojim",
+    "q": "Come collego un sistema scolastico?",
+    "a": [
+     "Menu ≡ > Impostazioni > **Sistemi scolastici** > Collega. Scegli il sistema, trova la scuola (per Bakaláři per città) e inserisci lo stesso nome utente e la stessa password dell’app della scuola. Per Twigsee sono email e password."
+    ]
+   },
+   {
+    "id": "co-aloiz-ze-skoly-stahuje",
+    "q": "Cosa scarica Aloiz dalla scuola?",
+    "a": [
+     "I messaggi della scuola e gli eventi del calendario scolastico (per Twigsee i post della bacheca e gli eventi dell’asilo). Non scarica voti, compiti né verifiche."
+    ]
+   },
+   {
+    "id": "jak-casto",
+    "q": "Quanto spesso?",
+    "a": [
+     "Da solo più volte al giorno (circa ogni 4 ore). In qualsiasi momento puoi toccare **Scarica ora**."
+    ]
+   },
+   {
+    "id": "ulozi-se-to-samo",
+    "q": "Si salva da solo?",
+    "a": [
+     "No. Quello che Aloiz trova a scuola te lo mostra prima da approvare. Ogni voce la salvi, la modifichi o la elimini."
+    ]
+   },
+   {
+    "id": "je-moje-heslo-do-skoly-v",
+    "q": "La mia password della scuola è al sicuro?",
+    "a": [
+     "Per Bakaláři Aloiz non salva la password: la usa solo per accedere e poi conserva solo una chiave di accesso cifrata. Dove un sistema non permette un accesso duraturo, Aloiz salva la password cifrata solo sul server. Scollegando si elimina tutto. Dettagli nella Privacy."
+    ]
+   },
+   {
+    "id": "co-kdyz-zmenim-heslo-do-skoly",
+    "q": "E se cambio la password della scuola?",
+    "a": [
+     "Aloiz te lo fa sapere con una notifica e in Impostazioni > Sistemi scolastici vedrai **Accedi di nuovo**."
+    ]
+   },
+   {
+    "id": "stoji-stahovani-lojziky",
+    "q": "Lo scaricamento costa Lojzík?",
+    "a": [
+     "Un download costa al massimo un Lojzík, e solo se Aloiz ci trova qualcosa di nuovo."
+    ]
+   },
+   {
+    "id": "jak-pripojeni-zrusim",
+    "q": "Come annullo il collegamento?",
+    "a": [
+     "Impostazioni > Sistemi scolastici > **Scollega**."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pripojeni",
+  "title": "Collegare mensa, email, WhatsApp e calendario",
+  "items": [
+   {
+    "id": "obedy",
+    "q": "Con quali mense funzioni?",
+    "a": [
+     "**Strava.cz, iCanteen e MobilKredit** (sistemi delle mense scolastiche in Repubblica Ceca e Slovacchia)."
+    ]
+   },
+   {
+    "id": "co-v-obedech-muzu-delat",
+    "q": "Cosa posso fare in Pasti?",
+    "a": [
+     "Vedi chi ha il pasto in quale giorno, il menù e il saldo del conto. Puoi **prenotare, disdire o cambiare** i pasti. Dopo la chiusura della mensa non è possibile."
+    ]
+   },
+   {
+    "id": "jak-jidelnu-pripojim",
+    "q": "Come collego una mensa?",
+    "a": [
+     "In Oggi tocca **Pasti** > Collega una mensa. Scegli il sistema, inserisci numero o indirizzo della mensa, nome utente e password e scegli di chi è l’account. Le mense possono essere più di una."
+    ]
+   },
+   {
+    "id": "zrusi-aloiz-obedy-kdyz-je-dite",
+    "q": "Aloiz disdice i pasti quando il bambino è malato?",
+    "a": [
+     "Sì. Quando segni la malattia, spunta **Disdici i pasti per questi giorni**. Ti avvisa se per un giorno la chiusura è già passata o se un pasto non si può rimborsare."
+    ]
+   },
+   {
+    "id": "email",
+    "q": "Come mando un’email ad Aloiz?",
+    "a": [
+     "Inoltrala a **aloiz@aloiz.eu** dall’indirizzo che usi in Aloiz. Altri tuoi indirizzi li aggiungi in Impostazioni > Inoltro email. Dopo poco le voci compaiono nell’app. Le cose personali di un’email inoltrata appartengono alla persona a cui era destinata in origine."
+    ]
+   },
+   {
+    "id": "whatsapp",
+    "q": "Come collego WhatsApp?",
+    "a": [
+     "Impostazioni > **WhatsApp** > Collega. Si apre WhatsApp con un messaggio già pronto con un codice, basta inviarlo (il codice vale un’ora). Poi mandi ad Aloiz foto, documenti, testi e vocali, o gli fai direttamente domande. Un messaggio inoltrato e il testo che ci aggiungi vengono letti insieme. Puoi scollegare in Impostazioni."
+    ]
+   },
+   {
+    "id": "kalendar",
+    "q": "Come porto le voci nel mio calendario (Google, iPhone, Outlook)?",
+    "a": [
+     "Impostazioni > **Calendario sul telefono**. Scegli cosa vuoi: **Tutto, solo Eventi o solo Attività** (le attività hanno ☐ nel titolo). Poi:",
+     "- **iPhone e Mac**: tocca iPhone e Mac e conferma Iscriviti.",
+     "- **Google Calendar**: l’iscrizione si può aggiungere solo nel browser (meglio dal computer). Aloiz copia l’indirizzo e tu lo incolli in «Da URL». Poi il calendario compare anche sul telefono.",
+     "Consiglio: aggiungi Eventi e Attività separatamente e dai a ciascuno un colore diverso."
+    ]
+   },
+   {
+    "id": "proc-se-zmena-v-google-kalendari",
+    "q": "Perché una modifica non è comparsa subito in Google Calendar?",
+    "a": [
+     "Google aggiorna i calendari a cui sei iscritto solo ogni qualche ora. In Aloiz la modifica c’è subito."
+    ]
+   },
+   {
+    "id": "muzu-zaznamy-upravovat-primo-v-google",
+    "q": "Posso modificare le voci direttamente in Google Calendar?",
+    "a": [
+     "Non ancora, il calendario è di sola lettura. Fai le modifiche in Aloiz."
+    ]
+   },
+   {
+    "id": "muzu-si-stahnout-kalendar-jako-soubor",
+    "q": "Posso scaricare il calendario come file?",
+    "a": [
+     "Sì: Impostazioni > I miei dati > Scarica calendario (.ics)."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rodina",
+  "title": "Famiglia e condivisione",
+  "items": [
+   {
+    "id": "jak-pridam-cleny-rodiny",
+    "q": "Come aggiungo i membri della famiglia?",
+    "a": [
+     "Menu ≡ > **Famiglia** > Aggiungi. Scegli colore, Adulto o Bambino, nome, soprannomi (come chiamano il bambino a scuola) e per i bambini classe e scuola. Più compili, più Aloiz capisce con precisione cosa spetta a chi."
+    ]
+   },
+   {
+    "id": "jak-pozvu-partnera",
+    "q": "Come invito il partner?",
+    "a": [
+     "Impostazioni > Condividi la famiglia > **Invita in famiglia** > Un partner o l’altro genitore. Mandagli il link o il codice QR. Il link vale 7 giorni e si può usare una sola volta. Il partner vede e modifica tutto e può invitare altri."
+    ]
+   },
+   {
+    "id": "muzu-pozvat-babicku-nebo-chuvu-aby",
+    "q": "Posso invitare la nonna o la babysitter solo in visione?",
+    "a": [
+     "Sì, scegli **Una babysitter o un nonno**. Ha accesso **di sola lettura** e vede solo i bambini che scegli."
+    ]
+   },
+   {
+    "id": "jak-funguje-stridava-pece",
+    "q": "Come funziona l’affido condiviso?",
+    "a": [
+     "Invita **l’altro genitore di un’altra casa** e scegli i figli in comune. Vedrete e modificherete solo le voci di questi figli, tutto il resto ognuno lo tiene per sé. La condivisione si può terminare in qualsiasi momento ed entrambi conservate una copia di quanto già inserito."
+    ]
+   },
+   {
+    "id": "musi-mit-kazdy-clen-rodiny-ucet",
+    "q": "Ogni membro della famiglia deve avere un account?",
+    "a": [
+     "No. I bambini sono in Aloiz come membri della famiglia senza account. L’account serve solo a chi inviti."
+    ]
+   },
+   {
+    "id": "jak-poslu-akci-rodicum-kteri-aloize",
+    "q": "Come mando un evento ai genitori che non hanno Aloiz?",
+    "a": [
+     "Apri l’evento > **Condividi con un link**. Chi ha il link vede titolo, data, luogo, nota e cosa portare, ma non i nomi dei bambini. Può aggiungere l’evento al suo calendario. Il link si può revocare."
+    ]
+   },
+   {
+    "id": "jak-z-rodiny-odejdu-nebo-nekoho",
+    "q": "Come esco dalla famiglia o rimuovo qualcuno?",
+    "a": [
+     "Impostazioni > Condividi la famiglia > Lascia la famiglia, oppure per un membro **Togli dalla famiglia**. Quello che ha aggiunto resta."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "upozorneni-a-pripominky",
+  "title": "Notifiche e promemoria",
+  "items": [
+   {
+    "id": "upozorneni",
+    "q": "Quali notifiche mi manda Aloiz?",
+    "a": [
+     "- **Al mattino** (7:00): cosa c’è in programma oggi.",
+     "- **La sera** (19:00): cosa ti aspetta domani e cosa preparare.",
+     "- **Il giorno prima di un evento** (18:00): cosa non è ancora sistemato.",
+     "- **La domenica** (18:00): panoramica di tutta la settimana.",
+     "- **Promemoria** per le singole voci.",
+     "- **Nuove voci** da email, WhatsApp e scuola.",
+     "Ognuna si attiva o disattiva in Impostazioni > Notifiche."
+    ]
+   },
+   {
+    "id": "jak-upozorneni-zapnu",
+    "q": "Come attivo le notifiche?",
+    "a": [
+     "Impostazioni > Notifiche > **Attiva le notifiche** e consentile nel browser. Attivale su ogni dispositivo dove le vuoi. Con **Invia una prova** verifichi che arrivino."
+    ]
+   },
+   {
+    "id": "upozorneni-mi-nechodi-co-s-tim",
+    "q": "Le notifiche non arrivano. Cosa faccio?",
+    "a": [
+     "In Impostazioni > Notifiche tocca **Non è comparso niente?** Aloiz ti mostra i passaggi esatti per il tuo telefono o computer. Su iPhone Aloiz deve essere aperto dall’icona nella schermata Home."
+    ]
+   },
+   {
+    "id": "jak-nastavim-pripominku-u-konkretni-veci",
+    "q": "Come imposto un promemoria per una cosa precisa?",
+    "a": [
+     "Nella modifica della voce scegli **Promemoria**: all’ora di inizio, X minuti/ore prima, la sera prima, una settimana prima, solo nel riepilogo del mattino, oppure personalizzato."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dotazy-a-hledani",
+  "title": "Chiedi ad Aloiz e ricerca",
+  "items": [
+   {
+    "id": "na-co-se-muzu-aloize-zeptat",
+    "q": "Cosa posso chiedere ad Aloiz?",
+    "a": [
+     "Qualsiasi cosa sul calendario e sulle attività: «Quando ha di nuovo piscina Ema?», «Cosa devo pagare questa settimana?». Puoi scrivere, parlare o usare WhatsApp. Ogni risposta costa un Lojzík."
+    ]
+   },
+   {
+    "id": "jak-najdu-stary-zaznam-nebo-zpravu",
+    "q": "Come trovo una vecchia voce o un messaggio?",
+    "a": [
+     "Tocca la lente in basso. Cerca nelle voci future e passate e nei messaggi e nelle foto caricati."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "soukromi-a-data",
+  "title": "Dati e privacy",
+  "items": [
+   {
+    "id": "data",
+    "q": "Chi vede i miei dati?",
+    "a": [
+     "Solo tu e chi inviti in famiglia (nonna e babysitter solo i bambini che scegli per loro)."
+    ]
+   },
+   {
+    "id": "kde-jsou-data-ulozena",
+    "q": "Dove sono salvati i dati?",
+    "a": [
+     "Su server nell’UE (Francoforte, servizio Supabase)."
+    ]
+   },
+   {
+    "id": "cte-moje-zpravy-umela-inteligence-uci",
+    "q": "L’intelligenza artificiale legge i miei messaggi? Impara da essi?",
+    "a": [
+     "Una foto, un PDF, un testo o un’email li legge l’IA (Claude di Anthropic) solo al momento della lettura, per ricavarne date e attività. Anthropic non usa i tuoi contenuti per addestrare i suoi modelli."
+    ]
+   },
+   {
+    "id": "jsou-moje-fotky-a-e-maily",
+    "q": "Le mie foto e le mie email sono cifrate?",
+    "a": [
+     "Sì. Il testo originale di email e messaggi, le tue note, le foto e i PDF li conserviamo solo cifrati con una chiave che nasce sul tuo dispositivo e non lo lascia mai. Nessun altro può aprirli, nemmeno noi. Eventi e attività non sono cifrati, così si possono condividere con la famiglia, inviare nelle notifiche e nel calendario.",
+     "Attenzione: se cancelli i dati del browser o cambi telefono, non potrai più aprire le vecchie fonti. Le voci ricavate restano."
+    ]
+   },
+   {
+    "id": "jak-dlouho-fotky-a-e-maily",
+    "q": "Per quanto tempo conservate foto ed email?",
+    "a": [
+     "Solo finché servono. Una fonte si elimina da sola il giorno dopo la fine dell’ultimo evento nato da essa e, per le attività, quando sono fatte. Una fonte da cui non è rimasto nulla viene eliminata dopo 30 giorni. Inoltre il servizio Postmark (che riceve le email) conserva le email inoltrate per 45 giorni come protezione dallo spam."
+    ]
+   },
+   {
+    "id": "muzu-si-stahnout-svoje-data",
+    "q": "Posso scaricare i miei dati?",
+    "a": [
+     "Sì: Impostazioni > **I miei dati** > Scarica tutto (JSON) o il calendario (.ics)."
+    ]
+   },
+   {
+    "id": "jak-zrusim-ucet",
+    "q": "Come elimino l’account?",
+    "a": [
+     "Impostazioni > Account > **Elimina account**. Viene eliminato tutto (famiglia, voci, foto, email, impostazioni) e non si può annullare."
+    ]
+   },
+   {
+    "id": "kde-najdu-cele-zasady",
+    "q": "Dove trovo le informative complete?",
+    "a": [
+     "Nelle pagine **Privacy** (aloiz.eu/soukromi) e **Condizioni d’uso** (aloiz.eu/podminky)."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cena",
+  "title": "Cosa è gratis e cosa si paga",
+  "items": [
+   {
+    "id": "zdarma",
+    "q": "Aloiz è gratis?",
+    "a": [
+     "Sì. È tutto gratis: calendario, attività, elenchi, famiglia e condivisione, notifiche, collegamento di scuole, mense, email, WhatsApp e calendario, inserimento manuale. È limitato solo l’uso dell’intelligenza artificiale (Lojzík)."
+    ]
+   },
+   {
+    "id": "lojzici",
+    "q": "Cosa sono i Lojzík?",
+    "a": [
+     "Un Lojzík è un uso dell’IA: la lettura di una foto, un documento, un testo, un vocale o un’email, oppure la risposta a una domanda. Gratis ricevi **4 Lojzík ogni mese**. I Lojzík mensili non usati scadono a fine mese. Quanti te ne restano e su cosa ha lavorato l’IA lo vedi in Impostazioni > Lojzík."
+    ]
+   },
+   {
+    "id": "co-se-nepocita-jako-lojzik",
+    "q": "Cosa non conta come Lojzík?",
+    "a": [
+     "L’inserimento e le modifiche a mano, uno scaricamento dalla scuola in cui Aloiz non ha trovato nulla e il riconoscimento se si tratta di una domanda o di una cosa nuova."
+    ]
+   },
+   {
+    "id": "co-se-stane-kdyz-mi-lojzici",
+    "q": "Cosa succede se finisco i Lojzík?",
+    "a": [
+     "Aloiz continua a funzionare senza IA: tutto il resto va, solo che aggiungi le nuove voci a mano. Le email inoltrate vengono salvate nell’Archivio senza essere lette e i messaggi della scuola aspettano. I nuovi Lojzík arrivano all’inizio del mese successivo. Dopo il lancio dei pagamenti potrai anche comprarne altri o passare a un piano superiore."
+    ]
+   },
+   {
+    "id": "tarify",
+    "q": "Quali sono i piani a pagamento?",
+    "a": [
+     "Prevediamo di lanciare i piani a pagamento a **fine dicembre 2026**. Fino ad allora Aloiz è solo nella versione gratuita.",
+     "- **Gratis**: 0 CZK, 4 Lojzík al mese",
+     "- **Pohodinda**: 49 CZK al mese o 490 CZK all’anno, 25 Lojzík al mese (solo per te)",
+     "- **Zlatá klasika**: 89 CZK al mese o 890 CZK all’anno, 50 Lojzík al mese (per tutta la famiglia)",
+     "- **Jedu bomby**: 199 CZK al mese o 1.990 CZK all’anno, Lojzík illimitati (per tutta la famiglia, con tutela di uso corretto)",
+     "I prezzi includono l’IVA. Pagamento annuale = 2 mesi gratis. I Lojzík del piano si rinnovano ogni mese e quelli non usati scadono a fine mese. Con Jedu bomby una tutela di uso corretto controlla il numero giornaliero, perché nessuno abusi dell’IA. Con un normale uso familiare non la incontrerai."
+    ]
+   },
+   {
+    "id": "sdili-se-lojzici-s-rodinou",
+    "q": "I Lojzík sono condivisi con la famiglia?",
+    "a": [
+     "Con il piano Pohodinda i Lojzík sono solo per l’account che paga. Con Zlatá klasika e Jedu bomby tutti gli adulti con accesso completo in famiglia hanno una scorta comune. Nonna e babysitter (sola lettura) non usano l’IA. La seconda casa nell’affido condiviso ha un piano proprio."
+    ]
+   },
+   {
+    "id": "muzu-si-lojziky-dokoupit-bez-predplatneho",
+    "q": "Posso comprare Lojzík senza abbonamento?",
+    "a": [
+     "Sì, **10 Lojzík per 39 CZK** una tantum (dopo il lancio dei pagamenti). I Lojzík acquistati **non scadono**. Aloiz usa prima i Lojzík mensili e solo dopo quelli acquistati."
+    ]
+   },
+   {
+    "id": "jak-se-plati-a-jak-predplatne",
+    "q": "Come si paga e come disdico l’abbonamento?",
+    "a": [
+     "Tramite Google Play. L’abbonamento **si rinnova automaticamente** (quello mensile ogni mese, quello annuale ogni anno) finché non lo disdici. Puoi disdirlo in qualsiasi momento in Google Play > Pagamenti e abbonamenti. Il piano resta valido fino alla fine del periodo pagato, poi passi a Gratis e non perdi i dati."
+    ]
+   },
+   {
+    "id": "prijdu-o-data-kdyz-prestanu-platit",
+    "q": "Perdo i dati se smetto di pagare?",
+    "a": [
+     "No. I dati restano, torni solo a 4 Lojzík al mese. I Lojzík acquistati ti restano."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bez-registrace",
+  "title": "Prova senza registrazione",
+  "items": [
+   {
+    "id": "zkouska",
+    "q": "Posso provare Aloiz senza registrarmi?",
+    "a": [
+     "Sì. Basta aprire aloiz.eu e sei subito nell’app. Puoi guardare tutto e **una volta Aloiz ti legge gratis una foto o un messaggio**."
+    ]
+   },
+   {
+    "id": "co-na-zkousku-jde-a-co",
+    "q": "Cosa si può fare nella prova e cosa no?",
+    "a": [
+     "Nella prova va bene un messaggio più piccolo: 1 foto, un PDF fino a 1,5 MB o un testo fino a 4.000 caratteri. Notifiche, famiglia, scuola, pasti, WhatsApp e altre funzioni funzionano solo dopo la registrazione."
+    ]
+   },
+   {
+    "id": "co-se-stane-s-tim-co",
+    "q": "Cosa succede a ciò che ho provato?",
+    "a": [
+     "Dopo la registrazione resta tutto. Senza registrazione ciò che hai provato si elimina da solo entro 24 ore dall’inizio della prova, insieme alle immagini e ai documenti caricati. Puoi terminare ed eliminare la prova subito in Impostazioni."
+    ]
+   },
+   {
+    "id": "jak-se-zaregistruju",
+    "q": "Come mi registro?",
+    "a": [
+     "Tocca **Registrati** (oppure Registrati gratis) e continua con Google o con l’email. La registrazione è gratuita e ricevi 4 Lojzík al mese."
+    ]
+   },
+   {
+    "id": "uz-mam-ucet-prenese-se-do",
+    "q": "Ho già un account. La prova viene trasferita?",
+    "a": [
+     "No. Se durante la prova accedi a un account esistente, ciò che hai provato non viene trasferito."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ucet",
+  "title": "Account e accesso",
+  "items": [
+   {
+    "id": "jak-se-prihlasim",
+    "q": "Come accedo?",
+    "a": [
+     "Con Google, oppure via email: scrivi il tuo indirizzo e tocchi il link che ti arriva. Nessuna password da ricordare."
+    ]
+   },
+   {
+    "id": "odkaz-mi-neprisel",
+    "q": "Il link non è arrivato.",
+    "a": [
+     "Controlla nello spam o nella posta promozionale. Un nuovo link si può inviare dopo un minuto."
+    ]
+   },
+   {
+    "id": "jak-zmenim-jazyk",
+    "q": "Come cambio lingua?",
+    "a": [
+     "In fondo al menu ≡ (il mappamondo) oppure in Impostazioni > Lingua. Nella lingua scelta saranno anche le voci appena lette e le notifiche."
+    ]
+   },
+   {
+    "id": "jak-nahlasim-chybu-nebo-poslu-napad",
+    "q": "Come segnalo un errore o invio un’idea?",
+    "a": [
+     "In fondo al menu ≡ tocca la busta **Scrivimi**, oppure scrivi a support@aloiz.eu. Leggiamo ogni messaggio."
+    ]
+   }
+  ]
+ }
+];
+export default FAQ;
