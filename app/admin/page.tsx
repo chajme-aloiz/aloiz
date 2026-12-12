@@ -306,7 +306,45 @@ function Kalkulacka() {
   // Uživatelé zdarma: při konverzi 3 % je na 1 platícího asi 32 dalších, každý utratí své Lojzíky zdarma
   const freeOf = (n: number) => Math.round(n / conv) - n;
   const freeUse = (mode: "avg" | "full") => (mode === "avg" ? Math.min(avg, FREE) : FREE) * perL;
-  const result = (n: number, mode: "avg" | "full") => { const pre = n * per(mode) - freeOf(n) * freeUse(mode) - fixed; return pre > 0 ? pre * (1 - TAX) : pre; };
+  // Rozpad výsledku: co zaplatí platící (vč. DPH) a co z toho odejde, až zbude výsledek
+  const parts = (n: number, mode: "avg" | "full") => {
+    const list = pick === 3 ? tarifs : [tarifs[pick]];
+    const w = (t: Tarif) => (pick === 3 ? t.share : 1);
+    const gross = n * list.reduce((a, t) => a + w(t) * t.price, 0);
+    const dph = gross - gross / DPH;
+    const google = (gross / DPH) * GOOGLE;
+    const aiPaid = n * list.reduce((a, t) => a + w(t) * (mode === "avg" ? Math.min(avg, full(t)) : full(t)), 0) * perL;
+    const aiFree = freeOf(n) * freeUse(mode);
+    const pre = gross - dph - google - aiPaid - aiFree - fixed;
+    const tax = pre > 0 ? pre * TAX : 0;
+    return { gross, dph, google, aiPaid, aiFree, fixed, tax, costs: dph + google + aiPaid + aiFree + fixed + tax, net: pre - tax };
+  };
+  const result = (n: number, mode: "avg" | "full") => parts(n, mode).net;
+  const split = (n: number, mode: "avg" | "full") => { const r = parts(n, mode); return (
+    <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 400, lineHeight: 1.35 }}>příjem {kc(r.gross)}<br />náklady {kc(r.costs)}</div>
+  ); };
+  const breakdown = (n: number, mode: "avg" | "full") => {
+    const r = parts(n, mode);
+    const row = (label: string, v: number, minus = true) => (
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 13, padding: "1px 0" }}>
+        <span style={{ color: "var(--muted)" }}>{label}</span><span>{minus && v > 0.5 ? "−" : ""}{kc(v)}</span>
+      </div>
+    );
+    return (
+      <div style={{ padding: "0 0 6px" }}>
+        {row("Příjem od platících (vč. DPH)", r.gross, false)}
+        {row("DPH 21 %", r.dph)}
+        {row("Obchod (Google) 15 %", r.google)}
+        {row("AI platících", r.aiPaid)}
+        {row("AI uživatelů zdarma", r.aiFree)}
+        {row("Provozní náklady", r.fixed)}
+        {row("Daň 15 %", r.tax)}
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 13, padding: "1px 0" }}>
+          <span style={{ color: "var(--muted)" }}>Náklady celkem</span><span>{kc(r.costs)}</span>
+        </div>
+      </div>
+    );
+  };
   // Kolik platících je potřeba na čistý zisk „goal“: n × (zisk z platícího − AI jeho lidí zdarma) − náklady = zisk před daní
   const need = (p: number, mode: "avg" | "full") => {
     const margin = perFor(p, mode) - (1 / conv - 1) * freeUse(mode);
@@ -402,8 +440,8 @@ function Kalkulacka() {
               {COUNTS.map((c) => (
                 <tr key={c}>
                   <td style={{ ...td, textAlign: "left", paddingLeft: 0, fontWeight: 400 }}>{c}<div style={{ fontSize: 12, color: "var(--muted)" }}>+{freeOf(c).toLocaleString("cs-CZ")} zdarma</div></td>
-                  <td style={{ ...td, color: color(result(c, "avg")) }}>{signed(result(c, "avg"))}</td>
-                  <td style={{ ...td, color: color(result(c, "full")) }}>{signed(result(c, "full"))}</td>
+                  <td style={{ ...td, color: color(result(c, "avg")) }}>{signed(result(c, "avg"))}{split(c, "avg")}</td>
+                  <td style={{ ...td, color: color(result(c, "full")) }}>{signed(result(c, "full"))}{split(c, "full")}</td>
                 </tr>
               ))}
             </tbody>
@@ -416,9 +454,11 @@ function Kalkulacka() {
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
                 <span style={{ color: "var(--muted)" }}>Průměrná spotřeba</span><b style={{ fontSize: 18, color: color(result(n, "avg")) }}>{signed(result(n, "avg"))}</b>
               </div>
+              {breakdown(n, "avg")}
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)" }}>
                 <span style={{ color: "var(--muted)" }}>Úplná spotřeba</span><b style={{ fontSize: 18, color: color(result(n, "full")) }}>{signed(result(n, "full"))}</b>
               </div>
+              {breakdown(n, "full")}
             </div>
           )}
 
