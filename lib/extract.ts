@@ -112,7 +112,7 @@ Pravidla:
 - childId: id člena rodiny podle jména, třídy, učitele nebo školy. Jméno porovnávej i se zdrobnělinami, domáckými a skloňovanými tvary a s přezdívkami u člena (např. Alži, Bětka, Alžbětka = Alžběta; Kuba, Kubík = Jakub; Emičce = Ema). Člen s "ja": true je rodič, který zprávu nahrává. Když je v rodině jediný člen, použij jeho id. Když to nejde určit ani z kontextu, null: položka pak připadne tomu, kdo ji zadává (členovi s "ja": true), a do uncertain o tom nic nepiš.
 - Poznámka rodiče ke zprávě je důležité doplnění kontextu od rodiče a vždy ji zohledni: může upřesnit nebo opravit pro koho, datum, čas, místo, typ, název, co připravit, opakování nebo co z dokumentu vynechat. Když je v rozporu s obsahem zprávy, platí poznámka. "Já", "mě", "mně", "pro mě", "moje" a totéž v jiných jazycích (I, me, my, ich, mich, yo, moi, ja, mnie, 我, मैं...) znamená člena s "ja": true. Jména, zdrobněliny a přezdívky v poznámce porovnávej stejně jako ve zprávě.
 - key: krátké označení položky v rámci této odpovědi ("a", "b", "c"...).
-- eventKey: když se úkol nebo věc k donesení týká konkrétní akce (např. donést kytku na besídku, kostým na karneval), dej sem key té události z této odpovědi, nebo id už uložené události. U událostí a nesouvisejících položek null.
+- eventKey: když se úkol nebo věc k donesení týká konkrétní akce (např. donést kytku na besídku, kostým na karneval, přinést občerstvení na dílničky, zaplatit výlet, přihlásit se na akci, odvézt na kroužek), dej sem key té události z této odpovědi, nebo id už uložené události. Úkol, který vznikl ze stejné zprávy jako událost a souvisí s ní (je kvůli ní, na ni nebo před ní), má eventKey vždy, i když to zpráva neříká výslovně a i když se úkol dělá v jiný čas než akce (např. "ráno předat paní učitelce"). U událostí a nesouvisejících položek null.
 - Když je u zprávy poznámka rodiče, ber ji jako důležitý kontext (např. pro koho to je nebo co platí).
 - Jazyk výstupu: ${out}. V tomto jazyce piš title, note i uncertain, i když je zpráva v jiném jazyce. Vlastní jména, názvy míst a adresy nepřekládej.
 - uncertain: krátký popis toho, co chybí nebo je nejisté (česky např. "Chybí termín"), jinak "". To, že nevíš, pro koho položka je, sem nepiš.
@@ -223,7 +223,9 @@ export async function extractItems(input: {
   const items = parsed.items.filter((x) => x.action !== "cancel" || (x.matchId && known.has(x.matchId)));
   const newIds = items.map(() => uid());
   const byKey = new Map<string, string>();
-  items.forEach((x, k) => { if (x.type === "udalost" && x.key) byKey.set(x.key, newIds[k]); });
+  // Událost, která už je uložená (same/update), má úkol připojit k té uložené, ne k nové, která se neuloží
+  const savedId = (x: (typeof items)[number]) => (x.action !== "new" && x.matchId && known.has(x.matchId) ? x.matchId : "");
+  items.forEach((x, k) => { if (x.type === "udalost" && x.key) byKey.set(x.key, savedId(x) || newIds[k]); });
   return items.map((x, k) => {
     const match = x.action !== "new" && x.matchId && known.has(x.matchId) ? x.matchId : "";
     const action: Action = match ? x.action : "new";
