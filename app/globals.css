@@ -345,7 +345,7 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 /* Zadat ručně: bílé pozadí, text, ikona i linka malinové jako Vložit */
 .btn.ghost.manual{background:#FFFFFF;color:var(--rasp-btn);border-color:var(--rasp-btn)}
 /* Vyfotit a Nahrát na Přidat: stejné barvy jako Zadat ručně (linka přes stín, aby se nezměnila velikost) */
-.tile{background:#FFFFFF;color:var(--rasp-btn);box-shadow:inset 0 0 0 1px var(--rasp-btn)}
+.tile{background:#FFFFFF;color:var(--rasp-btn);box-shadow:inset 0 0 0 1px var(--rasp-btn);justify-content:center} /* text uprostřed (12. 12.) */
 .tile small{color:var(--rasp-btn);opacity:.8}
 /* Úvod: jeden výběr člena + odkaz na celý přehled, nadpisy Dnes / Další 2 týdny */
 .chip.who svg{width:16px;height:16px;transform:rotate(90deg);margin-inline-start:2px;margin-inline-end:-4px;transition:transform .15s}
@@ -986,3 +986,8 @@ button.lunchmeal:active{background:var(--soft)}
 .quickttl{margin:0 0 4px;font-size:17px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .quickdlg .dlgbtns{margin-top:14px}
 .quickdlg .btn svg{width:18px;height:18px}
+/* Tlačítka v rychlém menu a v okně Přidat úkol: vzhled jako Vyfotit / Nahrát, text uprostřed (12. 12.) */
+.qtile{min-height:56px;width:100%;border:none;border-radius:18px;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:#FFFFFF;color:var(--rasp-btn);box-shadow:inset 0 0 0 1px var(--rasp-btn);font:inherit;font-size:16px;font-weight:500;cursor:pointer}
+.qtile svg{flex:none;width:20px;height:20px}
+.qtile:active{opacity:.8}
