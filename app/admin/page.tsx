@@ -334,7 +334,7 @@ function ClaudeCena() {
   );
   const day = (k: string) => { const [, m, d] = k.split("-"); return +d + ". " + +m + "."; };
   return (
-    <Fold title="Cena AI z Claude Console" onOpen={() => { if (!data) show(); }}>
+    <Fold title="Claude Console" onOpen={() => { if (!data) show(); }}>
       {busy && !data && <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>Načítám…</p>}
       {data && <button onClick={show} disabled={busy} style={btn}>{busy ? "Načítám…" : "Obnovit"}</button>}
       {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
