@@ -41,6 +41,7 @@ export default function Semafor() {
       <Lojzici />
       <VsichniLojzici />
       <Aktivita />
+      <ClaudeCena />
       <Kalkulacka />
       <Fold title="Semafor připojení">
       <p style={{ color: "var(--muted)", margin: "0 0 14px", fontSize: 14 }}>
@@ -230,6 +231,77 @@ function VsichniLojzici() {
   );
 }
 
+type Cena = { key: boolean; error?: string; since?: string; total?: number; refreshed?: string | null; usd?: { rate: number } | null;
+  months?: { key: string; total: number; models: Record<string, number> }[]; days?: { key: string; total: number; models: Record<string, number> }[] };
+const usd = (n: number) => "$" + n.toLocaleString("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Načte skutečnou útratu za Claude z Claude Console (přes /api/admin/claude-cena). */
+async function loadCena(): Promise<Cena | null> {
+  const { data: s } = await browserClient().auth.getSession();
+  const token = s.session?.access_token;
+  const r = token ? await fetch("/api/admin/claude-cena", { headers: { Authorization: "Bearer " + token } }).catch(() => null) : null;
+  return r?.ok ? r.json() : null;
+}
+const CENA_ERR: Record<string, string> = {
+  bad: "Klíč ANTHROPIC_ADMIN_KEY nefunguje (je neplatný, smazaný nebo vypršel). Vytvoř v Claude Console nový a vlož ho do Vercelu.",
+  denied: "Klíč nemá přístup k útratě. Musí to být admin klíč (začíná sk-ant-admin) z organizace, ve které běží Aloiz.",
+  fail: "Claude Console teď neodpověděla. Zkus to za chvíli znovu.",
+};
+
+/** Skutečná cena za AI z Claude Console: po měsících a za posledních 14 dní, rozdělená po modelech. */
+function ClaudeCena() {
+  const [data, setData] = useState<Cena | null>(null);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const show = async () => {
+    setBusy(true); setMsg("");
+    const d = await loadCena();
+    setBusy(false);
+    if (!d) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
+    setData(d);
+  };
+  const rate = data?.usd?.rate || 0;
+  const line = (title: string, r: { total: number; models: Record<string, number> }, strong = false) => (
+    <div key={title} style={{ padding: "8px 0", borderTop: "1px solid var(--line)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: strong ? 17 : 15 }}>
+        <span style={{ fontWeight: strong ? 700 : 400 }}>{title}</span>
+        <b>{usd(r.total)}{rate ? <span style={{ fontWeight: 400, color: "var(--muted)" }}> = {kc(r.total * rate, 2)}</span> : null}</b>
+      </div>
+      {Object.keys(r.models).length > 0 && (
+        <div style={{ fontSize: 13, color: "var(--muted)" }}>
+          {Object.entries(r.models).sort((a, b) => b[1] - a[1]).map(([m, v]) => m + " " + usd(v)).join(" · ")}
+        </div>
+      )}
+    </div>
+  );
+  const day = (k: string) => { const [, m, d] = k.split("-"); return +d + ". " + +m + "."; };
+  return (
+    <Fold title="Cena AI z Claude Console" onOpen={() => { if (!data) show(); }}>
+      {busy && !data && <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>Načítám…</p>}
+      {data && <button onClick={show} disabled={busy} style={btn}>{busy ? "Načítám…" : "Obnovit"}</button>}
+      {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
+      {data && !data.key && (
+        <p style={{ margin: "10px 0 0", fontSize: 14 }}>
+          Chybí admin klíč z Claude Console. Ve Vercelu přidej proměnnou ANTHROPIC_ADMIN_KEY (jako Secret) a nasaď znovu, pak se tu ukáže skutečná útrata.
+        </p>
+      )}
+      {data?.error && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{CENA_ERR[data.error] || CENA_ERR.fail}</p>}
+      {data?.months && (
+        <div style={{ marginTop: 10 }}>
+          {data.months.map((m) => line(monthName(m.key), m))}
+          {line("Celkem", { total: data.total || 0, models: {} }, true)}
+          <h3 style={{ fontSize: 15, margin: "16px 0 4px" }}>Posledních 14 dní</h3>
+          {(data.days || []).length === 0 && <p style={{ fontSize: 14, color: "var(--muted)", margin: 0 }}>Zatím žádná útrata.</p>}
+          {(data.days || []).map((d) => line(day(d.key), d))}
+          <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>
+            Cena po slevách, bez DPH, dny a měsíce podle světového času (UTC). Data chodí se zpožděním obvykle do 4 h, nejvýš 24 h
+            {data.refreshed ? " (úplná do " + fmt(data.refreshed) + ")" : ""}. Počítá všechno v organizaci v Claude Console, nejen Aloize.
+          </p>
+        </div>
+      )}
+    </Fold>
+  );
+}
+
 // Kdy co dokoupit (ceníky ověřené 10. 12. 2026, kurz ~22,5 Kč/$; počty uživatelů jsou odhad)
 const COST_INFO: Record<string, string> = {
   Vercel: "Hobby (zdarma) je jen pro nekomerční provoz. Se spuštěním plateb je nutný Pro: 20 $/měsíc (asi 450 Kč) za 1 člena týmu, s měsíčním kreditem na provoz. Ten podle odhadu stačí na tisíce aktivních uživatelů, nad něj se doplácí podle skutečného provozu.",
@@ -265,6 +337,7 @@ function Kalkulacka() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [spent, setSpent] = useState(""); // v dolarech
+  const [real, setReal] = useState<number | null>(null); // skutečná útrata z Claude Console ($)
   const [rateIn, setRateIn] = useState("23"); // ruční kurz, když se kurz nenačte
   const [costs, setCosts] = useState<[string, string][]>([["Claude", "550"], ["Vercel", "0"], ["Supabase", "0"], ["Postmark", "0"], ["Hosting", "10"]]);
   const fixed = costs.reduce((a, [, v]) => a + num(v), 0);
@@ -284,6 +357,8 @@ function Kalkulacka() {
     if (r?.status === 403) return setMsg("Tohle je jen pro správce Aloize.");
     if (!r?.ok) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
     setData(await r.json());
+    const c = await loadCena();
+    if (c?.months && c.total) { setReal(c.total); setSpent((v) => v || c.total!.toFixed(2).replace(".", ",")); }
   };
   useEffect(() => { load(); }, []);
 
@@ -380,6 +455,11 @@ function Kalkulacka() {
               <output style={{ flex: 1, minWidth: 0, boxSizing: "border-box", fontSize: 16, padding: "8px 12px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--soft)", color: "var(--muted)", whiteSpace: "nowrap", overflow: "hidden" }}>{spentKc ? kc(spentKc, 2) : "– Kč"}</output>
             </span>
           </label>
+          {real !== null && (
+            <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4 }}>
+              Podle Claude Console skutečně {usd(real)}{num(spent).toFixed(2) !== real.toFixed(2) && <> · <button onClick={() => setSpent(real.toFixed(2).replace(".", ","))} style={btn}>Použít</button></>}
+            </div>
+          )}
           {data.usd
             ? <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4 }}>1 $ = {kc(data.usd.rate, 3)}</div>
             : field("Kurz se nepodařilo načíst, kolik Kč je 1 $", rateIn, setRateIn, "např. 23")}
