@@ -37,6 +37,50 @@ async function sum(client: Anthropic, params: Params, keyOf: (startIso: string) 
   return { rows: [...rows.values()], refreshed };
 }
 
+/** Záloha: starší cost_report (jen po dnech, bez dneška). Jde i osobním klíčem s rozsahem Organization. */
+async function legacy(key: string, from: number, now: number, iso: (t: number) => string) {
+  const daysMap = new Map<string, Row>();
+  let page: string | null = null;
+  for (let i = 0; i < 30; i++) {
+    const q = new URLSearchParams({ starting_at: iso(from), ending_at: iso(now), bucket_width: "1d", limit: "31" });
+    q.append("group_by[]", "description");
+    if (page) q.set("page", page);
+    const r = await fetch("https://api.anthropic.com/v1/organizations/cost_report?" + q, {
+      headers: { "x-api-key": key, "anthropic-version": "2026-10-21" }, cache: "no-store", signal: AbortSignal.timeout(20000),
+    });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) throw Object.assign(new Error(j?.error?.message || "HTTP " + r.status), { status: r.status });
+    for (const b of (j?.data || []) as { starting_at: string; results: { amount: string; model?: string | null }[] }[]) {
+      const k = b.starting_at.slice(0, 10);
+      const row = daysMap.get(k) || { key: k, total: 0, models: {} };
+      for (const it of b.results || []) {
+        const usd = (parseFloat(it.amount) || 0) / 100;
+        const model = (it.model || "ostatní").replace(/^claude-/, "");
+        row.total += usd;
+        row.models[model] = (row.models[model] || 0) + usd;
+      }
+      daysMap.set(k, row);
+    }
+    if (!j?.has_more || !j?.next_page) break;
+    page = j.next_page;
+  }
+  const days = [...daysMap.values()].filter((d) => d.total > 0).sort((a, b) => b.key.localeCompare(a.key));
+  const monthsMap = new Map<string, Row>();
+  for (const d of days) {
+    const k = d.key.slice(0, 7);
+    const m = monthsMap.get(k) || { key: k, total: 0, models: {} };
+    m.total += d.total;
+    for (const [mo, v] of Object.entries(d.models)) m.models[mo] = (m.models[mo] || 0) + v;
+    monthsMap.set(k, m);
+  }
+  const today = Math.floor(now / DAY) * DAY;
+  return {
+    months: [...monthsMap.values()].sort((a, b) => b.key.localeCompare(a.key)),
+    days: days.filter((d) => Date.parse(d.key + "T00:00:00Z") >= today - 14 * DAY),
+    total: days.reduce((a, d) => a + d.total, 0),
+  };
+}
+
 export async function GET(req: Request) {
   const me = await userFromRequest(req);
   if (!me) return Response.json({ error: "login" }, { status: 401 });
@@ -69,8 +113,20 @@ export async function GET(req: Request) {
     return Response.json({ key: true, since: iso(from), total, months: months.reverse(), days, refreshed: refreshed || daysRes.refreshed, usd: await usdToCzk() });
   } catch (e) {
     const status = e instanceof Anthropic.APIError ? e.status : 0;
-    const why = status === 401 ? "bad" : status === 403 || status === 404 ? "denied" : "fail";
-    console.error("claude-cena", status, e instanceof Error ? e.message : e);
-    return Response.json({ key: true, error: why });
+    const first = e instanceof Error ? e.message : String(e);
+    console.error("claude-cena analytics", status, first);
+    if (status === 401) return Response.json({ key: true, error: "bad", detail: first });
+    // Novější Analytics API nejde (např. osobní klíč nebo účet bez organizace): zkusit starší cost_report
+    try {
+      const from = Math.max(START, now - 364 * DAY);
+      const r = await legacy(key, from, now, iso);
+      return Response.json({ key: true, legacy: true, since: iso(from), ...r, refreshed: null, usd: await usdToCzk() });
+    } catch (e2) {
+      const s2 = (e2 as { status?: number }).status || 0;
+      const second = e2 instanceof Error ? e2.message : String(e2);
+      console.error("claude-cena legacy", s2, second);
+      const why = s2 === 401 ? "bad" : s2 === 403 || s2 === 404 || status === 403 || status === 404 ? "denied" : "fail";
+      return Response.json({ key: true, error: why, detail: (first + " | " + second).slice(0, 400) });
+    }
   }
 }
