@@ -266,6 +266,12 @@ function CenaObdobi() {
     if (!r?.ok) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
     setRes(await r.json());
   };
+  // Přepočítá se samo po každé změně data (model se přepíná bez načítání)
+  useEffect(() => {
+    if (!od || !doo) return;
+    const t = setTimeout(go, 400);
+    return () => clearTimeout(t);
+  }, [od, doo]); // eslint-disable-line react-hooks/exhaustive-deps
   const models = res ? [...new Set([...Object.keys(res.cost || {}), ...Object.keys(res.lojzici || {})])].sort() : [];
   const pick = (o: Record<string, number> | null | undefined) => o ? (model ? o[model] || 0 : Object.values(o).reduce((a, b) => a + b, 0)) : 0;
   const spent = pick(res?.cost);
@@ -287,7 +293,7 @@ function CenaObdobi() {
           <option value="">Všechny modely</option>
           {(models.length ? models : ["haiku-5-5", "sonnet-5-5"]).map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
-        <button onClick={go} disabled={busy || !od || !doo} style={btn}>{busy ? "Počítám…" : "Spočítat"}</button>
+        {busy && <span style={{ fontSize: 13, color: "var(--muted)" }}>Počítám…</span>}
       </div>
       {msg && <p style={{ margin: "8px 0 0", fontSize: 14 }}>{msg}</p>}
       {res?.error && <p style={{ margin: "8px 0 0", fontSize: 14 }}>{res.error === "range" ? "Zkontroluj data: Od musí být před Do a ne v budoucnosti." : CENA_ERR[res.error] || CENA_ERR.fail}</p>}
@@ -296,10 +302,6 @@ function CenaObdobi() {
           {row("Utraceno", usd(spent) + (rate ? " = " + kc(spent * rate, 2) : ""))}
           {row("Lojzíků", res.lojzici ? count.toLocaleString("cs-CZ") : "nejde spočítat")}
           {row("1 Lojzík", count ? usd(spent / count) + (rate ? " = " + kc((spent / count) * rate, 2) : "") : "–")}
-          <p style={{ fontSize: 12, color: "var(--muted)", margin: "6px 0 0" }}>
-            Dny podle UTC, oba včetně. Lojzík patří k modelu, který na něm odvedl nejvíc práce. V útratě jsou i volání AI, která se jako Lojzík nepočítají (rozpoznání dotazu, chyby, školní stažení bez nálezu), takže cena za 1 Lojzíka je i s nimi.
-            {res.legacy ? " Dnešek se v útratě ukáže až zítra." : " Nejnovější útrata může být až 24 h pozadu."}
-          </p>
         </div>
       )}
     </div>
