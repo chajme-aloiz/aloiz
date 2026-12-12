@@ -982,7 +982,10 @@ button.lunchmeal:active{background:var(--soft)}
 .picklist{margin-top:10px;overflow-y:auto;min-height:0;flex:1 1 auto}
 .pickdlg .dlgbtns{margin-top:12px}
 /* Rychlé menu po podržení prstu (12. 12.): bez výběru textu a systémové nabídky na řádku */
-.row{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.row,.row *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.row :focus:not(:focus-visible){outline:none}
+/* Prst po podržení zůstává na displeji nad otevřeným menu: v menu nic neoznačovat */
+.quickdlg,.quickdlg *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .quickttl{margin:0 0 4px;font-size:17px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .quickdlg .dlgbtns{margin-top:14px}
 .quickdlg .btn svg{width:18px;height:18px}
