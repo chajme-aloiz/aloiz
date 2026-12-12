@@ -235,11 +235,20 @@ type Cena = { key: boolean; error?: string; detail?: string; legacy?: boolean; s
   months?: { key: string; total: number; models: Record<string, number> }[]; days?: { key: string; total: number; models: Record<string, number> }[] };
 const usd = (n: number) => "$" + n.toLocaleString("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** Načte skutečnou útratu za Claude z Claude Console (přes /api/admin/claude-cena). */
-async function loadCena(): Promise<Cena | null> {
+async function fetchCena(): Promise<Cena | null> {
   const { data: s } = await browserClient().auth.getSession();
   const token = s.session?.access_token;
   const r = token ? await fetch("/api/admin/claude-cena", { headers: { Authorization: "Bearer " + token } }).catch(() => null) : null;
   return r?.ok ? r.json() : null;
+}
+// Jedno společné načtení pro sekci Claude Console i kalkulačku (spustí se hned po otevření /admin)
+let cenaP: Promise<Cena | null> | null = null;
+function loadCena(fresh = false): Promise<Cena | null> {
+  if (fresh || !cenaP) {
+    cenaP = fetchCena().then(async (d) => d ?? (await new Promise((ok) => setTimeout(ok, 2000)), fetchCena())); // při chybě ještě jednou
+    cenaP.then((d) => { if (!d) cenaP = null; });
+  }
+  return cenaP;
 }
 const CENA_ERR: Record<string, string> = {
   bad: "Klíč ANTHROPIC_ADMIN_KEY nefunguje (je neplatný, smazaný nebo vypršel). Vytvoř v Claude Console nový a vlož ho do Vercelu.",
@@ -315,7 +324,7 @@ function ClaudeCena() {
   const [busy, setBusy] = useState(false);
   const show = async () => {
     setBusy(true); setMsg("");
-    const d = await loadCena();
+    const d = await loadCena(!!data);
     setBusy(false);
     if (!d) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
     setData(d);
@@ -420,10 +429,16 @@ function Kalkulacka() {
     if (r?.status === 403) return setMsg("Tohle je jen pro správce Aloize.");
     if (!r?.ok) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
     setData(await r.json());
-    const c = await loadCena();
-    if (c?.months && c.total) { setReal(c.total); setSpent((v) => v || c.total!.toFixed(2).replace(".", ",")); }
   };
-  useEffect(() => { load(); }, []);
+  // Náklady na AI ze Claude Console: načítají se hned a souběžně, bez otevírání sekce Claude Console
+  const [cenaBusy, setCenaBusy] = useState(true);
+  useEffect(() => {
+    load();
+    loadCena().then((c) => {
+      setCenaBusy(false);
+      if (c?.months && c.total) { setReal(c.total); setSpent((v) => v || c.total!.toFixed(2).replace(".", ",")); }
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tarifs: Tarif[] = [
     { name: "Pohodinda", price: num(prices[0]), limit: 25, share: 0.5 },
@@ -518,6 +533,7 @@ function Kalkulacka() {
               <output style={{ flex: 1, minWidth: 0, boxSizing: "border-box", fontSize: 16, padding: "8px 12px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--soft)", color: "var(--muted)", whiteSpace: "nowrap", overflow: "hidden" }}>{spentKc ? kc(spentKc, 2) : "– Kč"}</output>
             </span>
           </label>
+          {real === null && cenaBusy && <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4 }}>Načítám útratu z Claude Console…</div>}
           {real !== null && (
             <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 4 }}>
               Podle Claude Console skutečně {usd(real)}{num(spent).toFixed(2) !== real.toFixed(2) && <> · <button onClick={() => setSpent(real.toFixed(2).replace(".", ","))} style={btn}>Použít</button></>}
