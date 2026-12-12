@@ -2,7 +2,7 @@
 // Čte Usage and Cost Analytics API (beta) admin klíčem ANTHROPIC_ADMIN_KEY (sk-ant-admin…).
 // Vrací útratu po měsících a za posledních 14 dní, vždy rozdělenou po modelech. Jen čte, nic nemění.
 import Anthropic from "@anthropic-ai/sdk";
-import { userFromRequest } from "@/lib/supabase-server";
+import { adminClient, userFromRequest } from "@/lib/supabase-server";
 import { isAdmin } from "@/lib/link-health";
 import { usdToCzk } from "@/lib/kurz";
 
@@ -78,7 +78,44 @@ async function legacy(key: string, from: number, now: number, iso: (t: number) =
     months: [...monthsMap.values()].sort((a, b) => b.key.localeCompare(a.key)),
     days: days.filter((d) => Date.parse(d.key + "T00:00:00Z") >= today - 14 * DAY),
     total: days.reduce((a, d) => a + d.total, 0),
+    all: days,
   };
+}
+
+const short = (m: string | null | undefined) => (m || "").replace(/^claude-/, "") || "neznámý";
+
+/** Útrata po modelech za [from, to): nejdřív Analytics API po 31denních kusech, při odmítnutí starší cost_report. */
+async function costRange(client: Anthropic, key: string, from: number, to: number, iso: (t: number) => string) {
+  const models: Record<string, number> = {};
+  try {
+    for (let a = from; a < to; a += 31 * DAY) {
+      const r = await sum(client, { starting_at: iso(a), ending_at: iso(Math.min(a + 31 * DAY, to)) }, () => "x");
+      for (const row of r.rows) for (const [m, v] of Object.entries(row.models)) models[m] = (models[m] || 0) + v;
+    }
+    return { models, legacy: false };
+  } catch (e) {
+    if (e instanceof Anthropic.APIError && e.status === 401) throw e;
+    const r = await legacy(key, from, to, iso);
+    for (const d of r.all) for (const [m, v] of Object.entries(d.models)) models[m] = (models[m] || 0) + v;
+    return { models, legacy: true };
+  }
+}
+
+/** Kolik Lojzíků (záznamů ai_usage) bylo za [from, to), po hlavním modelu. */
+async function lojziciRange(from: number, to: number) {
+  const db = adminClient();
+  const models: Record<string, number> = {};
+  for (let off = 0; off < 200000; off += 1000) {
+    const { data, error } = await db.from("ai_usage").select("model").gte("created_at", new Date(from).toISOString()).lt("created_at", new Date(to).toISOString()).order("created_at").range(off, off + 999);
+    if (error && off === 0) { // sloupec model ještě není (ai-tokeny.sql nespuštěné)
+      const r2 = await db.from("ai_usage").select("id", { count: "exact", head: true }).gte("created_at", new Date(from).toISOString()).lt("created_at", new Date(to).toISOString());
+      return r2.error ? null : { neznámý: r2.count || 0 };
+    }
+    if (error) return null;
+    for (const u of (data || []) as { model?: string | null }[]) { const k = short(u.model); models[k] = (models[k] || 0) + 1; }
+    if (!data || data.length < 1000) break;
+  }
+  return models;
 }
 
 export async function GET(req: Request) {
@@ -91,6 +128,23 @@ export async function GET(req: Request) {
   const client = new Anthropic({ apiKey: key, authToken: null, maxRetries: 1, timeout: 20000 });
   const now = Date.now();
   const iso = (t: number) => new Date(t).toISOString().slice(0, 19) + "Z";
+
+  // Vybrané období: ?od=RRRR-MM-DD&do=RRRR-MM-DD (oba dny včetně, UTC) → útrata a Lojzíci po modelech
+  const url = new URL(req.url);
+  const od = url.searchParams.get("od"), doo = url.searchParams.get("do");
+  if (od && doo) {
+    const from = Math.max(Date.parse(od + "T00:00:00Z"), now - 364 * DAY, Date.UTC(2026, 0, 1));
+    const to = Math.min(Date.parse(doo + "T00:00:00Z") + DAY, Math.floor(now / 3600000) * 3600000);
+    if (!isFinite(from) || !isFinite(to) || to <= from) return Response.json({ key: true, range: true, error: "range" });
+    try {
+      const [cost, loj, usd] = await Promise.all([costRange(client, key, from, to, iso), lojziciRange(from, to), usdToCzk()]);
+      return Response.json({ key: true, range: true, from: iso(from), to: iso(to), cost: cost.models, legacy: cost.legacy, lojzici: loj, usd });
+    } catch (e) {
+      const status = e instanceof Anthropic.APIError ? e.status : (e as { status?: number }).status || 0;
+      const why = status === 401 ? "bad" : status === 403 || status === 404 ? "denied" : "fail";
+      return Response.json({ key: true, range: true, error: why, detail: (e instanceof Error ? e.message : String(e)).slice(0, 300) });
+    }
+  }
   try {
     // Po kalendářních měsících (UTC), každý měsíc zvlášť (jeden dotaz smí mít nejvýš 31 dní)
     const months: Row[] = [];
