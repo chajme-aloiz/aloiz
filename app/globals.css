@@ -968,3 +968,16 @@ button.lunchmeal:active{background:var(--soft)}
 .bgbtn{font-weight:600;color:#E6215C;white-space:nowrap}
 @keyframes bg-pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.bgdot{animation:none}}
+/* Úkoly připojené k události v úpravě (12. 12.) */
+.evtask{display:flex;align-items:flex-start;gap:10px;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
+.evtask:last-of-type{border-bottom:none}
+.evtask .dot{margin-top:7px;flex:none}
+.evtx{display:flex;flex-direction:column;min-width:0}
+.evtt{font-weight:500;overflow-wrap:anywhere}
+.evtm{font-size:13px;color:var(--muted);margin-top:2px}
+.evtask.done .evtt{text-decoration:line-through;color:var(--muted)}
+.pickdlg{text-align:start;max-height:calc(100dvh - 48px);display:flex;flex-direction:column}
+.pickdlg .dlgq,.pickdlg .dlgttl{text-align:center}
+.picksearch{margin-top:14px}
+.picklist{margin-top:10px;overflow-y:auto;min-height:0;flex:1 1 auto}
+.pickdlg .dlgbtns{margin-top:12px}
