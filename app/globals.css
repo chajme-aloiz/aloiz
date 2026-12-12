@@ -989,6 +989,19 @@ button.lunchmeal:active{background:var(--soft)}
 .quickttl{margin:0 0 4px;font-size:17px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .quickdlg .dlgbtns{margin-top:14px}
 .quickdlg .btn svg{width:18px;height:18px}
+/* Rychlé menu jako seznam (12. 12.): menší řádky s ikonou vlevo */
+.qlist{display:flex;flex-direction:column;text-align:start;border-top:1px solid var(--line)}
+.qrow{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 6px;border:none;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;cursor:pointer;border-radius:0}
+.qrow svg{flex:none;width:20px;height:20px;color:var(--rasp)}
+.qrow:active{background:color-mix(in srgb,var(--rasp) 8%,transparent)}
+/* Sdílení: malý odkaz, kulatá tlačítka vedle sebe */
+.slink{margin-top:6px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sopts{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.sopt{flex:1 1 0;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 0;border:none;background:none;color:var(--ink);font:inherit;font-size:12.5px;line-height:1.25;text-decoration:none;cursor:pointer}
+.sopt span{width:52px;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;color:var(--rasp);background:color-mix(in srgb,var(--rasp) 10%,transparent)}
+.sopt:active span{background:color-mix(in srgb,var(--rasp) 18%,transparent)}
+/* Podržený řádek: jemné růžové podsvícení, dokud je menu otevřené */
+.row.held{background-color:color-mix(in srgb,var(--rasp) 8%,transparent)}
 /* Tlačítka v rychlém menu a v okně Přidat úkol: vzhled jako Vyfotit / Nahrát, text uprostřed (12. 12.) */
 .qtile{min-height:56px;width:100%;border:none;border-radius:18px;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:10px;
   background:#FFFFFF;color:var(--rasp-btn);box-shadow:inset 0 0 0 1px var(--rasp-btn);font:inherit;font-size:16px;font-weight:500;cursor:pointer}
