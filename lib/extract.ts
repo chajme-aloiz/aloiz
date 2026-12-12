@@ -226,17 +226,12 @@ export async function extractItems(input: {
   // Událost, která už je uložená (same/update), má úkol připojit k té uložené, ne k nové, která se neuloží
   const savedId = (x: (typeof items)[number]) => (x.action !== "new" && x.matchId && known.has(x.matchId) ? x.matchId : "");
   items.forEach((x, k) => { if (x.type === "udalost" && x.key) byKey.set(x.key, savedId(x) || newIds[k]); });
-  // Pojistka: AI občas eventKey nevyplní. Když je ve zprávě jediná událost a úkol má stejný den, patří k ní.
-  const evs = items.map((x, k) => ({ x, k })).filter(({ x }) => x.type === "udalost" && x.action !== "cancel");
-  const onlyEv = evs.length === 1 && isDate(evs[0].x.date) ? evs[0] : null;
-  const fallbackParent = (x: (typeof items)[number]) =>
-    onlyEv && x.type !== "udalost" && !x.eventKey && isDate(x.date) && x.date === onlyEv.x.date ? savedId(onlyEv.x) || newIds[onlyEv.k] : "";
   return items.map((x, k) => {
     const match = x.action !== "new" && x.matchId && known.has(x.matchId) ? x.matchId : "";
     const action: Action = match ? x.action : "new";
     return {
       id: newIds[k],
-      parentId: x.type === "udalost" ? "" : !x.eventKey ? fallbackParent(x) : byKey.get(x.eventKey) || (knownEvents.has(x.eventKey) ? x.eventKey : ""),
+      parentId: x.type === "udalost" || !x.eventKey ? "" : byKey.get(x.eventKey) || (knownEvents.has(x.eventKey) ? x.eventKey : ""),
       type: x.type,
       title: x.title.slice(0, 140),
       date: isDate(x.date) ? x.date! : "",
