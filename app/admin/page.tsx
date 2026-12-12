@@ -231,7 +231,7 @@ function VsichniLojzici() {
   );
 }
 
-type Cena = { key: boolean; error?: string; since?: string; total?: number; refreshed?: string | null; usd?: { rate: number } | null;
+type Cena = { key: boolean; error?: string; detail?: string; legacy?: boolean; since?: string; total?: number; refreshed?: string | null; usd?: { rate: number } | null;
   months?: { key: string; total: number; models: Record<string, number> }[]; days?: { key: string; total: number; models: Record<string, number> }[] };
 const usd = (n: number) => "$" + n.toLocaleString("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** Načte skutečnou útratu za Claude z Claude Console (přes /api/admin/claude-cena). */
@@ -243,7 +243,7 @@ async function loadCena(): Promise<Cena | null> {
 }
 const CENA_ERR: Record<string, string> = {
   bad: "Klíč ANTHROPIC_ADMIN_KEY nefunguje (je neplatný, smazaný nebo vypršel). Vytvoř v Claude Console nový a vlož ho do Vercelu.",
-  denied: "Klíč nemá přístup k útratě. Musí to být admin klíč (začíná sk-ant-admin) z organizace, ve které běží Aloiz.",
+  denied: "Klíč nemá přístup k útratě. Musí to být admin klíč (sk-ant-admin…) nebo osobní klíč s rozsahem Organization z organizace, ve které běží Aloiz.",
   fail: "Claude Console teď neodpověděla. Zkus to za chvíli znovu.",
 };
 
@@ -285,6 +285,7 @@ function ClaudeCena() {
         </p>
       )}
       {data?.error && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{CENA_ERR[data.error] || CENA_ERR.fail}</p>}
+      {data?.detail && <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--muted)", fontFamily: "ui-monospace, monospace", wordBreak: "break-word" }}>Claude Console: {data.detail}</p>}
       {data?.months && (
         <div style={{ marginTop: 10 }}>
           {data.months.map((m) => line(monthName(m.key), m))}
@@ -294,7 +295,7 @@ function ClaudeCena() {
           {(data.days || []).map((d) => line(day(d.key), d))}
           <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>
             Cena po slevách, bez DPH, dny a měsíce podle světového času (UTC). Data chodí se zpožděním obvykle do 4 h, nejvýš 24 h
-            {data.refreshed ? " (úplná do " + fmt(data.refreshed) + ")" : ""}. Počítá všechno v organizaci v Claude Console, nejen Aloize.
+            {data.refreshed ? " (úplná do " + fmt(data.refreshed) + ")" : ""}{data.legacy ? ", dnešek se ukáže zítra" : ""}. Počítá všechno v organizaci v Claude Console, nejen Aloize.
           </p>
         </div>
       )}
