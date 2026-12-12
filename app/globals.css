@@ -682,6 +682,7 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .themeseg button svg{width:17px;height:17px}
 .themeseg button[aria-pressed="true"]{color:var(--rasp)}
 .seg.small button{height:28px;padding:0 12px;font-size:13px}
+.kpseg button[aria-pressed="true"]{background:var(--rasp);color:#fff}
 /* Karta člena v Rodině: kompaktní (uživatel 1. 12.) */
 .famaddrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .famaddrow .eyebrow{margin:0}
