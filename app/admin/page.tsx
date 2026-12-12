@@ -247,6 +247,65 @@ const CENA_ERR: Record<string, string> = {
   fail: "Claude Console teď neodpověděla. Zkus to za chvíli znovu.",
 };
 
+type Obdobi = { error?: string; detail?: string; legacy?: boolean; from?: string; to?: string; cost?: Record<string, number>; lojzici?: Record<string, number> | null; usd?: { rate: number } | null };
+const today = () => new Date().toISOString().slice(0, 10);
+/** Útrata a Lojzíci za vybrané období a model, s přepočtem na 1 Lojzíka. */
+function CenaObdobi() {
+  const [od, setOd] = useState(today().slice(0, 8) + "01");
+  const [doo, setDo] = useState(today());
+  const [model, setModel] = useState("");
+  const [res, setRes] = useState<Obdobi | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const go = async () => {
+    setBusy(true); setMsg("");
+    const { data: s } = await browserClient().auth.getSession();
+    const token = s.session?.access_token;
+    const r = token ? await fetch("/api/admin/claude-cena?od=" + od + "&do=" + doo, { headers: { Authorization: "Bearer " + token } }).catch(() => null) : null;
+    setBusy(false);
+    if (!r?.ok) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
+    setRes(await r.json());
+  };
+  const models = res ? [...new Set([...Object.keys(res.cost || {}), ...Object.keys(res.lojzici || {})])].sort() : [];
+  const pick = (o: Record<string, number> | null | undefined) => o ? (model ? o[model] || 0 : Object.values(o).reduce((a, b) => a + b, 0)) : 0;
+  const spent = pick(res?.cost);
+  const count = pick(res?.lojzici);
+  const rate = res?.usd?.rate || 0;
+  const input = { font: "inherit", fontSize: 15, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit", minWidth: 0 } as const;
+  const row = (label: string, value: string) => (
+    <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)", fontSize: 15 }}>
+      <span style={{ color: "var(--muted)" }}>{label}</span><b>{value}</b>
+    </div>
+  );
+  return (
+    <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 12, background: "var(--soft)" }}>
+      <h3 style={{ fontSize: 15, margin: "0 0 8px" }}>Vybrané období</h3>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <label style={{ fontSize: 13, color: "var(--muted)" }}>Od <input type="date" value={od} max={doo} onChange={(e) => setOd(e.target.value)} style={input} /></label>
+        <label style={{ fontSize: 13, color: "var(--muted)" }}>Do <input type="date" value={doo} min={od} max={today()} onChange={(e) => setDo(e.target.value)} style={input} /></label>
+        <select value={model} onChange={(e) => setModel(e.target.value)} style={input}>
+          <option value="">Všechny modely</option>
+          {(models.length ? models : ["haiku-5-5", "sonnet-5-5"]).map((m) => <option key={m} value={m}>{m}</option>)}
+        </select>
+        <button onClick={go} disabled={busy || !od || !doo} style={btn}>{busy ? "Počítám…" : "Spočítat"}</button>
+      </div>
+      {msg && <p style={{ margin: "8px 0 0", fontSize: 14 }}>{msg}</p>}
+      {res?.error && <p style={{ margin: "8px 0 0", fontSize: 14 }}>{res.error === "range" ? "Zkontroluj data: Od musí být před Do a ne v budoucnosti." : CENA_ERR[res.error] || CENA_ERR.fail}</p>}
+      {res && !res.error && (
+        <div style={{ marginTop: 8 }}>
+          {row("Utraceno", usd(spent) + (rate ? " = " + kc(spent * rate, 2) : ""))}
+          {row("Lojzíků", res.lojzici ? count.toLocaleString("cs-CZ") : "nejde spočítat")}
+          {row("1 Lojzík", count ? usd(spent / count) + (rate ? " = " + kc((spent / count) * rate, 2) : "") : "–")}
+          <p style={{ fontSize: 12, color: "var(--muted)", margin: "6px 0 0" }}>
+            Dny podle UTC, oba včetně. Lojzík patří k modelu, který na něm odvedl nejvíc práce. V útratě jsou i volání AI, která se jako Lojzík nepočítají (rozpoznání dotazu, chyby, školní stažení bez nálezu), takže cena za 1 Lojzíka je i s nimi.
+            {res.legacy ? " Dnešek se v útratě ukáže až zítra." : " Nejnovější útrata může být až 24 h pozadu."}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Skutečná cena za AI z Claude Console: po měsících a za posledních 14 dní, rozdělená po modelech. */
 function ClaudeCena() {
   const [data, setData] = useState<Cena | null>(null);
@@ -284,6 +343,7 @@ function ClaudeCena() {
           Chybí admin klíč z Claude Console. Ve Vercelu přidej proměnnou ANTHROPIC_ADMIN_KEY (jako Secret) a nasaď znovu, pak se tu ukáže skutečná útrata.
         </p>
       )}
+      {data?.key && !data.error && <CenaObdobi />}
       {data?.error && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{CENA_ERR[data.error] || CENA_ERR.fail}</p>}
       {data?.detail && <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--muted)", fontFamily: "ui-monospace, monospace", wordBreak: "break-word" }}>Claude Console: {data.detail}</p>}
       {data?.months && (
