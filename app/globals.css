@@ -737,6 +737,7 @@ select option.optline{color:var(--line);font-size:10px}
 .top.mid .whomenu{left:50%;translate:-50% 0;transform-origin:top center}
 button.calday{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:0;background:none;border:0;text-align:start;cursor:pointer;color:var(--muted);font:inherit;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;min-height:28px}
 button.calday:not(.away){cursor:default}
+button.calday > span:first-child{font-weight:700}
 button.calday .totoday{display:inline-flex;align-items:center;gap:5px;color:var(--rasp);letter-spacing:.08em}
 button.calday .totoday svg{width:14px;height:14px}
 button.calday.away:hover .totoday{text-decoration:underline;text-underline-offset:3px}
