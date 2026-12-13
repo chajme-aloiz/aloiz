@@ -1,4 +1,4 @@
-// GET /api/admin/lojzici/vse: kolik Lojzíků utratili všichni dohromady, po měsících a celkem (pro správce, ADMIN_EMAILS).
+// GET /api/admin/lojzici/vse: kolik Lojzíků utratili všichni dohromady, za 24 h, 7 dní, po měsících a celkem (pro správce, ADMIN_EMAILS).
 // Rozdělení podle toho, jaký účet je TEĎ: zkouška bez registrace, zdarma, tarif / navíc (ai_plans), bez omezení.
 // Jen čte tabulky ai_usage a ai_plans, nic nemění.
 import type { User } from "@supabase/supabase-js";
@@ -53,6 +53,10 @@ export async function GET(req: Request) {
   const who = new Map<string, Set<string>>();
   const all = new Set<string>();
   const sum = empty("total");
+  // Posledních 24 hodin a posledních 7 dní (klouzavě od teď)
+  const now = Date.now();
+  const day = empty("day"), week = empty("week");
+  const dayWho = new Set<string>(), weekWho = new Set<string>();
   for (let from = 0; ; from += 1000) {
     const { data, error } = await db.from("ai_usage").select("user_id, created_at").order("created_at", { ascending: true }).range(from, from + 999);
     if (error) return Response.json({ sql: false, months: [], total: sum });
@@ -65,9 +69,13 @@ export async function GET(req: Request) {
       if (!who.has(m)) who.set(m, new Set());
       who.get(m)!.add(u.user_id);
       all.add(u.user_id);
+      const age = now - new Date(u.created_at).getTime();
+      if (age <= 7 * 864e5) { week.total++; week[k]++; weekWho.add(u.user_id); }
+      if (age <= 864e5) { day.total++; day[k]++; dayWho.add(u.user_id); }
     }
     if (data.length < 1000) break;
   }
   const months = [...rows.values()].map((r) => ({ ...r, users: who.get(r.month)!.size })).sort((a, b) => b.month.localeCompare(a.month));
-  return Response.json({ sql: true, months, total: { ...sum, users: all.size }, current: monthKey(new Date().toISOString()) });
+  return Response.json({ sql: true, months, total: { ...sum, users: all.size },
+    day: { ...day, users: dayWho.size }, week: { ...week, users: weekWho.size }, current: monthKey(new Date().toISOString()) });
 }

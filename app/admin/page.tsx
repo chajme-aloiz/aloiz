@@ -185,9 +185,9 @@ function Aktivita() {
 const MONTHS = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
 const monthName = (key: string) => { const [y, m] = key.split("-"); return MONTHS[+m - 1] + " " + y; };
 
-/** Všichni Lojzíci všech účtů dohromady: probíhající měsíc, každý uplynulý a celkem. */
+/** Lojzíci všech účtů dohromady: posledních 24 hodin, posledních 7 dní, probíhající měsíc, každý uplynulý a celkem. */
 function VsichniLojzici() {
-  const [data, setData] = useState<{ sql: boolean; months: Sum[]; total: Sum; current?: string } | null>(null);
+  const [data, setData] = useState<{ sql: boolean; months: Sum[]; total: Sum; day?: Sum; week?: Sum; current?: string } | null>(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const show = async () => {
@@ -214,13 +214,15 @@ function VsichniLojzici() {
     </div>
   );
   return (
-    <Fold title="Všichni Lojzíci" onOpen={() => { if (!data) show(); }}>
+    <Fold title="Lojzíci" onOpen={() => { if (!data) show(); }}>
       {busy && !data && <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>Počítám…</p>}
       {data && <button onClick={show} disabled={busy} style={btn}>{busy ? "Počítám…" : "Obnovit"}</button>}
       {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
       {data && !data.sql && <p style={{ margin: "10px 0 0", fontSize: 14 }}>Lojzíci se zatím nepočítají (není spuštěné SQL).</p>}
       {data?.sql && (
         <div style={{ marginTop: 10 }}>
+          {data.day && line("Posledních 24 hodin", data.day)}
+          {data.week && <div style={{ marginBottom: 12 }}>{line("Posledních 7 dní", data.week)}</div>}
           {data.months.length === 0 && <p style={{ fontSize: 14, color: "var(--muted)" }}>Zatím žádný utracený Lojzík.</p>}
           {data.months.map((m) => line(monthName(m.month) + (m.month === data.current ? " (probíhá)" : ""), m))}
           {line("Celkem", data.total, true)}
