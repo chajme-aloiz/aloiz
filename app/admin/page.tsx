@@ -260,6 +260,15 @@ const CENA_ERR: Record<string, string> = {
 
 type Obdobi = { error?: string; detail?: string; legacy?: boolean; from?: string; to?: string; cost?: Record<string, number>; lojzici?: Record<string, number> | null; usd?: { rate: number } | null };
 const today = () => new Date().toISOString().slice(0, 10);
+const daysAgo = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+// Rychlá volba období (dny v UTC, oba včetně); 24 hodin se počítá po hodinách
+const PRESETS: { key: string; label: string; od: () => string; hod?: number }[] = [
+  { key: "24h", label: "Posledních 24 hodin", od: () => daysAgo(1), hod: 24 },
+  { key: "7d", label: "Posledních 7 dní", od: () => daysAgo(6) },
+  { key: "mesic", label: "Probíhající měsíc", od: () => today().slice(0, 8) + "01" },
+  { key: "30d", label: "Posledních 30 dní", od: () => daysAgo(29) },
+  { key: "vse", label: "Sakum prdum (celé období)", od: () => "2026-11-01" },
+];
 /** Útrata a Lojzíci za vybrané období a model, s přepočtem na 1 Lojzíka. */
 function CenaObdobi() {
   const [od, setOd] = useState(today().slice(0, 8) + "01");
@@ -268,11 +277,15 @@ function CenaObdobi() {
   const [res, setRes] = useState<Obdobi | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [preset, setPreset] = useState("mesic");
+  const [menu, setMenu] = useState(false);
+  const hod = PRESETS.find((p) => p.key === preset)?.hod;
+  const choose = (p: (typeof PRESETS)[number]) => { setPreset(p.key); setOd(p.od()); setDo(today()); setMenu(false); };
   const go = async () => {
     setBusy(true); setMsg("");
     const { data: s } = await browserClient().auth.getSession();
     const token = s.session?.access_token;
-    const r = token ? await fetch("/api/admin/claude-cena?od=" + od + "&do=" + doo, { headers: { Authorization: "Bearer " + token } }).catch(() => null) : null;
+    const r = token ? await fetch("/api/admin/claude-cena?od=" + od + "&do=" + doo + (hod ? "&hod=" + hod : ""), { headers: { Authorization: "Bearer " + token } }).catch(() => null) : null;
     setBusy(false);
     if (!r?.ok) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
     setRes(await r.json());
@@ -282,13 +295,15 @@ function CenaObdobi() {
     if (!od || !doo) return;
     const t = setTimeout(go, 400);
     return () => clearTimeout(t);
-  }, [od, doo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [od, doo, hod]); // eslint-disable-line react-hooks/exhaustive-deps
   const models = res ? [...new Set([...Object.keys(res.cost || {}), ...Object.keys(res.lojzici || {})])].sort() : [];
   const pick = (o: Record<string, number> | null | undefined) => o ? (model ? o[model] || 0 : Object.values(o).reduce((a, b) => a + b, 0)) : 0;
   const spent = pick(res?.cost);
   const count = pick(res?.lojzici);
   const rate = res?.usd?.rate || 0;
   const input = { font: "inherit", fontSize: 15, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit", minWidth: 0 } as const;
+  const dateIn = { ...input, fontSize: 13, padding: "4px 6px", width: 128 } as const;
+  const small = { fontSize: 13, color: "var(--muted)", display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" } as const;
   const row = (label: string, value: string) => (
     <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)", fontSize: 15 }}>
       <span style={{ color: "var(--muted)" }}>{label}</span><b>{value}</b>
@@ -297,9 +312,26 @@ function CenaObdobi() {
   return (
     <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 12, background: "var(--soft)" }}>
       <h3 style={{ fontSize: 15, margin: "0 0 8px" }}>Vybrané období</h3>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-        <label style={{ fontSize: 13, color: "var(--muted)" }}>Od <input type="date" value={od} max={doo} onChange={(e) => setOd(e.target.value)} style={input} /></label>
-        <label style={{ fontSize: 13, color: "var(--muted)" }}>Do <input type="date" value={doo} min={od} max={today()} onChange={(e) => setDo(e.target.value)} style={input} /></label>
+      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+        <label style={small}>Od <input type="date" value={od} max={doo} onChange={(e) => { setPreset(""); setOd(e.target.value); }} style={dateIn} /></label>
+        <label style={small}>Do <input type="date" value={doo} min={od} max={today()} onChange={(e) => { setPreset(""); setDo(e.target.value); }} style={dateIn} /></label>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "flex-start", marginTop: 8 }}>
+        <div style={{ position: "relative" }}>
+          <button type="button" onClick={() => setMenu(!menu)} style={{ ...input, fontSize: 14, cursor: "pointer" }}>
+            {PRESETS.find((p) => p.key === preset)?.label || "Vlastní období"} {menu ? "▴" : "▾"}
+          </button>
+          {menu && (
+            <div style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, zIndex: 5, minWidth: 220, padding: 4, borderRadius: 10, border: "1px solid var(--line)", background: "var(--paper)", boxShadow: "0 6px 20px rgba(0,0,0,.12)" }}>
+              {PRESETS.map((p) => (
+                <button key={p.key} type="button" onClick={() => choose(p)}
+                  style={{ display: "block", width: "100%", textAlign: "left", font: "inherit", fontSize: 14, padding: "8px 10px", border: 0, borderRadius: 8, background: p.key === preset ? "var(--soft)" : "transparent", color: "inherit", fontWeight: p.key === preset ? 700 : 400, cursor: "pointer" }}>
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <select value={model} onChange={(e) => setModel(e.target.value)} style={input}>
           <option value="">Všechny modely</option>
           {(models.length ? models : ["haiku-5-5", "sonnet-5-5"]).map((m) => <option key={m} value={m}>{m}</option>)}

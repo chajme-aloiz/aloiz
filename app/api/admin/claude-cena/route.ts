@@ -133,8 +133,11 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const od = url.searchParams.get("od"), doo = url.searchParams.get("do");
   if (od && doo) {
-    const from = Math.max(Date.parse(od + "T00:00:00Z"), now - 364 * DAY, Date.UTC(2026, 0, 1));
-    const to = Math.min(Date.parse(doo + "T00:00:00Z") + DAY, Math.floor(now / 3600000) * 3600000);
+    // ?hod=24: posledních N celých hodin místo celých dní
+    const hod = Math.min(Number(url.searchParams.get("hod")) || 0, 24 * 31);
+    const hourNow = Math.floor(now / 3600000) * 3600000;
+    const from = hod > 0 ? hourNow - hod * 3600000 : Math.max(Date.parse(od + "T00:00:00Z"), now - 364 * DAY, Date.UTC(2026, 0, 1));
+    const to = hod > 0 ? hourNow : Math.min(Date.parse(doo + "T00:00:00Z") + DAY, hourNow);
     if (!isFinite(from) || !isFinite(to) || to <= from) return Response.json({ key: true, range: true, error: "range" });
     try {
       const [cost, loj, usd] = await Promise.all([costRange(client, key, from, to, iso), lojziciRange(from, to), usdToCzk()]);
