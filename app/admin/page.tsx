@@ -267,7 +267,7 @@ const PRESETS: { key: string; label: string; od: () => string; hod?: number }[] 
   { key: "7d", label: "Posledních 7 dní", od: () => daysAgo(6) },
   { key: "mesic", label: "Probíhající měsíc", od: () => today().slice(0, 8) + "01" },
   { key: "30d", label: "Posledních 30 dní", od: () => daysAgo(29) },
-  { key: "vse", label: "Sakum prdum (celé období)", od: () => "2026-11-01" },
+  { key: "vse", label: "Sakum prdum", od: () => "2026-11-01" },
 ];
 /** Útrata a Lojzíci za vybrané období a model, s přepočtem na 1 Lojzíka. */
 function CenaObdobi() {
@@ -302,8 +302,8 @@ function CenaObdobi() {
   const count = pick(res?.lojzici);
   const rate = res?.usd?.rate || 0;
   const input = { font: "inherit", fontSize: 15, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit", minWidth: 0 } as const;
-  const dateIn = { ...input, fontSize: 13, padding: "4px 6px", width: 128 } as const;
-  const small = { fontSize: 13, color: "var(--muted)", display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" } as const;
+  const dateIn = { ...input, fontSize: 13, padding: "4px 6px", width: "100%", minWidth: 0, boxSizing: "border-box" } as const;
+  const small = { fontSize: 13, color: "var(--muted)", display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap", flex: "1 1 0", minWidth: 0 } as const;
   const row = (label: string, value: string) => (
     <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)", fontSize: 15 }}>
       <span style={{ color: "var(--muted)" }}>{label}</span><b>{value}</b>
