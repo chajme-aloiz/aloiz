@@ -594,6 +594,7 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .nodatehead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:4px}
 .eyebtn{width:36px;height:36px;margin-block:-8px;margin-inline:0 -8px;color:var(--muted)}
 .eyebtn svg{width:20px;height:20px}
+.eyerow{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 
 /* ---------- Přihlášení: lišta „Co umím“ a funkce pod přihlášením ---------- */
 .loginpage .login{min-height:calc(100dvh - 92px)}
