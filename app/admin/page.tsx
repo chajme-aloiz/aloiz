@@ -143,6 +143,7 @@ type Sum = { month: string; total: number; users: number; trial: number; free: n
 /** Posledních 20 záznamů o tom, co dělali ostatní uživatelé (bez správců). Jen druh akce, ne obsah. */
 function Aktivita() {
   const [list, setList] = useState<{ at: string; email: string; trial: boolean; what: string }[] | null>(null);
+  const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const show = async () => {
@@ -157,7 +158,8 @@ function Aktivita() {
     setList((await r.json()).items || []);
   };
   return (
-    <Fold title="Aktivita uživatelů" onOpen={() => { if (!list) show(); }}>
+    <Fold title="Aktivita uživatelů" onOpen={() => { setOpen(true); if (!list) show(); }}>
+      {open && <Pocitadlo />}
       {busy && !list && <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>Načítám…</p>}
       {list && <button onClick={show} disabled={busy} style={btn}>{busy ? "Načítám…" : "Obnovit"}</button>}
       {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
@@ -179,6 +181,109 @@ function Aktivita() {
         </div>
       )}
     </Fold>
+  );
+}
+
+// Období pro počítadlo aktivních uživatelů (místní čas telefonu/počítače, tedy Praha)
+const startOfDay = (d = new Date()) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const OBDOBI: { key: string; label: string; od: () => Date }[] = [
+  { key: "1h", label: "Poslední hodina", od: () => new Date(Date.now() - 36e5) },
+  { key: "dnes", label: "Dnes", od: () => startOfDay() },
+  { key: "24h", label: "Posledních 24 hodin", od: () => new Date(Date.now() - 864e5) },
+  { key: "tyden", label: "Tento týden", od: () => { const d = startOfDay(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; } },
+  { key: "7d", label: "Posledních 7 dní", od: () => new Date(Date.now() - 7 * 864e5) },
+  { key: "mesic", label: "Tento měsíc", od: () => { const d = startOfDay(); d.setDate(1); return d; } },
+  { key: "30d", label: "Posledních 30 dní", od: () => new Date(Date.now() - 30 * 864e5) },
+  { key: "vlastni", label: "Vlastní rozsah", od: () => startOfDay() },
+];
+const localDay = (d = new Date()) => { const x = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return x.toISOString().slice(0, 10); };
+type Pocty = { error?: string; total: number; registered: number; anon: number; fresh: number; missing?: string[]; seen?: boolean };
+/** Kolik RŮZNÝCH uživatelů (bez správců) bylo v období aktivních; registrovaní a zkoušky bez registrace zvlášť. */
+function Pocitadlo() {
+  const [key, setKey] = useState("24h");
+  const [menu, setMenu] = useState(false);
+  const [od, setOd] = useState(localDay(new Date(Date.now() - 6 * 864e5)));
+  const [doo, setDo] = useState(localDay());
+  const [res, setRes] = useState<Pocty | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const go = async () => {
+    let from: Date, to: Date;
+    if (key === "vlastni") {
+      if (!od || !doo) return;
+      from = new Date(od + "T00:00:00"); to = new Date(doo + "T00:00:00"); to.setDate(to.getDate() + 1); // Do včetně
+      if (from >= to) { setRes(null); return setMsg("Zkontroluj data: Od musí být před Do."); }
+    } else { from = OBDOBI.find((o) => o.key === key)!.od(); to = new Date(Date.now() + 6e4); }
+    setBusy(true); setMsg("");
+    const { data: s } = await browserClient().auth.getSession();
+    const token = s.session?.access_token;
+    const r = token ? await fetch("/api/admin/aktivita?od=" + encodeURIComponent(from.toISOString()) + "&do=" + encodeURIComponent(to.toISOString()),
+      { headers: { Authorization: "Bearer " + token } }).catch(() => null) : null;
+    setBusy(false);
+    if (!token) return setMsg("Nejdřív se přihlas v Aloizovi.");
+    if (r?.status === 403) return setMsg("Tohle je jen pro správce Aloize.");
+    if (!r?.ok) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
+    setRes(await r.json());
+  };
+  useEffect(() => {
+    const t = setTimeout(go, key === "vlastni" ? 400 : 0);
+    return () => clearTimeout(t);
+  }, [key, od, doo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const input = { font: "inherit", fontSize: 14, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit", minWidth: 0 } as const;
+  const dateIn = { ...input, fontSize: 13, padding: "4px 6px", width: "100%", boxSizing: "border-box" } as const;
+  const small = { fontSize: 13, color: "var(--muted)", display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap", flex: "1 1 0", minWidth: 0 } as const;
+  const row = (label: string, value: number | string) => (
+    <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)", fontSize: 15 }}>
+      <span style={{ color: "var(--muted)" }}>{label}</span><b>{value}</b>
+    </div>
+  );
+  return (
+    <div style={{ marginBottom: 12, padding: "10px 12px", borderRadius: 12, background: "var(--soft)" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <div style={{ position: "relative" }}>
+          <button type="button" onClick={() => setMenu(!menu)} style={{ ...input, cursor: "pointer" }}>
+            {OBDOBI.find((o) => o.key === key)?.label} {menu ? "▴" : "▾"}
+          </button>
+          {menu && (
+            <div style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, zIndex: 5, minWidth: 220, padding: 4, borderRadius: 10, border: "1px solid var(--line)", background: "var(--paper)", boxShadow: "0 6px 20px rgba(0,0,0,.12)" }}>
+              {OBDOBI.map((o) => (
+                <button key={o.key} type="button" onClick={() => { setKey(o.key); setMenu(false); }}
+                  style={{ display: "block", width: "100%", textAlign: "left", font: "inherit", fontSize: 14, padding: "8px 10px", border: 0, borderRadius: 8, background: o.key === key ? "var(--soft)" : "transparent", color: "inherit", fontWeight: o.key === key ? 700 : 400, cursor: "pointer" }}>
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        {key !== "vlastni" && <button type="button" onClick={go} disabled={busy} style={{ ...input, cursor: "pointer" }}>{busy ? "Počítám…" : "Obnovit"}</button>}
+        {key === "vlastni" && busy && <span style={{ fontSize: 13, color: "var(--muted)" }}>Počítám…</span>}
+      </div>
+      {key === "vlastni" && (
+        <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 8 }}>
+          <label style={small}>Od <input type="date" value={od} max={doo} onChange={(e) => setOd(e.target.value)} style={dateIn} /></label>
+          <label style={small}>Do <input type="date" value={doo} min={od} max={localDay()} onChange={(e) => setDo(e.target.value)} style={dateIn} /></label>
+        </div>
+      )}
+      {msg && <p style={{ margin: "8px 0 0", fontSize: 14 }}>{msg}</p>}
+      {res && !res.error && (
+        <div style={{ marginTop: 8 }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 8, padding: "4px 0 8px" }}>
+            <b style={{ fontSize: 34, lineHeight: 1 }}>{res.total}</b>
+            <span style={{ fontSize: 14, color: "var(--muted)" }}>{res.total === 1 ? "aktivní uživatel" : res.total >= 2 && res.total <= 4 ? "aktivní uživatelé" : "aktivních uživatelů"}</span>
+          </div>
+          {row("Registrovaní", res.registered)}
+          {row("Zkouška bez registrace", res.anon)}
+          {row("Z toho nově založené účty", res.fresh)}
+          {res.seen === false && (
+            <p style={{ fontSize: 13, margin: "8px 0 0" }}>Ještě není spuštěné SQL aktivni-uzivatele.sql, takže se nepočítá samotné otevření apky.</p>
+          )}
+          <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>
+            Každý člověk jen jednou, bez správců. Počítá se otevření apky (na hodinu přesně), přihlášení, založení účtu, přidání nebo smazání záznamu, čtení AI, dotaz, připojení školy a zpětná vazba.
+            Zkoušky bez registrace se mažou do 24 hodin, za delší období jich proto bylo víc.
+          </p>
+        </div>
+      )}
+    </div>
   );
 }
 

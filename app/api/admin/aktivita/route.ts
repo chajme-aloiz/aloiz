@@ -1,4 +1,5 @@
 // GET /api/admin/aktivita: posledních 20 záznamů o aktivitě ostatních uživatelů (pro správce, ADMIN_EMAILS).
+// S ?od=&do= (ISO čas) místo toho spočítá RŮZNÉ aktivní uživatele v období (registrované a zkoušky bez registrace zvlášť).
 // Jen čte existující tabulky (auth.users, ai_usage, items, school_links, feedback), nic nemění a nic nového neloguje.
 // Ukazuje jen DRUH akce, kanál a čas – nikdy obsah zpráv, fotek, dotazů ani zpětné vazby.
 import type { User } from "@supabase/supabase-js";
@@ -23,6 +24,8 @@ export async function GET(req: Request) {
   if (!isAdmin(me.email)) return Response.json({ error: "forbidden" }, { status: 403 });
   const db = adminClient();
 
+  const url = new URL(req.url);
+  const od = url.searchParams.get("od"), doo = url.searchParams.get("do");
   const users = new Map<string, User>();
   for (let page = 1; page <= 50; page++) {
     const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
@@ -34,6 +37,7 @@ export async function GET(req: Request) {
   // Správce vynecháme přímo v dotazu (je jich pár), ať se seznam ostatních nevejde do adresy.
   const adminIds = [...users.values()].filter((u) => isAdmin(u.email)).map((u) => u.id);
   const notAdmin = "(" + (adminIds.length ? adminIds.join(",") : "00000000-0000-0000-0000-000000000000") + ")";
+  if (od || doo) return count(db, users, notAdmin, od, doo);
   const acts: Act[] = [];
   const push = (userId: string, at: string | null | undefined, what: string) => {
     const u = users.get(userId);
@@ -80,4 +84,55 @@ export async function GET(req: Request) {
 
   acts.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   return Response.json({ items: acts.slice(0, LIMIT), at: new Date().toISOString() });
+}
+
+// Co se počítá jako aktivita: vlastní kroky uživatele, ne to, co za něj udělal server sám
+// (školní a jídelní stahování každé 4 h se nepočítá).
+const AUTO = ["bakalari", "edupage", "skolaonline", "twigsee", "strava", "icanteen", "webkredit", "mobilkredit"];
+const autoList = "(" + AUTO.join(",") + ")";
+
+async function count(db: ReturnType<typeof adminClient>, users: Map<string, User>, notAdmin: string, od: string | null, doo: string | null) {
+  const from = Date.parse(od || ""), to = Date.parse(doo || "");
+  if (!Number.isFinite(from) || !Number.isFinite(to) || from >= to) return Response.json({ error: "range" }, { status: 400 });
+  const a = new Date(from).toISOString(), b = new Date(to).toISOString();
+  const active = new Set<string>();
+  const add = (id: string) => { const u = users.get(id); if (u && !isAdmin(u.email)) active.add(id); };
+  const inRange = (t: string | null | undefined) => { const x = Date.parse(t || ""); return x >= from && x < to; };
+
+  // Účty: založení a poslední přihlášení (Supabase si pamatuje jen to poslední)
+  let fresh = 0;
+  for (const u of users.values()) {
+    if (isAdmin(u.email)) continue;
+    if (inRange(u.created_at)) { add(u.id); fresh++; }
+    if (inRange(u.last_sign_in_at)) add(u.id);
+  }
+  // Tabulky s user_id a časem; čteme po stránkách jen user_id
+  type Q = { table: string; col: string; ms?: boolean; hour?: boolean; extra?: (q: any) => any }; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const qs: Q[] = [
+    { table: "ai_usage", col: "created_at", extra: (q) => q.not("kind", "in", autoList) },
+    { table: "sources", col: "created_at", extra: (q) => q.not("kind", "in", autoList) },
+    { table: "items", col: "created_ms", ms: true, extra: (q) => q.is("source_id", null) }, // ručně přidané záznamy
+    { table: "trash", col: "deleted_at" },
+    { table: "school_links", col: "created_at" },
+    { table: "feedback", col: "created_at" },
+    { table: "push_subs", col: "created_at" },
+    { table: "app_seen", col: "hour", hour: true }, // otevření apky po hodinách (SQL aktivni-uzivatele.sql)
+  ];
+  const missing: string[] = [];
+  await Promise.all(qs.map(async (q) => {
+    for (let page = 0; page < 50; page++) {
+      let r = db.from(q.table).select("user_id").not("user_id", "in", notAdmin)
+        // Otevření je uložené po celých hodinách: hodina, která do období aspoň zasahuje, se počítá
+        .gt(q.col, q.ms ? from - 1 : q.hour ? new Date(from - 36e5).toISOString() : a).lt(q.col, q.ms ? to : b);
+      if (q.extra) r = q.extra(r);
+      const { data, error } = await r.range(page * 1000, page * 1000 + 999);
+      if (error) { missing.push(q.table); return; }
+      ((data || []) as { user_id: string }[]).forEach((x) => add(x.user_id));
+      if (!data || data.length < 1000) return;
+    }
+  }));
+
+  let anon = 0;
+  active.forEach((id) => { if (users.get(id)?.is_anonymous) anon++; });
+  return Response.json({ total: active.size, registered: active.size - anon, anon, fresh, missing, seen: !missing.includes("app_seen"), at: new Date().toISOString() });
 }
