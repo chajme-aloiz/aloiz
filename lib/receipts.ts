@@ -73,11 +73,14 @@ export async function saveReceipts(db: SupabaseClient, userId: string, list: Fou
       if (ins.error) console.error("receipt task failed", ins.error.message);
       else taskId = id;
     }
-    const row = await db.from("receipts").insert({
-      user_id: userId, source_id: sourceId, shop: r.shop, bought: r.date || null, total: r.total, currency: r.currency,
+    const rec: Record<string, unknown> = {
+      user_id: userId, source_id: sourceId, shop: r.shop, ...(r.shopAddress ? { shop_address: r.shopAddress } : {}), bought: r.date || null, total: r.total, currency: r.currency,
       product: r.product, lines: r.lines, warranty: r.warranty, warranty_months: r.warranty ? r.warrantyMonths || DEFAULT_WARRANTY_MONTHS : null,
       warranty_until: until || null, online: r.online, task_id: taskId,
-    });
+    };
+    let row = await db.from("receipts").insert(rec);
+    // Bez spuštěného uctenky-adresa.sql (sloupec shop_address) uložíme bez adresy
+    if (row.error && "shop_address" in rec) { const rest = { ...rec }; delete rest.shop_address; row = await db.from("receipts").insert(rest); }
     if (row.error) {
       console.error("receipt save failed", row.error.message);
       // Bez tabulky (SQL ještě nespuštěné) úkol nenecháme viset
