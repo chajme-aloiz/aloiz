@@ -1058,3 +1058,24 @@ button.lunchmeal:active{background:var(--soft)}
 .rclinechk .muted{white-space:nowrap}
 .rclinechk input{flex:none;width:18px;height:18px;accent-color:var(--rasp)}
 .srcthumb img.rclogo{width:60%;height:60%;object-fit:contain;border-radius:6px}
+/* Spodní lišta (uživatel 15. 12.): Dnes, až 3 tlačítka podle Nastavení a uprostřed Přidat */
+.fab.hasbar{bottom:0;padding:0;display:block}
+html.hasbar .app{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.tabbar{display:flex;align-items:flex-start;justify-content:space-around;max-width:480px;margin:0 auto;padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--card);border-top:1px solid var(--line)}
+@media (min-width:481px){.tabbar{border-inline:1px solid var(--line);border-radius:20px 20px 0 0}}
+.tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border:none;background:transparent;color:var(--muted);font-size:11.5px;font-weight:500}
+.tab[aria-current="page"]{color:var(--rasp)}
+.tabic{position:relative;display:flex}
+.tabic svg{width:23px;height:23px}
+.tablab{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabn{position:absolute;top:-6px;inset-inline-start:15px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--soft);color:var(--ink);font-size:10.5px;font-weight:600;line-height:17px;text-align:center}
+.tabdot{position:absolute;top:-2px;inset-inline-end:-4px;width:8px;height:8px;border-radius:4px;background:var(--rasp)}
+.tabadd{flex:none;width:54px;height:54px;margin:-24px 6px 0;border-radius:27px;border:none;background:var(--rasp-btn);color:var(--on-rasp);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(212,26,82,.3)}
+.tabadd svg{width:24px;height:24px}
+.topgap{height:8px}
+.menudd .iconbtn{position:relative}
+.menudot{position:absolute;top:9px;inset-inline-end:9px;width:8px;height:8px;border-radius:4px;background:var(--rasp)}
+.menusep{height:1px;background:var(--line);margin:6px 8px}
+.barset{padding:14px 0 16px}
+.barset .chip svg{width:16px;height:16px}
