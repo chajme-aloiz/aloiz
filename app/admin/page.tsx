@@ -175,9 +175,6 @@ function Aktivita() {
               <div style={{ fontSize: 14, color: "var(--muted)" }}>{a.what}</div>
             </div>
           ))}
-          <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>
-            Jen co a kdy, nikdy obsah zpráv. Bez správců. Přihlášení je jen to poslední.
-          </p>
         </div>
       )}
     </Fold>
@@ -277,10 +274,6 @@ function Pocitadlo() {
           {res.seen === false && (
             <p style={{ fontSize: 13, margin: "8px 0 0" }}>Ještě není spuštěné SQL aktivni-uzivatele.sql, takže se nepočítá samotné otevření apky.</p>
           )}
-          <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>
-            Každý člověk jen jednou, bez správců. Počítá se otevření apky (na hodinu přesně), přihlášení, založení účtu, přidání nebo smazání záznamu, čtení AI, dotaz, připojení školy a zpětná vazba.
-            Zkoušky bez registrace se mažou do 24 hodin, za delší období jich proto bylo víc.
-          </p>
         </div>
       )}
     </div>
@@ -331,7 +324,6 @@ function VsichniLojzici() {
           {data.months.length === 0 && <p style={{ fontSize: 14, color: "var(--muted)" }}>Zatím žádný utracený Lojzík.</p>}
           {data.months.map((m) => line(monthName(m.month) + (m.month === data.current ? " (probíhá)" : ""), m))}
           {line("Celkem", data.total, true)}
-          <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>Typ účtu je podle toho, jaký je teď.</p>
         </div>
       )}
     </Fold>
@@ -503,10 +495,6 @@ function ClaudeCena() {
           <h3 style={{ fontSize: 15, margin: "16px 0 4px" }}>Posledních 14 dní</h3>
           {(data.days || []).length === 0 && <p style={{ fontSize: 14, color: "var(--muted)", margin: 0 }}>Zatím žádná útrata.</p>}
           {(data.days || []).map((d) => line(day(d.key), d))}
-          <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>
-            Cena po slevách, bez DPH, dny a měsíce podle světového času (UTC). Data chodí se zpožděním obvykle do 4 h, nejvýš 24 h
-            {data.refreshed ? " (úplná do " + fmt(data.refreshed) + ")" : ""}{data.legacy ? ", dnešek se ukáže zítra" : ""}. Počítá všechno v organizaci v Claude Console, nejen Aloize.
-          </p>
         </div>
       )}
     </Fold>
