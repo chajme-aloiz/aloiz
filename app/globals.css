@@ -1078,7 +1078,16 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .menudot{position:absolute;top:9px;inset-inline-end:9px;width:8px;height:8px;border-radius:4px;background:var(--rasp)}
 .menusep{height:1px;background:var(--line);margin:6px 8px}
 .barset{padding:14px 0 16px}
-.barset .chip svg{width:16px;height:16px}
+.barhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.barhead small{font-size:13px;color:var(--muted)}
+.barlist{margin-top:8px}
+.barrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.barrow:last-child{border-bottom:none;padding-bottom:0}
+.baric{display:flex;color:var(--muted)}
+.baric svg{width:20px;height:20px}
+.barname{flex:1}
+.barrow input{width:22px;height:22px;margin:0;accent-color:var(--rasp-btn);flex:none;cursor:pointer}
+.barrow.full{opacity:.45}
 /* Placené tarify v Nastavení > Lojzíci (planBlock) */
 .plans{margin-top:14px}
 .planrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
