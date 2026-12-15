@@ -17,6 +17,8 @@ type Unit = "day" | "week";
 type Pack = {
   bring: string; todayL: string; prepTomorrow: string; tomorrowL: string; prep: string;
   morning: string; evening: string; task: string;
+  /** Nadpisy oddílů v upozornění (velkými písmeny). Zatím jen česky, jinde se použije čeština. */
+  evH?: string; taskH?: string; tmrH?: string;
   now: string; inMin: (n: number) => string; inHours: (h: number, m: number) => string;
   inUnits: (n: number, u: Unit) => string; today: string; tomorrow: string;
   testTitle: string; testBody: string; testEmpty: string;
@@ -40,7 +42,8 @@ const arPl = (n: number, one: string, two: string, few: string, many: string) =>
 export const S: Record<Lang, Pack> = {
   cs: {
     bring: "Donést: ", todayL: "Dnes: ", prepTomorrow: "Na zítra připravit: ", tomorrowL: "Zítra: ", prep: "Připravit: ",
-    morning: "Dobré ráno", evening: "Co tě čeká zítra", task: "Úkol: ",
+    morning: "Dnes tě čeká", evening: "Zítra tě čeká", task: "Úkol: ",
+    evH: "UDÁLOSTI", taskH: "ÚKOLY", tmrH: "ZÍTRA",
     now: "Teď", inMin: (n) => "Za " + n + " min",
     inHours: (h, m) => m ? "Za " + h + " h " + m + " min" : h === 1 ? "Za hodinu" : "Za " + h + " h",
     inUnits: (n, u) => u === "week" ? (n === 1 ? "Za týden" : "Za " + n + " " + csPl(n, "týden", "týdny", "týdnů")) : (n === 1 ? "Zítra" : "Za " + n + " " + csPl(n, "den", "dny", "dní")),
@@ -269,6 +272,13 @@ export function dayShort(date: string, lang: Lang) {
   if (lang === "cs" || lang === "sk") return cap(f({ weekday: "short" })) + " " + d.getUTCDate() + ". " + (d.getUTCMonth() + 1) + ".";
   return cap(f({ weekday: "short", day: "numeric", month: "short" }));
 }
+/** Den a datum zkratkou do upozornění, např. „ST 16.12.“ */
+export function dayCode(date: string, lang: Lang) {
+  const d = new Date(date + "T12:00:00Z");
+  const wd = new Intl.DateTimeFormat(LOCALES[lang], { timeZone: "UTC", weekday: "short" }).format(d).replace(/\.$/, "");
+  return wd.toLocaleUpperCase(LOCALES[lang]) + " " + d.getUTCDate() + "." + (d.getUTCMonth() + 1) + ".";
+}
+
 /** Předpona v kalendáři a upozorněních podle typu položky */
 export function typePrefix(type: string, lang: Lang) {
   return type === "ukol" || type === "donest" ? S[lang].task : ""; // dřívější „donest“ je teď úkol
