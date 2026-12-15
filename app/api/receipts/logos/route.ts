@@ -18,17 +18,17 @@ export async function POST(req: Request) {
   const res = await new Anthropic().messages.create({
     model: freeModel(),
     max_tokens: 1500,
-    system: `Ke každému nákupu napiš webovou doménu značky nebo výrobce koupené věci (např. "philips.com", "bata.cz", "ikea.com"), když je značka v názvu nebo jasná. Když značka není, doménu obchodu (např. "tesco.cz", "alza.cz"). Když nevíš jistě, nic. Odpověz jen řádky ve tvaru "číslo: doména".`,
+    system: `Ke každému nákupu napiš dvě webové domény: značky nebo výrobce koupené věci (např. "philips.com", "bata.cz", "ikea.com"), když je značka v názvu nebo jasná, a obchodu (např. "tesco.cz", "alza.cz", "sinsay.com"). Co nevíš jistě, vynech a napiš "-". Odpověz jen řádky ve tvaru "číslo: značka | obchod".`,
     messages: [{ role: "user", content: list.map((x) => x.n + ": " + [x.product, x.shop].filter(Boolean).join(" | ")).join("\n") }],
   });
   const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("\n");
-  const logos: Record<string, string> = {};
+  const logos: Record<string, { brand: string; shop: string }> = {};
   for (const line of text.split("\n")) {
-    const m = line.match(/^\s*(\d+)\s*[:.)-]\s*(\S+)/);
+    const m = line.match(/^\s*(\d+)\s*[:.)]\s*([^|]*)(?:\|\s*(.*))?$/);
     if (!m) continue;
     const it = list.find((x) => x.n === Number(m[1]));
-    const d = cleanDomain(m[2]);
-    if (it && d) logos[it.id] = d;
+    const brand = cleanDomain(m[2] || ""), shop = cleanDomain(m[3] || "");
+    if (it && (brand || shop)) logos[it.id] = { brand, shop };
   }
   return Response.json({ logos });
 }
