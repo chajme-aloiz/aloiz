@@ -178,15 +178,19 @@ export function weekDigest(items: Item[], kidList: Kid[], day: string, lang: Lan
   return parts.length ? parts.join("\n") : null;
 }
 
-/** Kolik minut před začátkem připomenout položku, nebo null (nepřipomínat). */
-export function leadFor(it: Item, s: Settings): number | null {
+/**
+ * Kolik minut před začátkem připomenout položku. Může jich být víc (remind "1440,60" = den a hodinu předem),
+ * prázdný seznam = nepřipomínat.
+ */
+export function leadsFor(it: Item, s: Settings): number[] {
   const r = (it.remind || "").trim();
-  if (r === "off") return null;
-  if (r && /^-?\d+$/.test(r)) return Number(r);
+  if (r === "off") return [];
+  const own = r.split(",").map((x) => x.trim()).filter((x) => /^-?\d+$/.test(x)).map(Number);
+  if (own.length) return [...new Set(own)];
   // Výchozí: jen akce s časem, podle nastavení rodiče. Celodenní pokryje ranní a večerní souhrn.
-  if (!it.due_time) return null;
+  if (!it.due_time) return [];
   const lead = s.event_lead ?? 60;
-  return lead > 0 ? lead : null;
+  return lead > 0 ? [lead] : [];
 }
 
 function leadText(lead: number, lang: Lang) {
@@ -242,23 +246,23 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
   const t = now.getTime();
   // Jak daleko dopředu hledat: podle nejdelší nastavené připomínky (klidně týdny), nejvýš rok.
   let maxLead = 0;
-  for (const it of items) { const l = leadFor(it, s); if (l !== null && l > maxLead) maxLead = l; }
+  for (const it of items) for (const l of leadsFor(it, s)) if (l > maxLead) maxLead = l;
   const ahead = Math.min(370, Math.max(3, Math.ceil(maxLead / 1440) + 2));
   for (const it of expand(items, addDays(local.date, -1), addDays(local.date, ahead))) {
     if (!open(it)) continue;
-    const lead = leadFor(it, s);
-    if (lead === null) continue;
-    const fire = zonedMs(it.due_date, it.due_time || "00:00", tz) - lead * 60000;
-    if (fire > t || t - fire >= windowMin * 60000) continue;
-    const kid = it.child_id ? kids.get(it.child_id) : "";
-    const when = it.due_time ? leadText(lead, lang) + " · " + it.due_time : dayText(it.due_date, local.date, lang);
-    const prefix = typePrefix(it.type, lang);
-    notes.push({
-      key: `item:${it.id}:${it.occ}:${lead}`,
-      title: (kid ? kid + ": " : "") + prefix + it.title + amountOf(it, lang),
-      body: when,
-      tag: "item-" + it.id + "-" + it.occ,
-    });
+    for (const lead of leadsFor(it, s)) {
+      const fire = zonedMs(it.due_date, it.due_time || "00:00", tz) - lead * 60000;
+      if (fire > t || t - fire >= windowMin * 60000) continue;
+      const kid = it.child_id ? kids.get(it.child_id) : "";
+      const when = it.due_time ? leadText(lead, lang) + " · " + it.due_time : dayText(it.due_date, local.date, lang);
+      const prefix = typePrefix(it.type, lang);
+      notes.push({
+        key: `item:${it.id}:${it.occ}:${lead}`,
+        title: (kid ? kid + ": " : "") + prefix + it.title + amountOf(it, lang),
+        body: when,
+        tag: "item-" + it.id + "-" + it.occ,
+      });
+    }
   }
   return notes;
 }
