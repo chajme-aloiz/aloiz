@@ -1077,12 +1077,10 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .menudd .iconbtn{position:relative}
 .menudot{position:absolute;top:9px;inset-inline-end:9px;width:8px;height:8px;border-radius:4px;background:var(--rasp)}
 .menusep{height:1px;background:var(--line);margin:6px 8px}
-.barset{padding:14px 0 16px}
-.barhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.barhead small{font-size:13px;color:var(--muted)}
+.barcount{display:block;margin-top:10px;font-size:13px;color:var(--muted)}
 .barlist{margin-top:8px}
 .barrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.barrow:last-child{border-bottom:none;padding-bottom:0}
+.barrow:last-child{border-bottom:none}
 .baric{display:flex;color:var(--muted)}
 .baric svg{width:20px;height:20px}
 .barname{flex:1}
