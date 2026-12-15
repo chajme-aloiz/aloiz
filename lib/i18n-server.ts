@@ -53,7 +53,7 @@ export const S: Record<Lang, Pack> = {
     assignTask: (who) => who + " ti posílá úkol", assignEvent: (who) => who + " ti posílá událost", someone: "Někdo z rodiny",
     handleYou: (who) => who + " ti dává na starost", handleTook: (who) => who + " to vyřeší",
     pending: (ev) => "Zítra je " + ev + " a ještě chybí", week: "Tvůj týden", more: (n) => "+" + n + " další",
-    newSaved: (n) => "Uložil jsem " + n + " " + csPl(n, "věc", "věci", "věcí") + ", mrkni, jestli sedí.",
+    newSaved: (n) => "Uložil jsem " + n + " " + csPl(n, "věc", "věci", "věcí") + ", mrkni na to.",
     shareAdded: (n) => "Přidal jsem " + n + " " + csPl(n, "položku", "položky", "položek"), shareSame: "Tohle už v kalendáři máš.", shareNone: "Nic jsem v tom nenašel.",
     shareFail: "Nepodařilo se to přečíst, zkus to znovu.", shareNoLojzik: "Došli ti Lojzíci, tohle už nepřečtu.",
     newFound: (n) => "Našel jsem " + n + " " + csPl(n, "věc", "věci", "věcí") + ", mrkni a schval, co chceš.",
