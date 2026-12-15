@@ -100,7 +100,8 @@ async function notify(d) {
     tag: d.tag || undefined,
     // Se stejnou značkou (např. další zkouška) by Windows a Mac novou zprávu jen tiše vyměnily v centru oznámení
     renotify: !!d.tag,
-    icon: "/icon-512.png",
+    // Na Androidu bez velké ikonky vpravo (nadpis se vejde na řádek); vlevo zůstává jednobarevná badge
+    ...(/Android/i.test(self.navigator.userAgent) ? {} : { icon: "/icon-512.png" }),
     badge: "/badge.png",
     data: { url: d.url || "/" },
   });

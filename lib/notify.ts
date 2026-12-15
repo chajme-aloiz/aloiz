@@ -1,6 +1,6 @@
 // Ranní souhrn, večerní „připravit na zítra“ a připomínky položek.
 // Čisté funkce bez databáze, aby šly snadno vyzkoušet. Texty podle jazyka rodiče (lib/i18n-server.ts).
-import { S, dayLabel, dayShort, normLang, typePrefix, type Lang } from "./i18n-server";
+import { S, dayCode, normLang, typePrefix, type Lang } from "./i18n-server";
 import { money } from "./pay.js";
 import { isRepeat, occurrences } from "./repeat.js";
 
@@ -90,52 +90,74 @@ function names(kidList: Kid[]) {
 const whoOf = (it: Item, kids: Map<string, string>) =>
   [it.child_id, ...(it.also_ids || [])].filter((x, k, a) => !!x && a.indexOf(x) === k).map((id) => kids.get(id as string)).filter(Boolean).join(", ");
 
-/** Jedna položka: čas, kdo (jen u jiných členů), název, částka. Místo se do upozornění nepíše. */
-function line(it: Item, kids: Map<string, string>, multi: boolean, lang: Lang = "cs") {
+/** Událost na řádek: „08:00  Alži · Škola nanečisto“ (u mě bez jména). Místo se do upozornění nepíše. */
+function evLine(it: Item, kids: Map<string, string>, multi: boolean, lang: Lang = "cs") {
   const kid = multi ? whoOf(it, kids) : "";
-  return (it.due_time ? it.due_time + " " : "") + (kid ? kid + ": " : "") + it.title + amountOf(it, lang);
+  return (it.due_time ? it.due_time + "  " : "") + (kid ? kid + " · " : "") + it.title + amountOf(it, lang);
 }
 
-/** Oddíl upozornění: nadpis na vlastním řádku a pod ním každá položka na novém řádku. */
+/** Úkol na řádek: „· Alži: Sbalit batůžek“. */
+function taskLine(it: Item, kids: Map<string, string>, multi: boolean, lang: Lang = "cs") {
+  const kid = multi ? whoOf(it, kids) : "";
+  return "· " + (it.due_time ? it.due_time + " " : "") + (kid ? kid + ": " : "") + it.title + amountOf(it, lang);
+}
+
+/** Nadpisy oddílů; dokud nejsou přeložené, česky. */
+const heads = (lang: Lang) => {
+  const L = S[lang], C = S.cs;
+  return { ev: L.evH || C.evH!, task: L.taskH || C.taskH!, tmr: L.tmrH || C.tmrH! };
+};
+
+/** Oddíl upozornění: nadpis velkými písmeny na vlastním řádku a pod ním každá položka na novém řádku. */
 function section(head: string, lines: string[]) {
-  return head.trim() + "\n" + lines.map((l) => "• " + l).join("\n");
+  return [head, ...lines].join("\n");
 }
 
-/** Text souhrnu pro jeden den a výhled na další. Vrací null, když není co hlásit. */
+/** Úkoly po členech rodiny: nejdřív moje (bez jména), pak ostatní v pořadí rodiny. */
+function byMember(list: Item[], kidList: Kid[], kids: Map<string, string>) {
+  const order = [...kidList.map((k) => k.id), ""];
+  return order.flatMap((id) => list.filter((i) => (id ? i.child_id === id : !kids.has(i.child_id || ""))));
+}
+
+/** Události a úkoly jednoho dne jako oddíly (bez data). */
+function dayParts(list: Item[], kidList: Kid[], kids: Map<string, string>, multi: boolean, lang: Lang) {
+  const H = heads(lang);
+  const ev = list.filter((i) => i.type === "udalost");
+  const todo = byMember(list.filter((i) => i.type !== "udalost"), kidList, kids);
+  const parts: string[] = [];
+  if (ev.length) parts.push(section(H.ev, ev.map((i) => evLine(i, kids, multi, lang))));
+  if (todo.length) parts.push(section(H.task, todo.map((i) => taskLine(i, kids, multi, lang))));
+  return parts;
+}
+
+/**
+ * Ráno: na prvním řádku den a datum („ÚT 15.12.“, sbalené upozornění ukáže jen to),
+ * pod tím UDÁLOSTI a ÚKOLY na dnešek a oddíl ZÍTRA. Vrací null, když není co hlásit.
+ */
 export function dayDigest(items: Item[], kidList: Kid[], day: string, lang: Lang = "cs") {
-  const L = S[lang];
   const kids = names(kidList);
   const multi = kidList.length > 1;
   const occ = expand(items, day, addDays(day, 1), true).filter(open);
   const today = occ.filter((i) => i.due_date === day).sort(byTime);
   const tomorrow = occ.filter((i) => i.due_date === addDays(day, 1)).sort(byTime);
-  const parts: string[] = [];
-  if (today.length) parts.push(section(L.todayL, today.map((i) => line(i, kids, multi, lang))));
-  const prep = tomorrow.filter((i) => i.type !== "udalost");
-  const ev = tomorrow.filter((i) => i.type === "udalost");
-  if (prep.length) parts.push(section(L.prepTomorrow, prep.map((i) => line(i, kids, multi, lang))));
-  if (ev.length) parts.push(section(L.tomorrowL, ev.map((i) => line(i, kids, multi, lang))));
-  return parts.length ? parts.join("\n") : null;
+  const parts = dayParts(today, kidList, kids, multi, lang);
+  if (tomorrow.length) {
+    const ev = tomorrow.filter((i) => i.type === "udalost");
+    const todo = byMember(tomorrow.filter((i) => i.type !== "udalost"), kidList, kids);
+    parts.push(section(heads(lang).tmr + " " + dayCode(addDays(day, 1), lang),
+      [...ev.map((i) => evLine(i, kids, multi, lang)), ...todo.map((i) => taskLine(i, kids, multi, lang))]));
+  }
+  return parts.length ? [dayCode(day, lang), ...parts].join("\n") : null;
 }
 
-/** Večer: co zabalit na zítra, po členech rodiny („• Ema: plavky“, u mě bez jména), a co se zítra děje. */
+/** Večer: na prvním řádku zítřejší den a datum, pod tím UDÁLOSTI a ÚKOLY (po členech rodiny). */
 export function eveningDigest(items: Item[], kidList: Kid[], day: string, lang: Lang = "cs") {
-  const L = S[lang];
   const kids = names(kidList);
   const multi = kidList.length > 1;
   const tm = addDays(day, 1);
   const list = expand(items, tm, tm, true).filter(open).sort(byTime);
-  const prep = list.filter((i) => i.type !== "udalost");
-  const ev = list.filter((i) => i.type === "udalost");
-  const parts: string[] = [];
-  // Co připravit: po členech rodiny (nejdřív moje bez jména, pak ostatní), každá věc na řádku
-  if (prep.length) {
-    const order = [...kidList.map((k) => k.id), ""];
-    const sorted = order.flatMap((id) => prep.filter((i) => (id ? i.child_id === id : !kids.has(i.child_id || ""))));
-    parts.push(section(L.prep, sorted.map((i) => line(i, kids, multi, lang))));
-  }
-  if (ev.length) parts.push(section(L.tomorrowL, ev.map((i) => line(i, kids, multi, lang))));
-  return parts.length ? parts.join("\n") : null;
+  const parts = dayParts(list, kidList, kids, multi, lang);
+  return parts.length ? [dayCode(tm, lang), ...parts].join("\n") : null;
 }
 
 /**
@@ -157,14 +179,14 @@ export function pendingNotes(items: Item[], kidList: Kid[], day: string, lang: L
     notes.push({
       key: `pending:${ev.id}:${ev.occ}`,
       title: (kid ? kid + ": " : "") + L.pending(ev.title),
-      body: todo.map((t) => t.title + amountOf(t, lang)).join(", "),
+      body: [dayCode(tm, lang), ...todo.map((t) => "· " + t.title + amountOf(t, lang))].join("\n"),
       tag: "pending-" + ev.id + "-" + ev.occ,
     });
   }
   return notes;
 }
 
-/** Nedělní přehled: co čeká od pondělí do neděle, po dnech. Vrací null, když se nic neděje. */
+/** Nedělní přehled: na prvním řádku rozsah týdne, pod tím po dnech („PO 21.12.“) události a úkoly. Null, když se nic neděje. */
 export function weekDigest(items: Item[], kidList: Kid[], day: string, lang: Lang = "cs", perDay = 4) {
   const L = S[lang];
   const kids = names(kidList);
@@ -175,11 +197,12 @@ export function weekDigest(items: Item[], kidList: Kid[], day: string, lang: Lan
     const d = addDays(day, n);
     const mine = list.filter((i) => i.due_date === d).sort(byTime);
     if (!mine.length) continue;
-    const shown = mine.slice(0, perDay).map((i) => line({ ...i, title: typePrefix(i.type, lang) + i.title }, kids, multi, lang));
+    const ordered = [...mine.filter((i) => i.type === "udalost"), ...mine.filter((i) => i.type !== "udalost")];
+    const shown = ordered.slice(0, perDay).map((i) => (i.type === "udalost" ? evLine : taskLine)(i, kids, multi, lang));
     if (mine.length > perDay) shown.push(L.more(mine.length - perDay));
-    parts.push(section(dayShort(d, lang) + ":", shown));
+    parts.push(section(dayCode(d, lang), shown));
   }
-  return parts.length ? parts.join("\n") : null;
+  return parts.length ? [dayCode(addDays(day, 1), lang) + " – " + dayCode(addDays(day, 7), lang), ...parts].join("\n") : null;
 }
 
 /**
@@ -233,18 +256,18 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
 
   if (s.morning_on !== false && inSlot(s.morning_time || "07:00", 90)) {
     const body = dayDigest(items, kidList, local.date, lang);
-    notes.push({ key: "morning:" + local.date, title: L.morning + " · " + dayLabel(local.date, lang), body: body || "", tag: "morning" });
+    notes.push({ key: "morning:" + local.date, title: L.morning, body: body || "", tag: "morning" });
   }
   if (s.evening_on && inSlot(s.evening_time || "19:00", 90)) {
     const body = eveningDigest(items, kidList, local.date, lang);
-    notes.push({ key: "evening:" + local.date, title: L.evening + " · " + dayLabel(addDays(local.date, 1), lang), body: body || "", tag: "evening", url: "/?zabalit=1" });
+    notes.push({ key: "evening:" + local.date, title: L.evening, body: body || "", tag: "evening", url: "/?zabalit=1" });
   }
 
   if (s.pending_on !== false && inSlot(s.pending_time || "18:00", 90)) notes.push(...pendingNotes(items, kidList, local.date, lang));
   // Neděle (v místním čase): přehled týdne
   if (s.weekly_on !== false && new Date(local.date + "T12:00:00Z").getUTCDay() === 0 && inSlot(s.weekly_time || "18:00", 90)) {
     const body = weekDigest(items, kidList, local.date, lang);
-    notes.push({ key: "weekly:" + local.date, title: L.week + " · " + dayShort(addDays(local.date, 1), lang) + " – " + dayShort(addDays(local.date, 7), lang), body: body || "", tag: "weekly", url: "/?tyden=" + addDays(local.date, 1) });
+    notes.push({ key: "weekly:" + local.date, title: L.week, body: body || "", tag: "weekly", url: "/?tyden=" + addDays(local.date, 1) });
   }
 
   const t = now.getTime();
@@ -258,7 +281,7 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
       const fire = zonedMs(it.due_date, it.due_time || "00:00", tz) - lead * 60000;
       if (fire > t || t - fire >= windowMin * 60000) continue;
       const kid = whoOf(it, kids);
-      const when = it.due_time ? leadText(lead, lang) + " · " + it.due_time : dayText(it.due_date, local.date, lang);
+      const when = dayCode(it.due_date, lang) + " · " + (it.due_time ? it.due_time + " · " + leadText(lead, lang) : dayText(it.due_date, local.date, lang));
       const prefix = typePrefix(it.type, lang);
       notes.push({
         key: `item:${it.id}:${it.occ}:${lead}`,
