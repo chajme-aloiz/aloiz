@@ -75,6 +75,7 @@ const ResultSchema = z.object({ items: z.array(ItemSchema) });
 // Účtenky (zatím jen pro správce, viz lib/receipts.ts): nákup s obchodem, datem, cenou a zárukou
 const ReceiptSchema = z.object({
   shop: z.string(),
+  shopAddress: z.string(),
   date: z.string().nullable(),
   total: z.number().nullable(),
   currency: z.string(),
@@ -86,7 +87,7 @@ const ReceiptSchema = z.object({
 });
 const ResultWithReceipts = z.object({ items: z.array(ItemSchema), receipts: z.array(ReceiptSchema) });
 export type FoundReceipt = {
-  shop: string; date: string; total: number | null; currency: string; product: string;
+  shop: string; shopAddress: string; date: string; total: number | null; currency: string; product: string;
   lines: { name: string; qty: number | null; price: number | null }[];
   /** Věc, u které má smysl hlídat záruku (spotřebič, elektronika, oblečení…), ne jídlo nebo služba */
   warranty: boolean; warrantyMonths: number | null; online: boolean;
@@ -164,7 +165,8 @@ const RECEIPT_RULES = `
 Účtenky (pole receipts):
 - Když je ve zprávě doklad o nákupu (účtenka z obchodu, paragon, faktura nebo daňový doklad za zboží, potvrzení objednávky nebo platby z e-shopu, záruční list), přidej každý takový nákup jako jednu položku do receipts. Víc účtenek na fotkách = víc položek. Jinak je receipts prázdné.
 - Zaplacená účtenka sama o sobě nevytváří žádnou položku v items (žádný úkol "Zaplatit" ani událost "Nákup"). Úkol v items vytvoř jen tehdy, když z dokladu něco plyne: faktura k zaplacení se splatností (kind "pay"), vyzvednutí zásilky (kind "parcel").
-- shop: obchod nebo e-shop krátce, jak se běžně píše (např. "Alza", "Lidl", "IKEA", "Datart"), bez s.r.o. a adresy.
+- shop: obchod nebo e-shop krátce, jak se běžně píše (např. "Alza", "Lidl", "IKEA", "Datart", "Baťa"), bez s.r.o. a adresy.
+- shopAddress: adresa prodejny, kde se nakupovalo, přesně jak je na dokladu (ulice a číslo, město, případně název obchodního centra), jinak "". Ne sídlo firmy, když se liší od prodejny; u e-shopu "".
 - date: datum nákupu (YYYY-MM-DD), u e-shopu datum objednávky nebo vystavení dokladu; když není, null.
 - total: celková zaplacená cena jako číslo, currency kód měny ("CZK", "EUR"…).
 - product: co se koupilo, krátce a srozumitelně, v jazyce výstupu (např. "Pračka Bosch Serie 6", "Zimní boty Kubík", "Nákup potravin"). Zkratky z účtenky rozepiš, když je jasné, co znamenají. U víc věcí ta hlavní nebo nejdražší, případně souhrn.
@@ -240,7 +242,7 @@ export async function extractItems(input: {
   const parsed = res.parsed_output as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[] } | null;
   if (!parsed) throw new ExtractError("failed", "Odpověď nešla přečíst");
   if (onReceipts) onReceipts((parsed.receipts || []).slice(0, 10).map((r) => ({
-    shop: r.shop.trim().slice(0, 80), date: isDate(r.date) ? r.date! : "",
+    shop: r.shop.trim().slice(0, 80), shopAddress: r.shopAddress.trim().slice(0, 200), date: isDate(r.date) ? r.date! : "",
     total: typeof r.total === "number" && Number.isFinite(r.total) ? Math.round(r.total * 100) / 100 : null,
     currency: /^[A-Z]{3}$/.test(r.currency) ? r.currency : "CZK", product: r.product.trim().slice(0, 140),
     lines: r.lines.slice(0, 60).map((l) => ({ name: l.name.trim().slice(0, 120), qty: typeof l.qty === "number" ? l.qty : null, price: typeof l.price === "number" ? l.price : null }))

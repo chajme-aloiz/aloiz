@@ -1032,3 +1032,14 @@ button.lunchmeal:active{background:var(--soft)}
 .rcline{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .rcline:last-child{border-bottom:none}
 .rcline .muted{white-space:nowrap}
+.rcshop{display:inline-flex;align-items:center;gap:6px;border:none;background:transparent;padding:0;font:inherit;font-weight:600;color:var(--rasp);text-align:end;cursor:pointer}
+.rcshop svg{width:15px;height:15px}
+.rcaddr{display:flex;gap:10px;align-items:flex-start;margin:2px 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card, transparent);font-size:14px;line-height:1.4}
+.rcaddr > svg{flex:none;color:var(--rasp);margin-top:2px}
+.rcaddr a{color:var(--rasp);font-weight:600;font-size:13px}
+.rclines{margin-top:20px}
+.rclinechk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rclinechk:last-child{border-bottom:none}
+.rclinechk span:nth-child(2){flex:1;min-width:0}
+.rclinechk .muted{white-space:nowrap}
+.rclinechk input{flex:none;width:18px;height:18px;accent-color:var(--rasp)}
