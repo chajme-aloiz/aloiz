@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     inScope(db.from("items").select("*"), scope, "child_id").neq("due_date", ""),
     accessFor(db, user.id),
   ]);
-  const items = (all || []).filter((i) => seesMember(acc, i.child_id));
+  const items = (all || []).filter((i) => seesMember(acc, i.child_id, i.also_ids));
   const day = localNow(new Date(), profile?.tz || "Europe/Prague").date;
   const lang = normLang(profile?.lang);
   const body = dayDigest((items || []) as Item[], await kidsAsSeenBy(db, user.id, (kids || []) as Kid[], lang), day, lang);

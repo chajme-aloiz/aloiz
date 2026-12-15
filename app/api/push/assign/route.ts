@@ -27,10 +27,10 @@ export async function POST(req: Request) {
   };
   const [mres, ires] = await Promise.all([
     load("family_members", "user_id,self_child_id,display_name,role,kids", "user_id,self_child_id,display_name", "family_id", scope.val),
-    load("items", "id,title,type,child_id,handler_id,due_date,due_time,done", "id,title,type,child_id,due_date,due_time,done", "id", ids),
+    load("items", "id,title,type,child_id,also_ids,due_date,due_time,done", "id,title,type,child_id,due_date,due_time,done", "id", ids),
   ]);
   const members = (mres.data || []) as unknown as Member[];
-  const items = (ires.data || []) as unknown as { id: string; title: string; type: string; child_id: string | null; handler_id?: string; due_date: string; due_time: string; done: boolean }[];
+  const items = (ires.data || []) as unknown as { id: string; title: string; type: string; child_id: string | null; also_ids?: string[] | null; due_date: string; due_time: string; done: boolean }[];
   const me = members.find((m) => m.user_id === user.id);
   const others = members.filter((m) => m.user_id !== user.id);
   const byChild = new Map(others.filter((m) => m.self_child_id).map((m) => [m.self_child_id as string, m.user_id]));
@@ -52,8 +52,11 @@ export async function POST(req: Request) {
   for (const it of items) {
     if (it.done) continue;
     // Položka patří jinému dospělému
-    const owner = it.child_id ? byChild.get(it.child_id) : undefined;
-    if (owner) await notify(owner, "assign:" + it.id + ":" + it.child_id, it, (L, who) => (it.type === "udalost" ? L.assignEvent(who) : L.assignTask(who)));
+    // U záznamu pro víc lidí dostane upozornění každý z nich
+    for (const id of [it.child_id, ...(it.also_ids || [])]) {
+      const owner = id ? byChild.get(id) : undefined;
+      if (owner) await notify(owner, "assign:" + it.id + ":" + id, it, (L, who) => (it.type === "udalost" ? L.assignEvent(who) : L.assignTask(who)));
+    }
   }
   return Response.json({ sent });
 }

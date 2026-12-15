@@ -81,6 +81,10 @@ export async function accessOf(db: SupabaseClient, userIds: string[]) {
 }
 export const accessFor = async (db: SupabaseClient, userId: string) => (await accessOf(db, [userId])).get(userId) || FULL;
 
-/** Vidí účet položky tohoto člena rodiny? */
-export const seesMember = (a: Access | undefined, childId: string | null | undefined) =>
-  !a || a.full || !a.kids.length || (!!childId && (a.kids.includes(childId) || childId === a.self));
+/** Vidí účet položky tohoto člena rodiny? (also = další členové u záznamu pro víc lidí) */
+export const seesMember = (a: Access | undefined, childId: string | null | undefined, also?: string[] | null) =>
+  !a || a.full || !a.kids.length || [childId, ...(also || [])].some((id) => !!id && (a.kids.includes(id) || id === a.self));
+
+/** Všichni členové záznamu: hlavní child_id a další (also_ids, víc lidí u jednoho záznamu). */
+export const memberIds = (i: { child_id?: string | null; also_ids?: string[] | null }) =>
+  [i.child_id, ...(i.also_ids || [])].filter((x, k, a): x is string => !!x && a.indexOf(x) === k);

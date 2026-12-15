@@ -6,7 +6,7 @@ import { isRepeat, occurrences } from "./repeat.js";
 
 export type Kid = { id: string; name: string; self?: boolean };
 export type Item = {
-  id: string; child_id: string | null; type: string; title: string; due_date: string; due_time: string;
+  id: string; child_id: string | null; also_ids?: string[] | null; type: string; title: string; due_date: string; due_time: string;
   place: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[] | null; remind?: string | null;
   kind?: string | null; pay?: { amount?: number; currency?: string } | null; done_dates?: string[] | null; parent_id?: string | null;
   end_date?: string | null;
@@ -86,9 +86,13 @@ function names(kidList: Kid[]) {
   return new Map(kidList.map((k) => [k.id, k.self ? "" : k.name]));
 }
 
+/** Jména členů záznamu (u víc lidí všechna, „Já“ se nepíše). */
+const whoOf = (it: Item, kids: Map<string, string>) =>
+  [it.child_id, ...(it.also_ids || [])].filter((x, k, a) => !!x && a.indexOf(x) === k).map((id) => kids.get(id as string)).filter(Boolean).join(", ");
+
 /** Jedna položka: čas, kdo (jen u jiných členů), název, částka. Místo se do upozornění nepíše. */
 function line(it: Item, kids: Map<string, string>, multi: boolean, lang: Lang = "cs") {
-  const kid = multi && it.child_id ? kids.get(it.child_id) : "";
+  const kid = multi ? whoOf(it, kids) : "";
   return (it.due_time ? it.due_time + " " : "") + (kid ? kid + ": " : "") + it.title + amountOf(it, lang);
 }
 
@@ -149,7 +153,7 @@ export function pendingNotes(items: Item[], kidList: Kid[], day: string, lang: L
     const todo = items.filter((t) => t.type !== "udalost" && t.parent_id === ev.id && !t.done && t.repeat_rule !== "weekly"
       && (!t.due_date || t.due_date <= tm));
     if (!todo.length) continue;
-    const kid = ev.child_id ? kids.get(ev.child_id) : "";
+    const kid = whoOf(ev, kids);
     notes.push({
       key: `pending:${ev.id}:${ev.occ}`,
       title: (kid ? kid + ": " : "") + L.pending(ev.title),
@@ -253,7 +257,7 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
     for (const lead of leadsFor(it, s)) {
       const fire = zonedMs(it.due_date, it.due_time || "00:00", tz) - lead * 60000;
       if (fire > t || t - fire >= windowMin * 60000) continue;
-      const kid = it.child_id ? kids.get(it.child_id) : "";
+      const kid = whoOf(it, kids);
       const when = it.due_time ? leadText(lead, lang) + " · " + it.due_time : dayText(it.due_date, local.date, lang);
       const prefix = typePrefix(it.type, lang);
       notes.push({

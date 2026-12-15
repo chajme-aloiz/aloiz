@@ -63,7 +63,7 @@ export async function GET(req: Request) {
   const items = uniq([...((itemsF.data || []) as I[]), ...((itemsU.data || []) as I[]), ...((itemsS.data || []) as I[])]);
   const owner = (r: { user_id: string; family_id?: string }) => (r.family_id && famIds.includes(r.family_id) ? r.family_id : r.user_id);
   const kidOf = (k: K, key: string) => owner(k) === key || !!shared.get(key)?.includes(k.id);
-  const itemOf = (i: I, key: string) => owner(i) === key || (!!i.child_id && !!shared.get(key)?.includes(i.child_id));
+  const itemOf = (i: I, key: string) => owner(i) === key || [i.child_id, ...(i.also_ids || [])].some((id) => !!id && !!shared.get(key)?.includes(id));
   const now = new Date();
   let sent = 0;
   for (const p of profiles || []) {
@@ -72,7 +72,7 @@ export async function GET(req: Request) {
     // Chůva nebo babička s přístupem jen k vybraným dětem dostává jen jejich věci
     const acc = access.get(p.id);
     const mine = kids.filter((k) => kidOf(k, key));
-    const userItems = items.filter((i) => itemOf(i, key) && seesMember(acc, i.child_id));
+    const userItems = items.filter((i) => itemOf(i, key) && seesMember(acc, i.child_id, i.also_ids));
     let notes = dueNotes(now, s, userItems, mine);
     if (!notes.length) continue;
     // Až když je co poslat, zjistíme, jak členy rodiny vidí tento rodič („Já“, vlastní pojmenování)

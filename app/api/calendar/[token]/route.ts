@@ -7,7 +7,7 @@ import { familyHolidays, holidayName, memberDistrict } from "@/lib/holidays.js";
 import { isRepeat, rrule } from "@/lib/repeat.js";
 
 type Row = {
-  id: string; child_id: string | null; type: string; title: string; due_date: string; due_time: string;
+  id: string; child_id: string | null; also_ids?: string[] | null; type: string; title: string; due_date: string; due_time: string;
   place: string; note: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[]; remind?: string;
   end_date?: string; end_time?: string; parent_id?: string | null; kind?: string;
 };
@@ -59,7 +59,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     inScope(db.from("items").select("*"), scope, "child_id").neq("due_date", ""),
     accessFor(db, profile.id),
   ]);
-  const items = (all || []).filter((i) => seesMember(acc, i.child_id));
+  const items = (all || []).filter((i) => seesMember(acc, i.child_id, i.also_ids));
   const lang = normLang(profile.lang);
   const name = new Map((await kidsAsSeenBy(db, profile.id, (kids || []) as { id: string; name: string }[], lang)).map((k) => [k.id, k.name]));
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
@@ -80,7 +80,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
   // Nemoc (celodenní záznam z okna Nemocné dítě) do odebíraného kalendáře neposíláme, jen by ho zaplevelila
   const events = ((items || []) as Row[]).filter((it) => !(it.type !== "udalost" && it.done) && it.kind !== "sick")
     .filter((it) => part === "all" || (part === "events") === (it.type === "udalost")).map((it) => {
-    const kid = it.child_id ? name.get(it.child_id) : "";
+    const kid = [it.child_id, ...(it.also_ids || [])].filter((x, k, a) => !!x && a.indexOf(x) === k).map((id) => name.get(id as string)).filter(Boolean).join(", ");
     const prefix = it.type === "udalost" ? "" : TASK_MARK; // dřívější „donest“ je teď úkol
     const lines = ["BEGIN:VEVENT", "UID:" + it.id + "@aloiz", "DTSTAMP:" + stamp];
     // Vícedenní akce (škola v přírodě) jako jeden rozsah od–do, úkoly jen v den termínu
