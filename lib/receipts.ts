@@ -74,13 +74,14 @@ export async function saveReceipts(db: SupabaseClient, userId: string, list: Fou
       else taskId = id;
     }
     const rec: Record<string, unknown> = {
-      user_id: userId, source_id: sourceId, shop: r.shop, ...(r.shopAddress ? { shop_address: r.shopAddress } : {}), ...(r.brand ? { logo: r.brand } : {}), bought: r.date || null, total: r.total, currency: r.currency,
+      user_id: userId, source_id: sourceId, shop: r.shop, ...(r.shopAddress ? { shop_address: r.shopAddress } : {}), ...(r.brand ? { logo: r.brand } : {}), ...(r.shopDomain ? { shop_logo: r.shopDomain } : {}), bought: r.date || null, total: r.total, currency: r.currency,
       product: r.product, lines: r.lines, warranty: r.warranty, warranty_months: r.warranty ? r.warrantyMonths || DEFAULT_WARRANTY_MONTHS : null,
       warranty_until: until || null, online: r.online, task_id: taskId,
     };
     let row = await db.from("receipts").insert(rec);
-    // Bez spuštěného uctenky-adresa.sql / uctenky-logo.sql (sloupce shop_address, logo) uložíme bez nich
-    if (row.error && ("shop_address" in rec || "logo" in rec)) { const rest = { ...rec }; delete rest.shop_address; delete rest.logo; row = await db.from("receipts").insert(rest); }
+    // Bez spuštěných uctenky-adresa.sql / uctenky-logo.sql / uctenky-logo-obchod.sql: nejdřív bez loga obchodu, pak bez všech novějších sloupců
+    if (row.error && "shop_logo" in rec) { const rest = { ...rec }; delete rest.shop_logo; row = await db.from("receipts").insert(rest); }
+    if (row.error && ("shop_address" in rec || "logo" in rec)) { const rest = { ...rec }; delete rest.shop_address; delete rest.logo; delete rest.shop_logo; row = await db.from("receipts").insert(rest); }
     if (row.error) {
       console.error("receipt save failed", row.error.message);
       // Bez tabulky (SQL ještě nespuštěné) úkol nenecháme viset
