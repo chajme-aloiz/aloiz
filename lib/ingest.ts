@@ -152,7 +152,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   if (found.length) {
     const owner = kids.some((k) => k.id === self) ? self : kids[0]?.id || "";
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
-    if (await saveReceipts(db, profile.id, found, sourceId, owner, today)) receipts = found;
+    if (await saveReceipts(db, profile.id, found, sourceId, owner, today, lang)) receipts = found;
   }
   if (!rest.length) return { ...empty, same, receipts };
 

@@ -7,6 +7,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FoundReceipt } from "@/lib/extract";
 import { isAdmin } from "@/lib/link-health";
+import { RC, numDate, money, type Lang } from "@/lib/i18n-server";
 
 /** Zákonná záruka pro spotřebitele v ČR, když doklad neuvádí delší */
 export const DEFAULT_WARRANTY_MONTHS = 24;
@@ -32,8 +33,6 @@ export function addDaysIso(date: string, n: number) {
   const [y, m, d] = date.split("-").map(Number);
   return iso(new Date(Date.UTC(y, m - 1, d + n)));
 }
-const czDate = (s: string) => { const [y, m, d] = s.split("-").map(Number); return d + ". " + m + ". " + y; };
-const money = (n: number | null, cur: string) => n == null ? "" : n.toLocaleString("cs-CZ", { maximumFractionDigits: 2 }) + " " + (cur === "CZK" ? "Kč" : cur);
 
 /** Konec záruky (nebo "" u nákupu bez záruky nebo bez data) */
 export function warrantyUntil(r: Pick<FoundReceipt, "date" | "warranty" | "warrantyMonths">) {
@@ -49,15 +48,16 @@ export function warnDay(until: string, today: string) {
 }
 
 /** Krátký řádek pro odpověď na WhatsAppu nebo v e-mailu */
-export function receiptLine(r: FoundReceipt) {
+export function receiptLine(r: FoundReceipt, lang: Lang = "cs") {
   const until = warrantyUntil(r);
-  return "• " + [r.shop, r.product, money(r.total, r.currency), r.date ? czDate(r.date) : "", until ? "záruka do " + czDate(until) : ""].filter(Boolean).join(", ");
+  return "• " + [r.shop, r.product, money(r.total, r.currency, lang), r.date ? numDate(r.date, lang) : "", until ? RC[lang].until(numDate(until, lang)) : ""].filter(Boolean).join(", ");
 }
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
 /** Uloží nalezené účtenky a k věcem se zárukou založí úkol. Vrací počet uložených (0, když tabulka ještě není). */
-export async function saveReceipts(db: SupabaseClient, userId: string, list: FoundReceipt[], sourceId: string | null, ownerChildId: string, today: string) {
+export async function saveReceipts(db: SupabaseClient, userId: string, list: FoundReceipt[], sourceId: string | null, ownerChildId: string, today: string, lang: Lang = "cs") {
   let saved = 0;
   for (const r of list) {
     const until = warrantyUntil(r);
@@ -65,11 +65,11 @@ export async function saveReceipts(db: SupabaseClient, userId: string, list: Fou
     let taskId = "";
     if (day && ownerChildId) {
       const id = uid();
-      const what = r.product || r.shop || "nákup";
+      const what = r.product || r.shop || RC[lang].purchase;
       const ins = await db.from("items").insert({
-        id, user_id: userId, child_id: ownerChildId, type: "ukol", title: ("Končí záruka: " + what).slice(0, 140),
+        id, user_id: userId, child_id: ownerChildId, type: "ukol", title: RC[lang].task(what).slice(0, 140),
         due_date: day, due_time: "", end_date: day, end_time: "", place: "",
-        note: ["Záruka do " + czDate(until), r.shop, money(r.total, r.currency)].filter(Boolean).join(" · ").slice(0, 240),
+        note: [cap(RC[lang].until(numDate(until, lang))), r.shop, money(r.total, r.currency, lang)].filter(Boolean).join(" · ").slice(0, 240),
         done: false, source: "Účtenka", repeat_rule: "", repeat_until: "", skip_dates: [], created_ms: Date.now(), parent_id: "",
         source_id: sourceId,
       }, { defaultToNull: false });

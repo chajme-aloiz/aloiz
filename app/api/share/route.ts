@@ -9,7 +9,7 @@ import { NoLojzikError } from "@/lib/lojzik";
 import { TooLongError, checkSize } from "@/lib/msg-limits";
 import { broadcastNews } from "@/lib/news";
 import { pushConfigured, sendToUser } from "@/lib/push";
-import { S, normLang } from "@/lib/i18n-server";
+import { S, RC, normLang } from "@/lib/i18n-server";
 
 export const maxDuration = 60;
 
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
     // Otevřená aplikace ukáže hlášku dole, zavřená dostane upozornění (jen jeden řádek, bez dalšího textu)
     await broadcastNews([profile.id], { n, share: result, ...(rc ? { rc } : {}), ...(bg ? { bg: 1 } : {}) });
     if (pushConfigured()) {
-      const line = rc && !n ? (rc > 1 ? "Uložil jsem " + rc + " účtenky" : "Uložil jsem účtenku") : result === "added" ? L.shareAdded(n) : result === "same" ? L.shareSame : result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
+      const line = rc && !n ? RC[normLang(profile.lang)].saved(rc) : result === "added" ? L.shareAdded(n) : result === "same" ? L.shareSame : result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
       await sendToUser(db, profile.id, { title: line, body: "", tag: "share", url: rc && !n ? "/?uctenky=1" : result === "added" ? "/?kontrola=1" : "/" }).catch(() => 0);
     }
   });
