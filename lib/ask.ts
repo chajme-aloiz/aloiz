@@ -44,7 +44,7 @@ Když si nejsi jistý, zvol "add".`,
 }
 
 // Sloupce položky, které AI k odpovědi nepotřebuje
-const HIDDEN = new Set(["id", "user_id", "family_id", "child_id", "source_id", "parent_id", "created_ms", "created_at", "updated_at",
+const HIDDEN = new Set(["id", "user_id", "family_id", "child_id", "also_ids", "source_id", "parent_id", "created_ms", "created_at", "updated_at",
   "skip_dates", "remind", "pay", "kind", "handler_id", "type", "title", "due_date", "due_time", "place", "note", "done", "repeat_rule", "repeat_until", "source", "occ"]);
 
 function payText(p: unknown) {
@@ -79,7 +79,7 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
     return [
       i.occ ? i.occ + " (" + wd(i.occ) + ")" : "bez data",
       i.due_time || "",
-      nameOf.get(i.child_id || "") || "nepřiřazeno",
+      [i.child_id, ...(i.also_ids || [])].map((id) => nameOf.get(id || "")).filter(Boolean).join(", ") || "nepřiřazeno",
       i.type === "udalost" ? "událost" : "úkol",
       i.title,
       i.place ? "místo: " + i.place : "",
