@@ -50,7 +50,11 @@
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://aloiz.vercel.app/manifest.webmanifest",
   "fallbackType": "customtabs",
-  "features": {},
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  },
   "alphaDependencies": {
     "enabled": false
   },

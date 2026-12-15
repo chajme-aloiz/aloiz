@@ -616,14 +616,14 @@ export const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Co se stane, když mi Lojzíci dojdou?",
     "a": [
-     "Aloiz běží dál bez AI: všechno ostatní funguje, jen nové záznamy přidáváš ručně. Přeposlané e-maily se uloží do Archivu bez přečtení a školní zprávy počkají. Noví Lojzíci přijdou na začátku dalšího měsíce. Po spuštění plateb si je budeš moct i dokoupit nebo přejít na vyšší tarif."
+     "Aloiz běží dál bez AI: všechno ostatní funguje, jen nové záznamy přidáváš ručně. Přeposlané e-maily se uloží do Archivu bez přečtení a školní zprávy počkají. Noví Lojzíci přijdou na začátku dalšího měsíce. Můžeš si je také dokoupit nebo přejít na vyšší tarif v **Nastavení > Lojzíci** (v aplikaci Aloiz z Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Jaké jsou placené tarify?",
     "a": [
-     "Placené tarify plánujeme spustit **koncem prosince 2026**. Do té doby je Aloiz jen ve verzi zdarma.",
+     "Tarify si koupíš v aplikaci Aloiz z Google Play v **Nastavení > Lojzíci** (prodej spouštíme **koncem prosince 2026**). Tarif pak platí všude, kde se přihlásíš stejným účtem, i na webu a na iPhonu.",
      "- **Zdarma**: 0 Kč, 4 Lojzíky měsíčně",
      "- **Pohodinda**: 49 Kč měsíčně nebo 490 Kč ročně, 25 Lojzíků měsíčně (jen pro tebe)",
      "- **Zlatá klasika**: 89 Kč měsíčně nebo 890 Kč ročně, 50 Lojzíků měsíčně (pro celou rodinu)",
@@ -643,14 +643,14 @@ export const FAQ: FaqCat[] = [
     "id": "muzu-si-lojziky-dokoupit-bez-predplatneho",
     "q": "Můžu si Lojzíky dokoupit bez předplatného?",
     "a": [
-     "Ano, **10 Lojzíků za 39 Kč** jednorázově (po spuštění plateb). Dokoupení Lojzíci **nepropadají**. Aloiz nejdřív spotřebuje měsíční Lojzíky a teprve potom dokoupené."
+     "Ano, **10 Lojzíků za 39 Kč** jednorázově v aplikaci Aloiz z Google Play. Dokoupení Lojzíci **nepropadají**. Aloiz nejdřív spotřebuje měsíční Lojzíky a teprve potom dokoupené."
     ]
    },
    {
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Jak se platí a jak předplatné zruším?",
     "a": [
-     "Přes Google Play. Předplatné se **samo obnovuje** (měsíční každý měsíc, roční každý rok), dokud ho nezrušíš. Zrušit jde kdykoli v Google Play > Platby a předplatné. Tarif ti pak platí do konce zaplaceného období, potom přejdeš na Zdarma a o data nepřijdeš."
+     "Přes Google Play. Předplatné se **samo obnovuje** (měsíční každý měsíc, roční každý rok), dokud ho nezrušíš. Zrušit jde kdykoli v Google Play > Platby a předplatné. Tarif ti pak platí do konce zaplaceného období, potom přejdeš na Zdarma a o data nepřijdeš. Přejít na jiný tarif jde v **Nastavení > Lojzíci**, zbytek už zaplaceného období se započítá."
     ]
    },
    {

@@ -6,6 +6,7 @@ import { syncDue } from "@/lib/school-sync";
 import { cleanupSources } from "@/lib/source-cleanup";
 import { dailyHealthCheck } from "@/lib/link-health";
 import { cleanupTrials } from "@/lib/trial";
+import { refreshSubscriptions } from "@/lib/play";
 import { accessOf, familiesOf, kidsAsSeenBy, seesMember, sharedKidsOf } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
@@ -27,6 +28,8 @@ export async function GET(req: Request) {
     after(() => cleanupSources(db).then((r) => console.log("sources cleanup", r), (e) => console.error("sources cleanup failed", e)));
     // Semafor připojení: když některý školní systém nebo jídelna celý den nefunguje, e-mail správci
     after(() => dailyHealthCheck(db).then((r) => { if (r.red) console.log("link health", r); }, (e) => console.error("link health failed", e)));
+    // Předplatná z Google Play: obnovení, zrušení, vrácení peněz (stav u Googlu)
+    after(() => refreshSubscriptions(db).then((r) => console.log("play refresh", r), (e) => console.error("play refresh failed", e)));
   }
   // Neregistrované účty na zkoušku: nejpozději do 24 hodin od založení smazat i s daty a soubory (pár v každém běhu)
   after(() => cleanupTrials(db).then((r) => { if (r.deleted) console.log("trial cleanup", r); }, (e) => console.error("trial cleanup failed", e)));
