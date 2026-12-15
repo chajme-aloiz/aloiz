@@ -228,6 +228,31 @@ export const S: Record<Lang, Pack> = {
 };
 
 /** „Pondělí 3. 12.“, „Monday 3 Dec“ … pro datum YYYY-MM-DD */
+// Účtenky (lib/receipts.ts): hláška po uložení, hlavička odpovědi v chatu, úkol „Končí záruka“ a jeho poznámka
+type RcPack = { saved: (n: number) => string; head: (n: number) => string; task: (w: string) => string; until: (d: string) => string; purchase: string };
+export const RC: Record<Lang, RcPack> = {
+  cs: { saved: (n) => n > 1 ? "Uložil jsem " + n + " " + csPl(n, "účtenku", "účtenky", "účtenek") : "Uložil jsem účtenku", head: (n) => n > 1 ? "Účtenky uloženy:" : "Účtenka uložena:", task: (w) => "Končí záruka: " + w, until: (d) => "záruka do " + d, purchase: "nákup" },
+  sk: { saved: (n) => n > 1 ? "Uložil som " + n + " " + csPl(n, "bloček", "bločky", "bločkov") : "Uložil som bloček", head: (n) => n > 1 ? "Bločky uložené:" : "Bloček uložený:", task: (w) => "Končí záruka: " + w, until: (d) => "záruka do " + d, purchase: "nákup" },
+  en: { saved: (n) => n > 1 ? "I saved " + n + " receipts" : "I saved the receipt", head: (n) => n > 1 ? "Receipts saved:" : "Receipt saved:", task: (w) => "Warranty ends: " + w, until: (d) => "warranty until " + d, purchase: "purchase" },
+  pl: { saved: (n) => n > 1 ? "Zapisałem " + n + " " + plPl(n, "paragon", "paragony", "paragonów") : "Zapisałem paragon", head: (n) => n > 1 ? "Zapisane paragony:" : "Zapisany paragon:", task: (w) => "Kończy się gwarancja: " + w, until: (d) => "gwarancja do " + d, purchase: "zakup" },
+  de: { saved: (n) => n > 1 ? "Ich habe " + n + " Kassenbons gespeichert" : "Ich habe den Kassenbon gespeichert", head: (n) => n > 1 ? "Kassenbons gespeichert:" : "Kassenbon gespeichert:", task: (w) => "Garantie endet: " + w, until: (d) => "Garantie bis " + d, purchase: "Einkauf" },
+  es: { saved: (n) => n > 1 ? "He guardado " + n + " tickets" : "He guardado el ticket", head: (n) => n > 1 ? "Tickets guardados:" : "Ticket guardado:", task: (w) => "Termina la garantía: " + w, until: (d) => "garantía hasta " + d, purchase: "compra" },
+  fr: { saved: (n) => n > 1 ? "J’ai enregistré " + n + " tickets" : "J’ai enregistré le ticket", head: (n) => n > 1 ? "Tickets enregistrés :" : "Ticket enregistré :", task: (w) => "Fin de garantie : " + w, until: (d) => "garantie jusqu’au " + d, purchase: "achat" },
+  it: { saved: (n) => n > 1 ? "Ho salvato " + n + " scontrini" : "Ho salvato lo scontrino", head: (n) => n > 1 ? "Scontrini salvati:" : "Scontrino salvato:", task: (w) => "Scade la garanzia: " + w, until: (d) => "garanzia fino al " + d, purchase: "acquisto" },
+  tr: { saved: (n) => n > 1 ? n + " fişi kaydettim" : "Fişi kaydettim", head: (n) => n > 1 ? "Fişler kaydedildi:" : "Fiş kaydedildi:", task: (w) => "Garanti bitiyor: " + w, until: (d) => d + " tarihine kadar garanti", purchase: "alışveriş" },
+  ar: { saved: (n) => n > 1 ? "حفظتُ " + arPl(n, "إيصالًا واحدًا", "إيصالين", "إيصالات", "إيصالًا") : "حفظتُ الإيصال", head: (n) => n > 1 ? "الإيصالات المحفوظة:" : "الإيصال المحفوظ:", task: (w) => "ينتهي الضمان: " + w, until: (d) => "الضمان حتى " + d, purchase: "مشتريات" },
+  hi: { saved: (n) => n > 1 ? "मैंने " + n + " रसीदें सेव कीं" : "मैंने रसीद सेव की", head: (n) => n > 1 ? "रसीदें सेव हुईं:" : "रसीद सेव हुई:", task: (w) => "वारंटी खत्म हो रही है: " + w, until: (d) => d + " तक वारंटी", purchase: "खरीदारी" },
+};
+/** Datum (YYYY-MM-DD) číslem podle jazyka, např. 15. 12. 2026 / 15/12/2026 */
+export function numDate(date: string, lang: Lang) {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Intl.DateTimeFormat(LOCALES[lang], { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+/** Částka podle jazyka; Kč u korun */
+export function money(n: number | null, cur: string, lang: Lang) {
+  return n == null ? "" : n.toLocaleString(LOCALES[lang], { maximumFractionDigits: 2 }) + " " + (cur === "CZK" ? "Kč" : cur);
+}
+
 export function dayLabel(date: string, lang: Lang) {
   const d = new Date(date + "T12:00:00Z");
   const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALES[lang], { timeZone: "UTC", ...o }).format(d);

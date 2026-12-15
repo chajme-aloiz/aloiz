@@ -4,7 +4,7 @@ import type { Found, ImageInput, PdfInput } from "@/lib/extract";
 import { ingest, type IngestResult, type Profile, type SourceFile } from "@/lib/ingest";
 import { receiptLine } from "@/lib/receipts";
 import type { adminClient } from "@/lib/supabase-server";
-import { WA, dayLabel, type Lang } from "@/lib/i18n-server";
+import { WA, RC, dayLabel, type Lang } from "@/lib/i18n-server";
 import { MAX_AUDIO_BYTES, transcribe, transcribeOn } from "@/lib/transcribe";
 import { answerQuestion, intentOf } from "@/lib/ask";
 import { inScope, scopeOf } from "@/lib/family";
@@ -119,8 +119,8 @@ export async function gatherChat<T>(db: Db, who: string, id: string, msg: T, wai
 }
 
 export function chatReply({ direct, review, same, updated, kids, receipts }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
-  // Účtenky (zatím jen správci, jen česky)
-  const rc = receipts?.length ? (receipts.length > 1 ? "Účtenky uloženy:\n" : "Účtenka uložena:\n") + receipts.map(receiptLine).join("\n") : "";
+  // Účtenky (zatím jen správci a testeři)
+  const rc = receipts?.length ? RC[lang].head(receipts.length) + "\n" + receipts.map((r) => receiptLine(r, lang)).join("\n") : "";
   if (!direct.length && !review.length && !same.length && !updated.length) return rc || L.nothing;
   const line = (i: Found) => "• " + (i.action === "cancel" ? L.cancelled + " " : "") +
     [i.title, i.date ? dayLabel(i.date, lang) : "", i.time, kids.find((k) => k.id === i.childId)?.name || ""].filter(Boolean).join(", ") +
