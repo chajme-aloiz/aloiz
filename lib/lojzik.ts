@@ -6,13 +6,18 @@
 //   AI_LIMIT          kolik Lojzíků za období (výchozí 4, uživatel 9. 12.)
 //   AI_LIMIT_PERIOD   "month" (výchozí), "week", "day" nebo "total" (celkem, bez obnovy)
 //   UNLIMITED_EMAILS  účty bez omezení (čárkami); bez omezení jsou i ADMIN_EMAILS
-//   tabulka ai_plans  vlastní limit jednoho účtu (pro budoucí placené tarify), jinak AI_LIMIT; -1 = bez omezení
+//   tabulka ai_plans  vlastní limit jednoho účtu (od provozovatele), jinak AI_LIMIT; -1 = bez omezení
+//   tabulka purchases placené tarify z Google Play (lib/plans.js, lib/play.ts); rodinný tarif = společná zásoba rodiny
 //                     bonus = jednorázoví Lojzíci navíc (dárek, dokoupení), nepropadají, berou se až po měsíčních
 // Dokud není spuštěné supabase/lojzici.sql, nic se nepočítá ani neomezuje.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { TIERS, tierOf } from "@/lib/plans.js";
+import { subActive } from "@/lib/play";
 
 export type Period = "month" | "week" | "day" | "total";
-export type Quota = { unlimited: boolean; limit: number; used: number; left: number; bonus?: number; monthLeft?: number; period: Period; resetAt: string | null; on: boolean; smart?: boolean; trial?: boolean };
+/** Placený tarif, který účet právě má (vlastní, nebo sdílený od někoho z rodiny). */
+export type Paid = { tier: number; name: string; product: string; own: boolean; family: boolean; perDay?: number; expiresAt: string | null; autoRenew: boolean | null; state: string; token?: string; yearly: boolean };
+export type Quota = { unlimited: boolean; limit: number; used: number; left: number; bonus?: number; monthLeft?: number; period: Period; resetAt: string | null; on: boolean; smart?: boolean; trial?: boolean; plan?: Paid | null; dayCap?: boolean; dayLeft?: number };
 
 /** Kolik Lojzíků má zkouška bez registrace (celkem). */
 export const TRIAL_LIMIT = 1;
@@ -72,21 +77,65 @@ export async function quota(db: SupabaseClient, user: { id: string; email?: stri
   }
   const p = period();
   const { from, to } = periodWindow(p);
-  const resetAt = to ? to.toISOString() : null;
-  let q = db.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", user.id);
+  let resetAt = to ? to.toISOString() : null;
+  const [paid, prof] = await Promise.all([paidPlan(db, user.id), db.from("ai_plans").select("*").eq("user_id", user.id).maybeSingle()]);
+  // Tarif pro celou rodinu: Lojzíky počítáme za všechny dospělé s plným přístupem dohromady
+  const pool = paid.plan?.family ? paid.pool : [user.id];
+  let q = db.from("ai_usage").select("id", { count: "exact", head: true }).in("user_id", pool);
   if (from) q = q.gte("created_at", from.toISOString());
-  const [{ count, error }, prof] = await Promise.all([q, db.from("ai_plans").select("*").eq("user_id", user.id).maybeSingle()]);
+  const { count, error } = await q;
   const used = count || 0;
   // Tabulka ještě není (SQL nespuštěné): nic neomezujeme
   if (error) return { unlimited: true, limit: 0, used: 0, left: 0, period: p, resetAt, on: false };
   const plan = prof.error ? null : (prof.data as { ai_limit?: number | null; model?: string | null; bonus?: number | null } | null);
   const own = plan?.ai_limit;
-  const limit = typeof own === "number" && own >= 0 ? own : defaultLimit();
-  const unlimited = unlimitedEmail(user.email) || (typeof own === "number" && own < 0); // ai_limit -1 = bez omezení
+  const tier = paid.plan ? (TIERS as Record<number, { limit: number }>)[paid.plan.tier] : null;
+  // Vlastní limit od provozovatele (ai_plans) a tarif: platí to výhodnější
+  let limit = typeof own === "number" && own >= 0 ? own : defaultLimit();
+  if (tier && tier.limit >= 0) limit = Math.max(limit, tier.limit);
+  const special = unlimitedEmail(user.email) || (typeof own === "number" && own < 0); // ai_limit -1 = bez omezení
+  let unlimited = special || (!!tier && tier.limit < 0);
   // Jednorázoví Lojzíci navíc (sloupec bonus z supabase/lojzici-navic.sql): přičtou se k měsíčním a nepropadají
   const bonus = Math.max(0, Number(plan?.bonus) || 0);
   const monthLeft = Math.max(0, limit - used);
-  return { unlimited, limit, used, left: unlimited ? Infinity : monthLeft + bonus, bonus, monthLeft, period: p, resetAt, on: true, smart: plan?.model === "sonnet" };
+  const out: Quota = { unlimited, limit, used, left: unlimited ? Infinity : monthLeft + bonus, bonus, monthLeft, period: p, resetAt, on: true, smart: plan?.model === "sonnet", plan: paid.plan };
+  // Jedu bomby: bez omezení, ale s pojistkou férového používání (za den pro celou rodinu)
+  const perDay = paid.plan?.perDay;
+  if (unlimited && !special && perDay) {
+    const day = periodWindow("day");
+    const d = await db.from("ai_usage").select("id", { count: "exact", head: true }).in("user_id", pool).gte("created_at", day.from!.toISOString());
+    const dayLeft = Math.max(0, perDay - (d.count || 0));
+    out.dayLeft = dayLeft;
+    if (dayLeft <= 0) { unlimited = false; resetAt = day.to!.toISOString(); Object.assign(out, { unlimited, left: 0, monthLeft: 0, resetAt, dayCap: true }); }
+  }
+  return out;
+}
+
+/** Dospělí s plným přístupem ve stejné rodině (bez babiček a chův jen ke čtení). Bez rodiny jen sám účet. */
+async function familyPool(db: SupabaseClient, userId: string) {
+  const me = await db.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
+  if (me.error || !me.data?.family_id) return [userId];
+  const all = await db.from("family_members").select("user_id,role").eq("family_id", me.data.family_id);
+  if (all.error) return [userId];
+  const ids = (all.data || []).filter((m: { role?: string }) => (m.role || "full") === "full").map((m: { user_id: string }) => m.user_id);
+  return ids.includes(userId) ? ids : [userId, ...ids];
+}
+
+/** Placený tarif účtu: jeho vlastní předplatné, nebo rodinný tarif někoho z rodiny. Platí ten vyšší. */
+export async function paidPlan(db: SupabaseClient, userId: string): Promise<{ plan: Paid | null; pool: string[] }> {
+  const pool = await familyPool(db, userId);
+  const r = await db.from("purchases").select("token,user_id,product_id,state,expires_at,auto_renew").eq("kind", "sub").in("user_id", pool);
+  if (r.error) return { plan: null, pool };
+  let best: Paid | null = null;
+  for (const p of r.data || []) {
+    const t = tierOf(p.product_id);
+    if (!t || !subActive(p)) continue;
+    const own = p.user_id === userId;
+    if (!own && !t.family) continue; // Pohodinda je jen pro účet, který platí
+    if (best && (best.tier > t.id || (best.tier === t.id && (best.own || !own)))) continue;
+    best = { tier: t.id, name: t.name, product: p.product_id, own, family: t.family, perDay: t.perDay, expiresAt: p.expires_at, autoRenew: p.auto_renew, state: p.state, yearly: t.yearly, ...(own ? { token: p.token } : {}) };
+  }
+  return { plan: best, pool };
 }
 
 /** Chytřejší model (Sonnet) pro placené tarify. */
@@ -137,9 +186,15 @@ async function useBonus(db: SupabaseClient, userId: string, usageId: string) {
   const plan = await db.from("ai_plans").select("*").eq("user_id", userId).maybeSingle();
   const p = plan.error ? null : (plan.data as { ai_limit?: number | null; bonus?: number | null } | null);
   if (!p || !(Number(p.bonus) > 0) || (typeof p.ai_limit === "number" && p.ai_limit < 0)) return;
-  const limit = typeof p.ai_limit === "number" && p.ai_limit >= 0 ? p.ai_limit : defaultLimit();
+  // Stejný výpočet jako quota(): tarif (i rodinný) a společná zásoba rodiny
+  const paid = await paidPlan(db, userId);
+  const tier = paid.plan ? (TIERS as Record<number, { limit: number }>)[paid.plan.tier] : null;
+  if (tier && tier.limit < 0) return; // Jedu bomby: bez omezení, bonus se nebere
+  let limit = typeof p.ai_limit === "number" && p.ai_limit >= 0 ? p.ai_limit : defaultLimit();
+  if (tier) limit = Math.max(limit, tier.limit);
+  const pool = paid.plan?.family ? paid.pool : [userId];
   const { from } = periodWindow(period());
-  let q = db.from("ai_usage").select("id", { count: "exact", head: true }).eq("user_id", userId).neq("id", usageId);
+  let q = db.from("ai_usage").select("id", { count: "exact", head: true }).in("user_id", pool).neq("id", usageId);
   if (from) q = q.gte("created_at", from.toISOString());
   const { count, error } = await q;
   if (error || (count || 0) < limit) return; // ještě se bralo z měsíčních
