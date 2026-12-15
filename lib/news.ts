@@ -45,9 +45,9 @@ export async function announceNew(db: Db, profile: Profile, opts: { n: number; l
   await broadcastNews(ids, { n: opts.n, approve: opts.approve });
   if (!opts.push || !pushConfigured() || await newsOff(db, profile.id)) return;
   const L = S[normLang(profile.lang)];
-  const label = opts.label.replace(/\s+/g, " ").trim();
+  // Bez zdroje a předmětu zprávy: jen „Aloiz“ a věta, co se uložilo (opts.label se do upozornění nepíše)
   await sendToUser(db, profile.id, {
-    title: "Aloiz" + (label ? " · " + (label.length > 70 ? label.slice(0, 69) + "…" : label) : ""),
+    title: "Aloiz",
     body: opts.approve ? L.newFound(opts.n) : L.newSaved(opts.n),
     tag: "news", url: opts.approve ? "/" : "/?kontrola=1",
   }).catch(() => 0);
