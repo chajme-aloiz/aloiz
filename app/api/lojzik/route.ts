@@ -2,6 +2,7 @@
 // ?history=1 přidá přehled, na co byla AI použita (nejnovější nahoře).
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
 import { quota, quotaJson } from "@/lib/lojzik";
+import { receiptsOn } from "@/lib/receipts";
 import { isAdmin } from "@/lib/link-health";
 
 export async function GET(req: Request) {
@@ -10,7 +11,7 @@ export async function GET(req: Request) {
   const db = adminClient();
   const q = await quota(db, user);
   // admin: true jen pro správce (ADMIN_EMAILS), aplikace pak v menu ukáže odkaz na /admin
-  const base = { ...quotaJson(q), ...(isAdmin(user.email) ? { admin: true } : {}) };
+  const base = { ...quotaJson(q), ...(isAdmin(user.email) ? { admin: true } : {}), ...(receiptsOn(user.email) ? { receipts: true } : {}) };
   if (!new URL(req.url).searchParams.get("history")) return Response.json(base);
   const r = await db.from("ai_usage").select("id,created_at,kind,label,source_id").eq("user_id", user.id)
     .order("created_at", { ascending: false }).limit(200);

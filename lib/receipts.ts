@@ -13,9 +13,12 @@ export const DEFAULT_WARRANTY_MONTHS = 24;
 /** Kolik dní před koncem záruky se objeví úkol */
 export const WARN_DAYS = 30;
 
-/** Kdo má účtenky zapnuté. Zatím jen správci; později placené tarify. */
+/** Kdo má účtenky zapnuté. Zatím správci a zkušební uživatelé z proměnné RECEIPTS_EMAILS (e-maily oddělené čárkou,
+ *  ve Vercelu, ať nejsou ve veřejném kódu); později placené tarify. */
 export function receiptsOn(email?: string | null) {
-  return isAdmin(email);
+  if (isAdmin(email)) return true;
+  const list = (process.env.RECEIPTS_EMAILS || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  return !!email && list.includes(email.toLowerCase());
 }
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
