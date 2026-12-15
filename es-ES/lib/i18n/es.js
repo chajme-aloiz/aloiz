@@ -1156,6 +1156,7 @@ export default {
   'rc.note': 'Poznámka',
   'rc.months': (n) => n + ' ' + pl(n, 'měsíc', 'měsíce', 'měsíců'),
   'rc.save': 'Uložit',
+  'rc.warrTab': 'Záruční lhůty',
   'rc.taskTitle': (w) => 'Končí záruka: ' + w,
   'rc.saved': (n) => (n > 1 ? 'Uložil jsem ' + n + ' účtenky' : 'Uložil jsem účtenku'),
   'rc.savedShort': (n) => (n > 1 ? n + ' účtenky' : 'účtenka'),
