@@ -1,15 +1,15 @@
 // POST /api/receipts/logos {list:[{id, product, shop}]}: doplní značku (doménu pro logo) účtenkám uloženým dřív,
-// než se značka četla. Jedno krátké volání levného modelu, Lojzík se nestrhne. Zatím jen správci (lib/receipts.ts).
+// než se značka četla. Jedno krátké volání levného modelu, Lojzík se nestrhne. Správci a placené tarify (lib/receipts.ts).
 import Anthropic from "@anthropic-ai/sdk";
-import { userFromRequest } from "@/lib/supabase-server";
-import { receiptsOn } from "@/lib/receipts";
+import { adminClient, userFromRequest } from "@/lib/supabase-server";
+import { receiptsFor } from "@/lib/receipts";
 import { cleanDomain } from "@/lib/extract";
 import { freeModel } from "@/lib/lojzik";
 
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "login" }, { status: 401 });
-  if (!receiptsOn(user.email)) return Response.json({ error: "forbidden" }, { status: 403 });
+  if (!(await receiptsFor(adminClient(), user))) return Response.json({ error: "forbidden" }, { status: 403 });
   let body: { list?: { id?: string; product?: string; shop?: string }[] };
   try { body = await req.json(); } catch { return Response.json({ error: "bad_input" }, { status: 400 }); }
   const list = (body.list || []).filter((x) => x && typeof x.id === "string").slice(0, 50)

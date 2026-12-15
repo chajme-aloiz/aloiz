@@ -1,4 +1,4 @@
-// Účtenky a hlídání záruk (první verze 15. 12. 2026, zatím jen pro správce ADMIN_EMAILS).
+// Účtenky a hlídání záruk (první verze 15. 12. 2026): správci a všechny placené tarify (receiptsFor).
 // AI při čtení zprávy (lib/extract.ts, pole receipts) pozná doklad o nákupu. Uloží se do tabulky receipts
 // (supabase/uctenky.sql) s odkazem na zdroj (fotka, PDF, e-mail). U věcí se zárukou vznikne obyčejný Úkol
 // „Končí záruka: …“ měsíc před koncem záruky. Zdroj účtenky se nešifruje klíčem v zařízení (sources.keep_open),
@@ -7,6 +7,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FoundReceipt } from "@/lib/extract";
 import { isAdmin } from "@/lib/link-health";
+import { paidPlan } from "@/lib/lojzik";
 import { RC, numDate, money, type Lang } from "@/lib/i18n-server";
 
 /** Zákonná záruka pro spotřebitele v ČR, když doklad neuvádí delší */
@@ -20,6 +21,13 @@ export function receiptsOn(email?: string | null) {
   if (isAdmin(email)) return true;
   const list = (process.env.RECEIPTS_EMAILS || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
   return !!email && list.includes(email.toLowerCase());
+}
+
+/** Smí účet přidávat účtenky? Správci, RECEIPTS_EMAILS a každý s placeným tarifem (vlastním, nebo rodinným
+ *  od někoho z rodiny). Po skončení tarifu už uložené účtenky zůstanou ke čtení, nové se nečtou. */
+export async function receiptsFor(db: SupabaseClient, user: { id: string; email?: string | null }) {
+  if (receiptsOn(user.email)) return true;
+  return !!(await paidPlan(db, user.id)).plan;
 }
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);

@@ -2,7 +2,7 @@
 // přečíst přes AI, uložit zdroj, jisté položky uložit rovnou, zbytek nechat ke kontrole.
 import { isOfficialHoliday } from "./holidays.js";
 import { extractItems, isCertain, type Found, type FoundReceipt, type ImageInput, type Kid, type PdfInput } from "@/lib/extract";
-import { receiptsOn, saveReceipts } from "@/lib/receipts";
+import { receiptsFor, saveReceipts } from "@/lib/receipts";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
 import { accessFor, namesOf, inScope, scopeOf } from "@/lib/family";
@@ -121,10 +121,10 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     ? `Zprávu přeposlal e-mailem člen s "ja": true${ownerKid.self ? "" : `, původně byla určena členovi ${ownerKid.name} (id ${ownerKid.id})`}. Když je e-mail osobní (oslovuje adresáta "vy", "váš", "Vám": zásilka, balík, vyzvednutí balíku, objednávka, e-shop, faktura, rezervace, vstupenky, lékař, banka, práce), patří všechno z něj adresátovi: childId ${ownerKid.id}, parents false, group "". parents true nebo group dej jen tehdy, když zpráva výslovně mluví o rodičích, celé rodině nebo dětech (např. škola píše rodičům žáka), a childId jiného člena jen když je výslovně jmenovaný.`
     : "";
   // Celostátní prázdniny a státní svátky Aloiz ukazuje sám, ze zprávy je neukládáme (ani ke schválení)
-  // Účtenky: zatím jen správci (lib/receipts.ts), ze školních systémů nikdy
+  // Účtenky: správci a placené tarify (lib/receipts.ts), ze školních systémů nikdy
   const school0 = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
   let found: FoundReceipt[] = [];
-  const onReceipts = !school0 && receiptsOn(profile.email) ? (r: FoundReceipt[]) => { found = r; } : undefined;
+  const onReceipts = !school0 && await receiptsFor(db, profile) ? (r: FoundReceipt[]) => { found = r; } : undefined;
   const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, onReceipts }))
     .filter((i) => (i.action && i.action !== "new") || !isOfficialHoliday(i));
   // Školní systémy (Bakaláři, EduPage, Škola OnLine, Twigsee) se stahují samy, Lojzík se u nich strhne, jen když AI najde něco nového (níže)
