@@ -31,6 +31,8 @@ export type Found = {
   action: Action; matchId: string; change: string; occurrence: string;
   /** Druh úkolu: "" obecný, "pay" platba, "parcel" vyzvednutí zásilky */
   kind: "" | "pay" | "parcel";
+  /** Upozornění předem, jak je ukládá apka (items.remind): "" = podle nastavení, jinak minuty oddělené čárkou */
+  remind?: string;
   /** Platba, nebo u zásilky {carrier, code, pin} (ukládá se do stejného sloupce pay) */
   pay?: { amount: number; currency: string; account: string; vs: string; msg: string } | Parcel;
 };
@@ -67,6 +69,7 @@ const ItemSchema = z.object({
   carrier: z.string(),
   parcelCode: z.string(),
   pin: z.string(),
+  remind: z.array(z.number()),
 });
 const ResultSchema = z.object({ items: z.array(ItemSchema) });
 
@@ -120,6 +123,7 @@ Pravidla:
 - place u události: když zpráva místo neuvádí, ale z kontextu je zřejmé, že se akce koná ve škole, školce nebo v práci člena (vyučování, besídka ve třídě, třídní schůzky, fotografování ve školce, porada v práci), napiš do place hodnotu "skola" toho člena (u dítěte škola nebo školka, u dospělého zaměstnání). Když zpráva místo uvádí, platí místo ze zprávy. Když místo není zřejmé (výlet, kino, kroužek jinde) nebo člen "skola" nemá, place je "". U úkolů toto pravidlo nepoužívej.
 - Úkol, ve kterém se má něco koupit (sešity, plavky, dárek, potraviny na oslavu), pojmenuj slovesem "koupit" v jazyce výstupu a tím, co koupit, např. česky "Koupit plavky", anglicky "Buy swimsuit", německy "Badehose kaufen". Takové úkoly se samy sběhnou do seznamu Koupit. Věc, kterou rodina doma má a jen se má zabalit nebo donést, "koupit" nepiš.
 - repeat: jak často se akce opakuje, jinak "". "weekly" každý týden (kroužek, "každé úterý"), "biweekly" každé 2 týdny ("každé druhé pondělí", "jednou za 14 dní"), "monthly" každý měsíc ve stejný den ("vždy 15. v měsíci"), "monthwd" každý měsíc ve stejný den v týdnu ("každé první pondělí v měsíci", "poslední pátek v měsíci"; date je pak takový den), "daily" každý den, "yearly" každý rok (narozeniny). U opakované akce je date první výskyt a until poslední den (YYYY-MM-DD) nebo null, když konec není uveden.
+- remind: upozornění předem, jen když zdroj nebo poznámka rodiče výslovně žádá o připomenutí nebo upozornění ("připomeň", "připomeň mi", "upozorni mě", "ať na to nezapomenu", "remind me" apod.), jinak []. Platí pro položky, kterých se žádost týká (poznámka rodiče bez upřesnění = všechny položky ze zprávy). Je to seznam čísel, může jich být víc (např. den i hodinu předem). U položky s time jsou to minuty před začátkem (0 = v čase začátku, 15, 30, 60 = hodinu předem, 120, 1440 = den předem, 10080 = týden předem). U položky bez time jsou to dny předem (0 = ráno v ten den v 7:00, 1 = večer předem v 18:00, 2 = dva dny předem v 18:00, 7 = týden předem v 18:00). Když zdroj říká kdy ("hodinu předem", "den předem", "ráno", "večer předtím"), dodrž to. Když neříká, zvol podle kontextu: věc, kterou je potřeba připravit, koupit, sehnat, zaplatit nebo donést, den předem (s time 1440, bez time 1); schůzka, lekce, návštěva lékaře nebo odvoz s time hodinu předem (60), u důležité nebo vzdálené akce s time den i hodinu předem ([1440, 60]); položka bez time večer předem (1). Když už jsi kvůli "předem" posunul date úkolu (viz date), stejný posun do remind znovu nedávej (připomeň v den úkolu: s time [0], bez time [0]).
 - kind: u úkolu "pay", když se má něco zaplatit (peníze na výlet, divadlo, obědy, kroužek), jinak "" (i u věcí k podpisu: to je obyčejný úkol, např. „Podepsat souhlas s výletem“). U událostí vždy "".
 - kind "parcel": úkol vyzvednout zásilku nebo balík (SMS nebo e-mail od přepravce či e-shopu, že zásilka čeká na výdejním místě, v boxu nebo na poště: AlzaBox, Z-BOX, Zásilkovna, Balíkovna, PPL, DPD, GLS, Česká pošta, InPost, WE|DO apod.). Title např. "Vyzvednout zásilku" (s e-shopem nebo obsahem, když jsou známé, např. "Vyzvednout zásilku z Alzy"). place: výdejní místo nebo box s adresou, jak je ve zprávě. carrier: přepravce nebo síť výdejních míst krátce, jak se běžně píše (např. "Zásilkovna", "DPD", "PPL", "AlzaBox", "Balíkovna", "Česká pošta"), jinak "". parcelCode: číslo zásilky přesně jak je ve zprávě, jinak "". pin: kód, heslo nebo PIN pro vyzvednutí (např. "Kód pro vyzvednutí: 123456"), přesně znak po znaku, jinak "". date: poslední den, kdy se dá zásilka vyzvednout ("uložena do", "vyzvedněte do") s by true; když lhůta není, den doručení s by false. Mimo "parcel" carrier, parcelCode a pin "". Zásilka se neopakuje (repeat "").
 - U platby: amount částka jako číslo (např. 350), currency kód měny ("CZK", "EUR"...), account číslo účtu přesně jak je ve zprávě (např. "123-4567890/0100" nebo IBAN) nebo "", vs variabilní symbol (jen číslice) nebo "", msg zpráva pro příjemce, když ji zpráva předepisuje (např. "do zprávy uveďte jméno a třídu žáka" = jméno a třída dítěte, např. "Ema Nováková 3.B"), jinak "". Platební údaje opisuj pečlivě znak po znaku, z nich vznikne QR kód pro banku. Title platby začni slovesem, např. "Zaplatit divadlo". Když jde o peníze, které má dítě donést v hotovosti, je to taky "pay" bez účtu. Mimo platby amount null a currency, account, vs, msg "".
@@ -250,6 +254,7 @@ export async function extractItems(input: {
       change: action === "update" || action === "cancel" ? x.change.slice(0, 160) : "",
       occurrence: match && isDate(x.occurrence) ? x.occurrence! : "",
       kind: x.type === "ukol" ? x.kind : "",
+      remind: remindOf(x.remind, isTime(x.time)),
       ...(x.type === "ukol" && x.kind === "parcel" ? { repeat: "" as const, until: "", pay: {
         carrier: x.carrier.trim().slice(0, 60), code: x.parcelCode.trim().slice(0, 80), pin: x.pin.trim().slice(0, 60),
       } } : {}),
@@ -259,6 +264,22 @@ export async function extractItems(input: {
       } } : {}),
     };
   });
+}
+
+/**
+ * Upozornění od AI do tvaru, jak je ukládá apka (items.remind): minuty před začátkem oddělené čárkou.
+ * S časem: minuty před začátkem. Bez času: dny předem → minuty před půlnocí toho dne
+ * (0 = v ten den v 7:00 = -420, 1 = večer předem v 18:00 = 360, N = N dní předem v 18:00).
+ * Prázdné = podle nastavení rodiče.
+ */
+export function remindOf(list: number[] | undefined, timed: boolean) {
+  const out = new Set<number>();
+  for (const n of list || []) {
+    if (!Number.isFinite(n) || n < 0) continue;
+    if (timed) out.add(Math.min(Math.round(n), 365 * 1440));
+    else { const d = Math.min(Math.round(n), 365); out.add(d === 0 ? -420 : (d - 1) * 1440 + 360); }
+  }
+  return [...out].sort((a, b) => b - a).slice(0, 5).join(",");
 }
 
 /** Položka, u které si AI nebyla ničím nejistá: ví se, pro koho je, a událost má datum. Jen takové se smí uložit bez kontroly. */

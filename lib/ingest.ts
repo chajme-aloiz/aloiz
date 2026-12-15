@@ -256,6 +256,8 @@ function toRow(i: Found, userId: string, label: string, sourceId: string | null,
     repeat_rule: i.repeat, repeat_until: i.until, skip_dates: [], created_ms: now, parent_id: i.parentId, source_id: sourceId,
     // Platba a podpis jen když jsou: bez spuštěného platby-podpisy.sql se položka uloží ke kontrole
     ...(i.kind ? { kind: i.kind } : {}), ...(i.pay ? { pay: i.pay } : {}),
+    // Upozornění předem, když o něj zdroj žádal (jinak výchozí podle nastavení)
+    ...(i.remind ? { remind: i.remind } : {}),
     // Konec akce jen když je: bez spuštěného do-kdy.sql se vícedenní akce uloží ke kontrole
     ...(i.endDate || i.endTime ? { end_date: i.endDate || "", end_time: i.endTime || "" } : {}),
   };

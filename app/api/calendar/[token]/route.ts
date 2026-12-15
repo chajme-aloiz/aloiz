@@ -96,9 +96,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     if (it.place) lines.push(fold("LOCATION:" + esc(it.place)));
     if (it.note) lines.push(fold("DESCRIPTION:" + esc(it.note)));
     // Připomínka: podle položky, jinak u akce s časem podle nastavení (výchozí hodinu předem), u celodenních večer předtím (18:00)
+    // Může jich být víc: remind "1440,60" = den a hodinu předem
     const r = (it.remind || "").trim();
-    const lead = r === "off" ? null : /^-?\d+$/.test(r) ? Number(r) : it.due_time ? (profile.event_lead ?? 60) || null : 360;
-    if (lead !== null) {
+    const own = r.split(",").map((x) => x.trim()).filter((x) => /^-?\d+$/.test(x)).map(Number);
+    const def = it.due_time ? (profile.event_lead ?? 60) || null : 360;
+    const leads = r === "off" ? [] : own.length ? [...new Set(own)] : def !== null ? [def] : [];
+    for (const lead of leads) {
       const trig = (lead >= 0 ? "-PT" : "PT") + Math.abs(lead) + "M";
       lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:" + trig, fold("DESCRIPTION:" + esc(it.title)), "END:VALARM");
     }
