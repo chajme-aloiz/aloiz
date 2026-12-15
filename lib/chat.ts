@@ -2,6 +2,7 @@
 // Každý kanál si zprávy převede na ChatPart a pošle odpověď vlastní funkcí send.
 import type { Found, ImageInput, PdfInput } from "@/lib/extract";
 import { ingest, type IngestResult, type Profile, type SourceFile } from "@/lib/ingest";
+import { receiptLine } from "@/lib/receipts";
 import type { adminClient } from "@/lib/supabase-server";
 import { WA, dayLabel, type Lang } from "@/lib/i18n-server";
 import { MAX_AUDIO_BYTES, transcribe, transcribeOn } from "@/lib/transcribe";
@@ -117,8 +118,10 @@ export async function gatherChat<T>(db: Db, who: string, id: string, msg: T, wai
   return rows.filter((r) => mine.has(r.id)).map((r) => r.msg as T);
 }
 
-export function chatReply({ direct, review, same, updated, kids }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
-  if (!direct.length && !review.length && !same.length && !updated.length) return L.nothing;
+export function chatReply({ direct, review, same, updated, kids, receipts }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
+  // Účtenky (zatím jen správci, jen česky)
+  const rc = receipts?.length ? (receipts.length > 1 ? "Účtenky uloženy:\n" : "Účtenka uložena:\n") + receipts.map(receiptLine).join("\n") : "";
+  if (!direct.length && !review.length && !same.length && !updated.length) return rc || L.nothing;
   const line = (i: Found) => "• " + (i.action === "cancel" ? L.cancelled + " " : "") +
     [i.title, i.date ? dayLabel(i.date, lang) : "", i.time, kids.find((k) => k.id === i.childId)?.name || ""].filter(Boolean).join(", ") +
     (i.change && i.action === "update" ? " (" + i.change + ")" : "");
@@ -127,5 +130,6 @@ export function chatReply({ direct, review, same, updated, kids }: IngestResult,
   if (updated.length) parts.push(L.updated + "\n" + updated.map(line).join("\n"));
   if (same.length) parts.push(L.same + "\n" + same.map(line).join("\n"));
   if (review.length) parts.push(L.review + "\n" + review.map(line).join("\n") + "\n" + origin);
+  if (rc) parts.push(rc);
   return parts.join("\n\n");
 }

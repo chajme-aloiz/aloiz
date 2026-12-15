@@ -1,7 +1,8 @@
 // Společná cesta pro zprávy, které přijdou mimo aplikaci (přeposlaný e-mail, WhatsApp):
 // přečíst přes AI, uložit zdroj, jisté položky uložit rovnou, zbytek nechat ke kontrole.
 import { isOfficialHoliday } from "./holidays.js";
-import { extractItems, isCertain, type Found, type ImageInput, type Kid, type PdfInput } from "@/lib/extract";
+import { extractItems, isCertain, type Found, type FoundReceipt, type ImageInput, type Kid, type PdfInput } from "@/lib/extract";
+import { receiptsOn, saveReceipts } from "@/lib/receipts";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
 import { accessFor, namesOf, inScope, scopeOf } from "@/lib/family";
@@ -22,7 +23,9 @@ export type SourceFile = { data: Buffer; type: string; name: string };
 export type Profile = Record<string, any> & { id: string };
 
 /** direct = uloženo rovnou, review = čeká na kontrolu, same = už v kalendáři bylo, updated = upravená uložená položka */
-export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; same: Found[]; updated: Found[]; kids: Kid[] };
+export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; same: Found[]; updated: Found[]; kids: Kid[];
+  /** Uložené účtenky (zatím jen správci, lib/receipts.ts) */
+  receipts?: FoundReceipt[] };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -118,7 +121,11 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     ? `Zprávu přeposlal e-mailem člen s "ja": true${ownerKid.self ? "" : `, původně byla určena členovi ${ownerKid.name} (id ${ownerKid.id})`}. Když je e-mail osobní (oslovuje adresáta "vy", "váš", "Vám": zásilka, balík, vyzvednutí balíku, objednávka, e-shop, faktura, rezervace, vstupenky, lékař, banka, práce), patří všechno z něj adresátovi: childId ${ownerKid.id}, parents false, group "". parents true nebo group dej jen tehdy, když zpráva výslovně mluví o rodičích, celé rodině nebo dětech (např. škola píše rodičům žáka), a childId jiného člena jen když je výslovně jmenovaný.`
     : "";
   // Celostátní prázdniny a státní svátky Aloiz ukazuje sám, ze zprávy je neukládáme (ani ke schválení)
-  const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter }))
+  // Účtenky: zatím jen správci (lib/receipts.ts), ze školních systémů nikdy
+  const school0 = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
+  let found: FoundReceipt[] = [];
+  const onReceipts = !school0 && receiptsOn(profile.email) ? (r: FoundReceipt[]) => { found = r; } : undefined;
+  const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, onReceipts }))
     .filter((i) => (i.action && i.action !== "new") || !isOfficialHoliday(i));
   // Školní systémy (Bakaláři, EduPage, Škola OnLine, Twigsee) se stahují samy, Lojzík se u nich strhne, jen když AI najde něco nového (níže)
   const school = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
@@ -127,20 +134,27 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   if (owner) for (const i of items) ownPersonal(i, owner, kids, input.text || "");
   if (linked) for (const i of items) { assignToLink(i, linked, kids); (i as Found & { linked?: boolean }).linked = true; }
   const empty = { items, direct: [], review: [], same: [], updated: [], kids };
-  if (!items.length) return empty;
+  if (!items.length && !found.length) return empty;
 
   // Co už v kalendáři je, se neuloží znovu. Uložené položce jen doplníme odkaz na zdroj, když ho nemá.
   const same = items.filter((i) => i.action === "same" && byId.has(i.matchId));
   const rest = items.filter((i) => !same.includes(i));
   if (school && rest.length) usage = await spendLojzik(db, profile.id, { kind: input.kind, label: input.label, meter });
-  const needSource = rest.length > 0 || same.some((i) => !byId.get(i.matchId)?.source_id);
-  const sourceId = needSource ? await saveSource(db, profile.id, input.kind, input.label, input.text || "", input.note || "", input.files || []) : null;
+  const needSource = rest.length > 0 || found.length > 0 || same.some((i) => !byId.get(i.matchId)?.source_id);
+  // Zdroj s účtenkou se nešifruje klíčem v zařízení: musí ho otevřít celá rodina kdekoli i za dva roky (uživatel 15. 12.)
+  const sourceId = needSource ? await saveSource(db, profile.id, input.kind, input.label, input.text || "", input.note || "", input.files || [], found.length > 0) : null;
   if (usage && sourceId) await db.from("ai_usage").update({ source_id: sourceId }).eq("id", usage);
   if (sourceId) {
     const ids = same.filter((i) => !byId.get(i.matchId)?.source_id).map((i) => i.matchId);
     if (ids.length) await db.from("items").update({ source_id: sourceId }).in("id", ids);
   }
-  if (!rest.length) return { ...empty, same };
+  let receipts: FoundReceipt[] | undefined;
+  if (found.length) {
+    const owner = kids.some((k) => k.id === self) ? self : kids[0]?.id || "";
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
+    if (await saveReceipts(db, profile.id, found, sourceId, owner, today)) receipts = found;
+  }
+  if (!rest.length) return { ...empty, same, receipts };
 
   // Co má rodič v nastavení povolené ukládat rovnou, uloží se hned. Zbytek čeká na kontrolu.
   const auto: string[] = school ? [] : Array.isArray(profile.auto_types) ? profile.auto_types : [];
@@ -188,7 +202,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
       const r = await db.from("items").update({ review: mark("cancel", i.change, occ) }).eq("id", row.id);
       if (!r.error) review.push(i);
     }
-    return { items, direct, review, same, updated, kids };
+    return { items, direct, review, same, updated, kids, receipts };
   }
 
   // Kde není poznat, pro koho to je, patří záznam tomu, kdo ho zadal („Já“)
@@ -209,7 +223,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     const r = await db.from("inbox").insert({ user_id: profile.id, source: input.label, items: review, ...(sourceId ? { source_id: sourceId } : {}) });
     if (r.error) throw new Error("inbox insert failed: " + r.error.message);
   }
-  return { items, direct, review, same, updated, kids };
+  return { items, direct, review, same, updated, kids, receipts };
 }
 
 /** Značka ke kontrole: druh[@datum][:text] (stejně jako v aplikaci, lib/aloiz-app.js parseReview). */
@@ -265,13 +279,15 @@ function toRow(i: Found, userId: string, label: string, sourceId: string | null,
 
 /** Uloží původní zprávu a přílohy, aby se rodič mohl ke zdroji vrátit. Když to nejde, vrátí null a pokračuje se bez něj.
  *  Má-li uživatel v zařízení klíč (lib/source-seal.ts), uloží se text, poznámka i soubory jen zašifrované jeho klíčem. */
-export async function saveSource(db: Db, userId: string, kind: string, label: string, body: string, note: string, files: SourceFile[]) {
+export async function saveSource(db: Db, userId: string, kind: string, label: string, body: string, note: string, files: SourceFile[], keepOpen = false) {
   try {
     const text = { body: body.slice(0, 60000), note: note.slice(0, 4000), names: files.map((f) => (f.name || "").slice(0, 120)) };
-    const seal = sealSource(await sealKeys(db, userId), text);
-    const { data, error } = await db.from("sources")
-      .insert({ user_id: userId, kind, label, note: seal ? "" : text.note, body: seal ? "" : text.body, ...(seal ? { enc: seal.enc } : {}) })
-      .select("id").single();
+    // keepOpen (účtenka): bez šifrování klíčem v zařízení, značka keep_open zabrání pozdějšímu zašifrování v apce
+    const seal = keepOpen ? null : sealSource(await sealKeys(db, userId), text);
+    const row: Record<string, unknown> = { user_id: userId, kind, label, note: seal ? "" : text.note, body: seal ? "" : text.body, ...(seal ? { enc: seal.enc } : {}) };
+    let ins = await db.from("sources").insert(keepOpen ? { ...row, keep_open: true } : row).select("id").single();
+    if (ins.error && keepOpen) ins = await db.from("sources").insert(row).select("id").single(); // bez spuštěného uctenky.sql
+    const { data, error } = ins;
     if (error || !data) { console.error("ingest source failed", error?.message); return null; }
     const stored: { path: string; type: string; name: string; enc?: 1 }[] = [];
     for (const [k, f] of files.entries()) {

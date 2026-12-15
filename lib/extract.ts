@@ -72,6 +72,25 @@ const ItemSchema = z.object({
   remind: z.array(z.number()),
 });
 const ResultSchema = z.object({ items: z.array(ItemSchema) });
+// Účtenky (zatím jen pro správce, viz lib/receipts.ts): nákup s obchodem, datem, cenou a zárukou
+const ReceiptSchema = z.object({
+  shop: z.string(),
+  date: z.string().nullable(),
+  total: z.number().nullable(),
+  currency: z.string(),
+  product: z.string(),
+  lines: z.array(z.object({ name: z.string(), qty: z.number().nullable(), price: z.number().nullable() })),
+  warranty: z.boolean(),
+  warrantyMonths: z.number().nullable(),
+  online: z.boolean(),
+});
+const ResultWithReceipts = z.object({ items: z.array(ItemSchema), receipts: z.array(ReceiptSchema) });
+export type FoundReceipt = {
+  shop: string; date: string; total: number | null; currency: string; product: string;
+  lines: { name: string; qty: number | null; price: number | null }[];
+  /** Věc, u které má smysl hlídat záruku (spotřebič, elektronika, oblečení…), ne jídlo nebo služba */
+  warranty: boolean; warrantyMonths: number | null; online: boolean;
+};
 
 export class ExtractError extends Error {
   constructor(public code: "refused" | "rate_limited" | "bad_input" | "failed" | "too_big", message: string) { super(message); }
@@ -86,7 +105,7 @@ export function pragueToday(): { iso: string; weekday: string } {
   };
 }
 
-function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang): string {
+function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang, receipts = false): string {
   const out = AI_LANG[lang];
   const t = pragueToday();
   const list = kids.map((c) => ({ id: c.id, jmeno: c.name, prezdivky: c.nicks || "", trida: c.cls || "", skola: c.school || "", ...(c.self ? { ja: true } : {}),
@@ -138,8 +157,21 @@ Pravidla:
   - Když se mění nebo ruší něco, co mezi uloženými není, a nejde o novou akci, položku vůbec nevracej.
 - change: u "update" a "cancel" krátce co se mění (česky např. "Přesunuto z úterý na čtvrtek", "Zrušeno"), jinak "".
 - occurrence: když se změna nebo zrušení týká jen jednoho termínu opakované uložené akce (opakovani), datum toho termínu (YYYY-MM-DD). Jinak null. U "update" s occurrence je date nový termín.
-- Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.`;
+- Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.${receipts ? RECEIPT_RULES : ""}`;
 }
+
+const RECEIPT_RULES = `
+Účtenky (pole receipts):
+- Když je ve zprávě doklad o nákupu (účtenka z obchodu, paragon, faktura nebo daňový doklad za zboží, potvrzení objednávky nebo platby z e-shopu, záruční list), přidej každý takový nákup jako jednu položku do receipts. Víc účtenek na fotkách = víc položek. Jinak je receipts prázdné.
+- Zaplacená účtenka sama o sobě nevytváří žádnou položku v items (žádný úkol "Zaplatit" ani událost "Nákup"). Úkol v items vytvoř jen tehdy, když z dokladu něco plyne: faktura k zaplacení se splatností (kind "pay"), vyzvednutí zásilky (kind "parcel").
+- shop: obchod nebo e-shop krátce, jak se běžně píše (např. "Alza", "Lidl", "IKEA", "Datart"), bez s.r.o. a adresy.
+- date: datum nákupu (YYYY-MM-DD), u e-shopu datum objednávky nebo vystavení dokladu; když není, null.
+- total: celková zaplacená cena jako číslo, currency kód měny ("CZK", "EUR"…).
+- product: co se koupilo, krátce a srozumitelně, v jazyce výstupu (např. "Pračka Bosch Serie 6", "Zimní boty Kubík", "Nákup potravin"). Zkratky z účtenky rozepiš, když je jasné, co znamenají. U víc věcí ta hlavní nebo nejdražší, případně souhrn.
+- lines: jednotlivé položky dokladu (name rozepsaný srozumitelně, qty počet nebo null, price cena za řádek nebo null), nejvýš 60. Slevy a zálohy za obaly vynech.
+- warranty: true, když je mezi věcmi zboží, u kterého má smysl hlídat záruku (elektronika, spotřebiče, nářadí, nábytek, kola, sportovní vybavení, hračky, oblečení a boty, brýle). false u potravin, drogerie, léků, jízdenek, vstupenek, služeb, ubytování a stravování.
+- warrantyMonths: délka záruky v měsících jen tehdy, když je na dokladu výslovně uvedená (např. "záruka 36 měsíců", "prodloužená záruka 5 let" = 60). Jinak null (platí zákonných 24 měsíců).
+- online: true, když jde o nákup přes internet (e-shop, objednávka doručená domů nebo na výdejní místo).`;
 
 const isDate = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const isTime = (s: unknown) => typeof s === "string" && /^\d{2}:\d{2}$/.test(s);
@@ -155,8 +187,10 @@ export async function extractItems(input: {
   kids: Kid[]; text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[]; events?: KnownEvent[]; lang?: Lang; model?: string; meter?: Meter;
   /** Zkouška bez registrace: strop vstupních tokenů (jinak "too_big"), kratší odpověď a bez zkoušení dražším modelem */
   trial?: { maxTokens: number };
+  /** Číst i účtenky (zatím jen správci): nalezené nákupy dostane tato funkce */
+  onReceipts?: (r: FoundReceipt[]) => void;
 }): Promise<Found[]> {
-  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter, trial } = input;
+  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter, trial, onReceipts } = input;
   if (!text.trim() && !images.length && !pdfs.length) throw new ExtractError("bad_input", "Prázdná zpráva");
 
   const content: Anthropic.ContentBlockParam[] = [];
@@ -182,9 +216,9 @@ export async function extractItems(input: {
   const call = (m: string) => anthropic().messages.parse({
     model: m,
     max_tokens: trial ? 6000 : 16000,
-    system: systemPrompt(kids, events.slice(0, 100), lang),
+    system: systemPrompt(kids, events.slice(0, 100), lang, !!onReceipts),
     messages: [{ role: "user", content }],
-    output_config: { effort: "medium", format: zodOutputFormat(ResultSchema) },
+    output_config: { effort: "medium", format: zodOutputFormat(onReceipts ? ResultWithReceipts : ResultSchema) },
   });
   // Spotřebu tokenů zapíšeme i u neúspěšné odpovědi (zaplacená je stejně)
   const ask = async (m: string) => { const r = await call(m); measure(meter, m, r.usage); return r; };
@@ -203,8 +237,17 @@ export async function extractItems(input: {
     throw new ExtractError("failed", e instanceof Error ? e.message : "Neznámá chyba");
   }
   if (res.stop_reason === "refusal") throw new ExtractError("refused", "Odmítnuto");
-  const parsed = res.parsed_output;
+  const parsed = res.parsed_output as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[] } | null;
   if (!parsed) throw new ExtractError("failed", "Odpověď nešla přečíst");
+  if (onReceipts) onReceipts((parsed.receipts || []).slice(0, 10).map((r) => ({
+    shop: r.shop.trim().slice(0, 80), date: isDate(r.date) ? r.date! : "",
+    total: typeof r.total === "number" && Number.isFinite(r.total) ? Math.round(r.total * 100) / 100 : null,
+    currency: /^[A-Z]{3}$/.test(r.currency) ? r.currency : "CZK", product: r.product.trim().slice(0, 140),
+    lines: r.lines.slice(0, 60).map((l) => ({ name: l.name.trim().slice(0, 120), qty: typeof l.qty === "number" ? l.qty : null, price: typeof l.price === "number" ? l.price : null }))
+      .filter((l) => l.name),
+    warranty: r.warranty, warrantyMonths: typeof r.warrantyMonths === "number" && r.warrantyMonths > 0 ? Math.min(Math.round(r.warrantyMonths), 240) : null,
+    online: r.online,
+  })));
 
   const ids = new Set(kids.map((k) => k.id));
   // Pro rodiče: když je v rodině jen jeden dospělý, patří úkol rovnou jemu. Úkol přiřazený dospělému není „pro rodiče“.
