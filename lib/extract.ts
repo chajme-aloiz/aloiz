@@ -76,6 +76,7 @@ const ResultSchema = z.object({ items: z.array(ItemSchema) });
 const ReceiptSchema = z.object({
   shop: z.string(),
   shopAddress: z.string(),
+  brand: z.string(),
   date: z.string().nullable(),
   total: z.number().nullable(),
   currency: z.string(),
@@ -87,7 +88,9 @@ const ReceiptSchema = z.object({
 });
 const ResultWithReceipts = z.object({ items: z.array(ItemSchema), receipts: z.array(ReceiptSchema) });
 export type FoundReceipt = {
-  shop: string; shopAddress: string; date: string; total: number | null; currency: string; product: string;
+  shop: string; shopAddress: string;
+  /** Webová doména značky hlavní věci (philips.com), jinak obchodu; podle ní se ukáže logo (/api/logo) */
+  brand: string; date: string; total: number | null; currency: string; product: string;
   lines: { name: string; qty: number | null; price: number | null }[];
   /** Věc, u které má smysl hlídat záruku (spotřebič, elektronika, oblečení…), ne jídlo nebo služba */
   warranty: boolean; warrantyMonths: number | null; online: boolean;
@@ -166,6 +169,7 @@ const RECEIPT_RULES = `
 - Když je ve zprávě doklad o nákupu (účtenka z obchodu, paragon, faktura nebo daňový doklad za zboží, potvrzení objednávky nebo platby z e-shopu, záruční list), přidej každý takový nákup jako jednu položku do receipts. Víc účtenek na fotkách = víc položek. Jinak je receipts prázdné.
 - Zaplacená účtenka sama o sobě nevytváří žádnou položku v items (žádný úkol "Zaplatit" ani událost "Nákup"). Úkol v items vytvoř jen tehdy, když z dokladu něco plyne: faktura k zaplacení se splatností (kind "pay"), vyzvednutí zásilky (kind "parcel").
 - shop: obchod nebo e-shop krátce, jak se běžně píše (např. "Alza", "Lidl", "IKEA", "Datart", "Baťa"), bez s.r.o. a adresy.
+- brand: webová adresa (jen doména, např. "philips.com", "bata.cz", "ikea.com") značky nebo výrobce hlavní koupené věci, když je značka známá; když značka není, doména obchodu (např. "tesco.cz", "alza.cz"); když nevíš jistě, "".
 - shopAddress: adresa prodejny, kde se nakupovalo, přesně jak je na dokladu (ulice a číslo, město, případně název obchodního centra), jinak "". Ne sídlo firmy, když se liší od prodejny; u e-shopu "".
 - date: datum nákupu (YYYY-MM-DD), u e-shopu datum objednávky nebo vystavení dokladu; když není, null.
 - total: celková zaplacená cena jako číslo, currency kód měny ("CZK", "EUR"…).
@@ -175,6 +179,11 @@ const RECEIPT_RULES = `
 - warrantyMonths: délka záruky v měsících jen tehdy, když je na dokladu výslovně uvedená (např. "záruka 36 měsíců", "prodloužená záruka 5 let" = 60). Jinak null (platí zákonných 24 měsíců).
 - online: true, když jde o nákup přes internet (e-shop, objednávka doručená domů nebo na výdejní místo).`;
 
+/** „https://www.Philips.com/cs“ → „philips.com“; nesmyslné → "" */
+export function cleanDomain(s: string) {
+  const d = String(s || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[/?#\s]/)[0];
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) && d.length <= 80 ? d : "";
+}
 const isDate = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const isTime = (s: unknown) => typeof s === "string" && /^\d{2}:\d{2}$/.test(s);
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -242,7 +251,7 @@ export async function extractItems(input: {
   const parsed = res.parsed_output as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[] } | null;
   if (!parsed) throw new ExtractError("failed", "Odpověď nešla přečíst");
   if (onReceipts) onReceipts((parsed.receipts || []).slice(0, 10).map((r) => ({
-    shop: r.shop.trim().slice(0, 80), shopAddress: r.shopAddress.trim().slice(0, 200), date: isDate(r.date) ? r.date! : "",
+    shop: r.shop.trim().slice(0, 80), shopAddress: r.shopAddress.trim().slice(0, 200), brand: cleanDomain(r.brand), date: isDate(r.date) ? r.date! : "",
     total: typeof r.total === "number" && Number.isFinite(r.total) ? Math.round(r.total * 100) / 100 : null,
     currency: /^[A-Z]{3}$/.test(r.currency) ? r.currency : "CZK", product: r.product.trim().slice(0, 140),
     lines: r.lines.slice(0, 60).map((l) => ({ name: l.name.trim().slice(0, 120), qty: typeof l.qty === "number" ? l.qty : null, price: typeof l.price === "number" ? l.price : null }))

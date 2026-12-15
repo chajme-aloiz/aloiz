@@ -1043,3 +1043,4 @@ button.lunchmeal:active{background:var(--soft)}
 .rclinechk span:nth-child(2){flex:1;min-width:0}
 .rclinechk .muted{white-space:nowrap}
 .rclinechk input{flex:none;width:18px;height:18px;accent-color:var(--rasp)}
+.srcthumb img.rclogo{width:60%;height:60%;object-fit:contain;border-radius:6px}
