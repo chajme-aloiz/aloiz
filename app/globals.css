@@ -1024,3 +1024,11 @@ button.lunchmeal:active{background:var(--soft)}
   background:#FFFFFF;color:var(--rasp-btn);box-shadow:inset 0 0 0 1px var(--rasp-btn);font:inherit;font-size:16px;font-weight:500;cursor:pointer}
 .qtile svg{flex:none;width:20px;height:20px}
 .qtile:active{opacity:.8}
+/* Účtenky (první verze, jen správci) */
+.rcbox{margin-top:12px}
+.rcrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rcrow:last-child{border-bottom:none}
+.rcrow b{text-align:end;font-weight:600}
+.rcline{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rcline:last-child{border-bottom:none}
+.rcline .muted{white-space:nowrap}

@@ -47,21 +47,22 @@ export async function POST(req: Request) {
 
   after(async () => {
     const L = S[normLang(profile.lang)];
-    let n = 0, result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
+    let n = 0, rc = 0, result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
     try {
       const kind = pdfs.length ? "pdf" : images.length ? "foto" : body.kind === "hlas" ? "hlas" : "text";
       const r = await ingest(db, profile as Profile, { text, note, images, pdfs: pdfs.map((p) => ({ data: p.data })), files, label, kind, push: false });
       n = r.direct.length + r.updated.length + r.review.length;
-      result = n ? "added" : r.same.length ? "same" : "none";
+      rc = r.receipts?.length || 0;
+      result = n || rc ? "added" : r.same.length ? "same" : "none";
     } catch (e) {
       result = e instanceof NoLojzikError ? "noLojzik" : "fail";
       console.error("share failed", e instanceof Error ? e.message : e);
     }
     // Otevřená aplikace ukáže hlášku dole, zavřená dostane upozornění (jen jeden řádek, bez dalšího textu)
-    await broadcastNews([profile.id], { n, share: result, ...(bg ? { bg: 1 } : {}) });
+    await broadcastNews([profile.id], { n, share: result, ...(rc ? { rc } : {}), ...(bg ? { bg: 1 } : {}) });
     if (pushConfigured()) {
-      const line = result === "added" ? L.shareAdded(n) : result === "same" ? L.shareSame : result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
-      await sendToUser(db, profile.id, { title: line, body: "", tag: "share", url: result === "added" ? "/?kontrola=1" : "/" }).catch(() => 0);
+      const line = rc && !n ? (rc > 1 ? "Uložil jsem " + rc + " účtenky" : "Uložil jsem účtenku") : result === "added" ? L.shareAdded(n) : result === "same" ? L.shareSame : result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
+      await sendToUser(db, profile.id, { title: line, body: "", tag: "share", url: rc && !n ? "/?uctenky=1" : result === "added" ? "/?kontrola=1" : "/" }).catch(() => 0);
     }
   });
   return Response.json({ ok: true }, { status: 202 });
