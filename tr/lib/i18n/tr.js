@@ -1119,7 +1119,7 @@ export default {
   'loj.unl': 'Sınırsız',
   'loj.used': (a, b) => 'Tento měsíc jsi použil ' + a + ' z ' + b,
   'loj.what':
-    'Bir Lojzík, yapay zekânın bir kullanımıdır: bir fotoğrafı, belgeyi, metni, sesli mesajı veya e-postayı okumak ya da bir soruyu yanıtlamak.',
+    'Lojzík je jedno použití AI: přečtení fotky, dokumentu, textu, hlasovky, e-mailu či zprávy ze školního systému nebo odpověď na dotaz.',
   'loj.unlNote': 'Hesabında istediğin kadar Lojzík var.',
   'loj.reset': (a) => 'Yeni Lojzík’ler ' + a + ' tarihinde gelecek.',
   'loj.bonus': (n) =>
@@ -1139,6 +1139,10 @@ export default {
     'Aloiz şimdilik yapay zekâsız çalışıyor, geri kalan her şey çalışıyor. Yeni kayıtları elle eklemen gerekecek.',
   'loj.ask': 'Soru',
   'loj.period': 'bu ay',
+  'loj.kvUsed': 'Použito tento měsíc',
+  'loj.kvUsedFam': 'Použito v rodině tento měsíc',
+  'loj.kvBonus': 'Navíc, nepropadají',
+  'loj.kvReset': 'Noví Lojzíci',
   'loj.usedFam': (a, b) => 'Tento měsíc jste v rodině použili ' + a + ' z ' + b,
   'loj.dayCap': 'Na dnešek vyčerpáno',
   'loj.dayBar': 'Na dnešek je AI vyčerpaná (pojistka férového používání). Zítra zase pojede.',
