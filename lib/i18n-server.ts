@@ -17,7 +17,7 @@ type Unit = "day" | "week";
 type Pack = {
   bring: string; todayL: string; prepTomorrow: string; tomorrowL: string; prep: string;
   morning: string; evening: string; task: string;
-  /** Nadpisy oddílů v upozornění (velkými písmeny). Zatím jen česky, jinde se použije čeština. */
+  /** Nadpisy oddílů v upozornění (velkými písmeny). Chybí-li v jazyce, použije se čeština. */
   evH?: string; taskH?: string; tmrH?: string;
   now: string; inMin: (n: number) => string; inHours: (h: number, m: number) => string;
   inUnits: (n: number, u: Unit) => string; today: string; tomorrow: string;
@@ -60,7 +60,8 @@ export const S: Record<Lang, Pack> = {
   },
   sk: {
     bring: "Doniesť: ", todayL: "Dnes: ", prepTomorrow: "Na zajtra pripraviť: ", tomorrowL: "Zajtra: ", prep: "Pripraviť: ",
-    morning: "Dobré ráno", evening: "Čo ťa čaká zajtra", task: "Úloha: ",
+    morning: "Dnes ťa čaká", evening: "Zajtra ťa čaká", task: "Úloha: ",
+    evH: "UDALOSTI", taskH: "ÚLOHY", tmrH: "ZAJTRA",
     now: "Teraz", inMin: (n) => "O " + n + " min",
     inHours: (h, m) => m ? "O " + h + " h " + m + " min" : h === 1 ? "O hodinu" : "O " + h + " h",
     inUnits: (n, u) => u === "week" ? (n === 1 ? "O týždeň" : "O " + n + " " + csPl(n, "týždeň", "týždne", "týždňov")) : (n === 1 ? "Zajtra" : "O " + n + " " + csPl(n, "deň", "dni", "dní")),
@@ -70,14 +71,15 @@ export const S: Record<Lang, Pack> = {
     assignTask: (who) => who + " ti posiela úlohu", assignEvent: (who) => who + " ti posiela udalosť", someone: "Niekto z rodiny",
     handleYou: (who) => who + " ti dáva na starosť", handleTook: (who) => who + " to vybaví",
     pending: (ev) => "Zajtra je " + ev + " a ešte chýba", week: "Tvoj týždeň", more: (n) => "+" + n + " ďalšie",
-    newSaved: (n) => "Uložil som " + n + " " + csPl(n, "vec", "veci", "vecí") + ", pozri, či to sedí.",
+    newSaved: (n) => "Uložil som " + n + " " + csPl(n, "vec", "veci", "vecí") + ", pozri sa na to.",
     shareAdded: (n) => "Pridal som " + n + " " + csPl(n, "položku", "položky", "položiek"), shareSame: "Toto už v kalendári máš.", shareNone: "Nič som v tom nenašiel.",
     shareFail: "Nepodarilo sa to prečítať, skús to znova.", shareNoLojzik: "Minuli sa ti Lojzíci, toto už neprečítam.",
     newFound: (n) => "Našiel som " + n + " " + csPl(n, "vec", "veci", "vecí") + ", pozri a schváľ, čo chceš.",
   },
   en: {
     bring: "Bring: ", todayL: "Today: ", prepTomorrow: "Get ready for tomorrow: ", tomorrowL: "Tomorrow: ", prep: "Get ready: ",
-    morning: "Good morning", evening: "What's on tomorrow", task: "To do: ",
+    morning: "What's on today", evening: "What's on tomorrow", task: "To do: ",
+    evH: "EVENTS", taskH: "TASKS", tmrH: "TOMORROW",
     now: "Now", inMin: (n) => "In " + n + " min",
     inHours: (h, m) => m ? "In " + h + " h " + m + " min" : h === 1 ? "In an hour" : "In " + h + " h",
     inUnits: (n, u) => u === "week" ? (n === 1 ? "In a week" : "In " + n + " weeks") : (n === 1 ? "Tomorrow" : "In " + n + " days"),
@@ -94,7 +96,8 @@ export const S: Record<Lang, Pack> = {
   },
   pl: {
     bring: "Przynieść: ", todayL: "Dziś: ", prepTomorrow: "Przygotować na jutro: ", tomorrowL: "Jutro: ", prep: "Przygotować: ",
-    morning: "Dzień dobry", evening: "Co cię czeka jutro", task: "Zadanie: ",
+    morning: "Co cię czeka dziś", evening: "Co cię czeka jutro", task: "Zadanie: ",
+    evH: "WYDARZENIA", taskH: "ZADANIA", tmrH: "JUTRO",
     now: "Teraz", inMin: (n) => "Za " + n + " min",
     inHours: (h, m) => m ? "Za " + h + " godz. " + m + " min" : h === 1 ? "Za godzinę" : "Za " + h + " godz.",
     inUnits: (n, u) => u === "week" ? (n === 1 ? "Za tydzień" : "Za " + n + " " + plPl(n, "tydzień", "tygodnie", "tygodni")) : (n === 1 ? "Jutro" : "Za " + n + " dni"),
@@ -104,14 +107,15 @@ export const S: Record<Lang, Pack> = {
     assignTask: (who) => who + " przekazuje ci zadanie", assignEvent: (who) => who + " przekazuje ci wydarzenie", someone: "Ktoś z rodziny",
     handleYou: (who) => who + " prosi, żebyś się tym zajął(-ęła)", handleTook: (who) => who + " się tym zajmie",
     pending: (ev) => "Jutro " + ev + ": jeszcze do zrobienia", week: "Twój tydzień", more: (n) => "+" + n + " więcej",
-    newSaved: (n) => "Zapisałem " + n + " " + plPl(n, "rzecz", "rzeczy", "rzeczy") + ", zerknij, czy się zgadza.",
+    newSaved: (n) => "Zapisałem " + n + " " + plPl(n, "rzecz", "rzeczy", "rzeczy") + ", zerknij na to.",
     shareAdded: (n) => "Dodałem " + n + " " + plPl(n, "pozycję", "pozycje", "pozycji"), shareSame: "To już masz w kalendarzu.", shareNone: "Nic w tym nie znalazłem.",
     shareFail: "Nie udało się tego przeczytać, spróbuj ponownie.", shareNoLojzik: "Skończyły ci się Lojzíki, tego już nie przeczytam.",
     newFound: (n) => "Znalazłem " + n + " " + plPl(n, "rzecz", "rzeczy", "rzeczy") + ", zerknij i zatwierdź, co chcesz.",
   },
   de: {
     bring: "Mitbringen: ", todayL: "Heute: ", prepTomorrow: "Für morgen vorbereiten: ", tomorrowL: "Morgen: ", prep: "Vorbereiten: ",
-    morning: "Guten Morgen", evening: "Was dich morgen erwartet", task: "Aufgabe: ",
+    morning: "Was dich heute erwartet", evening: "Was dich morgen erwartet", task: "Aufgabe: ",
+    evH: "TERMINE", taskH: "AUFGABEN", tmrH: "MORGEN",
     now: "Jetzt", inMin: (n) => "In " + n + " Min.",
     inHours: (h, m) => m ? "In " + h + " Std. " + m + " Min." : h === 1 ? "In einer Stunde" : "In " + h + " Std.",
     inUnits: (n, u) => u === "week" ? (n === 1 ? "In einer Woche" : "In " + n + " Wochen") : (n === 1 ? "Morgen" : "In " + n + " Tagen"),
@@ -128,7 +132,8 @@ export const S: Record<Lang, Pack> = {
   },
   es: {
     bring: "Llevar: ", todayL: "Hoy: ", prepTomorrow: "Preparar para mañana: ", tomorrowL: "Mañana: ", prep: "Preparar: ",
-    morning: "Buenos días", evening: "Lo que te espera mañana", task: "Tarea: ",
+    morning: "Lo que te espera hoy", evening: "Lo que te espera mañana", task: "Tarea: ",
+    evH: "EVENTOS", taskH: "TAREAS", tmrH: "MAÑANA",
     now: "Ahora", inMin: (n) => "En " + n + " min",
     inHours: (h, m) => m ? "En " + h + " h " + m + " min" : h === 1 ? "En una hora" : "En " + h + " h",
     inUnits: (n, u) => u === "week" ? (n === 1 ? "En una semana" : "En " + n + " semanas") : (n === 1 ? "Mañana" : "En " + n + " días"),
@@ -145,7 +150,8 @@ export const S: Record<Lang, Pack> = {
   },
   fr: {
     bring: "À apporter : ", todayL: "Aujourd’hui : ", prepTomorrow: "À préparer pour demain : ", tomorrowL: "Demain : ", prep: "À préparer : ",
-    morning: "Bonjour", evening: "Ce qui t'attend demain", task: "À faire : ",
+    morning: "Ce qui t'attend aujourd'hui", evening: "Ce qui t'attend demain", task: "À faire : ",
+    evH: "ÉVÉNEMENTS", taskH: "TÂCHES", tmrH: "DEMAIN",
     now: "Maintenant", inMin: (n) => "Dans " + n + " min",
     inHours: (h, m) => m ? "Dans " + h + " h " + m + " min" : h === 1 ? "Dans une heure" : "Dans " + h + " h",
     inUnits: (n, u) => u === "week" ? (n === 1 ? "Dans une semaine" : "Dans " + n + " semaines") : (n === 1 ? "Demain" : "Dans " + n + " jours"),
@@ -162,7 +168,8 @@ export const S: Record<Lang, Pack> = {
   },
   it: {
     bring: "Da portare: ", todayL: "Oggi: ", prepTomorrow: "Da preparare per domani: ", tomorrowL: "Domani: ", prep: "Da preparare: ",
-    morning: "Buongiorno", evening: "Cosa ti aspetta domani", task: "Da fare: ",
+    morning: "Cosa ti aspetta oggi", evening: "Cosa ti aspetta domani", task: "Da fare: ",
+    evH: "EVENTI", taskH: "ATTIVITÀ", tmrH: "DOMANI",
     now: "Adesso", inMin: (n) => "Tra " + n + " min",
     inHours: (h, m) => m ? "Tra " + h + " h " + m + " min" : h === 1 ? "Tra un’ora" : "Tra " + h + " h",
     inUnits: (n, u) => u === "week" ? (n === 1 ? "Tra una settimana" : "Tra " + n + " settimane") : (n === 1 ? "Domani" : "Tra " + n + " giorni"),
@@ -179,7 +186,8 @@ export const S: Record<Lang, Pack> = {
   },
   tr: {
     bring: "Götürülecek: ", todayL: "Bugün: ", prepTomorrow: "Yarın için hazırla: ", tomorrowL: "Yarın: ", prep: "Hazırla: ",
-    morning: "Günaydın", evening: "Yarın seni neler bekliyor", task: "Yapılacak: ",
+    morning: "Bugün seni neler bekliyor", evening: "Yarın seni neler bekliyor", task: "Yapılacak: ",
+    evH: "ETKİNLİKLER", taskH: "GÖREVLER", tmrH: "YARIN",
     now: "Şimdi", inMin: (n) => n + " dk sonra",
     inHours: (h, m) => m ? h + " sa " + m + " dk sonra" : h === 1 ? "Bir saat sonra" : h + " saat sonra",
     inUnits: (n, u) => u === "week" ? (n === 1 ? "Bir hafta sonra" : n + " hafta sonra") : (n === 1 ? "Yarın" : n + " gün sonra"),
@@ -189,14 +197,15 @@ export const S: Record<Lang, Pack> = {
     assignTask: (who) => who + " sana bir görev gönderdi", assignEvent: (who) => who + " sana bir etkinlik gönderdi", someone: "Aileden biri",
     handleYou: (who) => who + " bunu sana bıraktı", handleTook: (who) => who + " bunu halledecek",
     pending: (ev) => "Yarın " + ev + " var ve hâlâ eksik", week: "Haftan", more: (n) => "+" + n + " tane daha",
-    newSaved: (n) => n + " şey kaydettim, doğru mu diye bir bak.",
+    newSaved: (n) => n + " şey kaydettim, bir göz at.",
     shareAdded: (n) => n + " öğe ekledim", shareSame: "Bu zaten takviminde var.", shareNone: "İçinde bir şey bulamadım.",
     shareFail: "Okuyamadım, lütfen tekrar dene.", shareNoLojzik: "Lojzík’lerin bitti, bunu okuyamam.",
     newFound: (n) => n + " şey buldum, bak ve istediklerini onayla.",
   },
   ar: {
     bring: "للإحضار: ", todayL: "اليوم: ", prepTomorrow: "للتحضير للغد: ", tomorrowL: "غدًا: ", prep: "للتحضير: ",
-    morning: "صباح الخير", evening: "ما ينتظرك غدًا", task: "مهمة: ",
+    morning: "ما ينتظرك اليوم", evening: "ما ينتظرك غدًا", task: "مهمة: ",
+    evH: "الأحداث", taskH: "المهام", tmrH: "غدًا",
     now: "الآن", inMin: (n) => "بعد " + n + " د",
     inHours: (h, m) => m ? "بعد " + h + " س " + m + " د" : h === 1 ? "بعد ساعة" : "بعد " + h + " س",
     inUnits: (n, u) => u === "week" ? "بعد " + arPl(n, "أسبوع", "أسبوعين", "أسابيع", "أسبوعًا") : (n === 1 ? "غدًا" : "بعد " + arPl(n, "يوم", "يومين", "أيام", "يومًا")),
@@ -213,7 +222,8 @@ export const S: Record<Lang, Pack> = {
   },
   hi: {
     bring: "लाना है: ", todayL: "आज: ", prepTomorrow: "कल के लिए तैयारी: ", tomorrowL: "कल: ", prep: "तैयारी: ",
-    morning: "सुप्रभात", evening: "कल क्या है", task: "काम: ",
+    morning: "आज क्या है", evening: "कल क्या है", task: "काम: ",
+    evH: "कार्यक्रम", taskH: "काम", tmrH: "कल",
     now: "अभी", inMin: (n) => n + " मिनट में",
     inHours: (h, m) => m ? h + " घंटे " + m + " मिनट में" : h === 1 ? "एक घंटे में" : h + " घंटे में",
     inUnits: (n, u) => u === "week" ? (n === 1 ? "एक हफ़्ते में" : n + " हफ़्तों में") : (n === 1 ? "कल" : n + " दिनों में"),

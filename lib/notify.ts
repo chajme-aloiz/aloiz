@@ -102,7 +102,7 @@ function taskLine(it: Item, kids: Map<string, string>, multi: boolean, lang: Lan
   return "· " + (it.due_time ? it.due_time + " " : "") + (kid ? kid + ": " : "") + it.title + amountOf(it, lang);
 }
 
-/** Nadpisy oddílů; dokud nejsou přeložené, česky. */
+/** Nadpisy oddílů; chybí-li v jazyce, česky. */
 const heads = (lang: Lang) => {
   const L = S[lang], C = S.cs;
   return { ev: L.evH || C.evH!, task: L.taskH || C.taskH!, tmr: L.tmrH || C.tmrH! };

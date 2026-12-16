@@ -1,4 +1,4 @@
-// Časté otázky – pl (překlad z data.ts, 11. 12. 2026; má pročíst rodilý mluvčí)
+// Časté otázky – pl (překlad z data.ts, 11. 12. 2026, tarify aktualizovány 16. 12. 2026; má pročíst rodilý mluvčí)
 import type { FaqCat } from "../data";
 
 const FAQ: FaqCat[] = [
@@ -613,19 +613,20 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Co się stanie, gdy skończą mi się Lojzíki?",
     "a": [
-     "Aloiz działa dalej bez AI: wszystko inne działa, tylko nowe wpisy dodajesz ręcznie. Przesłane e-maile zapiszą się w Archiwum bez czytania, a wiadomości szkolne poczekają. Nowe Lojzíki przyjdą na początku kolejnego miesiąca. Po uruchomieniu płatności będzie można je też dokupić albo przejść na wyższy plan."
+     "Aloiz działa dalej bez AI: wszystko inne działa, tylko nowe wpisy dodajesz ręcznie. Przekazane e-maile zapiszą się w Archiwum bez odczytania, a wiadomości ze szkoły poczekają. Nowe Lojzíki przyjdą na początku kolejnego miesiąca. Możesz też dokupić Lojzíki albo przejść na wyższy plan w **Ustawieniach > Lojzíki** (w aplikacji Aloiz z Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Jakie są płatne plany?",
     "a": [
-     "Płatne plany planujemy uruchomić **pod koniec grudnia 2026 r.** Do tego czasu Aloiz jest dostępny tylko w wersji darmowej.",
+     "Plany kupisz w aplikacji Aloiz z Google Play w **Ustawieniach > Lojzíki** (sprzedaż ruszy **pod koniec grudnia 2026 r.**). Plan obowiązuje potem wszędzie, gdzie zalogujesz się tym samym kontem, także w przeglądarce i na iPhonie.",
      "- **Za darmo**: 0 CZK, 4 Lojzíki miesięcznie",
      "- **Pohodinda**: 49 CZK miesięcznie lub 490 CZK rocznie, 25 Lojzíków miesięcznie (tylko dla ciebie)",
      "- **Zlatá klasika**: 89 CZK miesięcznie lub 890 CZK rocznie, 50 Lojzíków miesięcznie (dla całej rodziny)",
-     "- **Jedu bomby**: 199 CZK miesięcznie lub 1990 CZK rocznie, Lojzíki bez ograniczeń (dla całej rodziny, z zabezpieczeniem uczciwego korzystania)",
-     "Ceny zawierają VAT. Płatność roczna = 2 miesiące gratis. Lojzíki z planu odnawiają się co miesiąc, a niewykorzystane przepadają na koniec miesiąca. W Jedu bomby zabezpieczenie uczciwego korzystania pilnuje dziennej liczby, żeby nikt nie nadużywał AI. Przy zwykłym rodzinnym korzystaniu na nie nie trafisz."
+     "- **Jedu bomby**: 199 CZK miesięcznie lub 1990 CZK rocznie, 500 Lojzíków miesięcznie (dla całej rodziny, z zabezpieczeniem uczciwego korzystania: najwyżej 20 Lojzíków dziennie)",
+     "**Oferta na start:** kto zamówi subskrypcję do **30.06.2027**, płaci za pierwszy miesiąc ćwierć ceny: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Dotyczy subskrypcji miesięcznej, raz dla każdego nowego subskrybenta. Od drugiego miesiąca płacisz zwykłą cenę.",
+     "Ceny zawierają VAT. Płatność roczna = 2 miesiące gratis. Lojzíki z planu odnawiają się co miesiąc, a niewykorzystane przepadają na koniec miesiąca. W Jedu bomby zabezpieczenie uczciwego korzystania pilnuje, żeby nikt nie nadużywał AI: w ciągu jednego dnia rodzina może wykorzystać najwyżej 20 Lojzíków, następnego dnia znowu 20, dopóki nie wyczerpiecie 500 Lojzíków w miesiącu. Przy zwykłym rodzinnym korzystaniu na nie nie trafisz."
     ]
    },
    {
@@ -639,14 +640,14 @@ const FAQ: FaqCat[] = [
     "id": "muzu-si-lojziky-dokoupit-bez-predplatneho",
     "q": "Czy mogę dokupić Lojzíki bez subskrypcji?",
     "a": [
-     "Tak, **10 Lojzíków za 39 CZK** jednorazowo (po uruchomieniu płatności). Dokupione Lojzíki **nie przepadają**. Aloiz najpierw zużywa miesięczne Lojzíki, a dopiero potem dokupione."
+     "Tak, **10 Lojzíków za 39 CZK** jednorazowo w aplikacji Aloiz z Google Play. Dokupione Lojzíki **nie przepadają**. Aloiz najpierw zużywa miesięczne Lojzíki, a dopiero potem dokupione."
     ]
    },
    {
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Jak się płaci i jak anulować subskrypcję?",
     "a": [
-     "Przez Google Play. Subskrypcja **odnawia się automatycznie** (miesięczna co miesiąc, roczna co rok), dopóki jej nie anulujesz. Anulować można w każdej chwili w Google Play > Płatności i subskrypcje. Plan obowiązuje wtedy do końca opłaconego okresu, potem przechodzisz na plan Za darmo i nie tracisz danych."
+     "Przez Google Play. Subskrypcja **odnawia się automatycznie** (miesięczna co miesiąc, roczna co rok), dopóki jej nie anulujesz. Anulować możesz w każdej chwili w Google Play > Płatności i subskrypcje. Plan obowiązuje wtedy do końca opłaconego okresu, potem przechodzisz na plan Za darmo i nie tracisz danych. Na inny plan przejdziesz w **Ustawieniach > Lojzíki**, reszta już opłaconego okresu zostanie zaliczona."
     ]
    },
    {

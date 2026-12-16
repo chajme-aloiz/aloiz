@@ -1,4 +1,4 @@
-// Časté otázky – it (překlad z data.ts, 11. 12. 2026; má pročíst rodilý mluvčí)
+// Časté otázky – it (překlad z data.ts, 11. 12. 2026, tarify aktualizovány 16. 12. 2026; má pročíst rodilý mluvčí)
 import type { FaqCat } from "../data";
 
 const FAQ: FaqCat[] = [
@@ -613,19 +613,20 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Cosa succede se finisco i Lojzík?",
     "a": [
-     "Aloiz continua a funzionare senza IA: tutto il resto va, solo che aggiungi le nuove voci a mano. Le email inoltrate vengono salvate nell’Archivio senza essere lette e i messaggi della scuola aspettano. I nuovi Lojzík arrivano all’inizio del mese successivo. Dopo il lancio dei pagamenti potrai anche comprarne altri o passare a un piano superiore."
+     "Aloiz continua senza IA: tutto il resto funziona, aggiungi solo le nuove voci a mano. Le email inoltrate vengono salvate nell’Archivio senza essere lette e i messaggi della scuola aspettano. I nuovi Lojzík arrivano all’inizio del mese successivo. Puoi anche acquistarne altri o passare a un piano superiore in **Impostazioni > Lojzík** (nell’app Aloiz da Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Quali sono i piani a pagamento?",
     "a": [
-     "Prevediamo di lanciare i piani a pagamento a **fine dicembre 2026**. Fino ad allora Aloiz è solo nella versione gratuita.",
+     "I piani si acquistano nell’app Aloiz da Google Play in **Impostazioni > Lojzík** (la vendita parte a **fine dicembre 2026**). Il piano vale poi ovunque accedi con lo stesso account, anche sul web e su iPhone.",
      "- **Gratis**: 0 CZK, 4 Lojzík al mese",
      "- **Pohodinda**: 49 CZK al mese o 490 CZK all’anno, 25 Lojzík al mese (solo per te)",
      "- **Zlatá klasika**: 89 CZK al mese o 890 CZK all’anno, 50 Lojzík al mese (per tutta la famiglia)",
-     "- **Jedu bomby**: 199 CZK al mese o 1.990 CZK all’anno, Lojzík illimitati (per tutta la famiglia, con tutela di uso corretto)",
-     "I prezzi includono l’IVA. Pagamento annuale = 2 mesi gratis. I Lojzík del piano si rinnovano ogni mese e quelli non usati scadono a fine mese. Con Jedu bomby una tutela di uso corretto controlla il numero giornaliero, perché nessuno abusi dell’IA. Con un normale uso familiare non la incontrerai."
+     "- **Jedu bomby**: 199 CZK al mese o 1.990 CZK all’anno, 500 Lojzík al mese (per tutta la famiglia, con tutela di uso corretto di massimo 20 Lojzík al giorno)",
+     "**Offerta di lancio:** chi si abbona entro il **30/06/2027** paga il primo mese un quarto del prezzo: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Vale per l’abbonamento mensile, una volta per ogni nuovo abbonato. Dal secondo mese paghi il prezzo normale.",
+     "I prezzi includono l’IVA. Pagamento annuale = 2 mesi gratis. I Lojzík del piano si rinnovano ogni mese e quelli non usati scadono a fine mese. Con Jedu bomby una tutela di uso corretto fa sì che nessuno abusi dell’IA: in un giorno la famiglia può usare al massimo 20 Lojzík, il giorno dopo di nuovo 20, finché non esaurite i 500 Lojzík del mese. Con un normale uso familiare non la incontrerai."
     ]
    },
    {
@@ -639,14 +640,14 @@ const FAQ: FaqCat[] = [
     "id": "muzu-si-lojziky-dokoupit-bez-predplatneho",
     "q": "Posso comprare Lojzík senza abbonamento?",
     "a": [
-     "Sì, **10 Lojzík per 39 CZK** una tantum (dopo il lancio dei pagamenti). I Lojzík acquistati **non scadono**. Aloiz usa prima i Lojzík mensili e solo dopo quelli acquistati."
+     "Sì, **10 Lojzík a 39 CZK** una tantum nell’app Aloiz da Google Play. I Lojzík acquistati **non scadono**. Aloiz usa prima i Lojzík mensili e solo dopo quelli acquistati."
     ]
    },
    {
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Come si paga e come disdico l’abbonamento?",
     "a": [
-     "Tramite Google Play. L’abbonamento **si rinnova automaticamente** (quello mensile ogni mese, quello annuale ogni anno) finché non lo disdici. Puoi disdirlo in qualsiasi momento in Google Play > Pagamenti e abbonamenti. Il piano resta valido fino alla fine del periodo pagato, poi passi a Gratis e non perdi i dati."
+     "Tramite Google Play. L’abbonamento **si rinnova automaticamente** (quello mensile ogni mese, quello annuale ogni anno) finché non lo disdici. Puoi disdirlo in qualsiasi momento in Google Play > Pagamenti e abbonamenti. Il piano resta valido fino alla fine del periodo pagato, poi passi a Gratis e non perdi i dati. Puoi passare a un altro piano in **Impostazioni > Lojzík**; il resto del periodo già pagato viene conteggiato."
     ]
    },
    {

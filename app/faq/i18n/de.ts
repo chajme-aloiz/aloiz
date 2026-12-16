@@ -1,4 +1,4 @@
-// Časté otázky – de (překlad z data.ts, 11. 12. 2026; má pročíst rodilý mluvčí)
+// Časté otázky – de (překlad z data.ts, 11. 12. 2026, tarify aktualizovány 16. 12. 2026; má pročíst rodilý mluvčí)
 import type { FaqCat } from "../data";
 
 const FAQ: FaqCat[] = [
@@ -613,19 +613,20 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Was passiert, wenn mir die Lojzíks ausgehen?",
     "a": [
-     "Aloiz läuft ohne KI weiter: Alles andere funktioniert, nur neue Einträge fügst du von Hand hinzu. Weitergeleitete E-Mails werden ungelesen im Archiv gespeichert und Schulnachrichten warten. Neue Lojzíks kommen zu Beginn des nächsten Monats. Nach dem Start der Zahlungen kannst du welche dazukaufen oder in einen höheren Tarif wechseln."
+     "Aloiz läuft ohne KI weiter: Alles andere funktioniert, nur neue Einträge fügst du von Hand hinzu. Weitergeleitete E-Mails werden ungelesen im Archiv gespeichert und Schulnachrichten warten. Neue Lojzíks kommen zu Beginn des nächsten Monats. Du kannst auch welche dazukaufen oder in einen höheren Tarif wechseln, unter **Einstellungen > Lojzíks** (in der Aloiz-App aus Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Welche kostenpflichtigen Tarife gibt es?",
     "a": [
-     "Die kostenpflichtigen Tarife wollen wir **Ende Dezember 2026** starten. Bis dahin gibt es Aloiz nur in der kostenlosen Version.",
+     "Tarife kaufst du in der Aloiz-App aus Google Play unter **Einstellungen > Lojzíks** (der Verkauf startet **Ende Dezember 2026**). Der Tarif gilt dann überall, wo du dich mit demselben Konto anmeldest, auch im Web und auf dem iPhone.",
      "- **Kostenlos**: 0 CZK, 4 Lojzíks im Monat",
      "- **Pohodinda**: 49 CZK im Monat oder 490 CZK im Jahr, 25 Lojzíks im Monat (nur für dich)",
      "- **Zlatá klasika**: 89 CZK im Monat oder 890 CZK im Jahr, 50 Lojzíks im Monat (für die ganze Familie)",
-     "- **Jedu bomby**: 199 CZK im Monat oder 1.990 CZK im Jahr, unbegrenzte Lojzíks (für die ganze Familie, mit Fair-Use-Sicherung)",
-     "Die Preise enthalten die Mehrwertsteuer. Jährliche Zahlung = 2 Monate gratis. Lojzíks aus dem Tarif erneuern sich jeden Monat, nicht genutzte verfallen am Monatsende. Bei Jedu bomby achtet eine Fair-Use-Sicherung auf die tägliche Anzahl, damit niemand die KI missbraucht. Bei normaler Familiennutzung stößt du nicht darauf."
+     "- **Jedu bomby**: 199 CZK im Monat oder 1.990 CZK im Jahr, 500 Lojzíks im Monat (für die ganze Familie, mit Fair-Use-Sicherung von höchstens 20 Lojzíks am Tag)",
+     "**Einführungsangebot:** Wer bis zum **30.06.2027** ein Abo abschließt, zahlt im ersten Monat ein Viertel des Preises: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Gilt für Monatsabos, einmal pro neuem Abonnenten. Ab dem zweiten Monat zahlst du den normalen Preis.",
+     "Die Preise enthalten die Mehrwertsteuer. Jährliche Zahlung = 2 Monate gratis. Lojzíks aus dem Tarif erneuern sich jeden Monat, nicht genutzte verfallen am Monatsende. Bei Jedu bomby sorgt eine Fair-Use-Sicherung dafür, dass niemand die KI missbraucht: An einem Tag kann die Familie höchstens 20 Lojzíks nutzen, am nächsten Tag wieder 20, bis ihr die 500 Lojzíks im Monat aufgebraucht habt. Bei normaler Familiennutzung stößt du nicht darauf."
     ]
    },
    {
@@ -639,14 +640,14 @@ const FAQ: FaqCat[] = [
     "id": "muzu-si-lojziky-dokoupit-bez-predplatneho",
     "q": "Kann ich Lojzíks ohne Abo dazukaufen?",
     "a": [
-     "Ja, **10 Lojzíks für 39 CZK** einmalig (nach dem Start der Zahlungen). Dazugekaufte Lojzíks **verfallen nicht**. Aloiz verbraucht zuerst die Monats-Lojzíks und erst danach die dazugekauften."
+     "Ja, **10 Lojzíks für 39 CZK** einmalig in der Aloiz-App aus Google Play. Dazugekaufte Lojzíks **verfallen nicht**. Aloiz verbraucht zuerst die Monats-Lojzíks und erst danach die dazugekauften."
     ]
    },
    {
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Wie bezahle ich und wie kündige ich ein Abo?",
     "a": [
-     "Über Google Play. Das Abo **verlängert sich automatisch** (monatlich jeden Monat, jährlich jedes Jahr), bis du es kündigst. Kündigen kannst du jederzeit in Google Play > Zahlungen und Abos. Dein Tarif gilt dann bis zum Ende des bezahlten Zeitraums, danach wechselst du zu Kostenlos und verlierst keine Daten."
+     "Über Google Play. Das Abo **verlängert sich automatisch** (monatlich jeden Monat, jährlich jedes Jahr), bis du es kündigst. Kündigen kannst du jederzeit in Google Play > Zahlungen und Abos. Dein Tarif gilt dann bis zum Ende des bezahlten Zeitraums, danach wechselst du zu Kostenlos und verlierst keine Daten. In einen anderen Tarif wechselst du unter **Einstellungen > Lojzíks**, der Rest des bereits bezahlten Zeitraums wird angerechnet."
     ]
    },
    {
