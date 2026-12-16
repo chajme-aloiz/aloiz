@@ -723,6 +723,7 @@ export default {
     'सुझाव: कामों को अलग रंग में चाहते हैं? कार्यक्रम और काम अलग-अलग जोड़ें (हर एक का अपना लिंक है) और कैलेंडर में हर एक का रंग चुनें। कामों के नाम में ☐ होता है।',
   'acc.title': 'खाता',
   'acc.logout': 'लॉग आउट करें',
+  'acc.logoutQ': 'Opravdu se chceš odhlásit?',
   'acc.delete': 'खाता हटाएँ',
   'acc.q': 'क्या आप सच में अपना खाता हटाना चाहते हैं?',
   'acc.text':
@@ -1145,6 +1146,10 @@ export default {
   'plan.fromFamily': 'Tarif platí někdo z rodiny, Lojzíky máte společné.',
   'plan.renews': (a) => 'Předplatné se obnoví ' + a + '.',
   'plan.ends': (a) => 'Předplatné je zrušené, tarif platí do ' + a + '.',
+  'plan.foreign':
+    'Účet Google Play v tomhle telefonu už platí předplatné Aloizu jinému přihlášení. Nový tarif koupíš, až ho tam zrušíš nebo se přihlásíš tím účtem.',
+  'plan.promo': 'První měsíc za čtvrtinu ceny',
+  'plan.promoNote': 'Zaváděcí akce pro nové předplatitele do 30. 6. 2027',
   'plan.manage': 'Spravovat nebo zrušit předplatné v Google Play',
   'plan.onlyAndroid': 'Tarify si koupíš v aplikaci Aloiz z Google Play (Android). Platí pak všude, kde se přihlásíš.',
   'plan.monthly': 'Měsíčně',
