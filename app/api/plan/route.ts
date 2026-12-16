@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     const r = await verifyPurchase(db, user.id, sku, token);
     if (!r.ok) {
       console.error("plan verify refused", r.error, sku);
-      return Response.json({ error: r.error }, { status: r.error === "other_account" ? 409 : 400 });
+      return Response.json({ error: r.error, renewing: !!r.renewing }, { status: r.error === "other_account" ? 409 : 400 });
     }
     return Response.json({ ...r, quota: quotaJson(await quota(db, user)) });
   } catch (e) {
