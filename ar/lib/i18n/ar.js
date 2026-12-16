@@ -706,6 +706,7 @@ export default {
     'نصيحة: تريد المهام بلون مختلف؟ أضف الأحداث والمهام كلًّا على حدة (لكلٍّ رابطه) واختر لونًا لكلٍّ منهما في تقويمك. المهام في عنوانها ☐.',
   'acc.title': 'الحساب',
   'acc.logout': 'تسجيل الخروج',
+  'acc.logoutQ': 'Opravdu se chceš odhlásit?',
   'acc.delete': 'حذف الحساب',
   'acc.q': 'هل تريد فعلًا حذف حسابك؟',
   'acc.text':
@@ -1121,6 +1122,10 @@ export default {
   'plan.fromFamily': 'Tarif platí někdo z rodiny, Lojzíky máte společné.',
   'plan.renews': (a) => 'Předplatné se obnoví ' + a + '.',
   'plan.ends': (a) => 'Předplatné je zrušené, tarif platí do ' + a + '.',
+  'plan.foreign':
+    'Účet Google Play v tomhle telefonu už platí předplatné Aloizu jinému přihlášení. Nový tarif koupíš, až ho tam zrušíš nebo se přihlásíš tím účtem.',
+  'plan.promo': 'První měsíc za čtvrtinu ceny',
+  'plan.promoNote': 'Zaváděcí akce pro nové předplatitele do 30. 6. 2027',
   'plan.manage': 'Spravovat nebo zrušit předplatné v Google Play',
   'plan.onlyAndroid': 'Tarify si koupíš v aplikaci Aloiz z Google Play (Android). Platí pak všude, kde se přihlásíš.',
   'plan.monthly': 'Měsíčně',
