@@ -572,7 +572,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-zrusim-ucet",
     "q": "Hesabımı nasıl silerim?",
     "a": [
-     "Ayarlar > Hesap > **Hesabı sil**. Her şey silinir (aile, kayıtlar, fotoğraflar, e-postalar, ayarlar) ve geri alınamaz."
+     "Ayarlar > Hesap > **Hesabı sil**. Her şey silinir (aile, kayıtlar, fotoğraflar, e-postalar, ayarlar) ve geri alınamaz.",
+     "**Dikkat:** hesabı silmek Google Play aboneliğini iptal etmez. Ücretli bir planın varsa önce Google Play > Ödemeler ve abonelikler bölümünden iptal et, yoksa ödeme alınmaya devam eder."
     ]
    },
    {
@@ -648,6 +649,20 @@ const FAQ: FaqCat[] = [
     "q": "Nasıl ödenir ve aboneliği nasıl iptal ederim?",
     "a": [
      "Google Play üzerinden. Abonelik sen iptal edene kadar **otomatik olarak yenilenir** (aylık her ay, yıllık her yıl). İstediğin zaman Google Play > Ödemeler ve abonelikler bölümünden iptal edebilirsin. Planın ödenen dönemin sonuna kadar geçerli kalır, ardından Ücretsiz’e geçersin ve verilerini kaybetmezsin. Başka bir plana **Ayarlar > Lojzík’ler** bölümünden geçebilirsin; zaten ödenmiş dönemin kalanı hesaba katılır."
+    ]
+   },
+   {
+    "id": "vraceni-penez",
+    "q": "Paramı geri alabilir miyim?",
+    "a": [
+     "Google Play satın almalarının iadesini Google kendi kurallarına göre yönetir. Satın almadan sonraki 48 saat içinde doğrudan Google Play’den isteyebilirsin (play.google.com > Sipariş geçmişi). Sonrasında bize yaz (≡ menüsü > Bana yaz zarfı), birlikte çözelim."
+    ]
+   },
+   {
+    "id": "kdyz-platce-odejde",
+    "q": "Planı ödeyen kişi aileden ayrılırsa veya hesabını silerse ne olur?",
+    "a": [
+     "Ailedeki diğer herkes Ücretsiz’e (ayda 4 Lojzík) döner ve verilerini kaybetmez. Ancak Google Play aboneliği, ödeyen kişi onu Google Play > Ödemeler ve abonelikler bölümünden iptal edene kadar devam eder."
     ]
    },
    {

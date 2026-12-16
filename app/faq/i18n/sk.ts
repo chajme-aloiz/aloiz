@@ -572,7 +572,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-zrusim-ucet",
     "q": "Ako zruším účet?",
     "a": [
-     "Nastavenia > Účet > **Zrušiť účet**. Zmaže sa všetko (rodina, záznamy, fotky, e-maily, nastavenia) a nedá sa to vrátiť."
+     "Nastavenia > Účet > **Zrušiť účet**. Zmaže sa všetko (rodina, záznamy, fotky, e-maily, nastavenia) a nedá sa to vrátiť.",
+     "**Pozor:** zrušenie účtu nezruší predplatné v Google Play. Ak máš platený tarif, zruš ho najprv v Google Play > Platby a predplatné, inak sa bude ďalej platiť."
     ]
    },
    {
@@ -648,6 +649,20 @@ const FAQ: FaqCat[] = [
     "q": "Ako sa platí a ako predplatné zruším?",
     "a": [
      "Cez Google Play. Predplatné sa **samo obnovuje** (mesačné každý mesiac, ročné každý rok), kým ho nezrušíš. Zrušiť sa dá kedykoľvek v Google Play > Platby a predplatné. Tarif ti potom platí do konca zaplateného obdobia, potom prejdeš na Zadarmo a o dáta neprídeš. Prejsť na iný tarif sa dá v **Nastaveniach > Lojzíci**, zvyšok už zaplateného obdobia sa započíta."
+    ]
+   },
+   {
+    "id": "vraceni-penez",
+    "q": "Môžem dostať peniaze späť?",
+    "a": [
+     "Vrátenie peňazí za nákup v Google Play rieši Google podľa svojich pravidiel. Do 48 hodín od nákupu oň môžeš požiadať priamo v Google Play (play.google.com > História objednávok). Neskôr nám napíš (v menu ≡ obálka Kontaktuj ma) a dohodneme sa."
+    ]
+   },
+   {
+    "id": "kdyz-platce-odejde",
+    "q": "Čo ak ten, kto tarif platí, z rodiny odíde alebo zruší účet?",
+    "a": [
+     "Ostatní v rodine sa vrátia na Zadarmo (4 Lojzíci mesačne) a o dáta neprídu. Predplatné v Google Play však beží ďalej, kým ho ten, kto platí, sám nezruší v Google Play > Platby a predplatné."
     ]
    },
    {

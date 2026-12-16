@@ -572,7 +572,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-zrusim-ucet",
     "q": "Jak usunąć konto?",
     "a": [
-     "Ustawienia > Konto > **Usuń konto**. Usunie się wszystko (rodzina, wpisy, zdjęcia, e-maile, ustawienia) i nie da się tego cofnąć."
+     "Ustawienia > Konto > **Usuń konto**. Usunie się wszystko (rodzina, wpisy, zdjęcia, e-maile, ustawienia) i nie da się tego cofnąć.",
+     "**Uwaga:** usunięcie konta nie anuluje subskrypcji w Google Play. Jeśli masz płatny plan, najpierw anuluj go w Google Play > Płatności i subskrypcje, inaczej opłaty będą pobierane dalej."
     ]
    },
    {
@@ -648,6 +649,20 @@ const FAQ: FaqCat[] = [
     "q": "Jak się płaci i jak anulować subskrypcję?",
     "a": [
      "Przez Google Play. Subskrypcja **odnawia się automatycznie** (miesięczna co miesiąc, roczna co rok), dopóki jej nie anulujesz. Anulować możesz w każdej chwili w Google Play > Płatności i subskrypcje. Plan obowiązuje wtedy do końca opłaconego okresu, potem przechodzisz na plan Za darmo i nie tracisz danych. Na inny plan przejdziesz w **Ustawieniach > Lojzíki**, reszta już opłaconego okresu zostanie zaliczona."
+    ]
+   },
+   {
+    "id": "vraceni-penez",
+    "q": "Czy mogę dostać zwrot pieniędzy?",
+    "a": [
+     "Zwroty za zakupy w Google Play obsługuje Google według własnych zasad. W ciągu 48 godzin od zakupu możesz poprosić o zwrot bezpośrednio w Google Play (play.google.com > Historia zamówień). Później napisz do nas (w menu ≡ koperta Napisz do mnie) i się dogadamy."
+    ]
+   },
+   {
+    "id": "kdyz-platce-odejde",
+    "q": "Co, jeśli osoba, która płaci za plan, odejdzie z rodziny lub usunie konto?",
+    "a": [
+     "Pozostali w rodzinie wracają na plan Za darmo (4 Lojzíki miesięcznie) i nie tracą danych. Subskrypcja w Google Play działa jednak dalej, dopóki osoba, która płaci, sama jej nie anuluje w Google Play > Płatności i subskrypcje."
     ]
    },
    {

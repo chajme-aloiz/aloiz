@@ -572,7 +572,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-zrusim-ucet",
     "q": "¿Cómo elimino mi cuenta?",
     "a": [
-     "Ajustes > Cuenta > **Eliminar cuenta**. Se borra todo (familia, elementos, fotos, correos, ajustes) y no se puede deshacer."
+     "Ajustes > Cuenta > **Eliminar cuenta**. Se borra todo (familia, elementos, fotos, correos, ajustes) y no se puede deshacer.",
+     "**Atención:** eliminar la cuenta no cancela la suscripción de Google Play. Si tienes un plan de pago, cancélalo primero en Google Play > Pagos y suscripciones; si no, se te seguirá cobrando."
     ]
    },
    {
@@ -648,6 +649,20 @@ const FAQ: FaqCat[] = [
     "q": "¿Cómo se paga y cómo cancelo la suscripción?",
     "a": [
      "A través de Google Play. La suscripción **se renueva automáticamente** (la mensual cada mes, la anual cada año) hasta que la canceles. Puedes cancelarla cuando quieras en Google Play > Pagos y suscripciones. El plan sigue vigente hasta el final del periodo pagado y después pasas a Gratis sin perder tus datos. Puedes cambiar de plan en **Ajustes > Lojzíks**; se tiene en cuenta lo que quede del periodo ya pagado."
+    ]
+   },
+   {
+    "id": "vraceni-penez",
+    "q": "¿Puedo recuperar mi dinero?",
+    "a": [
+     "Los reembolsos de compras en Google Play los gestiona Google según sus propias normas. En las 48 horas siguientes a la compra puedes pedirlo directamente en Google Play (play.google.com > Historial de pedidos). Después, escríbenos (menú ≡ > sobre Escríbeme) y lo arreglamos."
+    ]
+   },
+   {
+    "id": "kdyz-platce-odejde",
+    "q": "¿Qué pasa si quien paga el plan deja la familia o elimina su cuenta?",
+    "a": [
+     "Los demás de la familia vuelven a Gratis (4 Lojzíks al mes) sin perder sus datos. Pero la suscripción de Google Play sigue activa hasta que quien paga la cancele en Google Play > Pagos y suscripciones."
     ]
    },
    {
