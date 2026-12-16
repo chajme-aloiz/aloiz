@@ -1100,4 +1100,7 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .planrow > div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .planrow small{color:var(--muted);font-size:13px}
 .planrow small.planintro{color:#E6215C;font-weight:600}
+.planpromo{margin-top:14px;padding:14px 16px;border-radius:16px;background:#E6215C;color:#fff;display:flex;flex-direction:column;gap:2px}
+.planpromo b{font-size:17px;font-weight:700}
+.planpromo span{font-size:13px;opacity:.9}
 .planrow .btn{flex:none}
