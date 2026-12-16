@@ -1089,7 +1089,7 @@ export default {
   'loj.unl': 'غير محدود',
   'loj.used': (a, b) => 'استخدمت هذا الشهر ' + a + ' من ' + b,
   'loj.what':
-    'وحدة Lojzík هي استخدام واحد للذكاء الاصطناعي: قراءة صورة أو مستند أو نص أو رسالة صوتية أو بريد، أو الإجابة عن سؤال.',
+    'Lojzík je jedno použití AI: přečtení fotky, dokumentu, textu, hlasovky, e-mailu či zprávy ze školního systému nebo odpověď na dotaz.',
   'loj.unlNote': 'لدى حسابك وحدات Lojzík بقدر ما تشاء.',
   'loj.reset': (a) => 'تصلك وحدات Lojzík جديدة في ' + a + '.',
   'loj.bonus': (n) =>
@@ -1108,6 +1108,10 @@ export default {
   'loj.addNote': 'يعمل Aloiz حاليًا دون ذكاء اصطناعي، وكل ما عدا ذلك يعمل. ستحتاج إلى إضافة العناصر الجديدة يدويًا.',
   'loj.ask': 'سؤال',
   'loj.period': 'هذا الشهر',
+  'loj.kvUsed': 'Použito tento měsíc',
+  'loj.kvUsedFam': 'Použito v rodině tento měsíc',
+  'loj.kvBonus': 'Navíc, nepropadají',
+  'loj.kvReset': 'Noví Lojzíci',
   'loj.usedFam': (a, b) => 'Tento měsíc jste v rodině použili ' + a + ' z ' + b,
   'loj.dayCap': 'Na dnešek vyčerpáno',
   'loj.dayBar': 'Na dnešek je AI vyčerpaná (pojistka férového používání). Zítra zase pojede.',
