@@ -16,6 +16,9 @@ body{color:var(--ink);font-family:var(--font);font-size:16px;-webkit-font-smooth
 *{box-sizing:border-box}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
+/* Podbarvení po klepnutí (telefon) a označený text: růžové místo výchozí modré */
+html{-webkit-tap-highlight-color:rgba(230,33,92,.18)}
+::selection{background:rgba(230,33,92,.25)}
 :focus-visible{outline:2px solid var(--rasp);outline-offset:-2px}
 /* Pole formuláře: místo rámečku kolem (přesahoval přes popisek a okraj) jen ztmavne jejich vlastní čára */
 select:focus,select:focus-visible,textarea:focus-visible,input:not([type=checkbox]):not([type=radio]):focus-visible{outline:none}
