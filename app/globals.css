@@ -704,6 +704,11 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .lojdots{display:flex;flex-wrap:wrap;gap:6px}
 .lojdots i{width:14px;height:14px;border-radius:50%;border:1.5px solid #E6215C;background:#E6215C}
 .lojdots i.on{background:transparent;border-color:var(--line)}
+.lojbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.lojbar i{display:block;height:100%;background:#E6215C;border-radius:5px}
+.lojkv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:12px;font-size:15px}
+.lojkv span{color:var(--muted,#777)}
+.lojkv b{font-weight:600;text-align:right}
 /* Kompaktní zobrazení (Nastavení > Zobrazení): menší mezery, víc položek na obrazovce. Třída .compact na <html>. */
 .seg{display:inline-flex;padding:3px;border-radius:20px;background:var(--soft);gap:2px;flex:none}
 .seg button{height:32px;padding:0 14px;border:none;border-radius:16px;background:transparent;font-size:14px;font-weight:500;color:var(--muted);transition:background .15s,color .15s}
