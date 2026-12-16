@@ -13,7 +13,7 @@ export type PrivacyText = {
 
 export const PRIVACY: Record<Lang, PrivacyText> = {
   cs: {
-    title: "Ochrana soukromí", back: "← Zpět do Aloizu", valid: "Platí od 14. prosince 2026.",
+    title: "Ochrana soukromí", back: "← Zpět do Aloizu", valid: "Platí od 16. prosince 2026.",
     intro: "Aloiz pomáhá rodičům mít přehled o událostech a úkolech ve škole, na kroužcích a při dalších aktivitách. Tady najdeš, jaká data Aloiz ukládá, k čemu je používá a kdo je může vidět.",
     dataH: "Jaká data ukládáme",
     data: [
@@ -33,7 +33,9 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       ["Vercel", "provoz webové aplikace."],
       ["Anthropic (Claude)", "přečte nahranou fotku, PDF, text nebo e-mail a vytáhne z nich termíny a úkoly. Obsah se k tomu odešle jen v okamžiku čtení a Anthropic ho nepoužívá k trénování svých modelů."],
       ["Postmark", "přijímá e-maily, které Aloizovi přepošleš, a předá je Aloizu ke čtení. Kopii přijatého e-mailu si Postmark nechává 45 dní (ochrana proti spamu a zneužití) a pak ji sám smaže. Kratší dobu ani dřívější smazání Postmark v našem tarifu nenabízí."],
+      ["Groq", "přepíše namluvenou hlasovou zprávu (v aplikaci nebo na WhatsAppu) na text, který pak čte Aloiz. Nahrávka se odešle jen v okamžiku přepisu a Aloiz ji potom neukládá."],
       ["Google", "přihlášení přes účet Google, pokud ho zvolíš."],
+      ["Google Play", "zpracuje platbu, když si v aplikaci z Google Play koupíš tarif nebo Lojzíky navíc, a spravuje předplatné. Platí se podle podmínek Google Play a platební údaje (karta, jméno, adresa) zůstávají jen u Googlu, my je nevidíme. Aloizu Google předá jen údaje o nákupu (viz Jaká data ukládáme)."],
     ],
     whoNote: "Upozornění doručuje služba výrobce tvého prohlížeče (např. Google nebo Apple).",
     seeH: "Kdo data vidí",
