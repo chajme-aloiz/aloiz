@@ -733,6 +733,7 @@ export default {
     'Consejo: ¿quieres las tareas de otro color? Añade Eventos y Tareas por separado (cada uno tiene su enlace) y en el calendario ponle un color a cada uno. Las tareas llevan ☐ en el título.',
   'acc.title': 'Cuenta',
   'acc.logout': 'Cerrar sesión',
+  'acc.logoutQ': 'Opravdu se chceš odhlásit?',
   'acc.delete': 'Eliminar cuenta',
   'acc.q': '¿Seguro que quieres eliminar tu cuenta?',
   'acc.text':
@@ -1161,6 +1162,10 @@ export default {
   'plan.fromFamily': 'Tarif platí někdo z rodiny, Lojzíky máte společné.',
   'plan.renews': (a) => 'Předplatné se obnoví ' + a + '.',
   'plan.ends': (a) => 'Předplatné je zrušené, tarif platí do ' + a + '.',
+  'plan.foreign':
+    'Účet Google Play v tomhle telefonu už platí předplatné Aloizu jinému přihlášení. Nový tarif koupíš, až ho tam zrušíš nebo se přihlásíš tím účtem.',
+  'plan.promo': 'První měsíc za čtvrtinu ceny',
+  'plan.promoNote': 'Zaváděcí akce pro nové předplatitele do 30. 6. 2027',
   'plan.manage': 'Spravovat nebo zrušit předplatné v Google Play',
   'plan.onlyAndroid': 'Tarify si koupíš v aplikaci Aloiz z Google Play (Android). Platí pak všude, kde se přihlásíš.',
   'plan.monthly': 'Měsíčně',
