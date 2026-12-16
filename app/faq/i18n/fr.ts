@@ -655,7 +655,7 @@ const FAQ: FaqCat[] = [
     "id": "vraceni-penez",
     "q": "Puis-je être remboursé ?",
     "a": [
-     "Les remboursements des achats dans Google Play sont gérés par Google selon ses propres règles. Dans les 48 heures suivant l’achat, tu peux le demander directement dans Google Play (play.google.com > Historique des commandes). Ensuite, écris-nous (menu ≡ > enveloppe Contacte-moi) et nous trouverons une solution."
+     "Les remboursements des achats dans Google Play sont gérés par Google selon ses propres règles. Dans les 48 heures suivant l’achat, tu peux le demander directement dans Google Play (play.google.com > Historique des commandes). Ensuite, écris-nous (menu ≡ > enveloppe Contacte-moi) et nous examinerons chaque demande."
     ]
    },
    {

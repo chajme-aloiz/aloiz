@@ -655,7 +655,7 @@ const FAQ: FaqCat[] = [
     "id": "vraceni-penez",
     "q": "Môžem dostať peniaze späť?",
     "a": [
-     "Vrátenie peňazí za nákup v Google Play rieši Google podľa svojich pravidiel. Do 48 hodín od nákupu oň môžeš požiadať priamo v Google Play (play.google.com > História objednávok). Neskôr nám napíš (v menu ≡ obálka Kontaktuj ma) a dohodneme sa."
+     "Vrátenie peňazí za nákup v Google Play rieši Google podľa svojich pravidiel. Do 48 hodín od nákupu oň môžeš požiadať priamo v Google Play (play.google.com > História objednávok). Neskôr nám napíš (v menu ≡ obálka Kontaktuj ma) a každú žiadosť posúdime."
     ]
    },
    {

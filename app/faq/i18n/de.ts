@@ -655,7 +655,7 @@ const FAQ: FaqCat[] = [
     "id": "vraceni-penez",
     "q": "Kann ich mein Geld zurückbekommen?",
     "a": [
-     "Erstattungen für Käufe in Google Play regelt Google nach eigenen Regeln. Innerhalb von 48 Stunden nach dem Kauf kannst du sie direkt in Google Play beantragen (play.google.com > Bestellverlauf). Danach schreib uns (Menü ≡ > Umschlag Kontaktier mich) und wir finden eine Lösung."
+     "Erstattungen für Käufe in Google Play regelt Google nach eigenen Regeln. Innerhalb von 48 Stunden nach dem Kauf kannst du sie direkt in Google Play beantragen (play.google.com > Bestellverlauf). Danach schreib uns (Menü ≡ > Umschlag Kontaktier mich) und wir prüfen jede Anfrage."
     ]
    },
    {

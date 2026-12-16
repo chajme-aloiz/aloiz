@@ -655,7 +655,7 @@ const FAQ: FaqCat[] = [
     "id": "vraceni-penez",
     "q": "¿Puedo recuperar mi dinero?",
     "a": [
-     "Los reembolsos de compras en Google Play los gestiona Google según sus propias normas. En las 48 horas siguientes a la compra puedes pedirlo directamente en Google Play (play.google.com > Historial de pedidos). Después, escríbenos (menú ≡ > sobre Escríbeme) y lo arreglamos."
+     "Los reembolsos de compras en Google Play los gestiona Google según sus propias normas. En las 48 horas siguientes a la compra puedes pedirlo directamente en Google Play (play.google.com > Historial de pedidos). Después, escríbenos (menú ≡ > sobre Escríbeme) y estudiaremos cada solicitud."
     ]
    },
    {

@@ -655,7 +655,7 @@ const FAQ: FaqCat[] = [
     "id": "vraceni-penez",
     "q": "Paramı geri alabilir miyim?",
     "a": [
-     "Google Play satın almalarının iadesini Google kendi kurallarına göre yönetir. Satın almadan sonraki 48 saat içinde doğrudan Google Play’den isteyebilirsin (play.google.com > Sipariş geçmişi). Sonrasında bize yaz (≡ menüsü > Bana yaz zarfı), birlikte çözelim."
+     "Google Play satın almalarının iadesini Google kendi kurallarına göre yönetir. Satın almadan sonraki 48 saat içinde doğrudan Google Play’den isteyebilirsin (play.google.com > Sipariş geçmişi). Sonrasında bize yaz (≡ menüsü > Bana yaz zarfı); her talebi değerlendiririz."
     ]
    },
    {
