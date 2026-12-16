@@ -1,4 +1,4 @@
-// Časté otázky – sk (překlad z data.ts, 11. 12. 2026; má pročíst rodilý mluvčí)
+// Časté otázky – sk (překlad z data.ts, 11. 12. 2026, tarify aktualizovány 16. 12. 2026; má pročíst rodilý mluvčí)
 import type { FaqCat } from "../data";
 
 const FAQ: FaqCat[] = [
@@ -613,18 +613,19 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Čo sa stane, keď mi Lojzíci dôjdu?",
     "a": [
-     "Aloiz beží ďalej bez AI: všetko ostatné funguje, len nové záznamy pridávaš ručne. Preposlané e-maily sa uložia do Archívu bez prečítania a školské správy počkajú. Noví Lojzíci prídu na začiatku ďalšieho mesiaca. Po spustení platieb si ich budeš môcť aj dokúpiť alebo prejsť na vyšší tarif."
+     "Aloiz beží ďalej bez AI: všetko ostatné funguje, len nové záznamy pridávaš ručne. Preposlané e-maily sa uložia do Archívu bez prečítania a školské správy počkajú. Noví Lojzíci prídu na začiatku ďalšieho mesiaca. Môžeš si ich aj dokúpiť alebo prejsť na vyšší tarif v **Nastaveniach > Lojzíci** (v aplikácii Aloiz z Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Aké sú platené tarify?",
     "a": [
-     "Platené tarify plánujeme spustiť **koncom decembra 2026**. Dovtedy je Aloiz len vo verzii zadarmo.",
+     "Tarify si kúpiš v aplikácii Aloiz z Google Play v **Nastaveniach > Lojzíci** (predaj spúšťame **koncom decembra 2026**). Tarif potom platí všade, kde sa prihlásiš rovnakým účtom, aj na webe a na iPhone.",
      "- **Zadarmo**: 0 Kč, 4 Lojzíci mesačne",
      "- **Pohodinda**: 49 Kč mesačne alebo 490 Kč ročne, 25 Lojzíkov mesačne (len pre teba)",
      "- **Zlatá klasika**: 89 Kč mesačne alebo 890 Kč ročne, 50 Lojzíkov mesačne (pre celú rodinu)",
      "- **Jedu bomby**: 199 Kč mesačne alebo 1 990 Kč ročne, 500 Lojzíkov mesačne (pre celú rodinu, s poistkou férového používania najviac 20 Lojzíkov denne)",
+     "**Zavádzacia akcia:** kto si predplatné objedná do **30. 6. 2027**, má prvý mesiac za štvrtinu ceny: Pohodinda 12 Kč, Zlatá klasika 22 Kč, Jedu bomby 50 Kč. Platí pre mesačné predplatné, raz pre každého nového predplatiteľa. Od druhého mesiaca platíš bežnú cenu.",
      "Ceny sú vrátane DPH. Ročná platba = 2 mesiace zadarmo. Lojzíci z tarifu sa obnovujú každý mesiac a nevyužití na konci mesiaca prepadajú. Pri Jedu bomby stráži poistka férového používania, aby AI nikto nezneužíval: za jeden deň môže rodina použiť najviac 20 Lojzíkov, ďalší deň je to zase 20, kým nevyčerpáte 500 Lojzíkov za mesiac. Pri bežnom rodinnom používaní na ňu nenarazíš."
     ]
    },
@@ -639,14 +640,14 @@ const FAQ: FaqCat[] = [
     "id": "muzu-si-lojziky-dokoupit-bez-predplatneho",
     "q": "Môžem si Lojzíkov dokúpiť bez predplatného?",
     "a": [
-     "Áno, **10 Lojzíkov za 39 Kč** jednorazovo (po spustení platieb). Dokúpení Lojzíci **neprepadajú**. Aloiz najprv spotrebuje mesačných Lojzíkov a až potom dokúpených."
+     "Áno, **10 Lojzíkov za 39 Kč** jednorazovo v aplikácii Aloiz z Google Play. Dokúpení Lojzíci **neprepadajú**. Aloiz najprv spotrebuje mesačných Lojzíkov a až potom dokúpených."
     ]
    },
    {
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Ako sa platí a ako predplatné zruším?",
     "a": [
-     "Cez Google Play. Predplatné sa **samo obnovuje** (mesačné každý mesiac, ročné každý rok), kým ho nezrušíš. Zrušiť sa dá kedykoľvek v Google Play > Platby a predplatné. Tarif ti potom platí do konca zaplateného obdobia, potom prejdeš na Zadarmo a o dáta neprídeš."
+     "Cez Google Play. Predplatné sa **samo obnovuje** (mesačné každý mesiac, ročné každý rok), kým ho nezrušíš. Zrušiť sa dá kedykoľvek v Google Play > Platby a predplatné. Tarif ti potom platí do konca zaplateného obdobia, potom prejdeš na Zadarmo a o dáta neprídeš. Prejsť na iný tarif sa dá v **Nastaveniach > Lojzíci**, zvyšok už zaplateného obdobia sa započíta."
     ]
    },
    {

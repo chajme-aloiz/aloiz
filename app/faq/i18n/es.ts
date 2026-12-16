@@ -1,4 +1,4 @@
-// Časté otázky – es (překlad z data.ts, 11. 12. 2026; má pročíst rodilý mluvčí)
+// Časté otázky – es (překlad z data.ts, 11. 12. 2026, tarify aktualizovány 16. 12. 2026; má pročíst rodilý mluvčí)
 import type { FaqCat } from "../data";
 
 const FAQ: FaqCat[] = [
@@ -613,19 +613,20 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "¿Qué pasa si me quedo sin Lojzíks?",
     "a": [
-     "Aloiz sigue funcionando sin IA: todo lo demás funciona, solo que los elementos nuevos los añades a mano. Los correos reenviados se guardan en el Archivo sin leer y los mensajes del colegio esperan. Los Lojzíks nuevos llegan al principio del mes siguiente. Cuando arranquen los pagos, también podrás comprar más o pasarte a un plan superior."
+     "Aloiz sigue funcionando sin IA: todo lo demás va bien, solo añades las entradas nuevas a mano. Los correos reenviados se guardan en el Archivo sin leer y los mensajes del colegio esperan. Los Lojzíks nuevos llegan a principios del mes siguiente. También puedes comprar más o pasarte a un plan superior en **Ajustes > Lojzíks** (en la app Aloiz de Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "¿Cuáles son los planes de pago?",
     "a": [
-     "Tenemos previsto lanzar los planes de pago a **finales de diciembre de 2026**. Hasta entonces, Aloiz solo está en versión gratuita.",
+     "Los planes se compran en la app Aloiz de Google Play en **Ajustes > Lojzíks** (la venta empieza a **finales de diciembre de 2026**). Después el plan vale en todos los sitios donde inicies sesión con la misma cuenta, también en la web y en iPhone.",
      "- **Gratis**: 0 CZK, 4 Lojzíks al mes",
      "- **Pohodinda**: 49 CZK al mes o 490 CZK al año, 25 Lojzíks al mes (solo para ti)",
      "- **Zlatá klasika**: 89 CZK al mes o 890 CZK al año, 50 Lojzíks al mes (para toda la familia)",
-     "- **Jedu bomby**: 199 CZK al mes o 1990 CZK al año, Lojzíks ilimitados (para toda la familia, con protección de uso justo)",
-     "Los precios incluyen el IVA. Pago anual = 2 meses gratis. Los Lojzíks del plan se renuevan cada mes y los que no uses caducan a final de mes. En Jedu bomby, una protección de uso justo vigila el número diario para que nadie abuse de la IA. Con un uso familiar normal no te la encontrarás."
+     "- **Jedu bomby**: 199 CZK al mes o 1990 CZK al año, 500 Lojzíks al mes (para toda la familia, con protección de uso justo de máximo 20 Lojzíks al día)",
+     "**Oferta de lanzamiento:** quien se suscriba antes del **30/06/2027** tiene el primer mes a un cuarto del precio: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Vale para la suscripción mensual, una vez por cada nuevo suscriptor. A partir del segundo mes pagas el precio normal.",
+     "Los precios incluyen el IVA. Pago anual = 2 meses gratis. Los Lojzíks del plan se renuevan cada mes y los que no uses caducan a final de mes. En Jedu bomby, una protección de uso justo vigila que nadie abuse de la IA: en un día la familia puede usar como máximo 20 Lojzíks, al día siguiente otra vez 20, hasta agotar los 500 Lojzíks del mes. Con un uso familiar normal no te la encontrarás."
     ]
    },
    {
@@ -639,14 +640,14 @@ const FAQ: FaqCat[] = [
     "id": "muzu-si-lojziky-dokoupit-bez-predplatneho",
     "q": "¿Puedo comprar Lojzíks sin suscripción?",
     "a": [
-     "Sí, **10 Lojzíks por 39 CZK** en una compra única (cuando arranquen los pagos). Los Lojzíks comprados **no caducan**. Aloiz gasta primero los Lojzíks mensuales y solo después los comprados."
+     "Sí, **10 Lojzíks por 39 CZK** en un pago único en la app Aloiz de Google Play. Los Lojzíks comprados **no caducan**. Aloiz gasta primero los Lojzíks mensuales y solo después los comprados."
     ]
    },
    {
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "¿Cómo se paga y cómo cancelo la suscripción?",
     "a": [
-     "A través de Google Play. La suscripción **se renueva automáticamente** (la mensual cada mes, la anual cada año) hasta que la canceles. Puedes cancelarla en cualquier momento en Google Play > Pagos y suscripciones. Tu plan sigue vigente hasta el final del periodo pagado y después pasas a Gratis sin perder tus datos."
+     "A través de Google Play. La suscripción **se renueva automáticamente** (la mensual cada mes, la anual cada año) hasta que la canceles. Puedes cancelarla cuando quieras en Google Play > Pagos y suscripciones. El plan sigue vigente hasta el final del periodo pagado y después pasas a Gratis sin perder tus datos. Puedes cambiar de plan en **Ajustes > Lojzíks**; se tiene en cuenta lo que quede del periodo ya pagado."
     ]
    },
    {

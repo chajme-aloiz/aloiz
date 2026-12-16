@@ -1,4 +1,4 @@
-// Časté otázky – fr (překlad z data.ts, 11. 12. 2026; má pročíst rodilý mluvčí)
+// Časté otázky – fr (překlad z data.ts, 11. 12. 2026, tarify aktualizovány 16. 12. 2026; má pročíst rodilý mluvčí)
 import type { FaqCat } from "../data";
 
 const FAQ: FaqCat[] = [
@@ -613,19 +613,20 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Que se passe-t-il si je n’ai plus de Lojzíks ?",
     "a": [
-     "Aloiz continue sans IA : tout le reste fonctionne, tu ajoutes juste les nouveaux éléments à la main. Les e-mails transférés sont enregistrés dans les Archives sans être lus et les messages de l’école attendent. De nouveaux Lojzíks arrivent au début du mois suivant. Après le lancement des paiements, tu pourras aussi en acheter ou passer à une formule supérieure."
+     "Aloiz continue sans IA : tout le reste fonctionne, tu ajoutes simplement les nouvelles entrées à la main. Les e-mails transférés sont enregistrés dans les Archives sans être lus et les messages de l’école attendent. Les nouveaux Lojzíks arrivent au début du mois suivant. Tu peux aussi en acheter ou passer à une formule supérieure dans **Réglages > Lojzíks** (dans l’application Aloiz de Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Quelles sont les formules payantes ?",
     "a": [
-     "Nous prévoyons de lancer les formules payantes **fin décembre 2026**. D’ici là, Aloiz n’existe qu’en version gratuite.",
+     "Les formules s’achètent dans l’application Aloiz de Google Play, dans **Réglages > Lojzíks** (la vente démarre **fin décembre 2026**). La formule vaut ensuite partout où tu te connectes avec le même compte, y compris sur le web et sur iPhone.",
      "- **Gratuit** : 0 CZK, 4 Lojzíks par mois",
      "- **Pohodinda** : 49 CZK par mois ou 490 CZK par an, 25 Lojzíks par mois (juste pour toi)",
      "- **Zlatá klasika** : 89 CZK par mois ou 890 CZK par an, 50 Lojzíks par mois (pour toute la famille)",
-     "- **Jedu bomby** : 199 CZK par mois ou 1 990 CZK par an, Lojzíks illimités (pour toute la famille, avec une protection d’usage équitable)",
-     "Les prix incluent la TVA. Paiement annuel = 2 mois offerts. Les Lojzíks d’une formule se renouvellent chaque mois et ceux non utilisés expirent à la fin du mois. Avec Jedu bomby, une protection d’usage équitable surveille le nombre quotidien pour que personne n’abuse de l’IA. Avec un usage familial normal, tu ne la croiseras pas."
+     "- **Jedu bomby** : 199 CZK par mois ou 1 990 CZK par an, 500 Lojzíks par mois (pour toute la famille, avec une protection d’usage équitable de 20 Lojzíks par jour au maximum)",
+     "**Offre de lancement :** toute personne qui s’abonne d’ici le **30/06/2027** paie le premier mois au quart du prix : Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Valable pour l’abonnement mensuel, une fois par nouvel abonné. À partir du deuxième mois, tu paies le prix normal.",
+     "Les prix incluent la TVA. Paiement annuel = 2 mois offerts. Les Lojzíks d’une formule se renouvellent chaque mois et ceux non utilisés expirent à la fin du mois. Avec Jedu bomby, une protection d’usage équitable veille à ce que personne n’abuse de l’IA : en une journée, la famille peut utiliser au maximum 20 Lojzíks, le lendemain de nouveau 20, jusqu’à épuisement des 500 Lojzíks du mois. Avec un usage familial normal, tu ne la croiseras pas."
     ]
    },
    {
@@ -639,14 +640,14 @@ const FAQ: FaqCat[] = [
     "id": "muzu-si-lojziky-dokoupit-bez-predplatneho",
     "q": "Puis-je acheter des Lojzíks sans abonnement ?",
     "a": [
-     "Oui, **10 Lojzíks pour 39 CZK** en achat ponctuel (après le lancement des paiements). Les Lojzíks achetés **n’expirent pas**. Aloiz utilise d’abord les Lojzíks mensuels et seulement ensuite ceux achetés."
+     "Oui, **10 Lojzíks pour 39 CZK** en achat unique dans l’application Aloiz de Google Play. Les Lojzíks achetés **n’expirent pas**. Aloiz utilise d’abord les Lojzíks mensuels, puis seulement ceux achetés."
     ]
    },
    {
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Comment payer et comment résilier un abonnement ?",
     "a": [
-     "Via Google Play. L’abonnement **se renouvelle automatiquement** (le mensuel chaque mois, l’annuel chaque année) jusqu’à ce que tu le résilies. Tu peux le résilier à tout moment dans Google Play > Paiements et abonnements. Ta formule reste alors active jusqu’à la fin de la période payée, puis tu passes à Gratuit sans perdre tes données."
+     "Via Google Play. L’abonnement **se renouvelle automatiquement** (le mensuel chaque mois, l’annuel chaque année) jusqu’à ce que tu le résilies. Tu peux le résilier à tout moment dans Google Play > Paiements et abonnements. Ta formule reste active jusqu’à la fin de la période payée, puis tu passes à Gratuit sans perdre tes données. Tu peux changer de formule dans **Réglages > Lojzíks** ; le reste de la période déjà payée est pris en compte."
     ]
    },
    {

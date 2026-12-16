@@ -1,4 +1,4 @@
-// Časté otázky – en (překlad z data.ts, 11. 12. 2026; má pročíst rodilý mluvčí)
+// Časté otázky – en (překlad z data.ts, 11. 12. 2026, tarify aktualizovány 16. 12. 2026; má pročíst rodilý mluvčí)
 import type { FaqCat } from "../data";
 
 const FAQ: FaqCat[] = [
@@ -613,19 +613,20 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "What happens when I run out of Lojzíks?",
     "a": [
-     "Aloiz keeps running without AI: everything else works, you just add new entries by hand. Forwarded emails are saved to the Archive without being read, and school messages wait. New Lojzíks arrive at the start of the next month. Once payments launch, you’ll also be able to buy more or switch to a higher plan."
+     "Aloiz keeps running without AI: everything else works, you just add new entries by hand. Forwarded emails are saved to the Archive without being read, and school messages wait. New Lojzíks arrive at the start of the next month. You can also buy more or switch to a higher plan in **Settings > Lojzíks** (in the Aloiz app from Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "What are the paid plans?",
     "a": [
-     "We plan to launch paid plans at the **end of December 2026**. Until then, Aloiz is available only in the free version.",
+     "You buy plans in the Aloiz app from Google Play in **Settings > Lojzíks** (sales start at the **end of December 2026**). The plan then applies everywhere you sign in with the same account, including on the web and on iPhone.",
      "- **Free**: CZK 0, 4 Lojzíks per month",
      "- **Pohodinda**: CZK 49 per month or CZK 490 per year, 25 Lojzíks per month (just for you)",
      "- **Zlatá klasika**: CZK 89 per month or CZK 890 per year, 50 Lojzíks per month (for the whole family)",
-     "- **Jedu bomby**: CZK 199 per month or CZK 1,990 per year, unlimited Lojzíks (for the whole family, with a fair use safeguard)",
-     "Prices include VAT. Paying yearly = 2 months free. Lojzíks from a plan renew every month, and unused ones expire at the end of the month. With Jedu bomby, a fair use safeguard watches the daily count so that nobody abuses the AI. With normal family use you won’t run into it."
+     "- **Jedu bomby**: CZK 199 per month or CZK 1,990 per year, 500 Lojzíks per month (for the whole family, with a fair use safeguard of at most 20 Lojzíks a day)",
+     "**Launch offer:** anyone who subscribes by **30 June 2027** gets the first month for a quarter of the price: Pohodinda CZK 12, Zlatá klasika CZK 22, Jedu bomby CZK 50. It applies to monthly subscriptions, once per new subscriber. From the second month you pay the regular price.",
+     "Prices include VAT. Paying yearly = 2 months free. Lojzíks from a plan renew every month, and unused ones expire at the end of the month. With Jedu bomby, a fair use safeguard makes sure nobody abuses the AI: the family can use at most 20 Lojzíks in one day, the next day it’s 20 again, until you use up the 500 Lojzíks for the month. With normal family use you won’t run into it."
     ]
    },
    {
@@ -639,14 +640,14 @@ const FAQ: FaqCat[] = [
     "id": "muzu-si-lojziky-dokoupit-bez-predplatneho",
     "q": "Can I buy Lojzíks without a subscription?",
     "a": [
-     "Yes, **10 Lojzíks for CZK 39** as a one-off purchase (once payments launch). Purchased Lojzíks **don’t expire**. Aloiz uses up the monthly Lojzíks first and only then the purchased ones."
+     "Yes, **10 Lojzíks for CZK 39** as a one-off purchase in the Aloiz app from Google Play. Purchased Lojzíks **don’t expire**. Aloiz uses up the monthly Lojzíks first and only then the purchased ones."
     ]
    },
    {
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "How do I pay and how do I cancel a subscription?",
     "a": [
-     "Via Google Play. The subscription **renews automatically** (monthly every month, yearly every year) until you cancel it. You can cancel at any time in Google Play > Payments & subscriptions. Your plan then stays active until the end of the paid period, after which you move to Free and keep your data."
+     "Via Google Play. The subscription **renews automatically** (monthly every month, yearly every year) until you cancel it. You can cancel at any time in Google Play > Payments & subscriptions. Your plan then stays active until the end of the paid period, after which you move to Free and keep your data. You can switch to a different plan in **Settings > Lojzíks**; the rest of the period you’ve already paid for is taken into account."
     ]
    },
    {

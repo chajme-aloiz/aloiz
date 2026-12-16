@@ -1,4 +1,4 @@
-// Časté otázky – tr (překlad z data.ts, 11. 12. 2026; má pročíst rodilý mluvčí)
+// Časté otázky – tr (překlad z data.ts, 11. 12. 2026, tarify aktualizovány 16. 12. 2026; má pročíst rodilý mluvčí)
 import type { FaqCat } from "../data";
 
 const FAQ: FaqCat[] = [
@@ -613,19 +613,20 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Lojzík’lerim biterse ne olur?",
     "a": [
-     "Aloiz yapay zekâ olmadan çalışmaya devam eder: diğer her şey çalışır, yalnızca yeni kayıtları elle eklersin. İletilen e-postalar okunmadan Arşiv’e kaydedilir ve okul mesajları bekler. Yeni Lojzík’ler bir sonraki ayın başında gelir. Ödemeler başladıktan sonra ek satın alabilir veya daha yüksek bir plana geçebilirsin."
+     "Aloiz yapay zekâ olmadan çalışmaya devam eder: diğer her şey çalışır, yalnızca yeni kayıtları elle eklersin. İletilen e-postalar okunmadan Arşiv’e kaydedilir, okul mesajları bekler. Yeni Lojzík’ler bir sonraki ayın başında gelir. **Ayarlar > Lojzík’ler** bölümünden (Google Play’deki Aloiz uygulamasında) ek Lojzík de alabilir ya da daha üst bir plana geçebilirsin."
     ]
    },
    {
     "id": "tarify",
     "q": "Ücretli planlar neler?",
     "a": [
-     "Ücretli planları **Aralık 2026 sonunda** başlatmayı planlıyoruz. O zamana kadar Aloiz yalnızca ücretsiz sürümdedir.",
+     "Planları Google Play’deki Aloiz uygulamasında **Ayarlar > Lojzík’ler** bölümünden satın alırsın (satış **Aralık 2026 sonunda** başlıyor). Plan, aynı hesapla giriş yaptığın her yerde, web’de ve iPhone’da da geçerli olur.",
      "- **Ücretsiz**: 0 CZK, ayda 4 Lojzík",
      "- **Pohodinda**: aylık 49 CZK veya yıllık 490 CZK, ayda 25 Lojzík (yalnızca senin için)",
      "- **Zlatá klasika**: aylık 89 CZK veya yıllık 890 CZK, ayda 50 Lojzík (tüm aile için)",
-     "- **Jedu bomby**: aylık 199 CZK veya yıllık 1.990 CZK, sınırsız Lojzík (tüm aile için, adil kullanım korumasıyla)",
-     "Fiyatlara KDV dahildir. Yıllık ödeme = 2 ay ücretsiz. Plandaki Lojzík’ler her ay yenilenir ve kullanılmayanlar ay sonunda sona erer. Jedu bomby’de adil kullanım koruması, kimsenin yapay zekâyı kötüye kullanmaması için günlük sayıyı izler. Normal aile kullanımında buna takılmazsın."
+     "- **Jedu bomby**: aylık 199 CZK veya yıllık 1.990 CZK, ayda 500 Lojzík (tüm aile için, günde en fazla 20 Lojzík adil kullanım korumasıyla)",
+     "**Tanıtım kampanyası:** **30.06.2027**’ye kadar abone olan herkes ilk ayı fiyatın dörtte birine öder: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Aylık abonelik için, her yeni abone için bir kez geçerlidir. İkinci aydan itibaren normal fiyatı ödersin.",
+     "Fiyatlara KDV dahildir. Yıllık ödeme = 2 ay ücretsiz. Plandaki Lojzík’ler her ay yenilenir ve kullanılmayanlar ay sonunda sona erer. Jedu bomby’de adil kullanım koruması kimsenin yapay zekâyı kötüye kullanmamasını sağlar: aile bir günde en fazla 20 Lojzík kullanabilir, ertesi gün yine 20, ta ki aylık 500 Lojzík bitene kadar. Normal aile kullanımında buna takılmazsın."
     ]
    },
    {
@@ -639,14 +640,14 @@ const FAQ: FaqCat[] = [
     "id": "muzu-si-lojziky-dokoupit-bez-predplatneho",
     "q": "Abonelik olmadan Lojzík satın alabilir miyim?",
     "a": [
-     "Evet, tek seferlik **39 CZK’ye 10 Lojzík** (ödemeler başladıktan sonra). Satın alınan Lojzík’lerin **süresi dolmaz**. Aloiz önce aylık Lojzík’leri, sonra satın alınanları kullanır."
+     "Evet, Google Play’deki Aloiz uygulamasında tek seferlik **39 CZK’ye 10 Lojzík**. Satın alınan Lojzík’lerin **süresi dolmaz**. Aloiz önce aylık Lojzík’leri, ancak sonra satın alınanları kullanır."
     ]
    },
    {
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Nasıl ödenir ve aboneliği nasıl iptal ederim?",
     "a": [
-     "Google Play üzerinden. Abonelik, sen iptal edene kadar **otomatik olarak yenilenir** (aylık her ay, yıllık her yıl). İstediğin zaman Google Play > Ödemeler ve abonelikler’den iptal edebilirsin. Planın ödenen dönemin sonuna kadar geçerli kalır, sonra Ücretsiz’e geçersin ve verilerini kaybetmezsin."
+     "Google Play üzerinden. Abonelik sen iptal edene kadar **otomatik olarak yenilenir** (aylık her ay, yıllık her yıl). İstediğin zaman Google Play > Ödemeler ve abonelikler bölümünden iptal edebilirsin. Planın ödenen dönemin sonuna kadar geçerli kalır, ardından Ücretsiz’e geçersin ve verilerini kaybetmezsin. Başka bir plana **Ayarlar > Lojzík’ler** bölümünden geçebilirsin; zaten ödenmiş dönemin kalanı hesaba katılır."
     ]
    },
    {
