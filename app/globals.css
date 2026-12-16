@@ -1094,5 +1094,5 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .planrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .planrow > div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .planrow small{color:var(--muted);font-size:13px}
-.planrow small.intro{color:#E6215C;font-weight:600}
+.planrow small.planintro{color:#E6215C;font-weight:600}
 .planrow .btn{flex:none}
