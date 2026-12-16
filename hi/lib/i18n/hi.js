@@ -1113,7 +1113,7 @@ export default {
   'loj.unl': 'असीमित',
   'loj.used': (a, b) => 'Tento měsíc jsi použil ' + a + ' z ' + b,
   'loj.what':
-    'एक Lojzík यानी AI का एक इस्तेमाल: फ़ोटो, दस्तावेज़, टेक्स्ट, वॉइस मैसेज या ईमेल पढ़ना, या किसी सवाल का जवाब देना।',
+    'Lojzík je jedno použití AI: přečtení fotky, dokumentu, textu, hlasovky, e-mailu či zprávy ze školního systému nebo odpověď na dotaz.',
   'loj.unlNote': 'आपके खाते में जितने चाहें उतने Lojzík हैं।',
   'loj.reset': (a) => 'नए Lojzík आपको ' + a + ' को मिलेंगे।',
   'loj.bonus': (n) =>
@@ -1132,6 +1132,10 @@ export default {
   'loj.addNote': 'Aloiz अभी बिना AI के चल रहा है, बाकी सब काम करता है। नई प्रविष्टियाँ आपको खुद जोड़नी होंगी।',
   'loj.ask': 'सवाल',
   'loj.period': 'इस महीने',
+  'loj.kvUsed': 'Použito tento měsíc',
+  'loj.kvUsedFam': 'Použito v rodině tento měsíc',
+  'loj.kvBonus': 'Navíc, nepropadají',
+  'loj.kvReset': 'Noví Lojzíci',
   'loj.usedFam': (a, b) => 'Tento měsíc jste v rodině použili ' + a + ' z ' + b,
   'loj.dayCap': 'Na dnešek vyčerpáno',
   'loj.dayBar': 'Na dnešek je AI vyčerpaná (pojistka férového používání). Zítra zase pojede.',
