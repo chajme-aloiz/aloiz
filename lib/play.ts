@@ -102,20 +102,25 @@ export function subActive(p: { state?: string | null; expires_at?: string | null
   return false;
 }
 
-export type VerifyResult = { ok: true; kind: "sub" | "once"; pending?: boolean; added?: number } | { ok: false; error: string };
+export type VerifyResult = { ok: true; kind: "sub" | "once"; pending?: boolean; added?: number } | { ok: false; error: string; renewing?: boolean };
 
 /** Ověří nákup u Googlu a přidělí ho účtu. Bezpečné zavolat víckrát se stejným tokenem. */
 export async function verifyPurchase(db: SupabaseClient, userId: string, sku: string, token: string): Promise<VerifyResult> {
   if (!token || token.length > 4000) return { ok: false, error: "bad_token" };
   const tag = accountTag(userId);
   // Komu nákup patří: jinému účtu ho nepřepíšeme
-  const prev = await db.from("purchases").select("user_id").eq("token", token).maybeSingle();
+  const prev = await db.from("purchases").select("user_id, auto_renew").eq("token", token).maybeSingle();
   if (prev.error && prev.error.code === "42P01") return { ok: false, error: "no_table" };
-  if (prev.data?.user_id && prev.data.user_id !== userId) return { ok: false, error: "other_account" };
+  // renewing: předplatné jiného účtu se dál obnovuje → Google Play v tomhle telefonu nový nákup nedovolí
+  if (prev.data?.user_id && prev.data.user_id !== userId) {
+    let renewing = false;
+    if (sku in SUBS) { try { renewing = (await fetchSub(token)).row.auto_renew !== false; } catch { renewing = prev.data.auto_renew !== false; } }
+    return { ok: false, error: "other_account", renewing };
+  }
 
   if (sku in SUBS) {
     const s = await fetchSub(token);
-    if (s.tag && s.tag !== tag) return { ok: false, error: "other_account" };
+    if (s.tag && s.tag !== tag) return { ok: false, error: "other_account", renewing: s.row.auto_renew !== false };
     if (!(s.row.product_id in SUBS)) return { ok: false, error: "unknown_product" };
     const row = { token, user_id: userId, ...s.row, raw: s.raw, updated_at: new Date().toISOString() };
     const up = await db.from("purchases").upsert(row);
