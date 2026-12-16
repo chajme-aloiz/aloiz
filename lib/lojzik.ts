@@ -99,9 +99,9 @@ export async function quota(db: SupabaseClient, user: { id: string; email?: stri
   const bonus = Math.max(0, Number(plan?.bonus) || 0);
   const monthLeft = Math.max(0, limit - used);
   const out: Quota = { unlimited, limit, used, left: unlimited ? Infinity : monthLeft + bonus, bonus, monthLeft, period: p, resetAt, on: true, smart: plan?.model === "sonnet", plan: paid.plan };
-  // Jedu bomby: bez omezení, ale s pojistkou férového používání (za den pro celou rodinu)
+  // Jedu bomby: 500 měsíčně a k tomu pojistka férového používání (nejvýš 20 za den pro celou rodinu)
   const perDay = paid.plan?.perDay;
-  if (unlimited && !special && perDay) {
+  if (!special && perDay && out.left > 0) {
     const day = periodWindow("day");
     const d = await db.from("ai_usage").select("id", { count: "exact", head: true }).in("user_id", pool).gte("created_at", day.from!.toISOString());
     const dayLeft = Math.max(0, perDay - (d.count || 0));
@@ -189,7 +189,7 @@ async function useBonus(db: SupabaseClient, userId: string, usageId: string) {
   // Stejný výpočet jako quota(): tarif (i rodinný) a společná zásoba rodiny
   const paid = await paidPlan(db, userId);
   const tier = paid.plan ? (TIERS as Record<number, { limit: number }>)[paid.plan.tier] : null;
-  if (tier && tier.limit < 0) return; // Jedu bomby: bez omezení, bonus se nebere
+  if (tier && tier.limit < 0) return; // tarif bez omezení: bonus se nebere
   let limit = typeof p.ai_limit === "number" && p.ai_limit >= 0 ? p.ai_limit : defaultLimit();
   if (tier) limit = Math.max(limit, tier.limit);
   const pool = paid.plan?.family ? paid.pool : [userId];

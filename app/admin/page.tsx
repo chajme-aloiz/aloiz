@@ -570,14 +570,15 @@ function Kalkulacka() {
   const tarifs: Tarif[] = [
     { name: "Pohodinda", price: num(prices[0]), limit: 25, share: 0.5 },
     { name: "Zlatá klasika", price: num(prices[1]), limit: 50, share: 0.35 },
-    { name: "Jedu bomby", price: num(prices[2]), limit: null, share: 0.15 },
+    { name: "Jedu bomby", price: num(prices[2]), limit: 500, share: 0.15 },
   ];
   const used = data?.total || 0;
   const rate = data?.usd?.rate || num(rateIn);
   const spentKc = num(spent) * rate;
   const perL = used ? spentKc / used : 0;
   const avg = data?.avg || 0;
-  const full = (t: Tarif) => t.limit ?? num(bomby) * 30; // Jedu bomby naplno = pojistka každý den v měsíci
+  // Jedu bomby naplno = pojistka každý den v měsíci, nejvýš 500 za měsíc
+  const full = (t: Tarif) => t.name === "Jedu bomby" ? Math.min(t.limit ?? Infinity, num(bomby) * 30) : t.limit ?? num(bomby) * 30;
   // Čistý zisk z jednoho platícího za měsíc před daní: cena bez DPH, minus Google, minus AI
   const one = (t: Tarif, use: number) => (t.price / DPH) * (1 - GOOGLE) - use * perL;
   const perFor = (p: number, mode: "avg" | "full") => (p === 3 ? tarifs : [tarifs[p]])
@@ -690,7 +691,7 @@ function Kalkulacka() {
             </div>
           ))}
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 0", fontSize: 15 }}>
-            <span style={{ flex: 1 }}>Jedu bomby pojistka denně <span style={{ color: "var(--muted)", fontSize: 13 }}>Lojzíků · naplno {(num(bomby) * 30).toLocaleString("cs-CZ")} za měsíc</span></span>
+            <span style={{ flex: 1 }}>Jedu bomby pojistka denně <span style={{ color: "var(--muted)", fontSize: 13 }}>Lojzíků · naplno {Math.min(500, num(bomby) * 30).toLocaleString("cs-CZ")} za měsíc</span></span>
             <input inputMode="numeric" value={bomby} onChange={(e) => setBomby(e.target.value)} style={small} aria-label="Jedu bomby pojistka denně" />
           </div>
           <div style={{ fontSize: 13, color: "var(--muted)", padding: "2px 0 4px" }}>
