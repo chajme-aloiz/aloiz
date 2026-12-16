@@ -1125,7 +1125,7 @@ export default {
   'loj.unl': 'Bez limitu',
   'loj.used': (a, b) => 'W tym miesiącu wykorzystano ' + a + ' z ' + b,
   'loj.what':
-    'Lojzík to jedno użycie AI: odczytanie zdjęcia, dokumentu, tekstu, wiadomości głosowej lub e-maila albo odpowiedź na pytanie.',
+    'Lojzík je jedno použití AI: přečtení fotky, dokumentu, textu, hlasovky, e-mailu či zprávy ze školního systému nebo odpověď na dotaz.',
   'loj.unlNote': 'Twoje konto ma tyle Lojzíków, ile chcesz.',
   'loj.reset': (a) => 'Nowe Lojzíki przyjdą do ciebie ' + a + '.',
   'loj.bonus': (n) =>
@@ -1144,6 +1144,10 @@ export default {
   'loj.addNote': 'Aloiz działa teraz bez AI, wszystko inne działa. Nowe wpisy musisz dodawać ręcznie.',
   'loj.ask': 'Pytanie',
   'loj.period': 'w tym miesiącu',
+  'loj.kvUsed': 'Použito tento měsíc',
+  'loj.kvUsedFam': 'Použito v rodině tento měsíc',
+  'loj.kvBonus': 'Navíc, nepropadají',
+  'loj.kvReset': 'Noví Lojzíci',
   'loj.usedFam': (a, b) => 'Tento měsíc jste v rodině použili ' + a + ' z ' + b,
   'loj.dayCap': 'Na dnešek vyčerpáno',
   'loj.dayBar': 'Na dnešek je AI vyčerpaná (pojistka férového používání). Zítra zase pojede.',
