@@ -572,7 +572,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-zrusim-ucet",
     "q": "Wie lösche ich mein Konto?",
     "a": [
-     "Einstellungen > Konto > **Konto löschen**. Alles wird gelöscht (Familie, Einträge, Fotos, E-Mails, Einstellungen) und lässt sich nicht rückgängig machen."
+     "Einstellungen > Konto > **Konto löschen**. Alles wird gelöscht (Familie, Einträge, Fotos, E-Mails, Einstellungen) und lässt sich nicht rückgängig machen.",
+     "**Achtung:** Das Löschen des Kontos kündigt kein Abo in Google Play. Wenn du einen kostenpflichtigen Tarif hast, kündige ihn zuerst in Google Play > Zahlungen und Abos, sonst wird weiter abgebucht."
     ]
    },
    {
@@ -648,6 +649,20 @@ const FAQ: FaqCat[] = [
     "q": "Wie bezahle ich und wie kündige ich ein Abo?",
     "a": [
      "Über Google Play. Das Abo **verlängert sich automatisch** (monatlich jeden Monat, jährlich jedes Jahr), bis du es kündigst. Kündigen kannst du jederzeit in Google Play > Zahlungen und Abos. Dein Tarif gilt dann bis zum Ende des bezahlten Zeitraums, danach wechselst du zu Kostenlos und verlierst keine Daten. In einen anderen Tarif wechselst du unter **Einstellungen > Lojzíks**, der Rest des bereits bezahlten Zeitraums wird angerechnet."
+    ]
+   },
+   {
+    "id": "vraceni-penez",
+    "q": "Kann ich mein Geld zurückbekommen?",
+    "a": [
+     "Erstattungen für Käufe in Google Play regelt Google nach eigenen Regeln. Innerhalb von 48 Stunden nach dem Kauf kannst du sie direkt in Google Play beantragen (play.google.com > Bestellverlauf). Danach schreib uns (Menü ≡ > Umschlag Kontaktier mich) und wir finden eine Lösung."
+    ]
+   },
+   {
+    "id": "kdyz-platce-odejde",
+    "q": "Was passiert, wenn die Person, die den Tarif bezahlt, die Familie verlässt oder ihr Konto löscht?",
+    "a": [
+     "Alle anderen in der Familie kehren zu Kostenlos zurück (4 Lojzíks im Monat) und behalten ihre Daten. Das Abo in Google Play läuft aber weiter, bis die zahlende Person es selbst in Google Play > Zahlungen und Abos kündigt."
     ]
    },
    {

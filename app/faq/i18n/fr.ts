@@ -572,7 +572,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-zrusim-ucet",
     "q": "Comment supprimer mon compte ?",
     "a": [
-     "Réglages > Compte > **Supprimer le compte**. Tout est supprimé (famille, éléments, photos, e-mails, réglages) et c’est irréversible."
+     "Réglages > Compte > **Supprimer le compte**. Tout est supprimé (famille, éléments, photos, e-mails, réglages) et c’est irréversible.",
+     "**Attention :** supprimer ton compte ne résilie pas l’abonnement Google Play. Si tu as une formule payante, résilie-la d’abord dans Google Play > Paiements et abonnements, sinon tu continueras à être débité."
     ]
    },
    {
@@ -648,6 +649,20 @@ const FAQ: FaqCat[] = [
     "q": "Comment payer et comment résilier un abonnement ?",
     "a": [
      "Via Google Play. L’abonnement **se renouvelle automatiquement** (le mensuel chaque mois, l’annuel chaque année) jusqu’à ce que tu le résilies. Tu peux le résilier à tout moment dans Google Play > Paiements et abonnements. Ta formule reste active jusqu’à la fin de la période payée, puis tu passes à Gratuit sans perdre tes données. Tu peux changer de formule dans **Réglages > Lojzíks** ; le reste de la période déjà payée est pris en compte."
+    ]
+   },
+   {
+    "id": "vraceni-penez",
+    "q": "Puis-je être remboursé ?",
+    "a": [
+     "Les remboursements des achats dans Google Play sont gérés par Google selon ses propres règles. Dans les 48 heures suivant l’achat, tu peux le demander directement dans Google Play (play.google.com > Historique des commandes). Ensuite, écris-nous (menu ≡ > enveloppe Contacte-moi) et nous trouverons une solution."
+    ]
+   },
+   {
+    "id": "kdyz-platce-odejde",
+    "q": "Que se passe-t-il si la personne qui paie la formule quitte la famille ou supprime son compte ?",
+    "a": [
+     "Les autres membres de la famille repassent à Gratuit (4 Lojzíks par mois) sans perdre leurs données. L’abonnement Google Play continue toutefois jusqu’à ce que la personne qui paie le résilie dans Google Play > Paiements et abonnements."
     ]
    },
    {

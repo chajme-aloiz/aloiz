@@ -572,7 +572,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-zrusim-ucet",
     "q": "How do I delete my account?",
     "a": [
-     "Settings > Account > **Delete account**. Everything is deleted (family, entries, photos, emails, settings) and it can’t be undone."
+     "Settings > Account > **Delete account**. Everything is deleted (family, entries, photos, emails, settings) and it can’t be undone.",
+     "**Note:** deleting your account doesn’t cancel a Google Play subscription. If you have a paid plan, cancel it first in Google Play > Payments & subscriptions, otherwise you’ll keep being charged."
     ]
    },
    {
@@ -648,6 +649,20 @@ const FAQ: FaqCat[] = [
     "q": "How do I pay and how do I cancel a subscription?",
     "a": [
      "Via Google Play. The subscription **renews automatically** (monthly every month, yearly every year) until you cancel it. You can cancel at any time in Google Play > Payments & subscriptions. Your plan then stays active until the end of the paid period, after which you move to Free and keep your data. You can switch to a different plan in **Settings > Lojzíks**; the rest of the period you’ve already paid for is taken into account."
+    ]
+   },
+   {
+    "id": "vraceni-penez",
+    "q": "Can I get my money back?",
+    "a": [
+     "Refunds for Google Play purchases are handled by Google under its own rules. Within 48 hours of the purchase you can request one directly in Google Play (play.google.com > Order history). After that, write to us (≡ menu > envelope Contact me) and we’ll sort it out."
+    ]
+   },
+   {
+    "id": "kdyz-platce-odejde",
+    "q": "What if the person who pays for the plan leaves the family or deletes their account?",
+    "a": [
+     "Everyone else in the family goes back to Free (4 Lojzíks a month) and keeps their data. The Google Play subscription, however, keeps running until the person who pays cancels it in Google Play > Payments & subscriptions."
     ]
    },
    {

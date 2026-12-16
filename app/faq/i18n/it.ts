@@ -572,7 +572,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-zrusim-ucet",
     "q": "Come elimino l’account?",
     "a": [
-     "Impostazioni > Account > **Elimina account**. Viene eliminato tutto (famiglia, voci, foto, email, impostazioni) e non si può annullare."
+     "Impostazioni > Account > **Elimina account**. Viene eliminato tutto (famiglia, voci, foto, email, impostazioni) e non si può annullare.",
+     "**Attenzione:** eliminare l’account non disdice l’abbonamento in Google Play. Se hai un piano a pagamento, disdicilo prima in Google Play > Pagamenti e abbonamenti, altrimenti continuerai a pagarlo."
     ]
    },
    {
@@ -648,6 +649,20 @@ const FAQ: FaqCat[] = [
     "q": "Come si paga e come disdico l’abbonamento?",
     "a": [
      "Tramite Google Play. L’abbonamento **si rinnova automaticamente** (quello mensile ogni mese, quello annuale ogni anno) finché non lo disdici. Puoi disdirlo in qualsiasi momento in Google Play > Pagamenti e abbonamenti. Il piano resta valido fino alla fine del periodo pagato, poi passi a Gratis e non perdi i dati. Puoi passare a un altro piano in **Impostazioni > Lojzík**; il resto del periodo già pagato viene conteggiato."
+    ]
+   },
+   {
+    "id": "vraceni-penez",
+    "q": "Posso avere un rimborso?",
+    "a": [
+     "I rimborsi degli acquisti in Google Play li gestisce Google secondo le proprie regole. Entro 48 ore dall’acquisto puoi chiederlo direttamente in Google Play (play.google.com > Cronologia ordini). Dopo, scrivici (menu ≡ > busta Scrivimi) e troveremo una soluzione."
+    ]
+   },
+   {
+    "id": "kdyz-platce-odejde",
+    "q": "Cosa succede se chi paga il piano lascia la famiglia o elimina l’account?",
+    "a": [
+     "Gli altri della famiglia tornano a Gratis (4 Lojzík al mese) e non perdono i dati. L’abbonamento in Google Play però continua finché chi paga non lo disdice in Google Play > Pagamenti e abbonamenti."
     ]
    },
    {

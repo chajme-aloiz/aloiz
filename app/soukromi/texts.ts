@@ -47,7 +47,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Kontakt",
   },
   en: {
-    title: "Privacy", back: "← Back to Aloiz", valid: "Effective from 15 December 2026.",
+    title: "Privacy", back: "← Back to Aloiz", valid: "Effective from 16 December 2026.",
     intro: "Aloiz helps parents keep track of events and tasks at school, clubs and other activities. Here you can find out what data Aloiz stores, what it uses it for and who can see it.",
     dataH: "What data we store",
     data: [
@@ -67,7 +67,9 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       ["Vercel", "hosting of the web app."],
       ["Anthropic (Claude)", "reads the uploaded photo, PDF, text or email and extracts dates and tasks. The content is sent only at the moment of reading, and Anthropic does not use it to train its models."],
       ["Postmark", "receives the emails you forward to Aloiz and passes them to Aloiz for reading. Postmark keeps a copy of each received email for 45 days (protection against spam and abuse) and then deletes it on its own. Postmark offers no shorter period or earlier deletion on our plan."],
+      ["Groq", "transcribes a recorded voice message (in the app or on WhatsApp) into text that Aloiz then reads. The recording is sent only at the moment of transcription and Aloiz doesn’t store it afterwards."],
       ["Google", "sign-in with a Google account, if you choose it."],
+      ["Google Play", "processes the payment when you buy a plan or extra Lojzíks in the app from Google Play, and manages the subscription. Payment follows the Google Play terms, and payment details (card, name, address) stay with Google only; we don’t see them. Google passes on to Aloiz only the purchase details (see What data we store)."],
     ],
     whoNote: "Notifications are delivered by your browser maker’s service (e.g. Google or Apple).",
     seeH: "Who can see the data",
@@ -79,7 +81,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Contact",
   },
   sk: {
-    title: "Ochrana súkromia", back: "← Späť do Aloizu", valid: "Platí od 15. decembra 2026.",
+    title: "Ochrana súkromia", back: "← Späť do Aloizu", valid: "Platí od 16. decembra 2026.",
     intro: "Aloiz pomáha rodičom mať prehľad o udalostiach a úlohách v škole, na krúžkoch a pri ďalších aktivitách. Tu nájdeš, aké dáta Aloiz ukladá, na čo ich používa a kto ich môže vidieť.",
     dataH: "Aké dáta ukladáme",
     data: [
@@ -99,7 +101,9 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       ["Vercel", "prevádzka webovej aplikácie."],
       ["Anthropic (Claude)", "prečíta nahranú fotku, PDF, text alebo e-mail a vytiahne z nich termíny a úlohy. Obsah sa na to odošle len v okamihu čítania a Anthropic ho nepoužíva na trénovanie svojich modelov."],
       ["Postmark", "prijíma e-maily, ktoré Aloizovi prepošleš, a odovzdá ich Aloizu na čítanie. Kópiu prijatého e-mailu si Postmark necháva 45 dní (ochrana proti spamu a zneužitiu) a potom ju sám zmaže. Kratšiu dobu ani skoršie zmazanie Postmark v našom tarife neponúka."],
+      ["Groq", "prepíše nahovorenú hlasovú správu (v aplikácii alebo na WhatsAppe) na text, ktorý potom číta Aloiz. Nahrávka sa odošle len v okamihu prepisu a Aloiz ju potom neukladá."],
       ["Google", "prihlásenie cez účet Google, ak ho zvolíš."],
+      ["Google Play", "spracuje platbu, keď si v aplikácii z Google Play kúpiš tarif alebo Lojzíkov navyše, a spravuje predplatné. Platí sa podľa podmienok Google Play a platobné údaje (karta, meno, adresa) zostávajú len u Googlu, my ich nevidíme. Aloizu Google odovzdá len údaje o nákupe (pozri Aké dáta ukladáme)."],
     ],
     whoNote: "Upozornenia doručuje služba výrobcu tvojho prehliadača (napr. Google alebo Apple).",
     seeH: "Kto dáta vidí",
@@ -111,7 +115,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Kontakt",
   },
   pl: {
-    title: "Prywatność", back: "← Wróć do Aloiza", valid: "Obowiązuje od 15 grudnia 2026 r.",
+    title: "Prywatność", back: "← Wróć do Aloiza", valid: "Obowiązuje od 16 grudnia 2026 r.",
     intro: "Aloiz pomaga rodzicom mieć przegląd wydarzeń i zadań w szkole, na zajęciach dodatkowych i podczas innych aktywności. Tutaj dowiesz się, jakie dane Aloiz przechowuje, do czego ich używa i kto może je zobaczyć.",
     dataH: "Jakie dane przechowujemy",
     data: [
@@ -131,7 +135,9 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       ["Vercel", "obsługa aplikacji internetowej."],
       ["Anthropic (Claude)", "odczytuje przesłane zdjęcie, PDF, tekst lub e-mail i wyciąga z nich terminy i zadania. Treść jest wysyłana tylko w chwili odczytu, a Anthropic nie używa jej do trenowania swoich modeli."],
       ["Postmark", "odbiera e-maile, które przesyłasz Aloizowi, i przekazuje je Aloizowi do odczytu. Kopię odebranego e-maila Postmark przechowuje przez 45 dni (ochrona przed spamem i nadużyciami), a potem sam ją usuwa. Krótszego okresu ani wcześniejszego usunięcia Postmark w naszym planie nie oferuje."],
+      ["Groq", "zamienia nagraną wiadomość głosową (w aplikacji lub na WhatsAppie) na tekst, który potem czyta Aloiz. Nagranie jest wysyłane tylko w chwili przepisywania i Aloiz go potem nie przechowuje."],
       ["Google", "logowanie kontem Google, jeśli je wybierzesz."],
+      ["Google Play", "obsługuje płatność, gdy w aplikacji z Google Play kupisz plan lub dodatkowe Lojzíki, i zarządza subskrypcją. Płatność odbywa się na warunkach Google Play, a dane płatnicze (karta, imię i nazwisko, adres) zostają tylko w Google, my ich nie widzimy. Google przekazuje Aloizowi tylko dane o zakupie (zob. Jakie dane przechowujemy)."],
     ],
     whoNote: "Powiadomienia dostarcza usługa producenta twojej przeglądarki (np. Google lub Apple).",
     seeH: "Kto widzi dane",
@@ -143,7 +149,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Kontakt",
   },
   de: {
-    title: "Datenschutz", back: "← Zurück zu Aloiz", valid: "Gültig ab 15. Dezember 2026.",
+    title: "Datenschutz", back: "← Zurück zu Aloiz", valid: "Gültig ab 16. Dezember 2026.",
     intro: "Aloiz hilft Eltern, den Überblick über Termine und Aufgaben in der Schule, bei Kursen und anderen Aktivitäten zu behalten. Hier erfährst du, welche Daten Aloiz speichert, wofür sie genutzt werden und wer sie sehen kann.",
     dataH: "Welche Daten wir speichern",
     data: [
@@ -163,7 +169,9 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       ["Vercel", "Betrieb der Web-App."],
       ["Anthropic (Claude)", "liest das hochgeladene Foto, PDF, den Text oder die E-Mail und zieht Termine und Aufgaben heraus. Der Inhalt wird nur im Moment des Lesens gesendet, und Anthropic nutzt ihn nicht zum Trainieren seiner Modelle."],
       ["Postmark", "empfängt die E-Mails, die du an Aloiz weiterleitest, und übergibt sie Aloiz zum Lesen. Eine Kopie jeder empfangenen E-Mail behält Postmark 45 Tage lang (Schutz vor Spam und Missbrauch) und löscht sie dann selbst. Eine kürzere Frist oder frühere Löschung bietet Postmark in unserem Tarif nicht an."],
+      ["Groq", "wandelt eine gesprochene Sprachnachricht (in der App oder auf WhatsApp) in Text um, den Aloiz dann liest. Die Aufnahme wird nur im Moment der Umwandlung gesendet und von Aloiz danach nicht gespeichert."],
       ["Google", "Anmeldung mit einem Google-Konto, falls du das wählst."],
+      ["Google Play", "wickelt die Zahlung ab, wenn du in der App aus Google Play einen Tarif oder zusätzliche Lojzíks kaufst, und verwaltet das Abo. Bezahlt wird nach den Bedingungen von Google Play, und Zahlungsdaten (Karte, Name, Adresse) bleiben nur bei Google, wir sehen sie nicht. Google gibt an Aloiz nur die Kaufdaten weiter (siehe Welche Daten wir speichern)."],
     ],
     whoNote: "Benachrichtigungen werden über den Dienst deines Browserherstellers zugestellt (z. B. Google oder Apple).",
     seeH: "Wer die Daten sieht",
@@ -175,7 +183,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Kontakt",
   },
   es: {
-    title: "Privacidad", back: "← Volver a Aloiz", valid: "Vigente desde el 15 de diciembre de 2026.",
+    title: "Privacidad", back: "← Volver a Aloiz", valid: "Vigente desde el 16 de diciembre de 2026.",
     intro: "Aloiz ayuda a madres y padres a tener controlados los eventos y las tareas del colegio, las extraescolares y otras actividades. Aquí puedes ver qué datos guarda Aloiz, para qué los usa y quién puede verlos.",
     dataH: "Qué datos guardamos",
     data: [
@@ -195,7 +203,9 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       ["Vercel", "funcionamiento de la aplicación web."],
       ["Anthropic (Claude)", "lee la foto, el PDF, el texto o el correo subido y extrae fechas y tareas. El contenido solo se envía en el momento de la lectura y Anthropic no lo usa para entrenar sus modelos."],
       ["Postmark", "recibe los correos que reenvías a Aloiz y se los entrega para leerlos. Postmark guarda una copia de cada correo recibido durante 45 días (protección contra spam y abusos) y después la borra por sí mismo. En nuestro plan, Postmark no ofrece un plazo más corto ni un borrado anticipado."],
+      ["Groq", "transcribe a texto un mensaje de voz grabado (en la app o en WhatsApp), que después lee Aloiz. La grabación se envía solo en el momento de la transcripción y Aloiz no la guarda después."],
       ["Google", "inicio de sesión con una cuenta de Google, si lo eliges."],
+      ["Google Play", "procesa el pago cuando compras un plan o Lojzíks extra en la app de Google Play y gestiona la suscripción. Se paga según las condiciones de Google Play y los datos de pago (tarjeta, nombre, dirección) se quedan solo en Google; nosotros no los vemos. Google solo transmite a Aloiz los datos de la compra (ver Qué datos guardamos)."],
     ],
     whoNote: "Los avisos los entrega el servicio del fabricante de tu navegador (p. ej. Google o Apple).",
     seeH: "Quién ve los datos",
@@ -207,7 +217,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Contacto",
   },
   fr: {
-    title: "Confidentialité", back: "← Retour à Aloiz", valid: "En vigueur à partir du 15 décembre 2026.",
+    title: "Confidentialité", back: "← Retour à Aloiz", valid: "En vigueur à partir du 16 décembre 2026.",
     intro: "Aloiz aide les parents à suivre les événements et les tâches de l’école, des activités extrascolaires et des loisirs. Tu trouveras ici quelles données Aloiz enregistre, à quoi elles servent et qui peut les voir.",
     dataH: "Quelles données nous enregistrons",
     data: [
@@ -227,7 +237,9 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       ["Vercel", "hébergement de l’application web."],
       ["Anthropic (Claude)", "lit la photo, le PDF, le texte ou l’e-mail importé et en extrait les dates et les tâches. Le contenu n’est envoyé qu’au moment de la lecture et Anthropic ne l’utilise pas pour entraîner ses modèles."],
       ["Postmark", "reçoit les e-mails que tu transfères à Aloiz et les transmet à Aloiz pour lecture. Postmark garde une copie de chaque e-mail reçu pendant 45 jours (protection contre le spam et les abus), puis la supprime lui-même. Dans notre formule, Postmark ne propose ni durée plus courte ni suppression anticipée."],
+      ["Groq", "transcrit en texte un message vocal enregistré (dans l’application ou sur WhatsApp), que lit ensuite Aloiz. L’enregistrement n’est envoyé qu’au moment de la transcription et Aloiz ne le conserve pas ensuite."],
       ["Google", "connexion avec un compte Google, si tu la choisis."],
+      ["Google Play", "traite le paiement lorsque tu achètes une formule ou des Lojzíks en plus dans l’application de Google Play, et gère l’abonnement. Le paiement suit les conditions de Google Play et les données de paiement (carte, nom, adresse) restent uniquement chez Google ; nous ne les voyons pas. Google ne transmet à Aloiz que les informations d’achat (voir Quelles données nous conservons)."],
     ],
     whoNote: "Les notifications sont distribuées par le service de l’éditeur de ton navigateur (p. ex. Google ou Apple).",
     seeH: "Qui voit les données",
@@ -239,7 +251,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Contact",
   },
   it: {
-    title: "Privacy", back: "← Torna ad Aloiz", valid: "In vigore dal 15 dicembre 2026.",
+    title: "Privacy", back: "← Torna ad Aloiz", valid: "In vigore dal 16 dicembre 2026.",
     intro: "Aloiz aiuta i genitori a tenere sotto controllo eventi e attività a scuola, nei corsi e nelle altre attività. Qui trovi quali dati salva Aloiz, a cosa servono e chi può vederli.",
     dataH: "Quali dati salviamo",
     data: [
@@ -259,7 +271,9 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       ["Vercel", "hosting dell’app web."],
       ["Anthropic (Claude)", "legge la foto, il PDF, il testo o l’email caricati ed estrae date e attività. Il contenuto viene inviato solo al momento della lettura e Anthropic non lo usa per addestrare i suoi modelli."],
       ["Postmark", "riceve le email che inoltri ad Aloiz e le passa ad Aloiz per la lettura. Postmark conserva una copia di ogni email ricevuta per 45 giorni (protezione da spam e abusi) e poi la elimina da sé. Nel nostro piano Postmark non offre un periodo più breve né un’eliminazione anticipata."],
+      ["Groq", "trascrive in testo un messaggio vocale registrato (nell’app o su WhatsApp), che poi legge Aloiz. La registrazione viene inviata solo al momento della trascrizione e Aloiz poi non la conserva."],
       ["Google", "accesso con l’account Google, se lo scegli."],
+      ["Google Play", "elabora il pagamento quando acquisti un piano o Lojzík extra nell’app da Google Play e gestisce l’abbonamento. Si paga secondo le condizioni di Google Play e i dati di pagamento (carta, nome, indirizzo) restano solo a Google; noi non li vediamo. Google trasmette ad Aloiz solo i dati dell’acquisto (vedi Quali dati conserviamo)."],
     ],
     whoNote: "Le notifiche vengono consegnate dal servizio del produttore del tuo browser (ad es. Google o Apple).",
     seeH: "Chi vede i dati",
@@ -271,7 +285,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Contatti",
   },
   tr: {
-    title: "Gizlilik", back: "← Aloiz’e dön", valid: "15 Aralık 2026’dan itibaren geçerlidir.",
+    title: "Gizlilik", back: "← Aloiz’e dön", valid: "16 Aralık 2026’dan itibaren geçerlidir.",
     intro: "Aloiz, ebeveynlerin okuldaki, kurslardaki ve diğer etkinliklerdeki etkinlikleri ve görevleri takip etmesine yardımcı olur. Burada Aloiz’in hangi verileri kaydettiğini, bunları ne için kullandığını ve kimlerin görebileceğini bulabilirsin.",
     dataH: "Hangi verileri kaydediyoruz",
     data: [
@@ -291,7 +305,9 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       ["Vercel", "web uygulamasının barındırılması."],
       ["Anthropic (Claude)", "yüklenen fotoğrafı, PDF’i, metni veya e-postayı okur ve tarihleri ve görevleri çıkarır. İçerik yalnızca okuma anında gönderilir ve Anthropic onu modellerini eğitmek için kullanmaz."],
       ["Postmark", "Aloiz’e ilettiğin e-postaları alır ve okunması için Aloiz’e teslim eder. Postmark alınan her e-postanın kopyasını 45 gün saklar (spam ve kötüye kullanıma karşı koruma) ve sonra kendisi siler. Planımızda Postmark daha kısa bir süre veya daha erken silme sunmuyor."],
+      ["Groq", "kaydedilmiş sesli mesajı (uygulamada veya WhatsApp’ta) Aloiz’in daha sonra okuduğu metne dönüştürür. Kayıt yalnızca dönüştürme anında gönderilir ve Aloiz bunu sonrasında saklamaz."],
       ["Google", "seçersen Google hesabıyla giriş."],
+      ["Google Play", "Google Play’deki uygulamada bir plan veya ek Lojzík satın aldığında ödemeyi işler ve aboneliği yönetir. Ödeme Google Play koşullarına göre yapılır; ödeme bilgileri (kart, ad, adres) yalnızca Google’da kalır, biz göremeyiz. Google, Aloiz’e yalnızca satın alma bilgilerini iletir (bkz. Hangi verileri saklıyoruz)."],
     ],
     whoNote: "Bildirimleri tarayıcının üreticisinin hizmeti iletir (ör. Google veya Apple).",
     seeH: "Verileri kim görüyor",
@@ -303,7 +319,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "İletişim",
   },
   ar: {
-    title: "الخصوصية", back: "→ العودة إلى Aloiz", valid: "سارية اعتبارًا من 15 ديسمبر 2026.",
+    title: "الخصوصية", back: "→ العودة إلى Aloiz", valid: "سارية اعتبارًا من 16 ديسمبر 2026.",
     intro: "يساعد Aloiz الوالدين على متابعة الأحداث والمهام في المدرسة والأنشطة والنوادي. هنا تجد ما هي البيانات التي يحفظها Aloiz، ولماذا يستخدمها، ومن يمكنه رؤيتها.",
     dataH: "ما البيانات التي نحفظها",
     data: [
@@ -323,7 +339,9 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       ["Vercel", "استضافة تطبيق الويب."],
       ["Anthropic (Claude)", "يقرأ الصورة أو ملف PDF أو النص أو البريد المرفوع ويستخرج منها المواعيد والمهام. يُرسَل المحتوى لحظة القراءة فقط، ولا تستخدمه Anthropic لتدريب نماذجها."],
       ["Postmark", "تستقبل رسائل البريد التي تعيد توجيهها إلى Aloiz وتسلّمها إليه للقراءة. تحتفظ Postmark بنسخة من كل بريد مستلم لمدة 45 يومًا (للحماية من الرسائل المزعجة وإساءة الاستخدام) ثم تحذفها بنفسها. لا توفّر Postmark في خطتنا مدة أقصر أو حذفًا أبكر."],
+      ["Groq", "يحوّل الرسالة الصوتية المسجلة (في التطبيق أو على واتساب) إلى نص يقرؤه Aloiz بعد ذلك. يُرسَل التسجيل فقط لحظة التحويل، ولا يحتفظ به Aloiz بعدها."],
       ["Google", "تسجيل الدخول بحساب Google، إذا اخترته."],
+      ["Google Play", "يعالج الدفع عندما تشتري خطة أو وحدات Lojzík إضافية في التطبيق من Google Play، ويدير الاشتراك. يتم الدفع وفق شروط Google Play، وتبقى بيانات الدفع (البطاقة والاسم والعنوان) لدى Google فقط ولا نراها. ولا تنقل Google إلى Aloiz إلا بيانات الشراء (انظر ما البيانات التي نخزنها)."],
     ],
     whoNote: "تصل الإشعارات عبر خدمة الشركة المصنّعة لمتصفحك (مثل Google أو Apple).",
     seeH: "من يرى البيانات",
@@ -335,7 +353,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "التواصل",
   },
   hi: {
-    title: "गोपनीयता", back: "← Aloiz पर वापस", valid: "15 दिसंबर 2026 से लागू।",
+    title: "गोपनीयता", back: "← Aloiz पर वापस", valid: "16 दिसंबर 2026 से लागू।",
     intro: "Aloiz माता-पिता को स्कूल, क्लब और दूसरी गतिविधियों के कार्यक्रमों और कामों का हिसाब रखने में मदद करता है। यहाँ बताया गया है कि Aloiz कौन-सा डेटा रखता है, किसलिए इस्तेमाल करता है और उसे कौन देख सकता है।",
     dataH: "हम कौन-सा डेटा रखते हैं",
     data: [
@@ -355,7 +373,9 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       ["Vercel", "वेब ऐप चलाना।"],
       ["Anthropic (Claude)", "अपलोड की गई फ़ोटो, PDF, टेक्स्ट या ईमेल पढ़ता है और उनसे तारीखें और काम निकालता है। सामग्री सिर्फ़ पढ़ने के समय भेजी जाती है और Anthropic इसे अपने मॉडल को ट्रेन करने के लिए इस्तेमाल नहीं करता।"],
       ["Postmark", "वे ईमेल प्राप्त करता है जो आप Aloiz को फ़ॉरवर्ड करते हैं, और उन्हें पढ़ने के लिए Aloiz को देता है। हर प्राप्त ईमेल की कॉपी Postmark 45 दिन तक रखता है (स्पैम और दुरुपयोग से सुरक्षा के लिए) और फिर खुद मिटा देता है। हमारे प्लान में Postmark इससे कम अवधि या पहले मिटाने का विकल्प नहीं देता।"],
+      ["Groq", "रिकॉर्ड किए गए वॉइस मैसेज (ऐप में या WhatsApp पर) को टेक्स्ट में बदलता है, जिसे फिर Aloiz पढ़ता है। रिकॉर्डिंग सिर्फ़ बदलने के समय भेजी जाती है और उसके बाद Aloiz उसे सेव नहीं करता।"],
       ["Google", "अगर आप चुनें, तो Google खाते से लॉगिन।"],
+      ["Google Play", "जब आप Google Play वाले ऐप में प्लान या अतिरिक्त Lojzík ख़रीदते हैं, तो भुगतान प्रोसेस करता है और सब्सक्रिप्शन मैनेज करता है। भुगतान Google Play की शर्तों के अनुसार होता है और भुगतान की जानकारी (कार्ड, नाम, पता) सिर्फ़ Google के पास रहती है, हम उसे नहीं देखते। Google, Aloiz को सिर्फ़ ख़रीद की जानकारी देता है (देखें हम कौन-सा डेटा सेव करते हैं)।"],
     ],
     whoNote: "सूचनाएँ आपके ब्राउज़र बनाने वाली कंपनी की सेवा (जैसे Google या Apple) पहुँचाती है।",
     seeH: "डेटा कौन देखता है",

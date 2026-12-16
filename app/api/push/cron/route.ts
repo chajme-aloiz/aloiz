@@ -30,6 +30,12 @@ export async function GET(req: Request) {
     after(() => dailyHealthCheck(db).then((r) => { if (r.red) console.log("link health", r); }, (e) => console.error("link health failed", e)));
     // Předplatná z Google Play: obnovení, zrušení, vrácení peněz (stav u Googlu)
     after(() => refreshSubscriptions(db).then((r) => console.log("play refresh", r), (e) => console.error("play refresh failed", e)));
+    // Nákupy zrušených účtů (user_id null) nejdéle 3 roky, jak slibuje Ochrana soukromí (uživatel 16. 12.)
+    after(async () => {
+      const limit = new Date(Date.now() - 3 * 365.25 * 86400_000).toISOString();
+      const { error } = await db.from("purchases").delete().is("user_id", null).lt("updated_at", limit);
+      if (error) console.error("purchases cleanup failed", error.message);
+    });
   }
   // Neregistrované účty na zkoušku: nejpozději do 24 hodin od založení smazat i s daty a soubory (pár v každém běhu)
   after(() => cleanupTrials(db).then((r) => { if (r.deleted) console.log("trial cleanup", r); }, (e) => console.error("trial cleanup failed", e)));
