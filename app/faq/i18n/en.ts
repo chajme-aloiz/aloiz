@@ -655,7 +655,7 @@ const FAQ: FaqCat[] = [
     "id": "vraceni-penez",
     "q": "Can I get my money back?",
     "a": [
-     "Refunds for Google Play purchases are handled by Google under its own rules. Within 48 hours of the purchase you can request one directly in Google Play (play.google.com > Order history). After that, write to us (≡ menu > envelope Contact me) and we’ll sort it out."
+     "Refunds for Google Play purchases are handled by Google under its own rules. Within 48 hours of the purchase you can request one directly in Google Play (play.google.com > Order history). After that, write to us (≡ menu > envelope Contact me) and we’ll look at every request."
     ]
    },
    {

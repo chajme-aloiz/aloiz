@@ -655,7 +655,7 @@ const FAQ: FaqCat[] = [
     "id": "vraceni-penez",
     "q": "Posso avere un rimborso?",
     "a": [
-     "I rimborsi degli acquisti in Google Play li gestisce Google secondo le proprie regole. Entro 48 ore dall’acquisto puoi chiederlo direttamente in Google Play (play.google.com > Cronologia ordini). Dopo, scrivici (menu ≡ > busta Scrivimi) e troveremo una soluzione."
+     "I rimborsi degli acquisti in Google Play li gestisce Google secondo le proprie regole. Entro 48 ore dall’acquisto puoi chiederlo direttamente in Google Play (play.google.com > Cronologia ordini). Dopo, scrivici (menu ≡ > busta Scrivimi) e valuteremo ogni richiesta."
     ]
    },
    {

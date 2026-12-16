@@ -655,7 +655,7 @@ const FAQ: FaqCat[] = [
     "id": "vraceni-penez",
     "q": "Czy mogę dostać zwrot pieniędzy?",
     "a": [
-     "Zwroty za zakupy w Google Play obsługuje Google według własnych zasad. W ciągu 48 godzin od zakupu możesz poprosić o zwrot bezpośrednio w Google Play (play.google.com > Historia zamówień). Później napisz do nas (w menu ≡ koperta Napisz do mnie) i się dogadamy."
+     "Zwroty za zakupy w Google Play obsługuje Google według własnych zasad. W ciągu 48 godzin od zakupu możesz poprosić o zwrot bezpośrednio w Google Play (play.google.com > Historia zamówień). Później napisz do nas (w menu ≡ koperta Napisz do mnie) i rozpatrzymy każdą prośbę."
     ]
    },
    {
