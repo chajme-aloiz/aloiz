@@ -79,7 +79,9 @@ export async function saveCarEntries(db: SupabaseClient, userId: string, list: F
       title: c.title, price: c.kind === "km" ? null : c.price, currency: c.currency, shop: c.shop, web: c.shopDomain, phone: c.shopPhone,
       address: c.shopAddress, season: c.season, info, dash: c.dash,
     };
-    const r = await db.from("car_log").insert(row);
+    // Ke kontrole (sloupec checked z auto-kontrola.sql); bez něj se uloží po staru
+    let r = await db.from("car_log").insert({ ...row, checked: false });
+    if (r.error) r = await db.from("car_log").insert(row);
     if (r.error) { console.error("car_log save failed", r.error.message); continue; }
     saved++;
     if (id) await applyToCar(db, id, c, known);
