@@ -3,7 +3,7 @@
 const SHELL = "aloiz-shell-v1";   // stránka, ikony
 const STATIC = "aloiz-static-v1"; // skripty a styly z /_next/static (mají v názvu otisk, nemění se)
 const FONTS = "aloiz-fonts-v1";   // písma Google
-const KEEP = [SHELL, STATIC, FONTS, "aloiz-share"];
+const KEEP = [SHELL, STATIC, FONTS, "aloiz-share", "aloiz-share-log"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
@@ -133,8 +133,12 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "POST" || url.origin !== self.location.origin || url.pathname !== "/share") return;
   e.respondWith((async () => {
+    const log = { at: new Date().toISOString(), step: "sw-post", files: [], text: 0 };
     try {
       const fd = await e.request.formData();
+      log.step = "sw-form";
+      for (const f of fd.getAll("files")) log.files.push(typeof f === "string" ? "text" : (f.name || "?") + " | " + (f.type || "bez typu") + " | " + f.size);
+      log.text = String(fd.get("text") || "").length + String(fd.get("url") || "").length + String(fd.get("title") || "").length;
       const cache = await caches.open("aloiz-share");
       for (const k of await cache.keys()) await cache.delete(k);
       const text = [fd.get("text"), fd.get("url")].filter(Boolean).join("\n") || fd.get("title") || "";
@@ -147,7 +151,20 @@ self.addEventListener("fetch", (e) => {
         meta.files.push({ key, name: f.name || "soubor", type: f.type || "" });
       }
       await cache.put("/share-meta", new Response(JSON.stringify(meta), { headers: { "Content-Type": "application/json" } }));
-    } catch (err) { /* nic, aplikace se jen otevře */ }
+      log.step = "sw-ok";
+    } catch (err) { log.err = String(err && err.message || err); /* nic, aplikace se jen otevře */ }
+    await shareLog(log);
     return Response.redirect("/?share=1", 303);
   })());
 });
+
+// Dočasný záznam pro hledání chyby sdílení (stránka /sdileni-test), drží posledních 10 sdílení.
+async function shareLog(entry) {
+  try {
+    const c = await caches.open("aloiz-share-log");
+    const r = await c.match("/share-log");
+    const list = r ? await r.json() : [];
+    list.push(entry);
+    await c.put("/share-log", new Response(JSON.stringify(list.slice(-10)), { headers: { "Content-Type": "application/json" } }));
+  } catch (err) { /* nevadí */ }
+}
