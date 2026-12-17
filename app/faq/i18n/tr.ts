@@ -630,19 +630,19 @@ const FAQ: FaqCat[] = [
     "a": [
      "Planları Google Play’deki Aloiz uygulamasında **Ayarlar > Lojzík’ler** bölümünden satın alırsın (satış **Aralık 2026 sonunda** başlıyor). Plan, aynı hesapla giriş yaptığın her yerde, web’de ve iPhone’da da geçerli olur.",
      "- **Ücretsiz**: 0 CZK, ayda 4 Lojzík",
-     "- **Pohodinda**: aylık 49 CZK veya yıllık 490 CZK, ayda 25 Lojzík (yalnızca senin için)",
-     "- **Zlatá klasika**: aylık 89 CZK veya yıllık 890 CZK, ayda 50 Lojzík (tüm aile için)",
-     "- **Jedu bomby**: aylık 199 CZK veya yıllık 1.990 CZK, ayda 500 Lojzík (tüm aile için, günde en fazla 20 Lojzík adil kullanım korumasıyla)",
-     "**Tanıtım kampanyası:** **30.06.2027**’ye kadar abone olan herkes ilk ayı fiyatın dörtte birine öder: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Aylık abonelik için, her yeni abone için bir kez geçerlidir. İkinci aydan itibaren normal fiyatı ödersin.",
-     "Fiyatlara KDV dahildir. Yıllık ödeme = 2 ay ücretsiz. Plandaki Lojzík’ler her ay yenilenir ve kullanılmayanlar ay sonunda sona erer. Jedu bomby’de adil kullanım koruması kimsenin yapay zekâyı kötüye kullanmamasını sağlar: aile bir günde en fazla 20 Lojzík kullanabilir, ertesi gün yine 20, ta ki aylık 500 Lojzík bitene kadar. Normal aile kullanımında buna takılmazsın.",
-     "**Her ücretli planla gelen bonus: Fişler ve garanti takibi.** Fişin fotoğrafını çek ya da ilet; Aloiz onu kaydeder, harcamalarını toplar ve garanti bitmeden bir ay önce sana hatırlatır. Bir fişi okumak bir Lojzík’tir. Zlatá klasika ve Jedu bomby planlarında Fişler tüm ailede vardır. Plan sona erdiğinde kayıtlı fişlerini okumaya devam edersin, yalnızca Aloiz yenilerini artık okumaz."
+     "- **Standart**: aylık 49 CZK veya yıllık 490 CZK, ayda 25 Lojzík (yalnızca senin için)",
+     "- **Aile**: aylık 89 CZK veya yıllık 890 CZK, ayda 50 Lojzík (tüm aile için)",
+     "- **Aile+**: aylık 199 CZK veya yıllık 1.990 CZK, ayda 500 Lojzík (tüm aile için, günde en fazla 20 Lojzík adil kullanım korumasıyla)",
+     "**Tanıtım kampanyası:** **30.06.2027**’ye kadar abone olan herkes ilk ayı fiyatın dörtte birine öder: Standart 12 CZK, Aile 22 CZK, Aile+ 50 CZK. Aylık abonelik için, her yeni abone için bir kez geçerlidir. İkinci aydan itibaren normal fiyatı ödersin.",
+     "Fiyatlara KDV dahildir. Yıllık ödeme = 2 ay ücretsiz. Plandaki Lojzík’ler her ay yenilenir ve kullanılmayanlar ay sonunda sona erer. Aile+’da adil kullanım koruması kimsenin yapay zekâyı kötüye kullanmamasını sağlar: aile bir günde en fazla 20 Lojzík kullanabilir, ertesi gün yine 20, ta ki aylık 500 Lojzík bitene kadar. Normal aile kullanımında buna takılmazsın.",
+     "**Her ücretli planla gelen bonus: Fişler ve garanti takibi.** Fişin fotoğrafını çek ya da ilet; Aloiz onu kaydeder, harcamalarını toplar ve garanti bitmeden bir ay önce sana hatırlatır. Bir fişi okumak bir Lojzík’tir. Aile ve Aile+ planlarında Fişler tüm ailede vardır. Plan sona erdiğinde kayıtlı fişlerini okumaya devam edersin, yalnızca Aloiz yenilerini artık okumaz."
     ]
    },
    {
     "id": "sdili-se-lojzici-s-rodinou",
     "q": "Lojzík’ler aileyle paylaşılır mı?",
     "a": [
-     "Pohodinda planında Lojzík’ler yalnızca ödeme yapan hesap içindir. Zlatá klasika ve Jedu bomby’de ailedeki tam erişimli tüm yetişkinler tek bir ortak havuzu paylaşır. Büyükanne ve bakıcı (salt okuma) yapay zekâyı kullanmaz. Ortak velayetteki ikinci hanenin kendi planı vardır."
+     "Standart planında Lojzík’ler yalnızca ödeme yapan hesap içindir. Aile ve Aile+’da ailedeki tam erişimli tüm yetişkinler tek bir ortak havuzu paylaşır. Büyükanne ve bakıcı (salt okuma) yapay zekâyı kullanmaz. Ortak velayetteki ikinci hanenin kendi planı vardır."
     ]
    },
    {

@@ -630,19 +630,19 @@ const FAQ: FaqCat[] = [
     "a": [
      "You buy plans in the Aloiz app from Google Play in **Settings > Lojzíks** (sales start at the **end of December 2026**). The plan then applies everywhere you sign in with the same account, including on the web and on iPhone.",
      "- **Free**: CZK 0, 4 Lojzíks per month",
-     "- **Pohodinda**: CZK 49 per month or CZK 490 per year, 25 Lojzíks per month (just for you)",
-     "- **Zlatá klasika**: CZK 89 per month or CZK 890 per year, 50 Lojzíks per month (for the whole family)",
-     "- **Jedu bomby**: CZK 199 per month or CZK 1,990 per year, 500 Lojzíks per month (for the whole family, with a fair use safeguard of at most 20 Lojzíks a day)",
-     "**Launch offer:** anyone who subscribes by **30 June 2027** gets the first month for a quarter of the price: Pohodinda CZK 12, Zlatá klasika CZK 22, Jedu bomby CZK 50. It applies to monthly subscriptions, once per new subscriber. From the second month you pay the regular price.",
-     "Prices include VAT. Paying yearly = 2 months free. Lojzíks from a plan renew every month, and unused ones expire at the end of the month. With Jedu bomby, a fair use safeguard makes sure nobody abuses the AI: the family can use at most 20 Lojzíks in one day, the next day it’s 20 again, until you use up the 500 Lojzíks for the month. With normal family use you won’t run into it.",
-     "**A bonus with every paid plan: Receipts and warranty tracking.** Take a photo of a receipt or forward it, and Aloiz saves it, adds up your spending and reminds you a month before the warranty ends. Reading a receipt costs one Lojzík. With Zlatá klasika and Jedu bomby, the whole family has Receipts. When the plan ends, you can still read your saved receipts, Aloiz just won’t read new ones."
+     "- **Standard**: CZK 49 per month or CZK 490 per year, 25 Lojzíks per month (just for you)",
+     "- **Family**: CZK 89 per month or CZK 890 per year, 50 Lojzíks per month (for the whole family)",
+     "- **Family+**: CZK 199 per month or CZK 1,990 per year, 500 Lojzíks per month (for the whole family, with a fair use safeguard of at most 20 Lojzíks a day)",
+     "**Launch offer:** anyone who subscribes by **30 June 2027** gets the first month for a quarter of the price: Standard CZK 12, Family CZK 22, Family+ CZK 50. It applies to monthly subscriptions, once per new subscriber. From the second month you pay the regular price.",
+     "Prices include VAT. Paying yearly = 2 months free. Lojzíks from a plan renew every month, and unused ones expire at the end of the month. With Family+, a fair use safeguard makes sure nobody abuses the AI: the family can use at most 20 Lojzíks in one day, the next day it’s 20 again, until you use up the 500 Lojzíks for the month. With normal family use you won’t run into it.",
+     "**A bonus with every paid plan: Receipts and warranty tracking.** Take a photo of a receipt or forward it, and Aloiz saves it, adds up your spending and reminds you a month before the warranty ends. Reading a receipt costs one Lojzík. With Family and Family+, the whole family has Receipts. When the plan ends, you can still read your saved receipts, Aloiz just won’t read new ones."
     ]
    },
    {
     "id": "sdili-se-lojzici-s-rodinou",
     "q": "Are Lojzíks shared with the family?",
     "a": [
-     "With the Pohodinda plan, the Lojzíks are only for the paying account. With Zlatá klasika and Jedu bomby, all adults with full access in the family share one common pool. Grandparents and sitters (read-only) don’t use the AI. The second household in shared custody has its own plan."
+     "With the Standard plan, the Lojzíks are only for the paying account. With Family and Family+, all adults with full access in the family share one common pool. Grandparents and sitters (read-only) don’t use the AI. The second household in shared custody has its own plan."
     ]
    },
    {

@@ -630,19 +630,19 @@ const FAQ: FaqCat[] = [
     "a": [
      "Tarife kaufst du in der Aloiz-App aus Google Play unter **Einstellungen > Lojzíks** (der Verkauf startet **Ende Dezember 2026**). Der Tarif gilt dann überall, wo du dich mit demselben Konto anmeldest, auch im Web und auf dem iPhone.",
      "- **Kostenlos**: 0 CZK, 4 Lojzíks im Monat",
-     "- **Pohodinda**: 49 CZK im Monat oder 490 CZK im Jahr, 25 Lojzíks im Monat (nur für dich)",
-     "- **Zlatá klasika**: 89 CZK im Monat oder 890 CZK im Jahr, 50 Lojzíks im Monat (für die ganze Familie)",
-     "- **Jedu bomby**: 199 CZK im Monat oder 1.990 CZK im Jahr, 500 Lojzíks im Monat (für die ganze Familie, mit Fair-Use-Sicherung von höchstens 20 Lojzíks am Tag)",
-     "**Einführungsangebot:** Wer bis zum **30.06.2027** ein Abo abschließt, zahlt im ersten Monat ein Viertel des Preises: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Gilt für Monatsabos, einmal pro neuem Abonnenten. Ab dem zweiten Monat zahlst du den normalen Preis.",
-     "Die Preise enthalten die Mehrwertsteuer. Jährliche Zahlung = 2 Monate gratis. Lojzíks aus dem Tarif erneuern sich jeden Monat, nicht genutzte verfallen am Monatsende. Bei Jedu bomby sorgt eine Fair-Use-Sicherung dafür, dass niemand die KI missbraucht: An einem Tag kann die Familie höchstens 20 Lojzíks nutzen, am nächsten Tag wieder 20, bis ihr die 500 Lojzíks im Monat aufgebraucht habt. Bei normaler Familiennutzung stößt du nicht darauf.",
-     "**Bonus zu jedem kostenpflichtigen Tarif: Belege und Garantie-Erinnerung.** Fotografiere einen Beleg oder leite ihn weiter, und Aloiz speichert ihn, rechnet deine Ausgaben zusammen und erinnert dich einen Monat vor Ende der Garantie. Das Lesen eines Belegs kostet einen Lojzík. Bei Zlatá klasika und Jedu bomby hat die ganze Familie die Belege. Wenn der Tarif endet, kannst du gespeicherte Belege weiter ansehen, nur neue liest Aloiz nicht mehr."
+     "- **Standard**: 49 CZK im Monat oder 490 CZK im Jahr, 25 Lojzíks im Monat (nur für dich)",
+     "- **Familie**: 89 CZK im Monat oder 890 CZK im Jahr, 50 Lojzíks im Monat (für die ganze Familie)",
+     "- **Familie+**: 199 CZK im Monat oder 1.990 CZK im Jahr, 500 Lojzíks im Monat (für die ganze Familie, mit Fair-Use-Sicherung von höchstens 20 Lojzíks am Tag)",
+     "**Einführungsangebot:** Wer bis zum **30.06.2027** ein Abo abschließt, zahlt im ersten Monat ein Viertel des Preises: Standard 12 CZK, Familie 22 CZK, Familie+ 50 CZK. Gilt für Monatsabos, einmal pro neuem Abonnenten. Ab dem zweiten Monat zahlst du den normalen Preis.",
+     "Die Preise enthalten die Mehrwertsteuer. Jährliche Zahlung = 2 Monate gratis. Lojzíks aus dem Tarif erneuern sich jeden Monat, nicht genutzte verfallen am Monatsende. Bei Familie+ sorgt eine Fair-Use-Sicherung dafür, dass niemand die KI missbraucht: An einem Tag kann die Familie höchstens 20 Lojzíks nutzen, am nächsten Tag wieder 20, bis ihr die 500 Lojzíks im Monat aufgebraucht habt. Bei normaler Familiennutzung stößt du nicht darauf.",
+     "**Bonus zu jedem kostenpflichtigen Tarif: Belege und Garantie-Erinnerung.** Fotografiere einen Beleg oder leite ihn weiter, und Aloiz speichert ihn, rechnet deine Ausgaben zusammen und erinnert dich einen Monat vor Ende der Garantie. Das Lesen eines Belegs kostet einen Lojzík. Bei Familie und Familie+ hat die ganze Familie die Belege. Wenn der Tarif endet, kannst du gespeicherte Belege weiter ansehen, nur neue liest Aloiz nicht mehr."
     ]
    },
    {
     "id": "sdili-se-lojzici-s-rodinou",
     "q": "Werden Lojzíks mit der Familie geteilt?",
     "a": [
-     "Beim Tarif Pohodinda gelten die Lojzíks nur für das zahlende Konto. Bei Zlatá klasika und Jedu bomby haben alle Erwachsenen mit vollem Zugriff in der Familie einen gemeinsamen Vorrat. Oma und Babysitter (nur Lesezugriff) nutzen die KI nicht. Der zweite Haushalt im Wechselmodell hat seinen eigenen Tarif."
+     "Beim Tarif Standard gelten die Lojzíks nur für das zahlende Konto. Bei Familie und Familie+ haben alle Erwachsenen mit vollem Zugriff in der Familie einen gemeinsamen Vorrat. Oma und Babysitter (nur Lesezugriff) nutzen die KI nicht. Der zweite Haushalt im Wechselmodell hat seinen eigenen Tarif."
     ]
    },
    {
