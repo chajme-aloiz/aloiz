@@ -630,19 +630,19 @@ const FAQ: FaqCat[] = [
     "a": [
      "Los planes se compran en la app Aloiz de Google Play en **Ajustes > Lojzíks** (la venta empieza a **finales de diciembre de 2026**). Después el plan vale en todos los sitios donde inicies sesión con la misma cuenta, también en la web y en iPhone.",
      "- **Gratis**: 0 CZK, 4 Lojzíks al mes",
-     "- **Pohodinda**: 49 CZK al mes o 490 CZK al año, 25 Lojzíks al mes (solo para ti)",
-     "- **Zlatá klasika**: 89 CZK al mes o 890 CZK al año, 50 Lojzíks al mes (para toda la familia)",
-     "- **Jedu bomby**: 199 CZK al mes o 1990 CZK al año, 500 Lojzíks al mes (para toda la familia, con protección de uso justo de máximo 20 Lojzíks al día)",
-     "**Oferta de lanzamiento:** quien se suscriba antes del **30/06/2027** tiene el primer mes a un cuarto del precio: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Vale para la suscripción mensual, una vez por cada nuevo suscriptor. A partir del segundo mes pagas el precio normal.",
-     "Los precios incluyen el IVA. Pago anual = 2 meses gratis. Los Lojzíks del plan se renuevan cada mes y los que no uses caducan a final de mes. En Jedu bomby, una protección de uso justo vigila que nadie abuse de la IA: en un día la familia puede usar como máximo 20 Lojzíks, al día siguiente otra vez 20, hasta agotar los 500 Lojzíks del mes. Con un uso familiar normal no te la encontrarás.",
-     "**Bonus con cada plan de pago: Recibos y control de garantías.** Haz una foto del recibo o reenvíalo, y Aloiz lo guarda, suma tus gastos y te recuerda un mes antes que se acaba la garantía. Leer un recibo cuesta un Lojzík. Con Zlatá klasika y Jedu bomby, toda la familia tiene Recibos. Cuando termina el plan, puedes seguir viendo los recibos guardados, solo que Aloiz ya no lee nuevos."
+     "- **Estándar**: 49 CZK al mes o 490 CZK al año, 25 Lojzíks al mes (solo para ti)",
+     "- **Familia**: 89 CZK al mes o 890 CZK al año, 50 Lojzíks al mes (para toda la familia)",
+     "- **Familia+**: 199 CZK al mes o 1990 CZK al año, 500 Lojzíks al mes (para toda la familia, con protección de uso justo de máximo 20 Lojzíks al día)",
+     "**Oferta de lanzamiento:** quien se suscriba antes del **30/06/2027** tiene el primer mes a un cuarto del precio: Estándar 12 CZK, Familia 22 CZK, Familia+ 50 CZK. Vale para la suscripción mensual, una vez por cada nuevo suscriptor. A partir del segundo mes pagas el precio normal.",
+     "Los precios incluyen el IVA. Pago anual = 2 meses gratis. Los Lojzíks del plan se renuevan cada mes y los que no uses caducan a final de mes. En Familia+, una protección de uso justo vigila que nadie abuse de la IA: en un día la familia puede usar como máximo 20 Lojzíks, al día siguiente otra vez 20, hasta agotar los 500 Lojzíks del mes. Con un uso familiar normal no te la encontrarás.",
+     "**Bonus con cada plan de pago: Recibos y control de garantías.** Haz una foto del recibo o reenvíalo, y Aloiz lo guarda, suma tus gastos y te recuerda un mes antes que se acaba la garantía. Leer un recibo cuesta un Lojzík. Con Familia y Familia+, toda la familia tiene Recibos. Cuando termina el plan, puedes seguir viendo los recibos guardados, solo que Aloiz ya no lee nuevos."
     ]
    },
    {
     "id": "sdili-se-lojzici-s-rodinou",
     "q": "¿Se comparten los Lojzíks con la familia?",
     "a": [
-     "En el plan Pohodinda los Lojzíks son solo para la cuenta que paga. En Zlatá klasika y Jedu bomby todos los adultos con acceso completo en la familia comparten una reserva común. La abuela y la canguro (solo lectura) no usan la IA. El segundo hogar en la custodia compartida tiene su propio plan."
+     "En el plan Estándar los Lojzíks son solo para la cuenta que paga. En Familia y Familia+ todos los adultos con acceso completo en la familia comparten una reserva común. La abuela y la canguro (solo lectura) no usan la IA. El segundo hogar en la custodia compartida tiene su propio plan."
     ]
    },
    {
