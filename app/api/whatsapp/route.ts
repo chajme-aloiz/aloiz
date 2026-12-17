@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   try { body = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
 
   const messages = (body.entry || []).flatMap((e) => (e.changes || []).flatMap((c) => c.value?.messages || []));
-  // Odpověď Aloizu může Meta odmítnout až dodatečně (např. chybí platební metoda) – zapsat do logu, ať je vidět proč
+  // Odpověď Aloize může Meta odmítnout až dodatečně (např. chybí platební metoda) – zapsat do logu, ať je vidět proč
   for (const st of (body.entry || []).flatMap((e) => (e.changes || []).flatMap((c) => c.value?.statuses || []))) {
     if (st.status === "failed") console.error("whatsapp delivery failed", JSON.stringify(st.errors || []).slice(0, 500));
   }

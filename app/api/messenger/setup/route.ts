@@ -30,7 +30,7 @@ export async function POST(req: Request) {
   let msg = "";
   if (action === "subscribe") {
     const r = await graph(`/${pageId}/subscribed_apps?subscribed_fields=${FIELDS}`, { method: "POST" });
-    msg = r.ok ? "Zprávy ze stránky teď chodí do Aloizu." : "Meta hlásí: " + (r.body.error?.message || "neznámá chyba");
+    msg = r.ok ? "Zprávy ze stránky teď chodí do Aloize." : "Meta hlásí: " + (r.body.error?.message || "neznámá chyba");
   } else if (action === "profile") {
     const r = await graph(`/me/messenger_profile`, { method: "POST", body: JSON.stringify({
       get_started: { payload: "start" },
@@ -77,7 +77,7 @@ async function page(req: Request, msg: string) {
         <p>Adresa stránky pro Aloiz: <code>${esc(handle)}</code> ${env === handle || (env && env === String(me.body.username || "")) ? '<span class="tag">nastaveno ve Vercelu</span>' : "→ dejte ji do Vercelu jako NEXT_PUBLIC_MESSENGER_PAGE a Redeploy (jde i uživatelské jméno stránky)"}</p>
         <p>Klíč stránky: <b>${esc(expText)}</b></p>
         <p>Oprávnění klíče: ${esc(scopes.join(", ") || "?")}${missing.length ? ` <b>– chybí ${esc(missing.join(", "))}, vygenerujte klíč znovu</b>` : ""}</p>
-        <p>Příjem zpráv do Aloizu: <b>${on ? "zapnutý" : subs.ok ? "vypnutý" : "nepodařilo se zjistit (" + esc(subs.body.error?.message || "") + ")"}</b></p>
+        <p>Příjem zpráv do Aloize: <b>${on ? "zapnutý" : subs.ok ? "vypnutý" : "nepodařilo se zjistit (" + esc(subs.body.error?.message || "") + ")"}</b></p>
         ${on ? "" : `<form method="post" action="${esc(self)}"><input type="hidden" name="action" value="subscribe"><input type="hidden" name="page" value="${esc(id)}"><button>Zapnout příjem zpráv</button></form>`}
         <p>Tlačítko Začít a uvítání: <b>${started ? "nastavené" : "chybí"}</b></p>
         ${started ? "" : `<form method="post" action="${esc(self)}"><input type="hidden" name="action" value="profile"><button>Nastavit tlačítko Začít</button></form>`}
@@ -91,7 +91,7 @@ h1{font-weight:400}h2{font-size:16px;margin:0 0 6px}h2 small{font-weight:400;col
 p{margin:0 0 8px;color:#55544f;font-size:14px}
 button{margin:0 0 12px;border:0;border-radius:16px;padding:8px 14px;background:#D41A52;color:#fff;font:inherit;font-size:14px}
 .msg{background:#E9F3EC;border-radius:12px;padding:10px 14px}.tag{background:#E9F3EC;border-radius:8px;padding:1px 8px;font-size:12px}</style></head><body>
-<h1>Messenger stránka Aloizu</h1>
+<h1>Messenger stránka Aloize</h1>
 ${msg ? `<p class="msg">${esc(msg)}</p>` : ""}
 ${content}
 </body></html>`;

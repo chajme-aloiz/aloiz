@@ -1,7 +1,7 @@
 -- Aloiz: spolupráce v rodině.
 --  1) Kdo co vyřeší: u události nebo úkolu je vidět, kdo ho má na starosti (vyzvedne, odveze, zaplatí).
 --  2) Přístup pro chůvy a babičky: jen ke čtení, případně jen k vybraným dětem.
---  3) Sdílení jedné akce odkazem jiným rodičům (bez účtu v Aloizu).
+--  3) Sdílení jedné akce odkazem jiným rodičům (bez účtu v Aloizovi).
 -- Spusť celé v Supabase > SQL Editor > New query > Run. Jde spustit i opakovaně.
 -- Potřebuje už spuštěné rodina.sql.
 
