@@ -78,13 +78,13 @@ const ReceiptSchema = z.object({
   shopAddress: z.string(),
   brand: z.string(),
   shopDomain: z.string(),
-  date: z.string().nullable(),
-  total: z.number().nullable(),
+  date: z.string(),
+  total: z.number(),
   currency: z.string(),
   product: z.string(),
-  lines: z.array(z.object({ name: z.string(), qty: z.number().nullable(), price: z.number().nullable() })),
+  lines: z.array(z.object({ name: z.string(), qty: z.number(), price: z.number() })),
   warranty: z.boolean(),
-  warrantyMonths: z.number().nullable(),
+  warrantyMonths: z.number(),
   online: z.boolean(),
 });
 // Předplatné a smlouvy (tarif Zlatá klasika a vyšší, viz lib/subs-server.ts): pravidelná platba z faktury nebo e-mailu
@@ -92,12 +92,12 @@ const SubSchema = z.object({
   name: z.string(),
   domain: z.string(),
   category: z.enum(["media", "phone", "energy", "insurance", "sport", "software", "other"]),
-  amount: z.number().nullable(),
+  amount: z.number(),
   currency: z.string(),
   period: z.enum(["month", "quarter", "half", "year", "week", ""]),
-  nextPay: z.string().nullable(),
-  contractUntil: z.string().nullable(),
-  noticeDays: z.number().nullable(),
+  nextPay: z.string(),
+  contractUntil: z.string(),
+  noticeDays: z.number(),
   autoRenew: z.boolean(),
   cancelUrl: z.string(),
 });
@@ -107,15 +107,15 @@ export type FoundSub = {
 };
 // Modul Auto (od tarifu Zlatá klasika, lib/cars.ts): záznamy do servisní knihy auta
 const CarSchema = z.object({
-  carId: z.string().nullable(),
+  carId: z.string(),
   plate: z.string(),
   model: z.string(),
   kind: z.enum(["servis", "oprava", "stk", "prezuti", "pneu", "pojisteni", "znamka", "km", "jine"]),
   oil: z.boolean(),
-  date: z.string().nullable(),
-  km: z.number().nullable(),
+  date: z.string(),
+  km: z.number(),
   title: z.string(),
-  price: z.number().nullable(),
+  price: z.number(),
   currency: z.string(),
   shop: z.string(),
   shopDomain: z.string(),
@@ -123,9 +123,9 @@ const CarSchema = z.object({
   shopAddress: z.string(),
   season: z.enum(["", "summer", "winter"]),
   tireSize: z.string(),
-  tireYear: z.number().nullable(),
-  stkUntil: z.string().nullable(),
-  validUntil: z.string().nullable(),
+  tireYear: z.number(),
+  stkUntil: z.string(),
+  validUntil: z.string(),
   dash: z.string(),
 });
 export type FoundCar = {
@@ -135,7 +135,9 @@ export type FoundCar = {
 };
 /** Auto rodiny, jak ho dostane AI k poznání */
 export type KnownCar = { id: string; name: string; plate: string; model: string; dash: string };
-/** Formát odpovědi AI podle toho, co se má číst navíc (účtenky, předplatné, auto) */
+/** Formát odpovědi AI podle toho, co se má číst navíc (účtenky, předplatné, auto).
+ *  POZOR: API strukturovaného výstupu snese jen omezený počet polí s null (anyOf, asi 16 v celém schématu).
+ *  Proto účtenky, předplatné a auto nemají nullable: neznámé datum je "", neznámé číslo 0. Nullable jen v ItemSchema. */
 const resultSchema = (receipts: boolean, subs: boolean, car: boolean) => z.object({
   items: z.array(ItemSchema),
   ...(receipts ? { receipts: z.array(ReceiptSchema) } : {}),
@@ -164,6 +166,28 @@ export function pragueToday(): { iso: string; weekday: string } {
     iso: new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(now),
     weekday: now.toLocaleDateString("cs-CZ", { weekday: "long", timeZone: TZ }),
   };
+}
+
+/** Kolik polí s více typy (anyOf / type: [..]) má JSON schéma; API strukturovaného výstupu jich snese jen omezeně. */
+export function unionCount(schema: unknown): number {
+  let n = 0;
+  const walk = (x: unknown) => {
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (!x || typeof x !== "object") return;
+    const o = x as Record<string, unknown>;
+    if (Array.isArray(o.anyOf) || Array.isArray(o.oneOf) || (Array.isArray(o.type) && o.type.length > 1)) n++;
+    Object.values(o).forEach(walk);
+  };
+  walk(schema);
+  return n;
+}
+/** Nejvíc polí s null v jednom čtení (limit API je 16, necháváme rezervu) */
+export const MAX_UNIONS = 14;
+// Pojistka už při sestavení (next build načte tento soubor): když nějaký modul přidá moc polí s null,
+// sestavení spadne dřív, než by se nasadila verze, ve které AI nic nepřečte (chyba 17. 12. 2026).
+{
+  const n = unionCount(z.toJSONSchema(resultSchema(true, true, true)));
+  if (n > MAX_UNIONS) throw new Error(`AI schéma má ${n} polí s null (nejvýš ${MAX_UNIONS}). Nová pole dej jako "" nebo 0, ne nullable.`);
 }
 
 function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang, receipts = false, subs = false, cars?: KnownCar[]): string {
@@ -224,15 +248,17 @@ Pravidla:
 const SUB_RULES = `
 Předplatné a smlouvy (pole subs):
 - Když zpráva ukazuje pravidelnou platbu za službu (předplatné streamování, hudby nebo aplikace, telefon a internet, elektřina a plyn, pojištění, posilovna, členství, nájem služby, software), přidej ji jako jednu položku do subs. Pozná se z faktury nebo vyúčtování za období, potvrzení předplatného, upomínky, smlouvy, e-mailu „vaše předplatné se obnoví“. Jinak je subs prázdné. Jednorázový nákup zboží předplatné není.
+- Platba za předplatné nebo službu patří jen do subs, ne do receipts (receipts jsou nákupy zboží).
+- Když se platí přes Google Play, App Store nebo PayPal, jde o předplatné té skutečné služby: name je ta služba a tarif (např. "Spotify Premium Duo"), domain její web ("spotify.com"), ne Google.
 - Pravidelná platba sama nevytváří položku v items. Úkol v items vytvoř jen tehdy, když je potřeba něco zaplatit převodem (kind "pay") nebo jinak zařídit.
 - name: krátký název služby, jak se běžně říká (např. "Netflix", "Spotify", "O2 mobil", "ČEZ elektřina", "Pojištění auta Kooperativa", "Posilovna Form Factory"), bez s.r.o. a čísla smlouvy.
 - domain: webová adresa poskytovatele (jen doména, např. "netflix.com", "o2.cz", "cez.cz"), když ji znáš, jinak "".
 - category: media (streamování, hudba, noviny, hry), phone (mobil, internet, TV), energy (elektřina, plyn, voda, teplo), insurance (pojištění), sport (posilovna, kluby, kroužky dospělých), software (aplikace, cloud, programy), other (ostatní).
-- amount: kolik se platí za jedno období jako číslo (u faktury částka za období, ne přeplatek nebo nedoplatek), jinak null. currency kód měny ("CZK", "EUR"…).
+- amount: kolik se platí za jedno období jako číslo (u faktury částka za období, ne přeplatek nebo nedoplatek), jinak 0. currency kód měny ("CZK", "EUR"…).
 - period: jak často se platí: "month", "quarter", "half" (pololetí), "year", "week", když se nedá poznat "".
-- nextPay: datum příští platby nebo obnovení (YYYY-MM-DD), když je ve zprávě; když je jen datum této platby nebo vystavení a období, dopočítej příští; jinak null.
-- contractUntil: do kdy platí smlouva nebo závazek (smlouva na dobu určitou, konec fixace ceny, konec pojistného období), když je ve zprávě (YYYY-MM-DD), jinak null. Ne datum příští platby.
-- noticeDays: výpovědní lhůta ve dnech, když je ve zprávě uvedená (např. "1 měsíc" = 30, "6 týdnů" = 42, "nejpozději 6 týdnů před koncem pojistného období" = 42), jinak null.
+- nextPay: datum příští platby nebo obnovení (YYYY-MM-DD), když je ve zprávě; když je jen datum této platby nebo vystavení a období, dopočítej příští; jinak "".
+- contractUntil: do kdy platí smlouva nebo závazek (smlouva na dobu určitou, konec fixace ceny, konec pojistného období), když je ve zprávě (YYYY-MM-DD), jinak "". Ne datum příští platby.
+- noticeDays: výpovědní lhůta ve dnech, když je ve zprávě uvedená (např. "1 měsíc" = 30, "6 týdnů" = 42, "nejpozději 6 týdnů před koncem pojistného období" = 42), jinak 0.
 - autoRenew: true, když se předplatné nebo smlouva samo prodlužuje (to je u předplatného obvyklé), false jen když zpráva výslovně říká, že skončí samo.
 - cancelUrl: celý odkaz na stránku, kde jde předplatné spravovat nebo zrušit, jen když je přímo ve zprávě, jinak "".`;
 
@@ -241,17 +267,17 @@ Auto (pole car):
 - Auta rodiny (JSON): ${JSON.stringify(cars.map((c) => ({ id: c.id, nazev: c.name, spz: c.plate, model: c.model, palubni_deska: c.dash })))}
 - Přidej jednu položku do car za každou věc kolem auta ve zprávě: doklad nebo zprávu z autoservisu (servis, prohlídka, oprava, výměna oleje), pneuservisu (přezutí, nákup pneumatik), STK nebo emisí (protokol), povinné ručení nebo havarijní pojištění, dálniční známku, a fotku tachometru nebo palubní desky se stavem kilometrů. Tankování, mytí a parkování NE. Jinak je car prázdné.
 - Doklad o placení patří i do receipts (když se účtenky čtou), do car ho dej navíc.
-- carId: id auta z rodiny podle SPZ, VIN nebo modelu na dokladu, u fotky tachometru podle vzhledu palubní desky (palubni_deska). Když si nejsi jistý, null. Když je v rodině jen jedno auto a nic tomu neodporuje, jeho id.
+- carId: id auta z rodiny podle SPZ, VIN nebo modelu na dokladu, u fotky tachometru podle vzhledu palubní desky (palubni_deska). Když si nejsi jistý, "". Když je v rodině jen jedno auto a nic tomu neodporuje, jeho id.
 - plate: SPZ, když je vidět, jinak "". model: značka a model auta (např. "Škoda Octavia"), když je poznat, jinak "".
 - kind: "servis" (servisní prohlídka, výměna oleje a filtrů), "oprava", "stk" (STK nebo emise), "prezuti" (přezutí, uskladnění pneu), "pneu" (nákup pneumatik), "pojisteni", "znamka" (dálniční známka), "km" (jen stav kilometrů, např. fotka tachometru), "jine" (ostatní díly a příslušenství).
 - oil: true, když se měnil motorový olej.
-- date: den, kdy se to stalo (YYYY-MM-DD), jinak null. km: stav tachometru jako číslo (z dokladu nebo fotky), jinak null.
+- date: den, kdy se to stalo (YYYY-MM-DD), jinak "". km: stav tachometru jako číslo (z dokladu nebo fotky), jinak 0.
 - title: krátce co se dělalo, v jazyce výstupu (např. "Servisní prohlídka, výměna oleje", "Přezutí na zimní", "4× Michelin Alpin 205/55 R16").
-- price, currency: celková cena (číslo) a kód měny, jinak null a "CZK".
+- price, currency: celková cena (číslo) a kód měny, jinak 0 a "CZK".
 - shop: název servisu nebo obchodu krátce, shopDomain jeho web (jen doména, např. "pneu-kvalitne.cz"), shopPhone telefon, shopAddress adresa provozovny. Co není, "".
 - season: u přezutí sada, která je PO přezutí na autě ("summer" letní, "winter" zimní); u nákupu pneumatik druh pneumatik; jinak "".
-- tireSize: rozměr pneumatik (např. "205/55 R16"), tireYear: rok výroby pneumatik (z DOT, např. DOT 3421 = 2021), jinak "" a null.
-- stkUntil: u STK datum příští prohlídky (YYYY-MM-DD), jinak null. validUntil: u pojištění konec platnosti, u dálniční známky konec platnosti (elektronická platí rok od začátku), jinak null.
+- tireSize: rozměr pneumatik (např. "205/55 R16"), tireYear: rok výroby pneumatik (z DOT, např. DOT 3421 = 2021), jinak "" a 0.
+- stkUntil: u STK datum příští prohlídky (YYYY-MM-DD), jinak "". validUntil: u pojištění konec platnosti, u dálniční známky konec platnosti (elektronická platí rok od začátku), jinak "".
 - dash: u fotky tachometru nebo palubní desky krátký popis jejího vzhledu, podle kterého jde auto příště poznat (tvar a barvy budíků, displej, logo na volantu), jinak "".`;
 
 const RECEIPT_RULES = `
@@ -262,12 +288,12 @@ const RECEIPT_RULES = `
 - brand: webová adresa (jen doména, např. "philips.com", "bata.cz", "ikea.com") značky nebo výrobce hlavní koupené věci, když je značka známá, jinak "".
 - shopDomain: webová adresa obchodu nebo e-shopu (jen doména, např. "tesco.cz", "alza.cz", "sinsay.com"), když ji znáš, jinak "".
 - shopAddress: adresa prodejny, kde se nakupovalo, přesně jak je na dokladu (ulice a číslo, město, případně název obchodního centra), jinak "". Ne sídlo firmy, když se liší od prodejny; u e-shopu "".
-- date: datum nákupu (YYYY-MM-DD), u e-shopu datum objednávky nebo vystavení dokladu; když není, null.
-- total: celková zaplacená cena jako číslo, currency kód měny ("CZK", "EUR"…).
+- date: datum nákupu (YYYY-MM-DD), u e-shopu datum objednávky nebo vystavení dokladu; když není, "".
+- total: celková zaplacená cena jako číslo (když není, 0), currency kód měny ("CZK", "EUR"…).
 - product: co se koupilo, krátce a srozumitelně, v jazyce výstupu (např. "Pračka Bosch Serie 6", "Zimní boty Kubík", "Nákup potravin"). Zkratky z účtenky rozepiš, když je jasné, co znamenají. U víc věcí ta hlavní nebo nejdražší, případně souhrn.
-- lines: jednotlivé položky dokladu (name rozepsaný srozumitelně, qty počet nebo null, price cena za řádek nebo null), nejvýš 60. Slevy a zálohy za obaly vynech.
+- lines: jednotlivé položky dokladu (name rozepsaný srozumitelně, qty počet nebo 0, price cena za řádek nebo 0), nejvýš 60. Slevy a zálohy za obaly vynech.
 - warranty: true, když je mezi věcmi zboží, u kterého má smysl hlídat záruku (elektronika, spotřebiče, nářadí, nábytek, kola, sportovní vybavení, hračky, oblečení a boty, brýle). false u potravin, drogerie, léků, jízdenek, vstupenek, služeb, ubytování a stravování.
-- warrantyMonths: délka záruky v měsících jen tehdy, když je na dokladu výslovně uvedená (např. "záruka 36 měsíců", "prodloužená záruka 5 let" = 60). Jinak null (platí zákonných 24 měsíců).
+- warrantyMonths: délka záruky v měsících jen tehdy, když je na dokladu výslovně uvedená (např. "záruka 36 měsíců", "prodloužená záruka 5 let" = 60). Jinak 0 (platí zákonných 24 měsíců).
 - online: true, když jde o nákup přes internet (e-shop, objednávka doručená domů nebo na výdejní místo).`;
 
 /** „https://www.Philips.com/cs“ → „philips.com“; nesmyslné → "" */
@@ -347,16 +373,16 @@ export async function extractItems(input: {
   if (!parsed) throw new ExtractError("failed", "Odpověď nešla přečíst");
   if (onReceipts) onReceipts((parsed.receipts || []).slice(0, 10).map((r) => ({
     shop: r.shop.trim().slice(0, 80), shopAddress: r.shopAddress.trim().slice(0, 200), brand: cleanDomain(r.brand), shopDomain: cleanDomain(r.shopDomain), date: isDate(r.date) ? r.date! : "",
-    total: typeof r.total === "number" && Number.isFinite(r.total) ? Math.round(r.total * 100) / 100 : null,
+    total: typeof r.total === "number" && Number.isFinite(r.total) && r.total > 0 ? Math.round(r.total * 100) / 100 : null,
     currency: /^[A-Z]{3}$/.test(r.currency) ? r.currency : "CZK", product: r.product.trim().slice(0, 140),
-    lines: r.lines.slice(0, 60).map((l) => ({ name: l.name.trim().slice(0, 120), qty: typeof l.qty === "number" ? l.qty : null, price: typeof l.price === "number" ? l.price : null }))
+    lines: r.lines.slice(0, 60).map((l) => ({ name: l.name.trim().slice(0, 120), qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : null, price: typeof l.price === "number" && l.price !== 0 ? l.price : null }))
       .filter((l) => l.name),
     warranty: r.warranty, warrantyMonths: typeof r.warrantyMonths === "number" && r.warrantyMonths > 0 ? Math.min(Math.round(r.warrantyMonths), 240) : null,
     online: r.online,
   })));
   if (onSubs) onSubs((parsed.subs || []).slice(0, 10).filter((x) => x.name.trim()).map((x) => ({
     name: x.name.trim().slice(0, 80), domain: cleanDomain(x.domain), category: x.category,
-    amount: typeof x.amount === "number" && Number.isFinite(x.amount) && x.amount >= 0 ? Math.round(x.amount * 100) / 100 : null,
+    amount: typeof x.amount === "number" && Number.isFinite(x.amount) && x.amount > 0 ? Math.round(x.amount * 100) / 100 : null,
     currency: /^[A-Z]{3}$/.test(x.currency) ? x.currency : "CZK", period: x.period,
     nextPay: isDate(x.nextPay) ? x.nextPay! : "", contractUntil: isDate(x.contractUntil) ? x.contractUntil! : "",
     noticeDays: typeof x.noticeDays === "number" && x.noticeDays > 0 ? Math.min(Math.round(x.noticeDays), 730) : null,
@@ -368,7 +394,7 @@ export async function extractItems(input: {
     car.on((parsed.car || []).slice(0, 10).map((c) => ({
       carId: c.carId && ids.has(c.carId) ? c.carId : "", plate: c.plate.trim().slice(0, 20), model: c.model.trim().slice(0, 60), kind: c.kind, oil: !!c.oil,
       date: isDate(c.date) ? c.date! : "", km: num(c.km) && c.km! > 0 && c.km! < 5_000_000 ? Math.round(c.km!) : null,
-      title: c.title.trim().slice(0, 140), price: num(c.price) != null ? Math.round(c.price! * 100) / 100 : null,
+      title: c.title.trim().slice(0, 140), price: num(c.price) ? Math.round(c.price! * 100) / 100 : null,
       currency: /^[A-Z]{3}$/.test(c.currency) ? c.currency : "CZK", shop: c.shop.trim().slice(0, 80), shopDomain: cleanDomain(c.shopDomain),
       shopPhone: c.shopPhone.replace(/[^\d+ ]/g, "").trim().slice(0, 20), shopAddress: c.shopAddress.trim().slice(0, 200), season: c.season,
       tireSize: c.tireSize.trim().slice(0, 30), tireYear: num(c.tireYear) && c.tireYear! > 1990 && c.tireYear! < 2100 ? Math.round(c.tireYear!) : null,
