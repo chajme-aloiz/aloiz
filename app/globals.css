@@ -1097,13 +1097,23 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .barname{flex:1}
 .barrow input{width:22px;height:22px;margin:0;accent-color:var(--rasp-btn);flex:none;cursor:pointer}
 .barrow.full{opacity:.45}
-/* Placené tarify v Nastavení > Lojzíci (planBlock) */
-.plans{margin-top:14px}
-.planrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-.planrow > div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.planrow small{color:var(--muted);font-size:13px}
-.planrow small.planintro{color:#E6215C;font-weight:600}
+/* Placené tarify na obrazovce Tarify (viewPlans) */
 .planpromo{margin-top:14px;padding:14px 16px;border-radius:16px;background:#E6215C;color:#fff;display:flex;flex-direction:column;gap:2px}
 .planpromo b{font-size:17px;font-weight:700}
 .planpromo span{font-size:13px;opacity:.9}
-.planrow .btn{flex:none}
+/* Obrazovka Tarify (viewPlans) */
+.plancur{margin-top:16px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,#E6215C 8%,transparent);display:flex;flex-direction:column;gap:2px}
+.plancur small{color:var(--muted);font-size:13px}
+.plancur .faqlink{margin-top:6px}
+.plancards{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.plancard{padding:16px;border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;gap:8px}
+.plancard.mine{border-color:#E6215C;box-shadow:0 0 0 1px #E6215C inset}
+.planhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.planhead > b{font-size:19px;font-weight:700}
+.planprice{font-size:19px;font-weight:700;white-space:nowrap}
+.planprice small{font-size:13px;font-weight:400;color:var(--muted)}
+.plancard small.planintro{color:#E6215C;font-weight:600;font-size:13px}
+.planperks{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.planperks li{display:flex;align-items:flex-start;gap:8px}
+.planperks svg{flex:none;width:18px;height:18px;margin-top:1px;stroke:#E6215C}
+.plancard .btn{margin-top:6px;width:100%;justify-content:center}
