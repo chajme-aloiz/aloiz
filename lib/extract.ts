@@ -168,6 +168,28 @@ export function pragueToday(): { iso: string; weekday: string } {
   };
 }
 
+/** Kolik polí s více typy (anyOf / type: [..]) má JSON schéma; API strukturovaného výstupu jich snese jen omezeně. */
+export function unionCount(schema: unknown): number {
+  let n = 0;
+  const walk = (x: unknown) => {
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (!x || typeof x !== "object") return;
+    const o = x as Record<string, unknown>;
+    if (Array.isArray(o.anyOf) || Array.isArray(o.oneOf) || (Array.isArray(o.type) && o.type.length > 1)) n++;
+    Object.values(o).forEach(walk);
+  };
+  walk(schema);
+  return n;
+}
+/** Nejvíc polí s null v jednom čtení (limit API je 16, necháváme rezervu) */
+export const MAX_UNIONS = 14;
+// Pojistka už při sestavení (next build načte tento soubor): když nějaký modul přidá moc polí s null,
+// sestavení spadne dřív, než by se nasadila verze, ve které AI nic nepřečte (chyba 17. 12. 2026).
+{
+  const n = unionCount(z.toJSONSchema(resultSchema(true, true, true)));
+  if (n > MAX_UNIONS) throw new Error(`AI schéma má ${n} polí s null (nejvýš ${MAX_UNIONS}). Nová pole dej jako "" nebo 0, ne nullable.`);
+}
+
 function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang, receipts = false, subs = false, cars?: KnownCar[]): string {
   const out = AI_LANG[lang];
   const t = pragueToday();
