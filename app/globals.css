@@ -999,11 +999,10 @@ button.lunchmeal:active{background:var(--soft)}
 .faqend h2{font-size:20px;font-weight:500;margin:0 0 8px}
 .faqend p{margin:0 0 8px}
 .faqlink{display:flex;width:fit-content;align-items:center;gap:4px;margin-top:8px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
-/* WhatsApp a Messenger v Nastavení: tlačítka Připojit vedle sebe, stejně široká; na úzkém displeji se text zalomí, neusekne */
-.chatpart + .chatpart{margin-top:22px}
-.chatbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.chatbtns.one{grid-template-columns:auto;justify-content:start}
-.chatbtns .btn{min-width:0;height:auto;min-height:40px;padding:8px 12px;white-space:normal;text-align:center;line-height:1.2}
+/* WhatsApp, Messenger a Telegram v Nastavení: tučný podnadpis a pod ním tlačítka */
+.chatpart{margin-top:20px}
+.chathead{font-weight:700;margin:0 0 10px}
+.chatrow{display:flex;gap:8px;flex-wrap:wrap}
 /* Zkouška bez registrace v Nastavení > Účet: dvě stejně velká tlačítka vedle sebe, text se nezalamuje */
 .trialbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .trialbtns .btn{min-width:0;width:100%;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12.5px,3.6vw,14px)}
