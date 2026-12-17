@@ -13,7 +13,7 @@ export type PrivacyText = {
 
 export const PRIVACY: Record<Lang, PrivacyText> = {
   cs: {
-    title: "Ochrana soukromí", back: "← Zpět do Aloizu", valid: "Platí od 16. prosince 2026.",
+    title: "Ochrana soukromí", back: "← Zpět do Aloize", valid: "Platí od 16. prosince 2026.",
     intro: "Aloiz pomáhá rodičům mít přehled o událostech a úkolech ve škole, na kroužcích a při dalších aktivitách. Tady najdeš, jaká data Aloiz ukládá, k čemu je používá a kdo je může vidět.",
     dataH: "Jaká data ukládáme",
     data: [
@@ -22,7 +22,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       "Události a úkoly, včetně poznámek.",
       "Zdroje, ze kterých položky vznikly: nahrané fotky a PDF, vložený nebo namluvený text a přeposlané e-maily. Zdroj uchováváme jen po dobu, kdy je potřeba: smažeme ho den po skončení poslední akce, která z něj vznikla, u úkolů až po jejich splnění. Zdroj, ze kterého nezůstala žádná položka, smažeme po 30 dnech.",
       "Šifrování zdrojů: původní text e-mailů a zpráv, tvoje poznámky k nim, fotky a PDF ukládáme jen zašifrované klíčem, který vznikne v tvém zařízení (telefonu nebo prohlížeči) a nikdy ho neopustí. Odemknout a zobrazit je umí jen Aloiz v tvém zařízení. My jako provozovatel ani nikdo jiný, kdo by se dostal do databáze nebo záloh, je nepřečte. Poctivě dodáváme: v okamžiku čtení musí zprávu, fotku nebo e-mail vidět náš server a AI (Anthropic), aby z nich vytáhly termíny a úkoly. Nezašifrovaný obsah se pak nikam neukládá. Šifrované nejsou vyčtené události a úkoly ani název zdroje (např. předmět e-mailu), protože z nich Aloiz posílá upozornění a kalendář. Zdroj, který přijde dřív, než si tvoje zařízení klíč vytvoří (například e-mail přeposlaný před prvním otevřením nové verze Aloize), zůstane nezašifrovaný jen do příštího otevření Aloize, kdy se zašifruje. Klíč patří k zařízení: nové zdroje se šifrují pro všechna tvoje zařízení, kde už Aloiz běží, ale v jiném telefonu nebo prohlížeči starší zdroje neotevřeš a Aloiz ti řekne, že je zdroj zašifrovaný. Když vymažeš data prohlížeče nebo aplikaci odinstaluješ, klíč zmizí a dřívější zdroje už otevřít nepůjde (události a úkoly zůstanou). Zdroje, které přidal jiný člen rodiny, jsou zašifrované jeho klíčem.",
-      "Přeposlané e-maily: e-mail poslaný na aloiz@aloiz.eu nejdřív přijme naše schránka u Seznamu, která ho jen automaticky přepošle službě Postmark a kopii si neponechává. Postmark ho předá Aloizu, který ho přečte a uloží už jen zašifrovaný (viz Šifrování zdrojů). Postmark si kopii nechává 45 dní, než ji sám smaže (viz Kdo data zpracovává).",
+      "Přeposlané e-maily: e-mail poslaný na aloiz@aloiz.eu nejdřív přijme naše schránka u Seznamu, která ho jen automaticky přepošle službě Postmark a kopii si neponechává. Postmark ho předá Aloizovi, který ho přečte a uloží už jen zašifrovaný (viz Šifrování zdrojů). Postmark si kopii nechává 45 dní, než ji sám smaže (viz Kdo data zpracovává).",
       "Pokud zapneš upozornění, technický údaj o zařízení, na které je posíláme, a nastavení upozornění.",
     ],
     useH: "K čemu data používáme",
@@ -32,10 +32,10 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
       ["Supabase", "databáze a úložiště souborů (servery v EU, Frankfurt)."],
       ["Vercel", "provoz webové aplikace."],
       ["Anthropic (Claude)", "přečte nahranou fotku, PDF, text nebo e-mail a vytáhne z nich termíny a úkoly. Obsah se k tomu odešle jen v okamžiku čtení a Anthropic ho nepoužívá k trénování svých modelů."],
-      ["Postmark", "přijímá e-maily, které Aloizovi přepošleš, a předá je Aloizu ke čtení. Kopii přijatého e-mailu si Postmark nechává 45 dní (ochrana proti spamu a zneužití) a pak ji sám smaže. Kratší dobu ani dřívější smazání Postmark v našem tarifu nenabízí."],
+      ["Postmark", "přijímá e-maily, které Aloizovi přepošleš, a předá je Aloizovi ke čtení. Kopii přijatého e-mailu si Postmark nechává 45 dní (ochrana proti spamu a zneužití) a pak ji sám smaže. Kratší dobu ani dřívější smazání Postmark v našem tarifu nenabízí."],
       ["Groq", "přepíše namluvenou hlasovou zprávu (v aplikaci nebo na WhatsAppu) na text, který pak čte Aloiz. Nahrávka se odešle jen v okamžiku přepisu a Aloiz ji potom neukládá."],
       ["Google", "přihlášení přes účet Google, pokud ho zvolíš."],
-      ["Google Play", "zpracuje platbu, když si v aplikaci z Google Play koupíš tarif nebo Lojzíky navíc, a spravuje předplatné. Platí se podle podmínek Google Play a platební údaje (karta, jméno, adresa) zůstávají jen u Googlu, my je nevidíme. Aloizu Google předá jen údaje o nákupu (viz Jaká data ukládáme)."],
+      ["Google Play", "zpracuje platbu, když si v aplikaci z Google Play koupíš tarif nebo Lojzíky navíc, a spravuje předplatné. Platí se podle podmínek Google Play a platební údaje (karta, jméno, adresa) zůstávají jen u Googlu, my je nevidíme. Aloizovi Google předá jen údaje o nákupu (viz Jaká data ukládáme)."],
     ],
     whoNote: "Upozornění doručuje služba výrobce tvého prohlížeče (např. Google nebo Apple).",
     seeH: "Kdo data vidí",

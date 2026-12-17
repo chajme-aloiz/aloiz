@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   let body: FbPayload;
   try { body = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
   if (body.object !== "page") return Response.json({ ok: true });
-  // Jen zprávy od lidí (ne kopie vlastních odpovědí Aloizu) a odkazy s kódem
+  // Jen zprávy od lidí (ne kopie vlastních odpovědí Aloize) a odkazy s kódem
   const events = (body.entry || []).flatMap((e) => e.messaging || [])
     .filter((ev) => ev.sender?.id && ((ev.message && !ev.message.is_echo) || ev.postback || ev.referral));
   const origin = new URL(req.url).origin;
@@ -94,7 +94,7 @@ async function link(db: ReturnType<typeof adminClient>, psid: string, code: stri
   const { data: p } = await db.from("profiles").select("id,lang,fb_code_at").eq("fb_code", code).maybeSingle();
   const fresh = p?.fb_code_at && Date.now() - new Date(p.fb_code_at).getTime() < CODE_TTL_MS;
   if (!p || !fresh) return sendText(psid, p ? msPack(normLang(p.lang)).badCode : both("badCode"));
-  // Jeden účet Messengeru patří jen jednomu účtu Aloizu
+  // Jeden účet Messengeru patří jen jednomu účtu Aloize
   await db.from("profiles").update({ fb_psid: null }).eq("fb_psid", psid).neq("id", p.id);
   const r = await db.from("profiles").update({ fb_psid: psid, fb_code: null, fb_code_at: null }).eq("id", p.id);
   if (r.error) { console.error("messenger link failed", r.error.message); return sendText(psid, msPack(normLang(p.lang)).error); }

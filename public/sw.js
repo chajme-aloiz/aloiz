@@ -127,7 +127,7 @@ self.addEventListener("notificationclick", (e) => {
   })());
 });
 
-// Sdílení do Aloizu z jiných aplikací (Android, Aloiz přidaný na plochu).
+// Sdílení do Aloize z jiných aplikací (Android, Aloiz přidaný na plochu).
 // Soubory a text se uloží do cache a aplikace si je po otevření vyzvedne (/?share=1).
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
