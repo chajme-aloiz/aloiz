@@ -789,6 +789,7 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 .pushhelp ol{margin:0;padding-inline-start:20px;font-size:14px;line-height:1.5}
 .pushhelp li{margin:0 0 6px}
 .pushhelp .links button{background:var(--card)}
+.pushhelp .pushclose{justify-content:flex-end;margin:8px 0 0}
 /* Koš smazaných záznamů */
 .trashrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .trashrow:first-child{border-top:0}
