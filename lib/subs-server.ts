@@ -1,5 +1,5 @@
 // Předplatné a smlouvy na serveru (17. 12. 2026): kdo modul má a uložení toho, co AI vyčetla (lib/extract.ts, pole subs).
-// Tabulka subs (supabase/predplatne.sql). Výpočty (příští platba, připomínka) jsou v lib/subs.js, sdílí je i aplikace.
+// Tabulka subs (supabase/predplatne-sluzby.sql). Výpočty (příští platba, připomínka) jsou v lib/subs.js, sdílí je i aplikace.
 // Další faktura od stejné služby nezaloží nový záznam, jen opraví částku, platbu a smlouvu (sameSub).
 // Čtení nestojí Lojzíka navíc: předplatné se pozná při tomtéž čtení zprávy, které se platí tak jako tak.
 import type { SupabaseClient } from "@supabase/supabase-js";

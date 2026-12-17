@@ -15,7 +15,7 @@ async function hasReceipts(db: ReturnType<typeof adminClient>, userId: string) {
   return !r.error && (r.count || 0) > 0;
 }
 
-/** Má rodina uložené předplatné (supabase/predplatne.sql)? Po skončení tarifu zůstane ke čtení. */
+/** Má rodina uložené předplatné (supabase/predplatne-sluzby.sql)? Po skončení tarifu zůstane ke čtení. */
 async function hasSubs(db: ReturnType<typeof adminClient>, userId: string) {
   const fam = await db.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
   const q = db.from("subs").select("id", { count: "exact", head: true });

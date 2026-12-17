@@ -48,7 +48,7 @@ export async function cleanupSources(db: SupabaseClient, now = new Date()) {
         db.from("inbox").select("source_id").in("source_id", part),
         // Účtenka (supabase/uctenky.sql) drží svůj zdroj, dokud ji rodič nesmaže; bez tabulky se nic nemění
         db.from("receipts").select("source_id").in("source_id", part),
-        // Předplatné (supabase/predplatne.sql) drží poslední fakturu stejně
+        // Předplatné (supabase/predplatne-sluzby.sql) drží poslední fakturu stejně
         db.from("subs").select("source_id").in("source_id", part),
       ]);
       if (it.error || inbox.error) { console.error("cleanup items", it.error?.message || inbox.error?.message); return { removed, files }; }
