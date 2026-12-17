@@ -59,12 +59,13 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
   const r = await ingestCore(db, profile, input);
   // Otevřená aplikace se hned obnoví, zavřená dostane upozornění (Nastavení > Upozornění > Nové záznamy)
   const n = r.direct.length + r.updated.length + r.review.length;
-  if (n) {
+  const rc = r.receipts?.length || 0, sb = r.subs?.length || 0, car = r.cars || 0;
+  if (n || rc || sb || car) {
     const school = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
     const approve = school || !(r.direct.length + r.updated.length);
     try {
       const scope = await scopeOf(db, profile.id);
-      await announceNew(db, profile, { n, label: input.label, approve, push: input.push !== false,
+      await announceNew(db, profile, { n, label: input.label, approve, push: input.push !== false, rc, sb, car,
         familyId: scope.col === "family_id" ? String(scope.val) : undefined });
     } catch (e) { console.error("announce failed", e instanceof Error ? e.message : e); }
   }
