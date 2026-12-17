@@ -135,15 +135,20 @@ export type FoundCar = {
 };
 /** Auto rodiny, jak ho dostane AI k poznání */
 export type KnownCar = { id: string; name: string; plate: string; model: string; dash: string };
-/** Formát odpovědi AI podle toho, co se má číst navíc (účtenky, předplatné, auto).
- *  POZOR: API strukturovaného výstupu snese jen omezený počet polí s null (anyOf, asi 16 v celém schématu).
- *  Proto účtenky, předplatné a auto nemají nullable: neznámé datum je "", neznámé číslo 0. Nullable jen v ItemSchema. */
-export const resultSchema = (receipts: boolean, subs: boolean, car: boolean) => z.object({
-  items: z.array(ItemSchema),
-  ...(receipts ? { receipts: z.array(ReceiptSchema) } : {}),
-  ...(subs ? { subs: z.array(SubSchema) } : {}),
-  ...(car ? { car: z.array(CarSchema) } : {}),
-});
+type Mod = "receipts" | "subs" | "car";
+/** Formát odpovědi AI. Moduly (účtenky, předplatné, auto) se čtou ve DVOU krocích:
+ *  1. hlavní čtení vrátí items a v poli more, které moduly zpráva obsahuje,
+ *  2. pro každý takový modul zvlášť krátké čtení jen s jeho schématem.
+ *  Důvod (17. 12. 2026): jedno velké schéma API odmítlo („compiled grammar is too large“ a dřív i moc polí s null).
+ *  Moduly proto nemají nullable (neznámé datum "", číslo 0) a nepřidávej je zpátky do hlavního schématu. */
+export const resultSchema = (mods: Mod[]) => mods.length
+  ? z.object({ items: z.array(ItemSchema), more: z.array(z.enum(mods as [Mod, ...Mod[]])) })
+  : ResultSchema;
+const MOD_SCHEMA = {
+  receipts: z.object({ receipts: z.array(ReceiptSchema) }),
+  subs: z.object({ subs: z.array(SubSchema) }),
+  car: z.object({ car: z.array(CarSchema) }),
+};
 export type FoundReceipt = {
   shop: string; shopAddress: string;
   /** Webová doména značky hlavní věci (philips.com), jinak obchodu; podle ní se ukáže logo (/api/logo) */
@@ -186,8 +191,10 @@ export const MAX_UNIONS = 14;
 // Pojistka už při sestavení (next build načte tento soubor): když nějaký modul přidá moc polí s null,
 // sestavení spadne dřív, než by se nasadila verze, ve které AI nic nepřečte (chyba 17. 12. 2026).
 {
-  const n = unionCount(z.toJSONSchema(resultSchema(true, true, true)));
-  if (n > MAX_UNIONS) throw new Error(`AI schéma má ${n} polí s null (nejvýš ${MAX_UNIONS}). Nová pole dej jako "" nebo 0, ne nullable.`);
+  for (const sch of [resultSchema(["receipts", "subs", "car"]), ...Object.values(MOD_SCHEMA)]) {
+    const n = unionCount(z.toJSONSchema(sch));
+    if (n > MAX_UNIONS) throw new Error(`AI schéma má ${n} polí s null (nejvýš ${MAX_UNIONS}). Nová pole dej jako "" nebo 0, ne nullable.`);
+  }
 }
 
 function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang, receipts = false, subs = false, cars?: KnownCar[]): string {
@@ -242,7 +249,19 @@ Pravidla:
   - Když se mění nebo ruší něco, co mezi uloženými není, a nejde o novou akci, položku vůbec nevracej.
 - change: u "update" a "cancel" krátce co se mění (česky např. "Přesunuto z úterý na čtvrtek", "Zrušeno"), jinak "".
 - occurrence: když se změna nebo zrušení týká jen jednoho termínu opakované uložené akce (opakovani), datum toho termínu (YYYY-MM-DD). Jinak null. U "update" s occurrence je date nový termín.
-- Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.${receipts ? RECEIPT_RULES : ""}${subs ? SUB_RULES : ""}${cars ? carRules(cars) : ""}`;
+- Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.${receipts ? RECEIPT_RULES : ""}${subs ? SUB_RULES : ""}${cars ? carRules(cars) : ""}${receipts || subs || cars ? MORE_RULE : ""}`;
+}
+
+const MORE_RULE = `
+Pole more: pole receipts, subs a car v této odpovědi NEVYPLŇUJEŠ, vyplní se v dalším kroku. Do more jen napiš názvy těch z nich, které by podle pravidel výše měly obsah (např. ["subs"]), jinak [].`;
+
+/** Pokyny pro druhý krok: čte se jen jeden modul */
+function modPrompt(mod: Mod, lang: Lang, cars?: KnownCar[]): string {
+  const t = pragueToday();
+  const rules = mod === "receipts" ? RECEIPT_RULES : mod === "subs" ? SUB_RULES : carRules(cars || []);
+  return `Jsi Aloiz, pomocník rodin. Ze zprávy vyplň jen pole ${mod}. Položky kalendáře (items) už jsou přečtené, tady se neřeší.
+Dnešní datum: ${t.iso} (${t.weekday}). Jazyk výstupu: ${AI_LANG[lang]} (vlastní jména a adresy nepřekládej).
+Nevymýšlej nic, co ve zprávě není.${rules}`;
 }
 
 const SUB_RULES = `
@@ -350,42 +369,25 @@ export async function extractItems(input: {
     }
     if (n > trial.maxTokens) throw new ExtractError("too_big", "Zkouška: " + n + " tokenů");
   }
-  // Účtenky, předplatné a auto rozšiřují schéma odpovědi. Kdyby ho API odmítlo (400, např. „Schema is too complex“),
-  // zkusíme to bez auta a nakonec úplně bez modulů, aby se zpráva aspoň zapsala do kalendáře.
-  type Mods = { r: boolean; s: boolean; c: boolean };
-  const full: Mods = { r: !!onReceipts, s: !!onSubs, c: !!car };
-  const tries: Mods[] = [full];
-  if (full.c && (full.r || full.s)) tries.push({ ...full, c: false });
-  if (full.r || full.s || full.c) tries.push({ r: false, s: false, c: false });
-  let mods = full;
+  const mods: Mod[] = [...(onReceipts ? ["receipts" as const] : []), ...(onSubs ? ["subs" as const] : []), ...(car ? ["car" as const] : [])];
   const call = (m: string) => anthropic().messages.parse({
     model: m,
     max_tokens: trial ? 6000 : 16000,
-    system: systemPrompt(kids, events.slice(0, 100), lang, mods.r, mods.s, mods.c ? car?.cars : undefined),
+    system: systemPrompt(kids, events.slice(0, 100), lang, !!onReceipts, !!onSubs, car?.cars),
     messages: [{ role: "user", content }],
-    output_config: { effort: "medium", format: zodOutputFormat(mods.r || mods.s || mods.c ? resultSchema(mods.r, mods.s, mods.c) : ResultSchema) },
+    output_config: { effort: "medium", format: zodOutputFormat(resultSchema(mods)) },
   });
   // Spotřebu tokenů zapíšeme i u neúspěšné odpovědi (zaplacená je stejně)
-  const ask = async (m: string) => { const r = await call(m); measure(meter, m, r.usage); return r; };
-  const askMods = async (m: string) => {
-    for (let i = 0; ; i++) {
-      mods = tries[i];
-      try { return await ask(m); }
-      catch (e) {
-        if (!(e instanceof Anthropic.BadRequestError) || i === tries.length - 1) throw e;
-        console.error("extract schema rejected", JSON.stringify(mods), e.message);
-        lastSchemaError = e.message;
-      }
-    }
-  };
+  const ask = async (m: string) => { const r = await call(m); measure(meter, m, r.usage); used = m; return r; };
+  let used = model || smart;
   let res;
   try {
-    try { res = await askMods(model || smart); }
+    try { res = await ask(model || smart); }
     catch (e) {
       // Levnější model něco nezvládl (např. velké PDF): zkusíme to jednou chytřejším
       if (trial || !model || model === smart || e instanceof Anthropic.RateLimitError) throw e;
       console.error("extract fallback", model, e instanceof Error ? e.message : e);
-      res = await askMods(smart);
+      res = await ask(smart);
     }
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) throw new ExtractError("rate_limited", "Moc požadavků");
@@ -395,6 +397,24 @@ export async function extractItems(input: {
   if (res.stop_reason === "refusal") throw new ExtractError("refused", "Odmítnuto");
   const parsed = res.parsed_output as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[]; subs?: z.infer<typeof SubSchema>[]; car?: z.infer<typeof CarSchema>[] } | null;
   if (!parsed) throw new ExtractError("failed", "Odpověď nešla přečíst");
+  // Druhý krok: moduly, které hlavní čtení označilo, každý zvlášť (souběžně). Chyba modulu čtení kalendáře nezkazí.
+  const more = mods.filter((m) => ((parsed as { more?: Mod[] }).more || []).includes(m));
+  await Promise.all(more.map(async (mod) => {
+    try {
+      const r = await anthropic().messages.parse({
+        model: used, max_tokens: 8000,
+        system: modPrompt(mod, lang, car?.cars),
+        messages: [{ role: "user", content }],
+        output_config: { effort: "low", format: zodOutputFormat(MOD_SCHEMA[mod]) },
+      });
+      measure(meter, used, r.usage);
+      Object.assign(parsed, r.parsed_output || {});
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      console.error("extract module failed", mod, msg);
+      lastSchemaError = mod + ": " + msg;
+    }
+  }));
   if (onReceipts) onReceipts((parsed.receipts || []).slice(0, 10).map((r) => ({
     shop: r.shop.trim().slice(0, 80), shopAddress: r.shopAddress.trim().slice(0, 200), brand: cleanDomain(r.brand), shopDomain: cleanDomain(r.shopDomain), date: isDate(r.date) ? r.date! : "",
     total: typeof r.total === "number" && Number.isFinite(r.total) && r.total > 0 ? Math.round(r.total * 100) / 100 : null,
