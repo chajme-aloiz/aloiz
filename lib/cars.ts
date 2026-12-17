@@ -64,6 +64,7 @@ export async function saveCarEntries(db: SupabaseClient, userId: string, list: F
     if (c.stkUntil) info.stkUntil = c.stkUntil;
     if (c.validUntil) info.validUntil = c.validUntil;
     if (c.plate) info.plate = c.plate;
+    if (c.part) info.part = c.part;
     if (c.model) info.model = c.model;
     const row = {
       user_id: userId, car_id: id || null, source_id: sourceId, kind: c.kind, oil: c.oil, day: c.date || today, km: c.km,

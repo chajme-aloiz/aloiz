@@ -115,6 +115,7 @@ const CarSchema = z.object({
   date: z.string(),
   km: z.number(),
   title: z.string(),
+  part: z.string(),
   price: z.number(),
   currency: z.string(),
   shop: z.string(),
@@ -130,6 +131,8 @@ const CarSchema = z.object({
 });
 export type FoundCar = {
   carId: string; plate: string; model: string; kind: string; oil: boolean; date: string; km: number | null; title: string;
+  /** Obecný název dílu nebo věci (Stěrače, Motorový olej, Autobaterie…) pro seznam Díly a příslušenství */
+  part: string;
   price: number | null; currency: string; shop: string; shopDomain: string; shopPhone: string; shopAddress: string;
   season: string; tireSize: string; tireYear: number | null; stkUntil: string; validUntil: string; dash: string;
 };
@@ -253,7 +256,7 @@ Pravidla:
 }
 
 const MORE_RULE = `
-Pole more: pole receipts, subs a car v této odpovědi NEVYPLŇUJEŠ, vyplní se v dalším kroku. Do more jen napiš názvy těch z nich, které by podle pravidel výše měly obsah (např. ["subs"]), jinak [].`;
+Pole more: pole receipts, subs a car v této odpovědi NEVYPLŇUJEŠ, vyplní se v dalším kroku. Do more jen napiš názvy těch z nich, které by podle pravidel výše měly obsah (např. ["subs"]), jinak []. Nákup dílu nebo věci do auta s dokladem patří do obou: ["receipts", "car"].`;
 
 /** Pokyny pro druhý krok: čte se jen jeden modul */
 function modPrompt(mod: Mod, lang: Lang, cars?: KnownCar[]): string {
@@ -284,11 +287,13 @@ Předplatné a smlouvy (pole subs):
 const carRules = (cars: KnownCar[]) => `
 Auto (pole car):
 - Auta rodiny (JSON): ${JSON.stringify(cars.map((c) => ({ id: c.id, nazev: c.name, spz: c.plate, model: c.model, palubni_deska: c.dash })))}
-- Přidej jednu položku do car za každou věc kolem auta ve zprávě: doklad nebo zprávu z autoservisu (servis, prohlídka, oprava, výměna oleje), pneuservisu (přezutí, nákup pneumatik), STK nebo emisí (protokol), povinné ručení nebo havarijní pojištění, dálniční známku, a fotku tachometru nebo palubní desky se stavem kilometrů. Tankování, mytí a parkování NE. Jinak je car prázdné.
+- Přidej jednu položku do car za každou věc kolem auta ve zprávě: doklad nebo zprávu z autoservisu (servis, prohlídka, oprava, výměna oleje), pneuservisu (přezutí, nákup pneumatik), STK nebo emisí (protokol), povinné ručení nebo havarijní pojištění, dálniční známku, a fotku tachometru nebo palubní desky se stavem kilometrů. Patří sem i NÁKUP dílů, náplní a příslušenství do auta v obchodě nebo e-shopu (stěrače, žárovky, motorový olej, kapaliny, autobaterie, filtry, brzdové destičky, autokosmetika, koberečky, nosiče, sněhové řetězy, autosedačky…), i potvrzení objednávky. Tankování, mytí a parkování NE. Jinak je car prázdné.
 - Doklad o placení patří i do receipts (když se účtenky čtou), do car ho dej navíc.
 - carId: id auta z rodiny podle SPZ, VIN nebo modelu na dokladu, u fotky tachometru podle vzhledu palubní desky (palubni_deska). Když si nejsi jistý, "". Když je v rodině jen jedno auto a nic tomu neodporuje, jeho id.
 - plate: SPZ, když je vidět, jinak "". model: značka a model auta (např. "Škoda Octavia"), když je poznat, jinak "".
-- kind: "servis" (servisní prohlídka, výměna oleje a filtrů), "oprava", "stk" (STK nebo emise), "prezuti" (přezutí, uskladnění pneu), "pneu" (nákup pneumatik), "pojisteni", "znamka" (dálniční známka), "km" (jen stav kilometrů, např. fotka tachometru), "jine" (ostatní díly a příslušenství).
+- kind: "servis" (servisní prohlídka, výměna oleje a filtrů), "oprava", "stk" (STK nebo emise), "prezuti" (přezutí, uskladnění pneu), "pneu" (nákup pneumatik), "pojisteni", "znamka" (dálniční známka), "km" (jen stav kilometrů, např. fotka tachometru), "jine" (nákup dílů, náplní a příslušenství).
+- Model auta poznáš i z názvu zboží (např. "Stěrače pro Peugeot 5008" = model "Peugeot 5008", carId toho auta, když ho rodina má).
+- part: u nákupu dílu nebo věci do auta krátký obecný název v jednotném tvaru, podle kterého se nákupy téže věci seskupí (např. "Stěrače", "Žárovky", "Motorový olej", "Autobaterie", "Pneumatiky", "Brzdové destičky", "Kapalina do ostřikovačů"); u služby bez nákupu dílu "".
 - oil: true, když se měnil motorový olej.
 - date: den, kdy se to stalo (YYYY-MM-DD), jinak "". km: stav tachometru jako číslo (z dokladu nebo fotky), jinak 0.
 - title: krátce co se dělalo, v jazyce výstupu (např. "Servisní prohlídka, výměna oleje", "Přezutí na zimní", "4× Michelin Alpin 205/55 R16").
@@ -438,7 +443,7 @@ export async function extractItems(input: {
     car.on((parsed.car || []).slice(0, 10).map((c) => ({
       carId: c.carId && ids.has(c.carId) ? c.carId : "", plate: c.plate.trim().slice(0, 20), model: c.model.trim().slice(0, 60), kind: c.kind, oil: !!c.oil,
       date: isDate(c.date) ? c.date! : "", km: num(c.km) && c.km! > 0 && c.km! < 5_000_000 ? Math.round(c.km!) : null,
-      title: c.title.trim().slice(0, 140), price: num(c.price) ? Math.round(c.price! * 100) / 100 : null,
+      title: c.title.trim().slice(0, 140), part: (c.part || "").trim().slice(0, 60), price: num(c.price) ? Math.round(c.price! * 100) / 100 : null,
       currency: /^[A-Z]{3}$/.test(c.currency) ? c.currency : "CZK", shop: c.shop.trim().slice(0, 80), shopDomain: cleanDomain(c.shopDomain),
       shopPhone: c.shopPhone.replace(/[^\d+ ]/g, "").trim().slice(0, 20), shopAddress: c.shopAddress.trim().slice(0, 200), season: c.season,
       tireSize: c.tireSize.trim().slice(0, 30), tireYear: num(c.tireYear) && c.tireYear! > 1990 && c.tireYear! < 2100 ? Math.round(c.tireYear!) : null,
