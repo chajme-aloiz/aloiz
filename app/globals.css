@@ -852,6 +852,10 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 .mainmenu{max-height:calc(100vh - 230px);max-height:calc(100dvh - 230px);padding:4px}
 .mainmenu .whoitem{min-height:40px}
 .mainmenu .menusep{margin:4px 8px}
+.mainmenu .modsbtn > svg:last-child{width:16px;height:16px;transition:transform .2s}
+.mainmenu .modsbtn[aria-expanded="true"] > svg:last-child{transform:rotate(180deg)}
+.mainmenu .modsbtn > svg:last-child path{stroke:var(--muted)}
+.mainmenu .modsub{padding-inline-start:18px}
 .mainmenu .menufoot{margin-top:2px;padding-top:4px}
 .mainmenu .menuflag,.mainmenu .menumail,.mainmenu .menusearch{min-height:40px;height:40px}
 .mainmenu .whoitem svg{color:var(--rasp);flex:none}
