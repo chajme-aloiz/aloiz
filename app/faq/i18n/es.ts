@@ -41,7 +41,7 @@ const FAQ: FaqCat[] = [
      "- **Vacaciones escolares y festivos** según el distrito de tu hijo (Chequia y Eslovaquia).",
      "- **Pregunta a Aloiz**: «¿Cuándo tiene Ema natación otra vez?», «¿Qué tengo que pagar esta semana?» (también por voz o por WhatsApp).",
      "- Funciona **incluso sin cobertura** (muestra el último estado y envía los cambios después).",
-     "- Habla 11 idiomas."
+     "- Habla 12 idiomas."
     ]
    },
    {
@@ -627,7 +627,8 @@ const FAQ: FaqCat[] = [
      "- **Zlatá klasika**: 89 CZK al mes o 890 CZK al año, 50 Lojzíks al mes (para toda la familia)",
      "- **Jedu bomby**: 199 CZK al mes o 1990 CZK al año, 500 Lojzíks al mes (para toda la familia, con protección de uso justo de máximo 20 Lojzíks al día)",
      "**Oferta de lanzamiento:** quien se suscriba antes del **30/06/2027** tiene el primer mes a un cuarto del precio: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Vale para la suscripción mensual, una vez por cada nuevo suscriptor. A partir del segundo mes pagas el precio normal.",
-     "Los precios incluyen el IVA. Pago anual = 2 meses gratis. Los Lojzíks del plan se renuevan cada mes y los que no uses caducan a final de mes. En Jedu bomby, una protección de uso justo vigila que nadie abuse de la IA: en un día la familia puede usar como máximo 20 Lojzíks, al día siguiente otra vez 20, hasta agotar los 500 Lojzíks del mes. Con un uso familiar normal no te la encontrarás."
+     "Los precios incluyen el IVA. Pago anual = 2 meses gratis. Los Lojzíks del plan se renuevan cada mes y los que no uses caducan a final de mes. En Jedu bomby, una protección de uso justo vigila que nadie abuse de la IA: en un día la familia puede usar como máximo 20 Lojzíks, al día siguiente otra vez 20, hasta agotar los 500 Lojzíks del mes. Con un uso familiar normal no te la encontrarás.",
+     "**Bonus con cada plan de pago: Recibos y control de garantías.** Haz una foto del recibo o reenvíalo, y Aloiz lo guarda, suma tus gastos y te recuerda un mes antes que se acaba la garantía. Leer un recibo cuesta un Lojzík. Con Zlatá klasika y Jedu bomby, toda la familia tiene Recibos. Cuando termina el plan, puedes seguir viendo los recibos guardados, solo que Aloiz ya no lee nuevos."
     ]
    },
    {

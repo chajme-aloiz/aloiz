@@ -41,7 +41,7 @@ const FAQ: FaqCat[] = [
      "- **Ferie i święta państwowe** według powiatu twojego dziecka (Czechy i Słowacja).",
      "- **Zapytaj Aloiza**: „Kiedy Ema ma następny basen?”, „Co mam zapłacić w tym tygodniu?” (także głosem lub przez WhatsApp).",
      "- Działa **nawet bez zasięgu** (pokazuje ostatni stan, zmiany wyśle później).",
-     "- Zna 11 języków."
+     "- Zna 12 języków."
     ]
    },
    {
@@ -627,7 +627,8 @@ const FAQ: FaqCat[] = [
      "- **Zlatá klasika**: 89 CZK miesięcznie lub 890 CZK rocznie, 50 Lojzíków miesięcznie (dla całej rodziny)",
      "- **Jedu bomby**: 199 CZK miesięcznie lub 1990 CZK rocznie, 500 Lojzíków miesięcznie (dla całej rodziny, z zabezpieczeniem uczciwego korzystania: najwyżej 20 Lojzíków dziennie)",
      "**Oferta na start:** kto zamówi subskrypcję do **30.06.2027**, płaci za pierwszy miesiąc ćwierć ceny: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Dotyczy subskrypcji miesięcznej, raz dla każdego nowego subskrybenta. Od drugiego miesiąca płacisz zwykłą cenę.",
-     "Ceny zawierają VAT. Płatność roczna = 2 miesiące gratis. Lojzíki z planu odnawiają się co miesiąc, a niewykorzystane przepadają na koniec miesiąca. W Jedu bomby zabezpieczenie uczciwego korzystania pilnuje, żeby nikt nie nadużywał AI: w ciągu jednego dnia rodzina może wykorzystać najwyżej 20 Lojzíków, następnego dnia znowu 20, dopóki nie wyczerpiecie 500 Lojzíków w miesiącu. Przy zwykłym rodzinnym korzystaniu na nie nie trafisz."
+     "Ceny zawierają VAT. Płatność roczna = 2 miesiące gratis. Lojzíki z planu odnawiają się co miesiąc, a niewykorzystane przepadają na koniec miesiąca. W Jedu bomby zabezpieczenie uczciwego korzystania pilnuje, żeby nikt nie nadużywał AI: w ciągu jednego dnia rodzina może wykorzystać najwyżej 20 Lojzíków, następnego dnia znowu 20, dopóki nie wyczerpiecie 500 Lojzíków w miesiącu. Przy zwykłym rodzinnym korzystaniu na nie nie trafisz.",
+     "**Bonus do każdego płatnego planu: Paragony i pilnowanie gwarancji.** Zrób zdjęcie paragonu albo go prześlij, a Aloiz go zapisze, podliczy wydatki i miesiąc przed końcem gwarancji przypomni, że się kończy. Przeczytanie paragonu kosztuje jednego Lojzíka. W planach Zlatá klasika i Jedu bomby Paragony ma cała rodzina. Gdy plan się skończy, zapisane paragony nadal przeczytasz, tylko nowych Aloiz już nie czyta."
     ]
    },
    {

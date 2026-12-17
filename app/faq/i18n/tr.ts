@@ -41,7 +41,7 @@ const FAQ: FaqCat[] = [
      "- Çocuğunun ilçesine göre **okul tatilleri ve resmî tatiller** (Çekya ve Slovakya).",
      "- **Aloiz’e sor**: «Ema’nın bir sonraki yüzme dersi ne zaman?», «Bu hafta ne ödemem gerekiyor?» (sesle veya WhatsApp üzerinden de).",
      "- **Şebeke olmadan da** çalışır (son durumu gösterir, değişiklikleri sonra gönderir).",
-     "- 11 dil bilir."
+     "- 12 dil bilir."
     ]
    },
    {
@@ -627,7 +627,8 @@ const FAQ: FaqCat[] = [
      "- **Zlatá klasika**: aylık 89 CZK veya yıllık 890 CZK, ayda 50 Lojzík (tüm aile için)",
      "- **Jedu bomby**: aylık 199 CZK veya yıllık 1.990 CZK, ayda 500 Lojzík (tüm aile için, günde en fazla 20 Lojzík adil kullanım korumasıyla)",
      "**Tanıtım kampanyası:** **30.06.2027**’ye kadar abone olan herkes ilk ayı fiyatın dörtte birine öder: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Aylık abonelik için, her yeni abone için bir kez geçerlidir. İkinci aydan itibaren normal fiyatı ödersin.",
-     "Fiyatlara KDV dahildir. Yıllık ödeme = 2 ay ücretsiz. Plandaki Lojzík’ler her ay yenilenir ve kullanılmayanlar ay sonunda sona erer. Jedu bomby’de adil kullanım koruması kimsenin yapay zekâyı kötüye kullanmamasını sağlar: aile bir günde en fazla 20 Lojzík kullanabilir, ertesi gün yine 20, ta ki aylık 500 Lojzík bitene kadar. Normal aile kullanımında buna takılmazsın."
+     "Fiyatlara KDV dahildir. Yıllık ödeme = 2 ay ücretsiz. Plandaki Lojzík’ler her ay yenilenir ve kullanılmayanlar ay sonunda sona erer. Jedu bomby’de adil kullanım koruması kimsenin yapay zekâyı kötüye kullanmamasını sağlar: aile bir günde en fazla 20 Lojzík kullanabilir, ertesi gün yine 20, ta ki aylık 500 Lojzík bitene kadar. Normal aile kullanımında buna takılmazsın.",
+     "**Her ücretli planla gelen bonus: Fişler ve garanti takibi.** Fişin fotoğrafını çek ya da ilet; Aloiz onu kaydeder, harcamalarını toplar ve garanti bitmeden bir ay önce sana hatırlatır. Bir fişi okumak bir Lojzík’tir. Zlatá klasika ve Jedu bomby planlarında Fişler tüm ailede vardır. Plan sona erdiğinde kayıtlı fişlerini okumaya devam edersin, yalnızca Aloiz yenilerini artık okumaz."
     ]
    },
    {

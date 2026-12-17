@@ -41,7 +41,7 @@ const FAQ: FaqCat[] = [
      "- **Vacanze scolastiche e festività** secondo il distretto di tuo figlio (Repubblica Ceca e Slovacchia).",
      "- **Chiedi ad Aloiz**: «Quando ha di nuovo piscina Ema?», «Cosa devo pagare questa settimana?» (anche a voce o via WhatsApp).",
      "- Funziona **anche senza segnale** (mostra l’ultimo stato e invia le modifiche più tardi).",
-     "- Parla 11 lingue."
+     "- Parla 12 lingue."
     ]
    },
    {
@@ -627,7 +627,8 @@ const FAQ: FaqCat[] = [
      "- **Zlatá klasika**: 89 CZK al mese o 890 CZK all’anno, 50 Lojzík al mese (per tutta la famiglia)",
      "- **Jedu bomby**: 199 CZK al mese o 1.990 CZK all’anno, 500 Lojzík al mese (per tutta la famiglia, con tutela di uso corretto di massimo 20 Lojzík al giorno)",
      "**Offerta di lancio:** chi si abbona entro il **30/06/2027** paga il primo mese un quarto del prezzo: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Vale per l’abbonamento mensile, una volta per ogni nuovo abbonato. Dal secondo mese paghi il prezzo normale.",
-     "I prezzi includono l’IVA. Pagamento annuale = 2 mesi gratis. I Lojzík del piano si rinnovano ogni mese e quelli non usati scadono a fine mese. Con Jedu bomby una tutela di uso corretto fa sì che nessuno abusi dell’IA: in un giorno la famiglia può usare al massimo 20 Lojzík, il giorno dopo di nuovo 20, finché non esaurite i 500 Lojzík del mese. Con un normale uso familiare non la incontrerai."
+     "I prezzi includono l’IVA. Pagamento annuale = 2 mesi gratis. I Lojzík del piano si rinnovano ogni mese e quelli non usati scadono a fine mese. Con Jedu bomby una tutela di uso corretto fa sì che nessuno abusi dell’IA: in un giorno la famiglia può usare al massimo 20 Lojzík, il giorno dopo di nuovo 20, finché non esaurite i 500 Lojzík del mese. Con un normale uso familiare non la incontrerai.",
+     "**Bonus con ogni piano a pagamento: Scontrini e controllo delle garanzie.** Fotografa o inoltra uno scontrino e Aloiz lo salva, somma le spese e un mese prima della scadenza della garanzia te lo ricorda. Leggere uno scontrino costa un Lojzík. Con Zlatá klasika e Jedu bomby gli Scontrini li ha tutta la famiglia. Quando il piano finisce, gli scontrini salvati restano consultabili, solo che Aloiz non ne legge di nuovi."
     ]
    },
    {
