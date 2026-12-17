@@ -1,6 +1,6 @@
 // GET /api/admin/aktivita: posledních 20 záznamů o aktivitě ostatních uživatelů (pro správce, ADMIN_EMAILS).
 // S ?od=&do= (ISO čas) místo toho spočítá RŮZNÉ aktivní uživatele v období (registrované a zkoušky bez registrace zvlášť).
-// Jen čte existující tabulky (auth.users, ai_usage, items, school_links, feedback), nic nemění a nic nového neloguje.
+// Jen čte existující tabulky (auth.users, ai_usage, items, school_links, feedback, app_seen), nic nemění a nic nového neloguje.
 // Ukazuje jen DRUH akce, kanál a čas – nikdy obsah zpráv, fotek, dotazů ani zpětné vazby.
 import type { User } from "@supabase/supabase-js";
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
@@ -80,6 +80,12 @@ export async function GET(req: Request) {
       .order("created_at", { ascending: false }).limit(LIMIT);
     ((fb.data || []) as { user_id: string; created_at: string; kind: string }[])
       .forEach((r) => push(r.user_id, r.created_at, FEEDBACK[r.kind] || FEEDBACK.other));
+
+    // Otevření apky – uložené jen po celých hodinách (app_seen, SQL aktivni-uzivatele.sql); bez tabulky se přeskočí
+    const seen = await db.from("app_seen").select("user_id, hour").not("user_id", "in", notAdmin)
+      .order("hour", { ascending: false }).limit(LIMIT);
+    ((seen.data || []) as { user_id: string; hour: string }[])
+      .forEach((r) => push(r.user_id, r.hour, "otevřel(a) apku"));
   }
 
   acts.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
