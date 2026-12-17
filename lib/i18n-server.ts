@@ -294,7 +294,7 @@ export function typePrefix(type: string, lang: Lang) {
   return type === "ukol" || type === "donest" ? S[lang].task : ""; // dřívější „donest“ je teď úkol
 }
 
-/** Odpovědi Aloizu ve WhatsAppu */
+/** Odpovědi Aloize ve WhatsAppu */
 type WaPack = {
   saved: string; review: string; nothing: string; unknown: string; linked: string; badCode: string;
   voice: string; unsupported: string; tooBig: string; error: string; source: string;
@@ -436,7 +436,7 @@ export const WA: Record<Lang, WaPack> = {
   },
 };
 
-/** Odpovědi Aloizu v Messengeru: stejné jako ve WhatsAppu, jen texty o připojení a zdroji */
+/** Odpovědi Aloize v Messengeru: stejné jako ve WhatsAppu, jen texty o připojení a zdroji */
 type MsTexts = Pick<WaPack, "unknown" | "linked" | "badCode" | "source" | "voiceSource">;
 const MS: Record<Lang, MsTexts> = {
   cs: {

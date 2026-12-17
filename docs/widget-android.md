@@ -5,7 +5,7 @@ widgety umí jen aplikace z obchodu (Android i iPhone).
 
 ## Co funguje už teď (bez aplikace z obchodu)
 
-- **Widget kalendáře:** rodič si v Nastavení > Kalendář v telefonu přidá odběr Aloizu do Google
+- **Widget kalendáře:** rodič si v Nastavení > Kalendář v telefonu přidá odběr Aloize do Google
   Kalendáře nebo Kalendáře v iPhonu a na plochu dá widget Plán / Další události. Návod je v
   Nastavení > Aloiz na ploše.
 - **Zkratky z ikony (Android):** podržení ikony nabídne Přidat, Hledat, Agenda (`shortcuts` v manifestu,

@@ -1,4 +1,4 @@
-// /api/whatsapp/setup?key=<WHATSAPP_VERIFY_TOKEN>: pomocník pro vlastní číslo Aloizu.
+// /api/whatsapp/setup?key=<WHATSAPP_VERIFY_TOKEN>: pomocník pro vlastní číslo Aloize.
 // Ukáže všechna čísla, ke kterým má klíč (WHATSAPP_TOKEN) přístup, a jedním klepnutím
 // číslo aktivuje (register s PINem) a napojí jeho WhatsApp účet na příjem zpráv (subscribed_apps).
 export const dynamic = "force-dynamic";
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
   } else if (action === "subscribe") {
     const waba = String(f.get("waba") || "");
     const r = await graph(`/${waba}/subscribed_apps`, { method: "POST" });
-    msg = r.ok ? "Zprávy z tohoto účtu teď chodí do Aloizu." : "Meta hlásí: " + (r.body.error?.message || "neznámá chyba");
+    msg = r.ok ? "Zprávy z tohoto účtu teď chodí do Aloize." : "Meta hlásí: " + (r.body.error?.message || "neznámá chyba");
   }
   return page(req, msg);
 }
@@ -78,7 +78,7 @@ async function page(req: Request, msg: string) {
       const subscribed = Array.isArray(subs.body.data) && subs.body.data.length > 0;
       const phones = (nums.body.data as Phone[]) || [];
       content += `<section><h2>${esc(info.body.name || "WhatsApp účet")} <small>ID ${esc(waba)}</small></h2>
-        <p>Příjem zpráv do Aloizu: <b>${subscribed ? "zapnutý" : "vypnutý"}</b></p>
+        <p>Příjem zpráv do Aloize: <b>${subscribed ? "zapnutý" : "vypnutý"}</b></p>
         ${subscribed ? "" : `<form method="post" action="${esc(self)}"><input type="hidden" name="action" value="subscribe"><input type="hidden" name="waba" value="${esc(waba)}"><button>Zapnout příjem zpráv</button></form>`}
         ${phones.map((p) => `<div class="num">
           <b>${esc(p.display_phone_number)}</b> ${p.id === current ? '<span class="tag">právě používá Aloiz</span>' : ""}<br>
@@ -98,7 +98,7 @@ p{margin:0 0 8px;color:#55544f;font-size:14px}.num{border-top:1px solid #eee;pad
 button{margin-top:8px;border:0;border-radius:16px;padding:8px 14px;background:#D41A52;color:#fff;font:inherit;font-size:14px}
 input{font:inherit;padding:6px 8px;border:1px solid #ddd;border-radius:8px;width:7em;margin-left:6px}
 .msg{background:#E9F3EC;border-radius:12px;padding:10px 14px}.tag{background:#E9F3EC;border-radius:8px;padding:1px 8px;font-size:12px}</style></head><body>
-<h1>WhatsApp číslo Aloizu</h1>
+<h1>WhatsApp číslo Aloize</h1>
 ${msg ? `<p class="msg">${esc(msg)}</p>` : ""}
 <p>Číslo s platformou CLOUD_API je aktivní. Aby ho Aloiz používal, dejte jeho Phone number ID do Vercelu jako WHATSAPP_PHONE_ID a samotné číslo (jen číslice) jako NEXT_PUBLIC_WHATSAPP_NUMBER, pak Redeploy.</p>
 ${content}
