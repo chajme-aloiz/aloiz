@@ -374,6 +374,13 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "telegram",
+    "q": "Telegram’ı nasıl bağlarım?",
+    "a": [
+     "Ayarlar > **WhatsApp, Messenger ve Telegram** > Telegram’ı bağla. Telegram, Aloiz botuyla açılır, sadece Başlat’a dokun (bağlantı bir saat geçerlidir). Sonra Aloiz’e fotoğraf, belge, metin ve sesli mesaj gönderir ya da iletirsin veya doğrudan soru sorarsın. İletilen mesaj ve ona eklediğin metin birlikte okunur. Bağlantıyı Ayarlar’dan kaldırabilirsin."
+    ]
+   },
+   {
     "id": "kalendar",
     "q": "Kayıtları kendi takvimime (Google, iPhone, Outlook) nasıl alırım?",
     "a": [

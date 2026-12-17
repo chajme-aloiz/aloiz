@@ -377,6 +377,13 @@ export const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "telegram",
+    "q": "Jak připojím Telegram?",
+    "a": [
+     "Nastavení > **WhatsApp, Messenger a Telegram** > Připojit Telegram. Otevře se Telegram s botem Aloiz, stačí klepnout na Start (odkaz platí hodinu). Pak Aloizovi posíláš nebo přeposíláš fotky, dokumenty, text, hlasovky, nebo se ho rovnou ptáš. Přeposlaná zpráva a text, který k ní připíšeš, se čtou spolu. Odpojit jde v Nastavení."
+    ]
+   },
+   {
     "id": "kalendar",
     "q": "Jak dostanu záznamy do svého kalendáře (Google, iPhone, Outlook)?",
     "a": [

@@ -374,6 +374,13 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "telegram",
+    "q": "¿Cómo conecto Telegram?",
+    "a": [
+     "Ajustes > **WhatsApp, Messenger y Telegram** > Conectar Telegram. Se abrirá Telegram con el bot Aloiz, solo toca Iniciar (el enlace vale una hora). Después envías o reenvías a Aloiz fotos, documentos, texto y mensajes de voz, o simplemente le preguntas. Un mensaje reenviado y el texto que le añadas se leen juntos. Puedes desconectarlo en Ajustes."
+    ]
+   },
+   {
     "id": "kalendar",
     "q": "¿Cómo meto los elementos en mi propio calendario (Google, iPhone, Outlook)?",
     "a": [
