@@ -110,7 +110,10 @@ const CarSchema = z.object({
   carId: z.string(),
   plate: z.string(),
   model: z.string(),
-  kind: z.enum(["servis", "oprava", "stk", "prezuti", "pneu", "pojisteni", "znamka", "km", "jine"]),
+  kind: z.enum(["servis", "oprava", "stk", "prezuti", "pneu", "pojisteni", "znamka", "km", "jine", "doklad"]),
+  vin: z.string(),
+  carYear: z.number(),
+  carBought: z.string(),
   oil: z.boolean(),
   date: z.string(),
   km: z.number(),
@@ -130,14 +133,16 @@ const CarSchema = z.object({
   dash: z.string(),
 });
 export type FoundCar = {
-  carId: string; plate: string; model: string; kind: string; oil: boolean; date: string; km: number | null; title: string;
+  carId: string; plate: string; model: string;
+  /** Údaje o autě samém (technický průkaz, kupní smlouva): VIN, rok výroby, kdy ho rodina koupila */
+  vin: string; carYear: number | null; carBought: string; kind: string; oil: boolean; date: string; km: number | null; title: string;
   /** Obecný název dílu nebo věci (Stěrače, Motorový olej, Autobaterie…) pro seznam Díly a příslušenství */
   part: string;
   price: number | null; currency: string; shop: string; shopDomain: string; shopPhone: string; shopAddress: string;
   season: string; tireSize: string; tireYear: number | null; stkUntil: string; validUntil: string; dash: string;
 };
 /** Auto rodiny, jak ho dostane AI k poznání */
-export type KnownCar = { id: string; name: string; plate: string; model: string; dash: string };
+export type KnownCar = { id: string; name: string; plate: string; model: string; dash: string; vin?: string };
 type Mod = "receipts" | "subs" | "car";
 /** Formát odpovědi AI. Moduly (účtenky, předplatné, auto) se čtou ve DVOU krocích:
  *  1. hlavní čtení vrátí items a v poli more, které moduly zpráva obsahuje,
@@ -286,12 +291,13 @@ Předplatné a smlouvy (pole subs):
 
 const carRules = (cars: KnownCar[]) => `
 Auto (pole car):
-- Auta rodiny (JSON): ${JSON.stringify(cars.map((c) => ({ id: c.id, nazev: c.name, spz: c.plate, model: c.model, palubni_deska: c.dash })))}
-- Přidej jednu položku do car za každou věc kolem auta ve zprávě: doklad nebo zprávu z autoservisu (servis, prohlídka, oprava, výměna oleje), pneuservisu (přezutí, nákup pneumatik), STK nebo emisí (protokol), povinné ručení nebo havarijní pojištění, dálniční známku, a fotku tachometru nebo palubní desky se stavem kilometrů. Patří sem i NÁKUP dílů, náplní a příslušenství do auta v obchodě nebo e-shopu (stěrače, žárovky, motorový olej, kapaliny, autobaterie, filtry, brzdové destičky, autokosmetika, koberečky, nosiče, sněhové řetězy, autosedačky…), i potvrzení objednávky. Tankování, mytí a parkování NE. Jinak je car prázdné.
+- Auta rodiny (JSON): ${JSON.stringify(cars.map((c) => ({ id: c.id, nazev: c.name, spz: c.plate, model: c.model, ...(c.vin ? { vin: c.vin } : {}), palubni_deska: c.dash })))}
+- Přidej jednu položku do car za každou věc kolem auta ve zprávě: doklad nebo zprávu z autoservisu (servis, prohlídka, oprava, výměna oleje), pneuservisu (přezutí, nákup pneumatik), STK nebo emisí (protokol), povinné ručení nebo havarijní pojištění, dálniční známku, a fotku tachometru nebo palubní desky se stavem kilometrů. Patří sem i doklady o autě samém (technický průkaz, osvědčení o registraci, kupní smlouva, faktura za auto) a NÁKUP dílů, náplní a příslušenství do auta v obchodě nebo e-shopu (stěrače, žárovky, motorový olej, kapaliny, autobaterie, filtry, brzdové destičky, autokosmetika, koberečky, nosiče, sněhové řetězy, autosedačky…), i potvrzení objednávky. Tankování, mytí a parkování NE. Jinak je car prázdné.
 - Doklad o placení patří i do receipts (když se účtenky čtou), do car ho dej navíc.
 - carId: id auta z rodiny podle SPZ, VIN nebo modelu na dokladu, u fotky tachometru podle vzhledu palubní desky (palubni_deska). Když si nejsi jistý, "". Když je v rodině jen jedno auto a nic tomu neodporuje, jeho id.
 - plate: SPZ, když je vidět, jinak "". model: značka a model auta (např. "Škoda Octavia"), když je poznat, jinak "".
-- kind: "servis" (servisní prohlídka, výměna oleje a filtrů), "oprava", "stk" (STK nebo emise), "prezuti" (přezutí, uskladnění pneu), "pneu" (nákup pneumatik), "pojisteni", "znamka" (dálniční známka), "km" (jen stav kilometrů, např. fotka tachometru), "jine" (nákup dílů, náplní a příslušenství).
+- kind: "servis" (servisní prohlídka, výměna oleje a filtrů), "oprava", "stk" (STK nebo emise), "prezuti" (přezutí, uskladnění pneu), "pneu" (nákup pneumatik), "pojisteni", "znamka" (dálniční známka), "km" (jen stav kilometrů, např. fotka tachometru), "jine" (nákup dílů, náplní a příslušenství), "doklad" (technický průkaz, osvědčení o registraci, kupní smlouva nebo faktura za auto).
+- vin: VIN (17 znaků, kolonka E v osvědčení o registraci), když je vidět, jinak "". carYear: rok výroby auta (nebo rok první registrace, když rok výroby není), jinak 0. carBought: u kupní smlouvy nebo faktury za auto den koupě (YYYY-MM-DD), jinak "".
 - Model auta poznáš i z názvu zboží (např. "Stěrače pro Peugeot 5008" = model "Peugeot 5008", carId toho auta, když ho rodina má).
 - part: u nákupu dílu nebo věci do auta krátký obecný název v jednotném tvaru, podle kterého se nákupy téže věci seskupí (např. "Stěrače", "Žárovky", "Motorový olej", "Autobaterie", "Pneumatiky", "Brzdové destičky", "Kapalina do ostřikovačů"); u služby bez nákupu dílu "".
 - oil: true, když se měnil motorový olej.
@@ -441,7 +447,9 @@ export async function extractItems(input: {
     const ids = new Set(car.cars.map((c) => c.id));
     const num = (n: number | null) => (typeof n === "number" && Number.isFinite(n) ? n : null);
     car.on((parsed.car || []).slice(0, 10).map((c) => ({
-      carId: c.carId && ids.has(c.carId) ? c.carId : "", plate: c.plate.trim().slice(0, 20), model: c.model.trim().slice(0, 60), kind: c.kind, oil: !!c.oil,
+      carId: c.carId && ids.has(c.carId) ? c.carId : "", plate: c.plate.trim().slice(0, 20), model: c.model.trim().slice(0, 60),
+      vin: /^[A-HJ-NPR-Z0-9]{11,17}$/.test((c.vin || "").replace(/\s/g, "").toUpperCase()) ? c.vin.replace(/\s/g, "").toUpperCase() : "",
+      carYear: typeof c.carYear === "number" && c.carYear > 1950 && c.carYear < 2100 ? Math.round(c.carYear) : null, carBought: isDate(c.carBought) ? c.carBought : "", kind: c.kind, oil: !!c.oil,
       date: isDate(c.date) ? c.date! : "", km: num(c.km) && c.km! > 0 && c.km! < 5_000_000 ? Math.round(c.km!) : null,
       title: c.title.trim().slice(0, 140), part: (c.part || "").trim().slice(0, 60), price: num(c.price) ? Math.round(c.price! * 100) / 100 : null,
       currency: /^[A-Z]{3}$/.test(c.currency) ? c.currency : "CZK", shop: c.shop.trim().slice(0, 80), shopDomain: cleanDomain(c.shopDomain),

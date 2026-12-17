@@ -28,10 +28,12 @@ async function familyOf(db: SupabaseClient, userId: string) {
 /** Auta rodiny (pro AI). Bez tabulky (SQL nespuštěné) null = auta se nečtou. */
 export async function familyCars(db: SupabaseClient, userId: string): Promise<KnownCar[] | null> {
   const fam = await familyOf(db, userId);
-  const q = db.from("cars").select("id,name,plate,model,dash");
-  const r = await (fam ? q.eq("family_id", fam) : q.eq("user_id", userId));
+  // VIN jen se spuštěným auto-vin.sql
+  const sel = (cols: string) => { const q = db.from("cars").select(cols); return fam ? q.eq("family_id", fam) : q.eq("user_id", userId); };
+  let r = await sel("id,name,plate,model,dash,vin");
+  if (r.error) r = await sel("id,name,plate,model,dash");
   if (r.error) return null;
-  return (r.data || []).map((c) => ({ id: c.id, name: c.name || "", plate: c.plate || "", model: c.model || "", dash: c.dash || "" }));
+  return ((r.data || []) as unknown as Record<string, string>[]).map((c) => ({ id: c.id, name: c.name || "", plate: c.plate || "", model: c.model || "", dash: c.dash || "", vin: c.vin || "" }));
 }
 
 /** Má rodina uložené auto? Po skončení tarifu zůstane ke čtení. */
@@ -49,14 +51,17 @@ export async function saveCarEntries(db: SupabaseClient, userId: string, list: F
   const known = [...cars];
   for (const c of list) {
     let id = c.carId;
+    if (!id && c.vin) id = known.find((k) => k.vin && k.vin === c.vin)?.id || "";
     if (!id && c.plate) id = known.find((k) => k.plate && plateKey(k.plate) === plateKey(c.plate))?.id || "";
     if (!id && known.length === 1) id = known[0].id;
     if (!id && !known.length) {
       const name = c.model || c.plate || "Auto";
-      const ins = await db.from("cars").insert({ user_id: userId, name: name.slice(0, 60), plate: c.plate, model: c.model, dash: c.dash }).select("id").single();
+      const base = { user_id: userId, name: name.slice(0, 60), plate: c.plate, model: c.model, dash: c.dash };
+      let ins = await db.from("cars").insert({ ...base, vin: c.vin, made: c.carYear, bought: c.carBought || null }).select("id").single();
+      if (ins.error) ins = await db.from("cars").insert(base).select("id").single(); // bez auto-vin.sql
       if (ins.error) { console.error("car create failed", ins.error.message); return saved; }
       id = ins.data.id as string;
-      known.push({ id, name, plate: c.plate, model: c.model, dash: c.dash });
+      known.push({ id, name, plate: c.plate, model: c.model, dash: c.dash, vin: c.vin });
     }
     const info: Record<string, unknown> = {};
     if (c.tireSize) info.tireSize = c.tireSize;
@@ -65,6 +70,9 @@ export async function saveCarEntries(db: SupabaseClient, userId: string, list: F
     if (c.validUntil) info.validUntil = c.validUntil;
     if (c.plate) info.plate = c.plate;
     if (c.part) info.part = c.part;
+    if (c.vin) info.vin = c.vin;
+    if (c.carYear) info.carYear = c.carYear;
+    if (c.carBought) info.carBought = c.carBought;
     if (c.model) info.model = c.model;
     const row = {
       user_id: userId, car_id: id || null, source_id: sourceId, kind: c.kind, oil: c.oil, day: c.date || today, km: c.km,
@@ -95,10 +103,15 @@ async function applyToCar(db: SupabaseClient, id: string, c: FoundCar, known: Kn
   }
   if (!car.plate && c.plate) patch.plate = c.plate;
   if (!car.model && c.model) patch.model = c.model;
+  // VIN, rok výroby a koupě (sloupce z auto-vin.sql): doplní se, jen když ještě nejsou
+  if ("vin" in car && !car.vin && c.vin) patch.vin = c.vin;
+  if ("made" in car && !car.made && c.carYear) patch.made = c.carYear;
+  if ("bought" in car && !car.bought && c.carBought) patch.bought = c.carBought;
   // Palubní deska: podle ní AI pozná auto z příští fotky tachometru (uživatel 17. 12.: „příště se ptát nebude“)
   if (!car.dash && c.dash) patch.dash = c.dash;
   if (!Object.keys(patch).length) return;
   await db.from("cars").update(patch).eq("id", id);
   const k = known.find((x) => x.id === id);
   if (k && patch.dash) k.dash = String(patch.dash);
+  if (k && patch.vin) k.vin = String(patch.vin);
 }
