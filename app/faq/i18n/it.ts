@@ -374,6 +374,13 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "telegram",
+    "q": "Come collego Telegram?",
+    "a": [
+     "Impostazioni > **WhatsApp, Messenger e Telegram** > Collega Telegram. Si apre Telegram con il bot Aloiz, basta toccare Avvia (il link vale un’ora). Poi invii o inoltri ad Aloiz foto, documenti, testo e vocali, oppure gli fai direttamente domande. Un messaggio inoltrato e il testo che aggiungi vengono letti insieme. Puoi scollegarlo nelle Impostazioni."
+    ]
+   },
+   {
     "id": "kalendar",
     "q": "Come porto le voci nel mio calendario (Google, iPhone, Outlook)?",
     "a": [

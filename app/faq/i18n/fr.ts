@@ -374,6 +374,13 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "telegram",
+    "q": "Comment connecter Telegram ?",
+    "a": [
+     "Réglages > **WhatsApp, Messenger et Telegram** > Connecter Telegram. Telegram s’ouvre avec le bot Aloiz, il suffit de toucher Démarrer (le lien est valable une heure). Ensuite, tu envoies ou transfères à Aloiz des photos, des documents, du texte et des messages vocaux, ou tu lui poses directement des questions. Un message transféré et le texte que tu y ajoutes sont lus ensemble. Tu peux le déconnecter dans les Réglages."
+    ]
+   },
+   {
     "id": "kalendar",
     "q": "Comment avoir les éléments dans mon propre calendrier (Google, iPhone, Outlook) ?",
     "a": [

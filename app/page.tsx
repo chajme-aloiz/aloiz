@@ -17,6 +17,7 @@ export default function Home() {
         inboundAddress: process.env.NEXT_PUBLIC_INBOUND_ADDRESS || "",
         whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
         messengerPage: process.env.NEXT_PUBLIC_MESSENGER_PAGE || "",
+        telegramBot: process.env.NEXT_PUBLIC_TELEGRAM_BOT || "",
         operatorName: process.env.NEXT_PUBLIC_OPERATOR_NAME || "",
         // Zkouška bez registrace: ochrana proti robotům (Cloudflare Turnstile, nepovinné) a zjištění, jestli je zapnutá
         turnstileKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "",

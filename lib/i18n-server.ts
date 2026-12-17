@@ -547,6 +547,85 @@ export function msPack(lang: Lang): WaPack {
   return { ...WA[lang], ...MS[lang] };
 }
 
+/** Odpovědi Aloize v Telegramu: stejné jako ve WhatsAppu, jen texty o připojení a zdroji */
+const TG: Record<Lang, MsTexts> = {
+  cs: {
+    unknown: "Ahoj, tady Aloiz. Tenhle účet na Telegramu zatím neznám. Připoj ho v aplikaci Aloiz: Nastavení > Připojit Telegram.",
+    linked: "Hotovo, Telegram je připojený k Aloizovi. Přepošli mi zprávu, obrázek, dokument nebo hlasovku a já z toho udělám události a úkoly. Můžeš se mě i zeptat, třeba „Co mám tento týden zaplatit?“",
+    badCode: "Tenhle kód neznám nebo už vypršel. V Aloizovi otevři Nastavení a klepni znovu na Připojit Telegram.",
+    source: "Telegram", voiceSource: "Telegram, hlasová zpráva",
+  },
+  en: {
+    unknown: "Hi, this is Aloiz. I don’t know this Telegram account yet. Connect it in the Aloiz app: Settings > Connect Telegram.",
+    linked: "Done, Telegram is connected to Aloiz. Forward me a message, image, document or voice message and I’ll turn it into events and tasks. You can also ask me things, like “What do I need to pay this week?”",
+    badCode: "I don’t know this code or it has expired. In Aloiz, open Settings and tap Connect Telegram again.",
+    source: "Telegram", voiceSource: "Telegram, voice message",
+  },
+  sk: {
+    unknown: "Ahoj, tu Aloiz. Tento účet na Telegrame zatiaľ nepoznám. Pripoj ho v aplikácii Aloiz: Nastavenia > Pripojiť Telegram.",
+    linked: "Hotovo, Telegram je pripojený k Aloizovi. Prepošli mi správu, obrázok, dokument alebo hlasovku a ja z toho urobím udalosti a úlohy. Môžeš sa ma aj opýtať, napríklad „Čo mám tento týždeň zaplatiť?“",
+    badCode: "Tento kód nepoznám alebo už vypršal. V Aloizovi otvor Nastavenia a ťukni znova na Pripojiť Telegram.",
+    source: "Telegram", voiceSource: "Telegram, hlasová správa",
+  },
+  pl: {
+    unknown: "Cześć, tu Aloiz. Jeszcze nie znam tego konta w Telegramie. Połącz je w aplikacji Aloiz: Ustawienia > Połącz Telegram.",
+    linked: "Gotowe, Telegram jest połączony z Aloizem. Prześlij mi wiadomość, obraz, dokument lub wiadomość głosową, a zrobię z tego wydarzenia i zadania. Możesz też mnie zapytać, np. „Co mam zapłacić w tym tygodniu?”",
+    badCode: "Nie znam tego kodu albo już wygasł. W Aloizie otwórz Ustawienia i stuknij ponownie Połącz Telegram.",
+    source: "Telegram", voiceSource: "Telegram, wiadomość głosowa",
+  },
+  de: {
+    unknown: "Hallo, hier ist Aloiz. Dieses Telegram-Konto kenne ich noch nicht. Verbinde es in der Aloiz-App: Einstellungen > Telegram verbinden.",
+    linked: "Fertig, Telegram ist mit Aloiz verbunden. Leite mir eine Nachricht, ein Bild, ein Dokument oder eine Sprachnachricht weiter, und ich mache daraus Termine und Aufgaben. Du kannst mich auch etwas fragen, z. B. „Was muss ich diese Woche bezahlen?“",
+    badCode: "Diesen Code kenne ich nicht oder er ist abgelaufen. Öffne in Aloiz die Einstellungen und tippe noch einmal auf Telegram verbinden.",
+    source: "Telegram", voiceSource: "Telegram, Sprachnachricht",
+  },
+  es: {
+    unknown: "Hola, soy Aloiz. Todavía no conozco esta cuenta de Telegram. Conéctala en la app Aloiz: Ajustes > Conectar Telegram.",
+    linked: "Listo, Telegram está conectado a Aloiz. Reenvíame un mensaje, una imagen, un documento o un mensaje de voz y lo convertiré en eventos y tareas. También puedes preguntarme, por ejemplo «¿Qué tengo que pagar esta semana?»",
+    badCode: "No conozco este código o ya ha caducado. En Aloiz, abre Ajustes y toca de nuevo Conectar Telegram.",
+    source: "Telegram", voiceSource: "Telegram, mensaje de voz",
+  },
+  fr: {
+    unknown: "Salut, c’est Aloiz. Je ne connais pas encore ce compte Telegram. Connecte-le dans l’application Aloiz : Réglages > Connecter Telegram.",
+    linked: "C’est fait, Telegram est connecté à Aloiz. Transfère-moi un message, une image, un document ou un message vocal et j’en ferai des événements et des tâches. Tu peux aussi me poser des questions, par exemple « Qu’est-ce que je dois payer cette semaine ? »",
+    badCode: "Je ne connais pas ce code ou il a expiré. Dans Aloiz, ouvre Réglages et touche à nouveau Connecter Telegram.",
+    source: "Telegram", voiceSource: "Telegram, message vocal",
+  },
+  it: {
+    unknown: "Ciao, sono Aloiz. Non conosco ancora questo account Telegram. Collegalo nell’app Aloiz: Impostazioni > Collega Telegram.",
+    linked: "Fatto, Telegram è collegato ad Aloiz. Inoltrami un messaggio, un’immagine, un documento o un vocale e ne farò eventi e attività. Puoi anche farmi domande, ad esempio «Cosa devo pagare questa settimana?»",
+    badCode: "Non conosco questo codice oppure è scaduto. In Aloiz apri Impostazioni e tocca di nuovo Collega Telegram.",
+    source: "Telegram", voiceSource: "Telegram, messaggio vocale",
+  },
+  pt: {
+    unknown: "Oi, aqui é o Aloiz. Ainda não conheço esta conta do Telegram. Conecte no app Aloiz: Configurações > Conectar Telegram.",
+    linked: "Pronto, o Telegram está conectado ao Aloiz. Encaminhe uma mensagem, imagem, documento ou áudio e eu transformo em eventos e tarefas. Você também pode me perguntar coisas, como “O que preciso pagar esta semana?”",
+    badCode: "Não conheço este código ou ele expirou. No Aloiz, abra Configurações e toque de novo em Conectar Telegram.",
+    source: "Telegram", voiceSource: "Telegram, áudio",
+  },
+  tr: {
+    unknown: "Merhaba, ben Aloiz. Bu Telegram hesabını henüz tanımıyorum. Aloiz uygulamasında bağla: Ayarlar > Telegram’ı bağla.",
+    linked: "Tamam, Telegram Aloiz’e bağlandı. Bana bir mesaj, görsel, belge veya sesli mesaj ilet, ondan etkinlik ve görev oluşturayım. Bana soru da sorabilirsin, örneğin “Bu hafta ne ödemem gerekiyor?”",
+    badCode: "Bu kodu tanımıyorum ya da süresi doldu. Aloiz’de Ayarlar’ı aç ve tekrar Telegram’ı bağla’ya dokun.",
+    source: "Telegram", voiceSource: "Telegram, sesli mesaj",
+  },
+  ar: {
+    unknown: "مرحبًا، أنا Aloiz. لا أعرف حساب Telegram هذا بعد. اربطه في تطبيق Aloiz: الإعدادات > ربط Telegram.",
+    linked: "تم، أصبح Telegram مرتبطًا بـ Aloiz. أعِد توجيه رسالة أو صورة أو مستند أو رسالة صوتية إليّ وسأحوّلها إلى أحداث ومهام. يمكنك أيضًا أن تسألني، مثلًا «ماذا عليّ أن أدفع هذا الأسبوع؟»",
+    badCode: "لا أعرف هذا الرمز أو انتهت صلاحيته. افتح الإعدادات في Aloiz واضغط على ربط Telegram مرة أخرى.",
+    source: "Telegram", voiceSource: "Telegram، رسالة صوتية",
+  },
+  hi: {
+    unknown: "नमस्ते, मैं Aloiz हूँ। मैं इस Telegram अकाउंट को अभी नहीं जानता। इसे Aloiz ऐप में जोड़ें: सेटिंग्स > Telegram जोड़ें।",
+    linked: "हो गया, Telegram Aloiz से जुड़ गया है। मुझे कोई संदेश, तस्वीर, दस्तावेज़ या वॉइस मैसेज फ़ॉरवर्ड करें, मैं उससे कार्यक्रम और काम बना दूँगा। आप मुझसे पूछ भी सकते हैं, जैसे “इस हफ़्ते मुझे क्या भुगतान करना है?”",
+    badCode: "मैं यह कोड नहीं जानता या इसकी अवधि खत्म हो गई है। Aloiz में सेटिंग्स खोलें और फिर से Telegram जोड़ें पर टैप करें।",
+    source: "Telegram", voiceSource: "Telegram, वॉइस मैसेज",
+  },
+};
+export function tgPack(lang: Lang): WaPack {
+  return { ...WA[lang], ...TG[lang] };
+}
+
 /** Jazyk pro neznámé číslo podle předvolby, jinak angličtina */
 export function langFromPhone(phone: string): Lang {
   const p: [string, Lang][] = [["420", "cs"], ["421", "sk"], ["48", "pl"], ["49", "de"], ["43", "de"], ["34", "es"], ["33", "fr"], ["39", "it"], ["351", "pt"], ["55", "pt"], ["90", "tr"], ["966", "ar"], ["971", "ar"], ["20", "ar"], ["212", "ar"], ["91", "hi"]];

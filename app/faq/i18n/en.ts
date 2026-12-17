@@ -374,6 +374,13 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "telegram",
+    "q": "How do I connect Telegram?",
+    "a": [
+     "Settings > **WhatsApp, Messenger and Telegram** > Connect Telegram. Telegram opens with the Aloiz bot, just tap Start (the link is valid for an hour). Then you send or forward Aloiz photos, documents, text and voice messages, or simply ask it questions. A forwarded message and the text you add to it are read together. You can disconnect in Settings."
+    ]
+   },
+   {
     "id": "kalendar",
     "q": "How do I get entries into my own calendar (Google, iPhone, Outlook)?",
     "a": [
