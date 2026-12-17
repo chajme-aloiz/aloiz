@@ -133,6 +133,22 @@ export const TERMS: Record<Lang, TermsText> = {
     ],
     privacy: "Come proteggiamo i tuoi dati è descritto nella Privacy.",
   },
+  pt: {
+    title: "Termos de uso", back: "← Voltar ao Aloiz", valid: "Válidos a partir de 16 de dezembro de 2026.",
+    intro: "Obrigado por usar o Aloiz. Aqui estão algumas regras simples que combinamos juntos.",
+    parts: [
+      ["O que é o Aloiz", "O Aloiz ajuda as famílias a acompanhar eventos e tarefas. Ele está em fase de testes. A versão básica é gratuita, e a IA tem um limite mensal (veja Lojzíks e planos pagos). As funções podem mudar e o serviço também pode ser encerrado. Avisaremos com antecedência no app sobre mudanças importantes."],
+      ["Sua conta", "As contas são destinadas a adultos. Você é responsável pelo que envia ao Aloiz e por quem convida para a sua família. Envie apenas o que você tem direito de enviar, e dados de outras pessoas apenas na medida necessária para a sua organização."],
+      ["Teste sem cadastro", "Você também pode experimentar o Aloiz sem cadastro. O teste tem funções limitadas e uma leitura com IA. Se você não se cadastrar, o teste é apagado com todos os dados em no máximo 24 horas a partir do início e não pode ser recuperado. Você pode encerrá-lo e apagá-lo antes em Configurações > Conta, com o botão Encerrar e apagar. Se você se cadastrar, tudo o que testou continua."],
+      ["Lojzíks e planos pagos", "Cada uso da IA (leitura de uma foto, documento, e-mail ou mensagem, ou resposta a uma pergunta) custa um Lojzík. Você ganha 4 Lojzíks grátis por mês; os não usados expiram no fim do mês. Planos pagos (vendidos no app do Google Play a partir do fim de dezembro de 2026): Pohodinda (49 CZK por mês ou 490 CZK por ano, 25 Lojzíks por mês só para a conta que paga), Zlatá klasika (89 CZK por mês ou 890 CZK por ano, 50 Lojzíks por mês para a família toda) e Jedu bomby (199 CZK por mês ou 1.990 CZK por ano, 500 Lojzíks por mês para a família toda, com proteção de uso justo contra abusos: no máximo 20 Lojzíks por dia). Todo plano pago inclui como bônus Notas fiscais e controle de garantias (salvar notas fiscais, resumo de gastos e lembrete do fim da garantia); nos planos para a família toda, todos os adultos com acesso total têm a função. Quando o plano termina, as notas fiscais salvas continuam disponíveis para leitura, mas as novas não são mais lidas. Quem assinar até 30/06/2027 paga um quarto do preço no primeiro mês da assinatura mensal (Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK); o preço promocional vale uma vez por novo assinante, e a partir do segundo mês vale o preço normal. Você pode comprar 10 Lojzíks extras por 39 CZK como compra única; eles não expiram. Ao trocar de plano, o Google Play considera o restante do período já pago. Os preços incluem impostos. O pagamento é feito pelo Google Play, a assinatura renova automaticamente até você cancelar e pode ser cancelada a qualquer momento no Google Play. O plano continua ativo até o fim do período pago; depois você passa para o Grátis e mantém seus dados."],
+      ["Leitura com IA", "Fotos, documentos, e-mails e mensagens são lidos por inteligência artificial. Ela pode errar, por exemplo em uma data ou horário, então sempre confira as datas importantes. O Aloiz é um ajudante e não se responsabiliza por um evento ou tarefa perdidos."],
+      ["O que não fazer", "Não use o Aloiz para nada ilegal, não envie conteúdo que viole direitos de outras pessoas e não tente prejudicar o serviço nem acessar dados de outras pessoas."],
+      ["Exclusão da conta", "Você pode excluir sua conta a qualquer momento em Configurações > Conta; seus dados são apagados na hora. Em caso de violação grave destes termos, o operador pode excluir a conta."],
+      ["Responsabilidade", "Oferecemos o Aloiz como está, sem garantia de funcionamento ininterrupto. Na medida permitida por lei, o operador não se responsabiliza por danos decorrentes do uso. Isso não afeta seus direitos como consumidor."],
+      ["Alterações dos termos", "Podemos atualizar estes termos. Avisaremos no app sobre mudanças importantes. Se você não concordar, pode excluir sua conta."],
+    ],
+    privacy: "Como protegemos seus dados está descrito em Privacidade.",
+  },
   tr: {
     title: "Kullanım koşulları", back: "← Aloiz’e dön", valid: "16 Aralık 2026’dan itibaren geçerlidir.",
     intro: "Aloiz’i kullandığın için teşekkürler. İşte birlikte üzerinde anlaştığımız birkaç basit kural.",

@@ -41,7 +41,7 @@ const FAQ: FaqCat[] = [
      "- **Vacanze scolastiche e festività** secondo il distretto di tuo figlio (Repubblica Ceca e Slovacchia).",
      "- **Chiedi ad Aloiz**: «Quando ha di nuovo piscina Ema?», «Cosa devo pagare questa settimana?» (anche a voce o via WhatsApp).",
      "- Funziona **anche senza segnale** (mostra l’ultimo stato e invia le modifiche più tardi).",
-     "- Parla 11 lingue."
+     "- Parla 12 lingue."
     ]
    },
    {

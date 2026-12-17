@@ -10,7 +10,7 @@ import { eventEnd, plusDays, spanDays } from "@/lib/span.js";
 export const dynamic = "force-dynamic";
 
 const LOGO = '<svg class="logo" role="img" aria-label="aloiz" width="74" height="32" viewBox="98 236 636 278" fill="none"><circle cx="200" cy="410" r="86.25" stroke="#E6215C" stroke-width="1.8"/><line x1="286.25" y1="320" x2="286.25" y2="500" stroke="#E6215C" stroke-width="1.8"/><line x1="321.75" y1="250" x2="321.75" y2="500" stroke="var(--logo-dark)" stroke-width="1.2"/><circle cx="437.5" cy="410" r="87.5" stroke="var(--logo-dark)" stroke-width="1.2"/><line x1="554.25" y1="320" x2="554.25" y2="500" stroke="#E6215C" stroke-width="1.8"/><path d="M587 326.5 H709 L589.5 496.5 H713" stroke="var(--logo-dark)" stroke-width="1.2"/><circle cx="554.25" cy="290" r="13" fill="#E6215C"/></svg>';
-const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN" };
+const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-BR", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN" };
 
 /** Jazyk stránky: volba z Aloize (cookie), jinak jazyk prohlížeče, jinak angličtina. */
 async function pageLang(): Promise<Lang> {

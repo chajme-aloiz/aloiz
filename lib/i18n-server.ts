@@ -1,16 +1,16 @@
 // Texty, které vznikají na serveru: upozornění, kalendář k odběru, přeposlané e-maily, pokyn pro AI.
-export const LANG_CODES = ["cs", "en", "sk", "pl", "de", "es", "fr", "it", "tr", "ar", "hi"] as const;
+export const LANG_CODES = ["cs", "en", "sk", "pl", "de", "es", "fr", "it", "pt", "tr", "ar", "hi"] as const;
 export type Lang = (typeof LANG_CODES)[number];
 // Čínština (zh) byla zrušena 8. 12. 2026: kdo ji měl, dostane angličtinu
 export const normLang = (s: unknown): Lang => (LANG_CODES as readonly string[]).includes(String(s)) ? (s as Lang) : s === "zh" ? "en" : "cs";
 /** Jazyky psané zprava doleva */
 export const isRtl = (l: Lang) => l === "ar";
 
-const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN" };
+const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-BR", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN" };
 /** Název jazyka pro pokyn AI */
 export const AI_LANG: Record<Lang, string> = {
   cs: "čeština", en: "English", sk: "slovenčina", pl: "polski", de: "Deutsch", es: "español", fr: "français",
-  it: "italiano", tr: "Türkçe", ar: "العربية (Modern Standard Arabic)", hi: "हिन्दी (Hindi, Devanagari script)",
+  it: "italiano", pt: "português do Brasil", tr: "Türkçe", ar: "العربية (Modern Standard Arabic)", hi: "हिन्दी (Hindi, Devanagari script)",
 };
 
 type Unit = "day" | "week";
@@ -184,6 +184,24 @@ export const S: Record<Lang, Pack> = {
     shareFail: "Non riesco a leggerlo, riprova.", shareNoLojzik: "Hai finito i Lojzík, questo non lo posso leggere.",
     newFound: (n) => "Ho trovato " + n + (n === 1 ? " cosa" : " cose") + ", guarda e approva quello che vuoi.",
   },
+  pt: {
+    bring: "Levar: ", todayL: "Hoje: ", prepTomorrow: "Preparar para amanhã: ", tomorrowL: "Amanhã: ", prep: "Preparar: ",
+    morning: "O que tem hoje", evening: "O que tem amanhã", task: "Tarefa: ",
+    evH: "EVENTOS", taskH: "TAREFAS", tmrH: "AMANHÃ",
+    now: "Agora", inMin: (n) => "Em " + n + " min",
+    inHours: (h, m) => m ? "Em " + h + " h " + m + " min" : h === 1 ? "Em uma hora" : "Em " + h + " h",
+    inUnits: (n, u) => u === "week" ? (n === 1 ? "Em uma semana" : "Em " + n + " semanas") : (n === 1 ? "Amanhã" : "Em " + n + " dias"),
+    today: "Hoje", tomorrow: "Amanhã",
+    testTitle: "Aloiz: notificação de teste", testBody: "Assim vai ficar o seu resumo da manhã:\n", testEmpty: "Funciona. Ainda não há nada para hoje nem amanhã.",
+    subject: "Assunto: ", email: "e-mail: ", noSubject: "sem assunto", untitled: "Sem título",
+    assignTask: (who) => who + " passou uma tarefa para você", assignEvent: (who) => who + " incluiu você em um evento", someone: "Alguém da família",
+    handleYou: (who) => who + " pediu para você resolver isto", handleTook: (who) => who + " vai resolver isto",
+    pending: (ev) => "Amanhã " + ev + ": ainda falta", week: "Sua semana", more: (n) => "+" + n + " mais",
+    newSaved: (n) => "Salvei " + n + (n === 1 ? " item" : " itens") + ". Dê uma olhada.",
+    shareAdded: (n) => "Adicionei " + n + (n === 1 ? " item" : " itens"), shareSame: "Isso já está no seu calendário.", shareNone: "Não encontrei nada aí.",
+    shareFail: "Não consegui ler, tente de novo.", shareNoLojzik: "Seus Lojzíks acabaram, não consigo ler este.",
+    newFound: (n) => "Encontrei " + n + (n === 1 ? " item" : " itens") + ". Aprove os que quiser.",
+  },
   tr: {
     bring: "Götürülecek: ", todayL: "Bugün: ", prepTomorrow: "Yarın için hazırla: ", tomorrowL: "Yarın: ", prep: "Hazırla: ",
     morning: "Bugün seni neler bekliyor", evening: "Yarın seni neler bekliyor", task: "Yapılacak: ",
@@ -252,6 +270,7 @@ export const RC: Record<Lang, RcPack> = {
   es: { saved: (n) => n > 1 ? "He guardado " + n + " tickets" : "He guardado el ticket", head: (n) => n > 1 ? "Tickets guardados:" : "Ticket guardado:", task: (w) => "Termina la garantía: " + w, until: (d) => "garantía hasta " + d, purchase: "compra" },
   fr: { saved: (n) => n > 1 ? "J’ai enregistré " + n + " tickets" : "J’ai enregistré le ticket", head: (n) => n > 1 ? "Tickets enregistrés :" : "Ticket enregistré :", task: (w) => "Fin de garantie : " + w, until: (d) => "garantie jusqu’au " + d, purchase: "achat" },
   it: { saved: (n) => n > 1 ? "Ho salvato " + n + " scontrini" : "Ho salvato lo scontrino", head: (n) => n > 1 ? "Scontrini salvati:" : "Scontrino salvato:", task: (w) => "Scade la garanzia: " + w, until: (d) => "garanzia fino al " + d, purchase: "acquisto" },
+  pt: { saved: (n) => n > 1 ? "Salvei " + n + " notas fiscais" : "Salvei a nota fiscal", head: (n) => n > 1 ? "Notas fiscais salvas:" : "Nota fiscal salva:", task: (w) => "Garantia acaba: " + w, until: (d) => "garantia até " + d, purchase: "compra" },
   tr: { saved: (n) => n > 1 ? n + " fişi kaydettim" : "Fişi kaydettim", head: (n) => n > 1 ? "Fişler kaydedildi:" : "Fiş kaydedildi:", task: (w) => "Garanti bitiyor: " + w, until: (d) => d + " tarihine kadar garanti", purchase: "alışveriş" },
   ar: { saved: (n) => n > 1 ? "حفظتُ " + arPl(n, "إيصالًا واحدًا", "إيصالين", "إيصالات", "إيصالًا") : "حفظتُ الإيصال", head: (n) => n > 1 ? "الإيصالات المحفوظة:" : "الإيصال المحفوظ:", task: (w) => "ينتهي الضمان: " + w, until: (d) => "الضمان حتى " + d, purchase: "مشتريات" },
   hi: { saved: (n) => n > 1 ? "मैंने " + n + " रसीदें सेव कीं" : "मैंने रसीद सेव की", head: (n) => n > 1 ? "रसीदें सेव हुईं:" : "रसीद सेव हुई:", task: (w) => "वारंटी खत्म हो रही है: " + w, until: (d) => d + " तक वारंटी", purchase: "खरीदारी" },
@@ -398,6 +417,18 @@ export const WA: Record<Lang, WaPack> = {
     heard: "Ho capito:", voiceEmpty: "Non ho capito il vocale. Riprova o scrivimelo.", voiceSource: "WhatsApp, messaggio vocale",
     updated: "Modificato nel calendario:", same: "Ce l’hai già nel calendario, non l’ho aggiunto di nuovo:", cancelled: "Annullare:", noLojzik: "Hai finito i Lojzík, quindi questo mese non posso più leggere i messaggi con l’IA. Tornano all’inizio del mese prossimo. Nel frattempo puoi aggiungere tutto a mano nell’app.",
   },
+  pt: {
+    saved: "Salvo:", review: "Esperando sua conferência no app:", nothing: "Não encontrei nada para salvar. Mande uma imagem, um documento, um texto ou um áudio, ou me pergunte algo, como “Quando é a próxima aula de educação física da Ana?”",
+    unknown: "Oi, aqui é o Aloiz. Ainda não conheço este número. Conecte no app: Configurações > WhatsApp.",
+    linked: "Pronto, o WhatsApp está conectado ao Aloiz. Me mande uma imagem, um documento, um texto ou um áudio e eu transformo em eventos e tarefas. Você também pode me perguntar coisas, como “O que preciso pagar esta semana?”",
+    badCode: "Não conheço este código ou ele expirou. No Aloiz, vá em Configurações > WhatsApp e toque em Conectar de novo.",
+    voice: "Ainda não consigo ouvir áudios. Escreva a mensagem ou dite com o microfone do teclado.",
+    unsupported: "Não consigo ler isto. Mande uma imagem, um documento, um texto ou um áudio.",
+    tooBig: "O arquivo é grande demais. Mande uma foto ou um PDF menor.",
+    error: "Algo deu errado, tente de novo daqui a pouco.", source: "WhatsApp",
+    heard: "Entendi:", voiceEmpty: "Não consegui entender o áudio. Tente de novo ou escreva.", voiceSource: "WhatsApp, áudio",
+    updated: "Atualizado no seu calendário:", same: "Já está no seu calendário, então não adicionei de novo:", cancelled: "Cancelar:", noLojzik: "Seus Lojzíks acabaram, então não consigo ler mensagens com IA pelo resto do mês. Eles voltam no começo do mês que vem. Até lá, você pode adicionar as coisas à mão no app.",
+  },
   tr: {
     saved: "Kaydedildi:", review: "Uygulamada kontrol bekliyor:", nothing: "Kaydedecek bir şey bulamadım. Bir resim, belge, metin ya da sesli mesaj gönder veya bana sor, örneğin “Ema’nın bir sonraki beden dersi ne zaman?”",
     unknown: "Merhaba, ben Aloiz. Bu numarayı henüz tanımıyorum. Uygulamada bağla: Ayarlar > WhatsApp.",
@@ -487,6 +518,12 @@ const MS: Record<Lang, MsTexts> = {
     badCode: "Non conosco questo codice oppure è scaduto. In Aloiz apri Impostazioni > WhatsApp e Messenger e mandami un nuovo codice.",
     source: "Messenger", voiceSource: "Messenger, messaggio vocale",
   },
+  pt: {
+    unknown: "Oi, aqui é o Aloiz. Ainda não conheço esta conta do Messenger. Conecte no app: Configurações > WhatsApp e Messenger, e me mande o código que aparece lá.",
+    linked: "Pronto, o Messenger está conectado ao Aloiz. Encaminhe uma mensagem, imagem, documento ou áudio e eu transformo em eventos e tarefas. Você também pode me perguntar coisas, como “O que preciso pagar esta semana?”",
+    badCode: "Não conheço este código ou ele expirou. No Aloiz, abra Configurações > WhatsApp e Messenger e me mande um código novo.",
+    source: "Messenger", voiceSource: "Messenger, áudio",
+  },
   tr: {
     unknown: "Merhaba, ben Aloiz. Bu Messenger hesabını henüz tanımıyorum. Uygulamada bağla: Ayarlar > WhatsApp ve Messenger, sonra orada gördüğün kodu bana gönder.",
     linked: "Tamam, Messenger Aloiz’e bağlandı. Bana bir mesaj, görsel, belge veya sesli mesaj ilet, ondan etkinlik ve görev oluşturayım. Bana soru da sorabilirsin, örneğin “Bu hafta ne ödemem gerekiyor?”",
@@ -512,6 +549,6 @@ export function msPack(lang: Lang): WaPack {
 
 /** Jazyk pro neznámé číslo podle předvolby, jinak angličtina */
 export function langFromPhone(phone: string): Lang {
-  const p: [string, Lang][] = [["420", "cs"], ["421", "sk"], ["48", "pl"], ["49", "de"], ["43", "de"], ["34", "es"], ["33", "fr"], ["39", "it"], ["90", "tr"], ["966", "ar"], ["971", "ar"], ["20", "ar"], ["212", "ar"], ["91", "hi"]];
+  const p: [string, Lang][] = [["420", "cs"], ["421", "sk"], ["48", "pl"], ["49", "de"], ["43", "de"], ["34", "es"], ["33", "fr"], ["39", "it"], ["351", "pt"], ["55", "pt"], ["90", "tr"], ["966", "ar"], ["971", "ar"], ["20", "ar"], ["212", "ar"], ["91", "hi"]];
   return p.find(([pre]) => phone.startsWith(pre))?.[1] || "en";
 }
