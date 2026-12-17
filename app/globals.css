@@ -846,6 +846,12 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 /* Hamburgerové menu vpravo nahoře */
 .menudd{align-self:center}
 .mainmenu{inset-inline-start:auto;inset-inline-end:0;transform-origin:top right;min-width:240px}
+/* Menu ≡ se má vejít celé bez posouvání (uživatel 17. 12.): nižší řádky a výška až po spodní lištu */
+.mainmenu{max-height:calc(100vh - 230px);max-height:calc(100dvh - 230px);padding:4px}
+.mainmenu .whoitem{min-height:40px}
+.mainmenu .menusep{margin:4px 8px}
+.mainmenu .menufoot{margin-top:2px;padding-top:4px}
+.mainmenu .menuflag,.mainmenu .menumail,.mainmenu .menusearch{min-height:40px;height:40px}
 .mainmenu .whoitem svg{color:var(--rasp);flex:none}
 .mainmenu .whoitem svg path,.mainmenu .whoitem svg circle,.mainmenu .whoitem svg rect{stroke:currentColor}
 .menufoot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin:4px 10px 0;padding:6px 0 0}
