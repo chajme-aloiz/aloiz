@@ -630,19 +630,19 @@ const FAQ: FaqCat[] = [
     "a": [
      "Você compra os planos no app Aloiz do Google Play em **Configurações > Lojzíks** (as vendas começam no **fim de dezembro de 2026**). Depois o plano vale em todo lugar onde você entrar com a mesma conta, inclusive na web e no iPhone.",
      "- **Grátis**: 0 CZK, 4 Lojzíks por mês",
-     "- **Pohodinda**: 49 CZK por mês ou 490 CZK por ano, 25 Lojzíks por mês (só para você)",
-     "- **Zlatá klasika**: 89 CZK por mês ou 890 CZK por ano, 50 Lojzíks por mês (para a família toda)",
-     "- **Jedu bomby**: 199 CZK por mês ou 1.990 CZK por ano, 500 Lojzíks por mês (para a família toda, com proteção de uso justo de no máximo 20 Lojzíks por dia)",
-     "**Oferta de lançamento:** quem assinar até **30/06/2027** paga um quarto do preço no primeiro mês: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Vale para a assinatura mensal, uma vez por novo assinante. A partir do segundo mês você paga o preço normal.",
-     "Os preços incluem impostos. Pagamento anual = 2 meses grátis. Os Lojzíks do plano se renovam todo mês, e os não usados expiram no fim do mês. No Jedu bomby, uma proteção de uso justo garante que ninguém abuse da IA: a família pode usar no máximo 20 Lojzíks em um dia, no dia seguinte são 20 de novo, até acabarem os 500 Lojzíks do mês. No uso normal de uma família, você não vai chegar nesse limite.",
-     "**Bônus em todo plano pago: Notas fiscais e controle de garantias.** Fotografe ou encaminhe uma nota fiscal e o Aloiz a salva, soma seus gastos e lembra você um mês antes de a garantia acabar. Ler uma nota fiscal custa um Lojzík. No Zlatá klasika e no Jedu bomby, a família toda tem as Notas fiscais. Quando o plano acaba, você continua vendo as notas salvas, só que o Aloiz não lê mais as novas."
+     "- **Padrão**: 49 CZK por mês ou 490 CZK por ano, 25 Lojzíks por mês (só para você)",
+     "- **Família**: 89 CZK por mês ou 890 CZK por ano, 50 Lojzíks por mês (para a família toda)",
+     "- **Família+**: 199 CZK por mês ou 1.990 CZK por ano, 500 Lojzíks por mês (para a família toda, com proteção de uso justo de no máximo 20 Lojzíks por dia)",
+     "**Oferta de lançamento:** quem assinar até **30/06/2027** paga um quarto do preço no primeiro mês: Padrão 12 CZK, Família 22 CZK, Família+ 50 CZK. Vale para a assinatura mensal, uma vez por novo assinante. A partir do segundo mês você paga o preço normal.",
+     "Os preços incluem impostos. Pagamento anual = 2 meses grátis. Os Lojzíks do plano se renovam todo mês, e os não usados expiram no fim do mês. No plano Família+, uma proteção de uso justo garante que ninguém abuse da IA: a família pode usar no máximo 20 Lojzíks em um dia, no dia seguinte são 20 de novo, até acabarem os 500 Lojzíks do mês. No uso normal de uma família, você não vai chegar nesse limite.",
+     "**Bônus em todo plano pago: Notas fiscais e controle de garantias.** Fotografe ou encaminhe uma nota fiscal e o Aloiz a salva, soma seus gastos e lembra você um mês antes de a garantia acabar. Ler uma nota fiscal custa um Lojzík. No plano Família e no Família+, a família toda tem as Notas fiscais. Quando o plano acaba, você continua vendo as notas salvas, só que o Aloiz não lê mais as novas."
     ]
    },
    {
     "id": "sdili-se-lojzici-s-rodinou",
     "q": "Os Lojzíks são compartilhados com a família?",
     "a": [
-     "No plano Pohodinda, os Lojzíks são só da conta que paga. No Zlatá klasika e no Jedu bomby, todos os adultos com acesso total na família dividem um saldo comum. Avós e babás (só leitura) não usam a IA. A outra casa na guarda compartilhada tem o próprio plano."
+     "No plano Padrão, os Lojzíks são só da conta que paga. No plano Família e no Família+, todos os adultos com acesso total na família dividem um saldo comum. Avós e babás (só leitura) não usam a IA. A outra casa na guarda compartilhada tem o próprio plano."
     ]
    },
    {

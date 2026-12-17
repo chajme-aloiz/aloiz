@@ -630,19 +630,19 @@ const FAQ: FaqCat[] = [
     "a": [
      "Plany kupisz w aplikacji Aloiz z Google Play w **Ustawieniach > Lojzíki** (sprzedaż ruszy **pod koniec grudnia 2026 r.**). Plan obowiązuje potem wszędzie, gdzie zalogujesz się tym samym kontem, także w przeglądarce i na iPhonie.",
      "- **Za darmo**: 0 CZK, 4 Lojzíki miesięcznie",
-     "- **Pohodinda**: 49 CZK miesięcznie lub 490 CZK rocznie, 25 Lojzíków miesięcznie (tylko dla ciebie)",
-     "- **Zlatá klasika**: 89 CZK miesięcznie lub 890 CZK rocznie, 50 Lojzíków miesięcznie (dla całej rodziny)",
-     "- **Jedu bomby**: 199 CZK miesięcznie lub 1990 CZK rocznie, 500 Lojzíków miesięcznie (dla całej rodziny, z zabezpieczeniem uczciwego korzystania: najwyżej 20 Lojzíków dziennie)",
-     "**Oferta na start:** kto zamówi subskrypcję do **30.06.2027**, płaci za pierwszy miesiąc ćwierć ceny: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Dotyczy subskrypcji miesięcznej, raz dla każdego nowego subskrybenta. Od drugiego miesiąca płacisz zwykłą cenę.",
-     "Ceny zawierają VAT. Płatność roczna = 2 miesiące gratis. Lojzíki z planu odnawiają się co miesiąc, a niewykorzystane przepadają na koniec miesiąca. W Jedu bomby zabezpieczenie uczciwego korzystania pilnuje, żeby nikt nie nadużywał AI: w ciągu jednego dnia rodzina może wykorzystać najwyżej 20 Lojzíków, następnego dnia znowu 20, dopóki nie wyczerpiecie 500 Lojzíków w miesiącu. Przy zwykłym rodzinnym korzystaniu na nie nie trafisz.",
-     "**Bonus do każdego płatnego planu: Paragony i pilnowanie gwarancji.** Zrób zdjęcie paragonu albo go prześlij, a Aloiz go zapisze, podliczy wydatki i miesiąc przed końcem gwarancji przypomni, że się kończy. Przeczytanie paragonu kosztuje jednego Lojzíka. W planach Zlatá klasika i Jedu bomby Paragony ma cała rodzina. Gdy plan się skończy, zapisane paragony nadal przeczytasz, tylko nowych Aloiz już nie czyta."
+     "- **Standard**: 49 CZK miesięcznie lub 490 CZK rocznie, 25 Lojzíków miesięcznie (tylko dla ciebie)",
+     "- **Rodzina**: 89 CZK miesięcznie lub 890 CZK rocznie, 50 Lojzíków miesięcznie (dla całej rodziny)",
+     "- **Rodzina+**: 199 CZK miesięcznie lub 1990 CZK rocznie, 500 Lojzíków miesięcznie (dla całej rodziny, z zabezpieczeniem uczciwego korzystania: najwyżej 20 Lojzíków dziennie)",
+     "**Oferta na start:** kto zamówi subskrypcję do **30.06.2027**, płaci za pierwszy miesiąc ćwierć ceny: Standard 12 CZK, Rodzina 22 CZK, Rodzina+ 50 CZK. Dotyczy subskrypcji miesięcznej, raz dla każdego nowego subskrybenta. Od drugiego miesiąca płacisz zwykłą cenę.",
+     "Ceny zawierają VAT. Płatność roczna = 2 miesiące gratis. Lojzíki z planu odnawiają się co miesiąc, a niewykorzystane przepadają na koniec miesiąca. W planie Rodzina+ zabezpieczenie uczciwego korzystania pilnuje, żeby nikt nie nadużywał AI: w ciągu jednego dnia rodzina może wykorzystać najwyżej 20 Lojzíków, następnego dnia znowu 20, dopóki nie wyczerpiecie 500 Lojzíków w miesiącu. Przy zwykłym rodzinnym korzystaniu na nie nie trafisz.",
+     "**Bonus do każdego płatnego planu: Paragony i pilnowanie gwarancji.** Zrób zdjęcie paragonu albo go prześlij, a Aloiz go zapisze, podliczy wydatki i miesiąc przed końcem gwarancji przypomni, że się kończy. Przeczytanie paragonu kosztuje jednego Lojzíka. W planach Rodzina i Rodzina+ Paragony ma cała rodzina. Gdy plan się skończy, zapisane paragony nadal przeczytasz, tylko nowych Aloiz już nie czyta."
     ]
    },
    {
     "id": "sdili-se-lojzici-s-rodinou",
     "q": "Czy Lojzíki są wspólne dla rodziny?",
     "a": [
-     "W planie Pohodinda Lojzíki są tylko dla konta, które płaci. W Zlatá klasika i Jedu bomby wszyscy dorośli z pełnym dostępem w rodzinie mają jedną wspólną pulę. Babcia i niania (tylko do odczytu) nie korzystają z AI. Drugi dom w opiece naprzemiennej ma własny plan."
+     "W planie Standard Lojzíki są tylko dla konta, które płaci. W planach Rodzina i Rodzina+ wszyscy dorośli z pełnym dostępem w rodzinie mają jedną wspólną pulę. Babcia i niania (tylko do odczytu) nie korzystają z AI. Drugi dom w opiece naprzemiennej ma własny plan."
     ]
    },
    {

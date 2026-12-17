@@ -630,19 +630,19 @@ const FAQ: FaqCat[] = [
     "a": [
      "I piani si acquistano nell’app Aloiz da Google Play in **Impostazioni > Lojzík** (la vendita parte a **fine dicembre 2026**). Il piano vale poi ovunque accedi con lo stesso account, anche sul web e su iPhone.",
      "- **Gratis**: 0 CZK, 4 Lojzík al mese",
-     "- **Pohodinda**: 49 CZK al mese o 490 CZK all’anno, 25 Lojzík al mese (solo per te)",
-     "- **Zlatá klasika**: 89 CZK al mese o 890 CZK all’anno, 50 Lojzík al mese (per tutta la famiglia)",
-     "- **Jedu bomby**: 199 CZK al mese o 1.990 CZK all’anno, 500 Lojzík al mese (per tutta la famiglia, con tutela di uso corretto di massimo 20 Lojzík al giorno)",
-     "**Offerta di lancio:** chi si abbona entro il **30/06/2027** paga il primo mese un quarto del prezzo: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Vale per l’abbonamento mensile, una volta per ogni nuovo abbonato. Dal secondo mese paghi il prezzo normale.",
-     "I prezzi includono l’IVA. Pagamento annuale = 2 mesi gratis. I Lojzík del piano si rinnovano ogni mese e quelli non usati scadono a fine mese. Con Jedu bomby una tutela di uso corretto fa sì che nessuno abusi dell’IA: in un giorno la famiglia può usare al massimo 20 Lojzík, il giorno dopo di nuovo 20, finché non esaurite i 500 Lojzík del mese. Con un normale uso familiare non la incontrerai.",
-     "**Bonus con ogni piano a pagamento: Scontrini e controllo delle garanzie.** Fotografa o inoltra uno scontrino e Aloiz lo salva, somma le spese e un mese prima della scadenza della garanzia te lo ricorda. Leggere uno scontrino costa un Lojzík. Con Zlatá klasika e Jedu bomby gli Scontrini li ha tutta la famiglia. Quando il piano finisce, gli scontrini salvati restano consultabili, solo che Aloiz non ne legge di nuovi."
+     "- **Standard**: 49 CZK al mese o 490 CZK all’anno, 25 Lojzík al mese (solo per te)",
+     "- **Famiglia**: 89 CZK al mese o 890 CZK all’anno, 50 Lojzík al mese (per tutta la famiglia)",
+     "- **Famiglia+**: 199 CZK al mese o 1.990 CZK all’anno, 500 Lojzík al mese (per tutta la famiglia, con tutela di uso corretto di massimo 20 Lojzík al giorno)",
+     "**Offerta di lancio:** chi si abbona entro il **30/06/2027** paga il primo mese un quarto del prezzo: Standard 12 CZK, Famiglia 22 CZK, Famiglia+ 50 CZK. Vale per l’abbonamento mensile, una volta per ogni nuovo abbonato. Dal secondo mese paghi il prezzo normale.",
+     "I prezzi includono l’IVA. Pagamento annuale = 2 mesi gratis. I Lojzík del piano si rinnovano ogni mese e quelli non usati scadono a fine mese. Con Famiglia+ una tutela di uso corretto fa sì che nessuno abusi dell’IA: in un giorno la famiglia può usare al massimo 20 Lojzík, il giorno dopo di nuovo 20, finché non esaurite i 500 Lojzík del mese. Con un normale uso familiare non la incontrerai.",
+     "**Bonus con ogni piano a pagamento: Scontrini e controllo delle garanzie.** Fotografa o inoltra uno scontrino e Aloiz lo salva, somma le spese e un mese prima della scadenza della garanzia te lo ricorda. Leggere uno scontrino costa un Lojzík. Con Famiglia e Famiglia+ gli Scontrini li ha tutta la famiglia. Quando il piano finisce, gli scontrini salvati restano consultabili, solo che Aloiz non ne legge di nuovi."
     ]
    },
    {
     "id": "sdili-se-lojzici-s-rodinou",
     "q": "I Lojzík sono condivisi con la famiglia?",
     "a": [
-     "Con il piano Pohodinda i Lojzík sono solo per l’account che paga. Con Zlatá klasika e Jedu bomby tutti gli adulti con accesso completo in famiglia hanno una scorta comune. Nonna e babysitter (sola lettura) non usano l’IA. La seconda casa nell’affido condiviso ha un piano proprio."
+     "Con il piano Standard i Lojzík sono solo per l’account che paga. Con Famiglia e Famiglia+ tutti gli adulti con accesso completo in famiglia hanno una scorta comune. Nonna e babysitter (sola lettura) non usano l’IA. La seconda casa nell’affido condiviso ha un piano proprio."
     ]
    },
    {

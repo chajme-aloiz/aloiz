@@ -630,19 +630,19 @@ const FAQ: FaqCat[] = [
     "a": [
      "Les formules s’achètent dans l’application Aloiz de Google Play, dans **Réglages > Lojzíks** (la vente démarre **fin décembre 2026**). La formule vaut ensuite partout où tu te connectes avec le même compte, y compris sur le web et sur iPhone.",
      "- **Gratuit** : 0 CZK, 4 Lojzíks par mois",
-     "- **Pohodinda** : 49 CZK par mois ou 490 CZK par an, 25 Lojzíks par mois (juste pour toi)",
-     "- **Zlatá klasika** : 89 CZK par mois ou 890 CZK par an, 50 Lojzíks par mois (pour toute la famille)",
-     "- **Jedu bomby** : 199 CZK par mois ou 1 990 CZK par an, 500 Lojzíks par mois (pour toute la famille, avec une protection d’usage équitable de 20 Lojzíks par jour au maximum)",
-     "**Offre de lancement :** toute personne qui s’abonne d’ici le **30/06/2027** paie le premier mois au quart du prix : Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Valable pour l’abonnement mensuel, une fois par nouvel abonné. À partir du deuxième mois, tu paies le prix normal.",
-     "Les prix incluent la TVA. Paiement annuel = 2 mois offerts. Les Lojzíks d’une formule se renouvellent chaque mois et ceux non utilisés expirent à la fin du mois. Avec Jedu bomby, une protection d’usage équitable veille à ce que personne n’abuse de l’IA : en une journée, la famille peut utiliser au maximum 20 Lojzíks, le lendemain de nouveau 20, jusqu’à épuisement des 500 Lojzíks du mois. Avec un usage familial normal, tu ne la croiseras pas.",
-     "**Bonus avec chaque formule payante : Tickets de caisse et suivi des garanties.** Prends en photo ou transfère un ticket de caisse : Aloiz l’enregistre, additionne tes dépenses et te rappelle un mois avant la fin de la garantie. La lecture d’un ticket coûte un Lojzík. Avec Zlatá klasika et Jedu bomby, toute la famille a les Tickets de caisse. Quand la formule se termine, tu peux toujours consulter tes tickets enregistrés, Aloiz ne lit simplement plus les nouveaux."
+     "- **Standard** : 49 CZK par mois ou 490 CZK par an, 25 Lojzíks par mois (juste pour toi)",
+     "- **Famille** : 89 CZK par mois ou 890 CZK par an, 50 Lojzíks par mois (pour toute la famille)",
+     "- **Famille+** : 199 CZK par mois ou 1 990 CZK par an, 500 Lojzíks par mois (pour toute la famille, avec une protection d’usage équitable de 20 Lojzíks par jour au maximum)",
+     "**Offre de lancement :** toute personne qui s’abonne d’ici le **30/06/2027** paie le premier mois au quart du prix : Standard 12 CZK, Famille 22 CZK, Famille+ 50 CZK. Valable pour l’abonnement mensuel, une fois par nouvel abonné. À partir du deuxième mois, tu paies le prix normal.",
+     "Les prix incluent la TVA. Paiement annuel = 2 mois offerts. Les Lojzíks d’une formule se renouvellent chaque mois et ceux non utilisés expirent à la fin du mois. Avec Famille+, une protection d’usage équitable veille à ce que personne n’abuse de l’IA : en une journée, la famille peut utiliser au maximum 20 Lojzíks, le lendemain de nouveau 20, jusqu’à épuisement des 500 Lojzíks du mois. Avec un usage familial normal, tu ne la croiseras pas.",
+     "**Bonus avec chaque formule payante : Tickets de caisse et suivi des garanties.** Prends en photo ou transfère un ticket de caisse : Aloiz l’enregistre, additionne tes dépenses et te rappelle un mois avant la fin de la garantie. La lecture d’un ticket coûte un Lojzík. Avec Famille et Famille+, toute la famille a les Tickets de caisse. Quand la formule se termine, tu peux toujours consulter tes tickets enregistrés, Aloiz ne lit simplement plus les nouveaux."
     ]
    },
    {
     "id": "sdili-se-lojzici-s-rodinou",
     "q": "Les Lojzíks sont-ils partagés avec la famille ?",
     "a": [
-     "Avec la formule Pohodinda, les Lojzíks sont réservés au compte qui paie. Avec Zlatá klasika et Jedu bomby, tous les adultes ayant un accès complet dans la famille partagent une réserve commune. Grand-mère et nounou (lecture seule) n’utilisent pas l’IA. Le second foyer en garde alternée a sa propre formule."
+     "Avec la formule Standard, les Lojzíks sont réservés au compte qui paie. Avec Famille et Famille+, tous les adultes ayant un accès complet dans la famille partagent une réserve commune. Grand-mère et nounou (lecture seule) n’utilisent pas l’IA. Le second foyer en garde alternée a sa propre formule."
     ]
    },
    {
