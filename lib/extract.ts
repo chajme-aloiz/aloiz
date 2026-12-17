@@ -138,7 +138,7 @@ export type KnownCar = { id: string; name: string; plate: string; model: string;
 /** Formát odpovědi AI podle toho, co se má číst navíc (účtenky, předplatné, auto).
  *  POZOR: API strukturovaného výstupu snese jen omezený počet polí s null (anyOf, asi 16 v celém schématu).
  *  Proto účtenky, předplatné a auto nemají nullable: neznámé datum je "", neznámé číslo 0. Nullable jen v ItemSchema. */
-const resultSchema = (receipts: boolean, subs: boolean, car: boolean) => z.object({
+export const resultSchema = (receipts: boolean, subs: boolean, car: boolean) => z.object({
   items: z.array(ItemSchema),
   ...(receipts ? { receipts: z.array(ReceiptSchema) } : {}),
   ...(subs ? { subs: z.array(SubSchema) } : {}),
@@ -311,6 +311,11 @@ function anthropic() {
   return client;
 }
 
+/** Poslední chyba, kvůli které API odmítlo rozšířené schéma (pro správce v chatu) */
+let lastSchemaError = "";
+/** Vrátí a smaže poslední chybu rozšířeného schématu */
+export function takeSchemaError() { const e = lastSchemaError; lastSchemaError = ""; return e; }
+
 export async function extractItems(input: {
   kids: Kid[]; text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[]; events?: KnownEvent[]; lang?: Lang; model?: string; meter?: Meter;
   /** Zkouška bez registrace: strop vstupních tokenů (jinak "too_big"), kratší odpověď a bez zkoušení dražším modelem */
@@ -345,23 +350,42 @@ export async function extractItems(input: {
     }
     if (n > trial.maxTokens) throw new ExtractError("too_big", "Zkouška: " + n + " tokenů");
   }
+  // Účtenky, předplatné a auto rozšiřují schéma odpovědi. Kdyby ho API odmítlo (400, např. „Schema is too complex“),
+  // zkusíme to bez auta a nakonec úplně bez modulů, aby se zpráva aspoň zapsala do kalendáře.
+  type Mods = { r: boolean; s: boolean; c: boolean };
+  const full: Mods = { r: !!onReceipts, s: !!onSubs, c: !!car };
+  const tries: Mods[] = [full];
+  if (full.c && (full.r || full.s)) tries.push({ ...full, c: false });
+  if (full.r || full.s || full.c) tries.push({ r: false, s: false, c: false });
+  let mods = full;
   const call = (m: string) => anthropic().messages.parse({
     model: m,
     max_tokens: trial ? 6000 : 16000,
-    system: systemPrompt(kids, events.slice(0, 100), lang, !!onReceipts, !!onSubs, car?.cars),
+    system: systemPrompt(kids, events.slice(0, 100), lang, mods.r, mods.s, mods.c ? car?.cars : undefined),
     messages: [{ role: "user", content }],
-    output_config: { effort: "medium", format: zodOutputFormat(onReceipts || onSubs || car ? resultSchema(!!onReceipts, !!onSubs, !!car) : ResultSchema) },
+    output_config: { effort: "medium", format: zodOutputFormat(mods.r || mods.s || mods.c ? resultSchema(mods.r, mods.s, mods.c) : ResultSchema) },
   });
   // Spotřebu tokenů zapíšeme i u neúspěšné odpovědi (zaplacená je stejně)
   const ask = async (m: string) => { const r = await call(m); measure(meter, m, r.usage); return r; };
+  const askMods = async (m: string) => {
+    for (let i = 0; ; i++) {
+      mods = tries[i];
+      try { return await ask(m); }
+      catch (e) {
+        if (!(e instanceof Anthropic.BadRequestError) || i === tries.length - 1) throw e;
+        console.error("extract schema rejected", JSON.stringify(mods), e.message);
+        lastSchemaError = e.message;
+      }
+    }
+  };
   let res;
   try {
-    try { res = await ask(model || smart); }
+    try { res = await askMods(model || smart); }
     catch (e) {
       // Levnější model něco nezvládl (např. velké PDF): zkusíme to jednou chytřejším
       if (trial || !model || model === smart || e instanceof Anthropic.RateLimitError) throw e;
       console.error("extract fallback", model, e instanceof Error ? e.message : e);
-      res = await ask(smart);
+      res = await askMods(smart);
     }
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) throw new ExtractError("rate_limited", "Moc požadavků");

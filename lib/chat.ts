@@ -1,6 +1,6 @@
 // Společné čtení zpráv z chatů (WhatsApp, Messenger): text, hlasovky, fotky a dokumenty → události a úkoly.
 // Každý kanál si zprávy převede na ChatPart a pošle odpověď vlastní funkcí send.
-import type { Found, ImageInput, PdfInput } from "@/lib/extract";
+import { takeSchemaError, type Found, type ImageInput, type PdfInput } from "@/lib/extract";
 import { ingest, type IngestResult, type Profile, type SourceFile } from "@/lib/ingest";
 import { receiptLine } from "@/lib/receipts";
 import { subLine, subsHead } from "@/lib/subs-server";
@@ -9,6 +9,7 @@ import { WA, RC, dayLabel, type Lang } from "@/lib/i18n-server";
 import { MAX_AUDIO_BYTES, transcribe, transcribeOn } from "@/lib/transcribe";
 import { answerQuestion, intentOf } from "@/lib/ask";
 import { inScope, scopeOf } from "@/lib/family";
+import { isAdmin } from "@/lib/link-health";
 import { NoLojzikError, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
 import { TOO_LONG_TEXT, TooLongError, checkSize } from "@/lib/msg-limits";
 
@@ -93,13 +94,17 @@ export async function readChat(o: {
     const kind = pdfs.length ? "pdf" : images.length ? "foto" : heard.length && !fwd.length ? "hlas" : "text";
     const about = (note || text).replace(/\s+/g, " ").slice(0, 80);
     const label = (kind === "hlas" ? L.voiceSource : L.source) + (about ? ": " + about : "");
+    takeSchemaError();
     const r = await ingest(db, profile, { text, note, images, pdfs, files, label, kind });
-    await send(echo + chatReply(r, lang, L, origin));
+    const schemaErr = takeSchemaError();
+    await send(echo + chatReply(r, lang, L, origin) + (schemaErr && isAdmin(profile.email) ? "\n\n(Moduly se nepřečetly: " + schemaErr.slice(0, 400) + ")" : ""));
   } catch (e) {
     if (e instanceof NoLojzikError) return send(L.noLojzik);
     if (e instanceof TooLongError) return send(TOO_LONG_TEXT);
-    console.error(L.source + " handle failed", e instanceof Error ? e.message : e);
-    await send(L.error);
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error(L.source + " handle failed", msg);
+    // Správce uvidí i přesnou chybu (aby šla nahlásit), ostatní jen obecnou větu
+    await send(isAdmin(profile.email) ? L.error + "\n\n(" + msg.slice(0, 400) + ")" : L.error);
   }
 }
 
