@@ -87,7 +87,24 @@ const ReceiptSchema = z.object({
   warrantyMonths: z.number().nullable(),
   online: z.boolean(),
 });
-const ResultWithReceipts = z.object({ items: z.array(ItemSchema), receipts: z.array(ReceiptSchema) });
+// Předplatné a smlouvy (tarif Zlatá klasika a vyšší, viz lib/subs-server.ts): pravidelná platba z faktury nebo e-mailu
+const SubSchema = z.object({
+  name: z.string(),
+  domain: z.string(),
+  category: z.enum(["media", "phone", "energy", "insurance", "sport", "software", "other"]),
+  amount: z.number().nullable(),
+  currency: z.string(),
+  period: z.enum(["month", "quarter", "half", "year", "week", ""]),
+  nextPay: z.string().nullable(),
+  contractUntil: z.string().nullable(),
+  noticeDays: z.number().nullable(),
+  autoRenew: z.boolean(),
+  cancelUrl: z.string(),
+});
+export type FoundSub = {
+  name: string; domain: string; category: string; amount: number | null; currency: string; period: string;
+  nextPay: string; contractUntil: string; noticeDays: number | null; autoRenew: boolean; cancelUrl: string;
+};
 // Modul Auto (od tarifu Zlatá klasika, lib/cars.ts): záznamy do servisní knihy auta
 const CarSchema = z.object({
   carId: z.string().nullable(),
@@ -118,6 +135,13 @@ export type FoundCar = {
 };
 /** Auto rodiny, jak ho dostane AI k poznání */
 export type KnownCar = { id: string; name: string; plate: string; model: string; dash: string };
+/** Formát odpovědi AI podle toho, co se má číst navíc (účtenky, předplatné, auto) */
+const resultSchema = (receipts: boolean, subs: boolean, car: boolean) => z.object({
+  items: z.array(ItemSchema),
+  ...(receipts ? { receipts: z.array(ReceiptSchema) } : {}),
+  ...(subs ? { subs: z.array(SubSchema) } : {}),
+  ...(car ? { car: z.array(CarSchema) } : {}),
+});
 export type FoundReceipt = {
   shop: string; shopAddress: string;
   /** Webová doména značky hlavní věci (philips.com), jinak obchodu; podle ní se ukáže logo (/api/logo) */
@@ -142,7 +166,7 @@ export function pragueToday(): { iso: string; weekday: string } {
   };
 }
 
-function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang, receipts = false, cars?: KnownCar[]): string {
+function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang, receipts = false, subs = false, cars?: KnownCar[]): string {
   const out = AI_LANG[lang];
   const t = pragueToday();
   const list = kids.map((c) => ({ id: c.id, jmeno: c.name, prezdivky: c.nicks || "", trida: c.cls || "", skola: c.school || "", ...(c.self ? { ja: true } : {}),
@@ -194,8 +218,23 @@ Pravidla:
   - Když se mění nebo ruší něco, co mezi uloženými není, a nejde o novou akci, položku vůbec nevracej.
 - change: u "update" a "cancel" krátce co se mění (česky např. "Přesunuto z úterý na čtvrtek", "Zrušeno"), jinak "".
 - occurrence: když se změna nebo zrušení týká jen jednoho termínu opakované uložené akce (opakovani), datum toho termínu (YYYY-MM-DD). Jinak null. U "update" s occurrence je date nový termín.
-- Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.${receipts ? RECEIPT_RULES : ""}${cars ? carRules(cars) : ""}`;
+- Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.${receipts ? RECEIPT_RULES : ""}${subs ? SUB_RULES : ""}${cars ? carRules(cars) : ""}`;
 }
+
+const SUB_RULES = `
+Předplatné a smlouvy (pole subs):
+- Když zpráva ukazuje pravidelnou platbu za službu (předplatné streamování, hudby nebo aplikace, telefon a internet, elektřina a plyn, pojištění, posilovna, členství, nájem služby, software), přidej ji jako jednu položku do subs. Pozná se z faktury nebo vyúčtování za období, potvrzení předplatného, upomínky, smlouvy, e-mailu „vaše předplatné se obnoví“. Jinak je subs prázdné. Jednorázový nákup zboží předplatné není.
+- Pravidelná platba sama nevytváří položku v items. Úkol v items vytvoř jen tehdy, když je potřeba něco zaplatit převodem (kind "pay") nebo jinak zařídit.
+- name: krátký název služby, jak se běžně říká (např. "Netflix", "Spotify", "O2 mobil", "ČEZ elektřina", "Pojištění auta Kooperativa", "Posilovna Form Factory"), bez s.r.o. a čísla smlouvy.
+- domain: webová adresa poskytovatele (jen doména, např. "netflix.com", "o2.cz", "cez.cz"), když ji znáš, jinak "".
+- category: media (streamování, hudba, noviny, hry), phone (mobil, internet, TV), energy (elektřina, plyn, voda, teplo), insurance (pojištění), sport (posilovna, kluby, kroužky dospělých), software (aplikace, cloud, programy), other (ostatní).
+- amount: kolik se platí za jedno období jako číslo (u faktury částka za období, ne přeplatek nebo nedoplatek), jinak null. currency kód měny ("CZK", "EUR"…).
+- period: jak často se platí: "month", "quarter", "half" (pololetí), "year", "week", když se nedá poznat "".
+- nextPay: datum příští platby nebo obnovení (YYYY-MM-DD), když je ve zprávě; když je jen datum této platby nebo vystavení a období, dopočítej příští; jinak null.
+- contractUntil: do kdy platí smlouva nebo závazek (smlouva na dobu určitou, konec fixace ceny, konec pojistného období), když je ve zprávě (YYYY-MM-DD), jinak null. Ne datum příští platby.
+- noticeDays: výpovědní lhůta ve dnech, když je ve zprávě uvedená (např. "1 měsíc" = 30, "6 týdnů" = 42, "nejpozději 6 týdnů před koncem pojistného období" = 42), jinak null.
+- autoRenew: true, když se předplatné nebo smlouva samo prodlužuje (to je u předplatného obvyklé), false jen když zpráva výslovně říká, že skončí samo.
+- cancelUrl: celý odkaz na stránku, kde jde předplatné spravovat nebo zrušit, jen když je přímo ve zprávě, jinak "".`;
 
 const carRules = (cars: KnownCar[]) => `
 Auto (pole car):
@@ -252,10 +291,12 @@ export async function extractItems(input: {
   trial?: { maxTokens: number };
   /** Číst i účtenky (zatím jen správci): nalezené nákupy dostane tato funkce */
   onReceipts?: (r: FoundReceipt[]) => void;
+  /** Číst i předplatné (tarif Zlatá klasika a vyšší): nalezené pravidelné platby dostane tato funkce */
+  onSubs?: (s: FoundSub[]) => void;
   /** Číst i věci kolem auta (modul Auto, od Zlaté klasiky): auta rodiny a funkce, která nalezené záznamy dostane */
   car?: { cars: KnownCar[]; on: (r: FoundCar[]) => void };
 }): Promise<Found[]> {
-  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter, trial, onReceipts, car } = input;
+  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter, trial, onReceipts, onSubs, car } = input;
   if (!text.trim() && !images.length && !pdfs.length) throw new ExtractError("bad_input", "Prázdná zpráva");
 
   const content: Anthropic.ContentBlockParam[] = [];
@@ -281,9 +322,9 @@ export async function extractItems(input: {
   const call = (m: string) => anthropic().messages.parse({
     model: m,
     max_tokens: trial ? 6000 : 16000,
-    system: systemPrompt(kids, events.slice(0, 100), lang, !!onReceipts, car?.cars),
+    system: systemPrompt(kids, events.slice(0, 100), lang, !!onReceipts, !!onSubs, car?.cars),
     messages: [{ role: "user", content }],
-    output_config: { effort: "medium", format: zodOutputFormat(car ? (onReceipts ? ResultWithReceipts : ResultSchema).extend({ car: z.array(CarSchema) }) : onReceipts ? ResultWithReceipts : ResultSchema) },
+    output_config: { effort: "medium", format: zodOutputFormat(onReceipts || onSubs || car ? resultSchema(!!onReceipts, !!onSubs, !!car) : ResultSchema) },
   });
   // Spotřebu tokenů zapíšeme i u neúspěšné odpovědi (zaplacená je stejně)
   const ask = async (m: string) => { const r = await call(m); measure(meter, m, r.usage); return r; };
@@ -302,7 +343,7 @@ export async function extractItems(input: {
     throw new ExtractError("failed", e instanceof Error ? e.message : "Neznámá chyba");
   }
   if (res.stop_reason === "refusal") throw new ExtractError("refused", "Odmítnuto");
-  const parsed = res.parsed_output as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[]; car?: z.infer<typeof CarSchema>[] } | null;
+  const parsed = res.parsed_output as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[]; subs?: z.infer<typeof SubSchema>[]; car?: z.infer<typeof CarSchema>[] } | null;
   if (!parsed) throw new ExtractError("failed", "Odpověď nešla přečíst");
   if (onReceipts) onReceipts((parsed.receipts || []).slice(0, 10).map((r) => ({
     shop: r.shop.trim().slice(0, 80), shopAddress: r.shopAddress.trim().slice(0, 200), brand: cleanDomain(r.brand), shopDomain: cleanDomain(r.shopDomain), date: isDate(r.date) ? r.date! : "",
@@ -312,6 +353,14 @@ export async function extractItems(input: {
       .filter((l) => l.name),
     warranty: r.warranty, warrantyMonths: typeof r.warrantyMonths === "number" && r.warrantyMonths > 0 ? Math.min(Math.round(r.warrantyMonths), 240) : null,
     online: r.online,
+  })));
+  if (onSubs) onSubs((parsed.subs || []).slice(0, 10).filter((x) => x.name.trim()).map((x) => ({
+    name: x.name.trim().slice(0, 80), domain: cleanDomain(x.domain), category: x.category,
+    amount: typeof x.amount === "number" && Number.isFinite(x.amount) && x.amount >= 0 ? Math.round(x.amount * 100) / 100 : null,
+    currency: /^[A-Z]{3}$/.test(x.currency) ? x.currency : "CZK", period: x.period,
+    nextPay: isDate(x.nextPay) ? x.nextPay! : "", contractUntil: isDate(x.contractUntil) ? x.contractUntil! : "",
+    noticeDays: typeof x.noticeDays === "number" && x.noticeDays > 0 ? Math.min(Math.round(x.noticeDays), 730) : null,
+    autoRenew: x.autoRenew, cancelUrl: /^https:\/\/[^\s]+$/.test(x.cancelUrl.trim()) ? x.cancelUrl.trim().slice(0, 300) : "",
   })));
   if (car) {
     const ids = new Set(car.cars.map((c) => c.id));
