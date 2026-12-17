@@ -4,6 +4,7 @@ import { adminClient, userFromRequest } from "@/lib/supabase-server";
 import { quota, quotaJson } from "@/lib/lojzik";
 import { receiptsOn } from "@/lib/receipts";
 import { SUBS_TIER } from "@/lib/subs-server";
+import { CAR_TIER, hasCars } from "@/lib/cars";
 import { isAdmin } from "@/lib/link-health";
 import { accountTag, playConfigured } from "@/lib/play";
 
@@ -22,6 +23,7 @@ async function hasSubs(db: ReturnType<typeof adminClient>, userId: string) {
   const r = await (fam.data?.family_id ? q.eq("family_id", fam.data.family_id) : q.eq("user_id", userId));
   return !r.error && (r.count || 0) > 0;
 }
+const carEmail = (e?: string | null) => !!e && (process.env.CAR_EMAILS || "").split(",").map((x) => x.trim().toLowerCase()).includes(e.toLowerCase());
 
 export async function GET(req: Request) {
   const user = await userFromRequest(req);
@@ -32,6 +34,8 @@ export async function GET(req: Request) {
   const base = { ...quotaJson(q), ...(isAdmin(user.email) ? { admin: true } : {}), ...(receiptsOn(user.email) || q.plan || await hasReceipts(db, user.id) ? { receipts: true } : {}),
     // Předplatné: Zlatá klasika a vyšší (subsAdd = smí přidávat), po skončení tarifu jen ke čtení
     ...(receiptsOn(user.email) || (q.plan?.tier || 0) >= SUBS_TIER ? { subs: true, subsAdd: true } : await hasSubs(db, user.id) ? { subs: true } : {}),
+    // Auto: od Zlaté klasiky; uložená auta zůstanou ke čtení i po konci tarifu
+    ...(isAdmin(user.email) || (q.plan && q.plan.tier >= CAR_TIER) || carEmail(user.email) || await hasCars(db, user.id) ? { car: true } : {}),
     // Nákup tarifů: jen když je placení nastavené (GOOGLE_PLAY_SERVICE_ACCOUNT); tag = kód účtu pro Google Play
     ...(playConfigured() && !user.is_anonymous ? { shop: true, tag: accountTag(user.id) } : {}) };
   if (!new URL(req.url).searchParams.get("history")) return Response.json(base);

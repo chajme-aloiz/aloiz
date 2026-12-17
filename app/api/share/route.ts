@@ -11,6 +11,8 @@ import { broadcastNews } from "@/lib/news";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { S, RC, normLang } from "@/lib/i18n-server";
 import { subsSaved } from "@/lib/subs-server";
+// Modul Auto: hláška zatím jen česky (ČEKÁ NA PŘEKLAD)
+const CAR_SAVED = (n: number) => n > 1 ? "Zapsal jsem " + n + (n < 5 ? " záznamy" : " záznamů") + " do auta" : "Zapsal jsem to do auta";
 
 export const maxDuration = 60;
 
@@ -48,23 +50,24 @@ export async function POST(req: Request) {
 
   after(async () => {
     const L = S[normLang(profile.lang)];
-    let n = 0, rc = 0, sb = 0, result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
+    let n = 0, rc = 0, sb = 0, car = 0, result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
     try {
       const kind = pdfs.length ? "pdf" : images.length ? "foto" : body.kind === "hlas" ? "hlas" : "text";
       const r = await ingest(db, profile as Profile, { text, note, images, pdfs: pdfs.map((p) => ({ data: p.data })), files, label, kind, push: false });
       n = r.direct.length + r.updated.length + r.review.length;
       rc = r.receipts?.length || 0;
       sb = r.subs?.length || 0;
-      result = n || rc || sb ? "added" : r.same.length ? "same" : "none";
+      car = r.cars || 0;
+      result = n || rc || sb || car ? "added" : r.same.length ? "same" : "none";
     } catch (e) {
       result = e instanceof NoLojzikError ? "noLojzik" : "fail";
       console.error("share failed", e instanceof Error ? e.message : e);
     }
     // Otevřená aplikace ukáže hlášku dole, zavřená dostane upozornění (jen jeden řádek, bez dalšího textu)
-    await broadcastNews([profile.id], { n, share: result, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(bg ? { bg: 1 } : {}) });
+    await broadcastNews([profile.id], { n, share: result, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(bg ? { bg: 1 } : {}) });
     if (pushConfigured()) {
-      const line = rc && !n ? RC[normLang(profile.lang)].saved(rc) : sb && !n ? subsSaved(sb) : result === "added" ? L.shareAdded(n) : result === "same" ? L.shareSame : result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
-      await sendToUser(db, profile.id, { title: line, body: "", tag: "share", url: rc && !n ? "/?uctenky=1" : sb && !n ? "/?predplatne=1" : result === "added" ? "/?kontrola=1" : "/" }).catch(() => 0);
+      const line = rc && !n ? RC[normLang(profile.lang)].saved(rc) : sb && !n ? subsSaved(sb) : car && !n ? CAR_SAVED(car) : result === "added" ? L.shareAdded(n) : result === "same" ? L.shareSame : result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
+      await sendToUser(db, profile.id, { title: line, body: "", tag: "share", url: rc && !n ? "/?uctenky=1" : sb && !n ? "/?predplatne=1" : car && !n ? "/?auto=1" : result === "added" ? "/?kontrola=1" : "/" }).catch(() => 0);
     }
   });
   return Response.json({ ok: true }, { status: 202 });
