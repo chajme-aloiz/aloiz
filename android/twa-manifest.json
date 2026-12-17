@@ -63,7 +63,7 @@
   "isMetaQuest": false,
   "minSdkVersion": 24,
   "shareTarget": {
-    "action": "/share",
+    "action": "https://aloiz.vercel.app/share",
     "method": "POST",
     "enctype": "multipart/form-data",
     "params": {
