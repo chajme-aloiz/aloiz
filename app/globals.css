@@ -852,10 +852,6 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 .mainmenu{max-height:calc(100vh - 230px);max-height:calc(100dvh - 230px);padding:4px}
 .mainmenu .whoitem{min-height:40px}
 .mainmenu .menusep{margin:4px 8px}
-.mainmenu .modsbtn > svg:last-child{width:16px;height:16px;transition:transform .2s}
-.mainmenu .modsbtn[aria-expanded="true"] > svg:last-child{transform:rotate(180deg)}
-.mainmenu .modsbtn > svg:last-child path{stroke:var(--muted)}
-.mainmenu .modsub{padding-inline-start:18px}
 .mainmenu .menufoot{margin-top:2px;padding-top:4px}
 .mainmenu .menuflag,.mainmenu .menumail,.mainmenu .menusearch{min-height:40px;height:40px}
 .mainmenu .whoitem svg{color:var(--rasp);flex:none}
@@ -1158,3 +1154,15 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .carlost{padding:10px 0;border-bottom:1px solid var(--line)}
 .carlost:last-child{border-bottom:none}
 .carlostbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+
+/* Obrazovka Moduly: velká tlačítka s popisem (uživatel 17. 12.) */
+.modcards{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.modcard{display:flex;align-items:center;gap:14px;width:100%;padding:18px 16px;border:1px solid var(--line);background:var(--card);border-radius:20px;font:inherit;color:var(--ink);text-align:start;cursor:pointer;transition:background .15s}
+.modcard:active{background:var(--soft)}
+.modic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--soft);color:var(--rasp)}
+.modic svg{width:24px;height:24px}
+.modtx{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.modtx b{font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px}
+.modtx b .revdot{margin:0}
+.modtx small{font-size:14px;line-height:1.35;color:var(--muted)}
+.modcard > svg{flex:none;width:16px;height:16px;color:var(--muted)}
