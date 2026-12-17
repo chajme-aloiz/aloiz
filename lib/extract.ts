@@ -88,6 +88,36 @@ const ReceiptSchema = z.object({
   online: z.boolean(),
 });
 const ResultWithReceipts = z.object({ items: z.array(ItemSchema), receipts: z.array(ReceiptSchema) });
+// Modul Auto (od tarifu Zlatá klasika, lib/cars.ts): záznamy do servisní knihy auta
+const CarSchema = z.object({
+  carId: z.string().nullable(),
+  plate: z.string(),
+  model: z.string(),
+  kind: z.enum(["servis", "oprava", "stk", "prezuti", "pneu", "pojisteni", "znamka", "km", "jine"]),
+  oil: z.boolean(),
+  date: z.string().nullable(),
+  km: z.number().nullable(),
+  title: z.string(),
+  price: z.number().nullable(),
+  currency: z.string(),
+  shop: z.string(),
+  shopDomain: z.string(),
+  shopPhone: z.string(),
+  shopAddress: z.string(),
+  season: z.enum(["", "summer", "winter"]),
+  tireSize: z.string(),
+  tireYear: z.number().nullable(),
+  stkUntil: z.string().nullable(),
+  validUntil: z.string().nullable(),
+  dash: z.string(),
+});
+export type FoundCar = {
+  carId: string; plate: string; model: string; kind: string; oil: boolean; date: string; km: number | null; title: string;
+  price: number | null; currency: string; shop: string; shopDomain: string; shopPhone: string; shopAddress: string;
+  season: string; tireSize: string; tireYear: number | null; stkUntil: string; validUntil: string; dash: string;
+};
+/** Auto rodiny, jak ho dostane AI k poznání */
+export type KnownCar = { id: string; name: string; plate: string; model: string; dash: string };
 export type FoundReceipt = {
   shop: string; shopAddress: string;
   /** Webová doména značky hlavní věci (philips.com), jinak obchodu; podle ní se ukáže logo (/api/logo) */
@@ -112,7 +142,7 @@ export function pragueToday(): { iso: string; weekday: string } {
   };
 }
 
-function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang, receipts = false): string {
+function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang, receipts = false, cars?: KnownCar[]): string {
   const out = AI_LANG[lang];
   const t = pragueToday();
   const list = kids.map((c) => ({ id: c.id, jmeno: c.name, prezdivky: c.nicks || "", trida: c.cls || "", skola: c.school || "", ...(c.self ? { ja: true } : {}),
@@ -164,8 +194,26 @@ Pravidla:
   - Když se mění nebo ruší něco, co mezi uloženými není, a nejde o novou akci, položku vůbec nevracej.
 - change: u "update" a "cancel" krátce co se mění (česky např. "Přesunuto z úterý na čtvrtek", "Zrušeno"), jinak "".
 - occurrence: když se změna nebo zrušení týká jen jednoho termínu opakované uložené akce (opakovani), datum toho termínu (YYYY-MM-DD). Jinak null. U "update" s occurrence je date nový termín.
-- Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.${receipts ? RECEIPT_RULES : ""}`;
+- Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.${receipts ? RECEIPT_RULES : ""}${cars ? carRules(cars) : ""}`;
 }
+
+const carRules = (cars: KnownCar[]) => `
+Auto (pole car):
+- Auta rodiny (JSON): ${JSON.stringify(cars.map((c) => ({ id: c.id, nazev: c.name, spz: c.plate, model: c.model, palubni_deska: c.dash })))}
+- Přidej jednu položku do car za každou věc kolem auta ve zprávě: doklad nebo zprávu z autoservisu (servis, prohlídka, oprava, výměna oleje), pneuservisu (přezutí, nákup pneumatik), STK nebo emisí (protokol), povinné ručení nebo havarijní pojištění, dálniční známku, a fotku tachometru nebo palubní desky se stavem kilometrů. Tankování, mytí a parkování NE. Jinak je car prázdné.
+- Doklad o placení patří i do receipts (když se účtenky čtou), do car ho dej navíc.
+- carId: id auta z rodiny podle SPZ, VIN nebo modelu na dokladu, u fotky tachometru podle vzhledu palubní desky (palubni_deska). Když si nejsi jistý, null. Když je v rodině jen jedno auto a nic tomu neodporuje, jeho id.
+- plate: SPZ, když je vidět, jinak "". model: značka a model auta (např. "Škoda Octavia"), když je poznat, jinak "".
+- kind: "servis" (servisní prohlídka, výměna oleje a filtrů), "oprava", "stk" (STK nebo emise), "prezuti" (přezutí, uskladnění pneu), "pneu" (nákup pneumatik), "pojisteni", "znamka" (dálniční známka), "km" (jen stav kilometrů, např. fotka tachometru), "jine" (ostatní díly a příslušenství).
+- oil: true, když se měnil motorový olej.
+- date: den, kdy se to stalo (YYYY-MM-DD), jinak null. km: stav tachometru jako číslo (z dokladu nebo fotky), jinak null.
+- title: krátce co se dělalo, v jazyce výstupu (např. "Servisní prohlídka, výměna oleje", "Přezutí na zimní", "4× Michelin Alpin 205/55 R16").
+- price, currency: celková cena (číslo) a kód měny, jinak null a "CZK".
+- shop: název servisu nebo obchodu krátce, shopDomain jeho web (jen doména, např. "pneu-kvalitne.cz"), shopPhone telefon, shopAddress adresa provozovny. Co není, "".
+- season: u přezutí sada, která je PO přezutí na autě ("summer" letní, "winter" zimní); u nákupu pneumatik druh pneumatik; jinak "".
+- tireSize: rozměr pneumatik (např. "205/55 R16"), tireYear: rok výroby pneumatik (z DOT, např. DOT 3421 = 2021), jinak "" a null.
+- stkUntil: u STK datum příští prohlídky (YYYY-MM-DD), jinak null. validUntil: u pojištění konec platnosti, u dálniční známky konec platnosti (elektronická platí rok od začátku), jinak null.
+- dash: u fotky tachometru nebo palubní desky krátký popis jejího vzhledu, podle kterého jde auto příště poznat (tvar a barvy budíků, displej, logo na volantu), jinak "".`;
 
 const RECEIPT_RULES = `
 Účtenky (pole receipts):
@@ -204,8 +252,10 @@ export async function extractItems(input: {
   trial?: { maxTokens: number };
   /** Číst i účtenky (zatím jen správci): nalezené nákupy dostane tato funkce */
   onReceipts?: (r: FoundReceipt[]) => void;
+  /** Číst i věci kolem auta (modul Auto, od Zlaté klasiky): auta rodiny a funkce, která nalezené záznamy dostane */
+  car?: { cars: KnownCar[]; on: (r: FoundCar[]) => void };
 }): Promise<Found[]> {
-  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter, trial, onReceipts } = input;
+  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter, trial, onReceipts, car } = input;
   if (!text.trim() && !images.length && !pdfs.length) throw new ExtractError("bad_input", "Prázdná zpráva");
 
   const content: Anthropic.ContentBlockParam[] = [];
@@ -231,9 +281,9 @@ export async function extractItems(input: {
   const call = (m: string) => anthropic().messages.parse({
     model: m,
     max_tokens: trial ? 6000 : 16000,
-    system: systemPrompt(kids, events.slice(0, 100), lang, !!onReceipts),
+    system: systemPrompt(kids, events.slice(0, 100), lang, !!onReceipts, car?.cars),
     messages: [{ role: "user", content }],
-    output_config: { effort: "medium", format: zodOutputFormat(onReceipts ? ResultWithReceipts : ResultSchema) },
+    output_config: { effort: "medium", format: zodOutputFormat(car ? (onReceipts ? ResultWithReceipts : ResultSchema).extend({ car: z.array(CarSchema) }) : onReceipts ? ResultWithReceipts : ResultSchema) },
   });
   // Spotřebu tokenů zapíšeme i u neúspěšné odpovědi (zaplacená je stejně)
   const ask = async (m: string) => { const r = await call(m); measure(meter, m, r.usage); return r; };
@@ -252,7 +302,7 @@ export async function extractItems(input: {
     throw new ExtractError("failed", e instanceof Error ? e.message : "Neznámá chyba");
   }
   if (res.stop_reason === "refusal") throw new ExtractError("refused", "Odmítnuto");
-  const parsed = res.parsed_output as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[] } | null;
+  const parsed = res.parsed_output as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[]; car?: z.infer<typeof CarSchema>[] } | null;
   if (!parsed) throw new ExtractError("failed", "Odpověď nešla přečíst");
   if (onReceipts) onReceipts((parsed.receipts || []).slice(0, 10).map((r) => ({
     shop: r.shop.trim().slice(0, 80), shopAddress: r.shopAddress.trim().slice(0, 200), brand: cleanDomain(r.brand), shopDomain: cleanDomain(r.shopDomain), date: isDate(r.date) ? r.date! : "",
@@ -263,6 +313,19 @@ export async function extractItems(input: {
     warranty: r.warranty, warrantyMonths: typeof r.warrantyMonths === "number" && r.warrantyMonths > 0 ? Math.min(Math.round(r.warrantyMonths), 240) : null,
     online: r.online,
   })));
+  if (car) {
+    const ids = new Set(car.cars.map((c) => c.id));
+    const num = (n: number | null) => (typeof n === "number" && Number.isFinite(n) ? n : null);
+    car.on((parsed.car || []).slice(0, 10).map((c) => ({
+      carId: c.carId && ids.has(c.carId) ? c.carId : "", plate: c.plate.trim().slice(0, 20), model: c.model.trim().slice(0, 60), kind: c.kind, oil: !!c.oil,
+      date: isDate(c.date) ? c.date! : "", km: num(c.km) && c.km! > 0 && c.km! < 5_000_000 ? Math.round(c.km!) : null,
+      title: c.title.trim().slice(0, 140), price: num(c.price) != null ? Math.round(c.price! * 100) / 100 : null,
+      currency: /^[A-Z]{3}$/.test(c.currency) ? c.currency : "CZK", shop: c.shop.trim().slice(0, 80), shopDomain: cleanDomain(c.shopDomain),
+      shopPhone: c.shopPhone.replace(/[^\d+ ]/g, "").trim().slice(0, 20), shopAddress: c.shopAddress.trim().slice(0, 200), season: c.season,
+      tireSize: c.tireSize.trim().slice(0, 30), tireYear: num(c.tireYear) && c.tireYear! > 1990 && c.tireYear! < 2100 ? Math.round(c.tireYear!) : null,
+      stkUntil: isDate(c.stkUntil) ? c.stkUntil! : "", validUntil: isDate(c.validUntil) ? c.validUntil! : "", dash: c.dash.trim().slice(0, 300),
+    })));
+  }
 
   const ids = new Set(kids.map((k) => k.id));
   // Pro rodiče: když je v rodině jen jeden dospělý, patří úkol rovnou jemu. Úkol přiřazený dospělému není „pro rodiče“.

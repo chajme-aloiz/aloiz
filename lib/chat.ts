@@ -118,9 +118,10 @@ export async function gatherChat<T>(db: Db, who: string, id: string, msg: T, wai
   return rows.filter((r) => mine.has(r.id)).map((r) => r.msg as T);
 }
 
-export function chatReply({ direct, review, same, updated, kids, receipts }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
-  // Účtenky (zatím jen správci a testeři)
-  const rc = receipts?.length ? RC[lang].head(receipts.length) + "\n" + receipts.map((r) => receiptLine(r, lang)).join("\n") : "";
+export function chatReply({ direct, review, same, updated, kids, receipts, cars }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
+  // Účtenky (zatím jen správci a testeři) a záznamy do auta (modul Auto, hláška zatím jen česky, ČEKÁ NA PŘEKLAD)
+  const rc = [receipts?.length ? RC[lang].head(receipts.length) + "\n" + receipts.map((r) => receiptLine(r, lang)).join("\n") : "",
+    cars ? (cars > 1 ? "Zapsal jsem " + cars + (cars < 5 ? " záznamy" : " záznamů") + " do auta." : "Zapsal jsem to do auta.") : ""].filter(Boolean).join("\n\n");
   if (!direct.length && !review.length && !same.length && !updated.length) return rc || L.nothing;
   const line = (i: Found) => "• " + (i.action === "cancel" ? L.cancelled + " " : "") +
     [i.title, i.date ? dayLabel(i.date, lang) : "", i.time, kids.find((k) => k.id === i.childId)?.name || ""].filter(Boolean).join(", ") +

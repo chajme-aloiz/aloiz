@@ -1,8 +1,9 @@
 // Společná cesta pro zprávy, které přijdou mimo aplikaci (přeposlaný e-mail, WhatsApp):
 // přečíst přes AI, uložit zdroj, jisté položky uložit rovnou, zbytek nechat ke kontrole.
 import { isOfficialHoliday } from "./holidays.js";
-import { extractItems, isCertain, type Found, type FoundReceipt, type ImageInput, type Kid, type PdfInput } from "@/lib/extract";
+import { extractItems, isCertain, type Found, type FoundCar, type FoundReceipt, type ImageInput, type Kid, type KnownCar, type PdfInput } from "@/lib/extract";
 import { receiptsFor, saveReceipts } from "@/lib/receipts";
+import { carFor, familyCars, saveCarEntries } from "@/lib/cars";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
 import { accessFor, namesOf, inScope, scopeOf } from "@/lib/family";
@@ -25,7 +26,9 @@ export type Profile = Record<string, any> & { id: string };
 /** direct = uloženo rovnou, review = čeká na kontrolu, same = už v kalendáři bylo, updated = upravená uložená položka */
 export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; same: Found[]; updated: Found[]; kids: Kid[];
   /** Uložené účtenky (zatím jen správci, lib/receipts.ts) */
-  receipts?: FoundReceipt[] };
+  receipts?: FoundReceipt[];
+  /** Uložené záznamy do servisní knihy auta (modul Auto, lib/cars.ts) */
+  cars?: number };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -125,7 +128,11 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const school0 = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
   let found: FoundReceipt[] = [];
   const onReceipts = !school0 && await receiptsFor(db, profile) ? (r: FoundReceipt[]) => { found = r; } : undefined;
-  const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, onReceipts }))
+  // Auto: od Zlaté klasiky (lib/cars.ts), ze školních systémů nikdy; bez spuštěného auto.sql se nečte
+  let carFound: FoundCar[] = [];
+  const carList: KnownCar[] | null = !school0 && await carFor(db, profile) ? await familyCars(db, profile.id) : null;
+  const car = carList ? { cars: carList, on: (r: FoundCar[]) => { carFound = r; } } : undefined;
+  const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, onReceipts, car }))
     .filter((i) => (i.action && i.action !== "new") || !isOfficialHoliday(i));
   // Školní systémy (Bakaláři, EduPage, Škola OnLine, Twigsee) se stahují samy, Lojzík se u nich strhne, jen když AI najde něco nového (níže)
   const school = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
@@ -134,13 +141,13 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   if (owner) for (const i of items) ownPersonal(i, owner, kids, input.text || "");
   if (linked) for (const i of items) { assignToLink(i, linked, kids); (i as Found & { linked?: boolean }).linked = true; }
   const empty = { items, direct: [], review: [], same: [], updated: [], kids };
-  if (!items.length && !found.length) return empty;
+  if (!items.length && !found.length && !carFound.length) return empty;
 
   // Co už v kalendáři je, se neuloží znovu. Uložené položce jen doplníme odkaz na zdroj, když ho nemá.
   const same = items.filter((i) => i.action === "same" && byId.has(i.matchId));
   const rest = items.filter((i) => !same.includes(i));
   if (school && rest.length) usage = await spendLojzik(db, profile.id, { kind: input.kind, label: input.label, meter });
-  const needSource = rest.length > 0 || found.length > 0 || same.some((i) => !byId.get(i.matchId)?.source_id);
+  const needSource = rest.length > 0 || found.length > 0 || carFound.some((c) => c.kind !== "km") || same.some((i) => !byId.get(i.matchId)?.source_id);
   // Zdroj s účtenkou se nešifruje klíčem v zařízení: musí ho otevřít celá rodina kdekoli i za dva roky (uživatel 15. 12.)
   const sourceId = needSource ? await saveSource(db, profile.id, input.kind, input.label, input.text || "", input.note || "", input.files || [], found.length > 0) : null;
   if (usage && sourceId) await db.from("ai_usage").update({ source_id: sourceId }).eq("id", usage);
@@ -154,7 +161,12 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
     if (await saveReceipts(db, profile.id, found, sourceId, owner, today, lang)) receipts = found;
   }
-  if (!rest.length) return { ...empty, same, receipts };
+  let cars: number | undefined;
+  if (carFound.length && carList) {
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
+    cars = (await saveCarEntries(db, profile.id, carFound, carList, sourceId, today)) || undefined;
+  }
+  if (!rest.length) return { ...empty, same, receipts, cars };
 
   // Co má rodič v nastavení povolené ukládat rovnou, uloží se hned. Zbytek čeká na kontrolu.
   const auto: string[] = school ? [] : Array.isArray(profile.auto_types) ? profile.auto_types : [];
@@ -202,7 +214,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
       const r = await db.from("items").update({ review: mark("cancel", i.change, occ) }).eq("id", row.id);
       if (!r.error) review.push(i);
     }
-    return { items, direct, review, same, updated, kids, receipts };
+    return { items, direct, review, same, updated, kids, receipts, cars };
   }
 
   // Kde není poznat, pro koho to je, patří záznam tomu, kdo ho zadal („Já“)
@@ -223,7 +235,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     const r = await db.from("inbox").insert({ user_id: profile.id, source: input.label, items: review, ...(sourceId ? { source_id: sourceId } : {}) });
     if (r.error) throw new Error("inbox insert failed: " + r.error.message);
   }
-  return { items, direct, review, same, updated, kids, receipts };
+  return { items, direct, review, same, updated, kids, receipts, cars };
 }
 
 /** Značka ke kontrole: druh[@datum][:text] (stejně jako v aplikaci, lib/aloiz-app.js parseReview). */
