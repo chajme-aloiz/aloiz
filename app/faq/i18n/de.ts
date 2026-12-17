@@ -627,7 +627,8 @@ const FAQ: FaqCat[] = [
      "- **Zlatá klasika**: 89 CZK im Monat oder 890 CZK im Jahr, 50 Lojzíks im Monat (für die ganze Familie)",
      "- **Jedu bomby**: 199 CZK im Monat oder 1.990 CZK im Jahr, 500 Lojzíks im Monat (für die ganze Familie, mit Fair-Use-Sicherung von höchstens 20 Lojzíks am Tag)",
      "**Einführungsangebot:** Wer bis zum **30.06.2027** ein Abo abschließt, zahlt im ersten Monat ein Viertel des Preises: Pohodinda 12 CZK, Zlatá klasika 22 CZK, Jedu bomby 50 CZK. Gilt für Monatsabos, einmal pro neuem Abonnenten. Ab dem zweiten Monat zahlst du den normalen Preis.",
-     "Die Preise enthalten die Mehrwertsteuer. Jährliche Zahlung = 2 Monate gratis. Lojzíks aus dem Tarif erneuern sich jeden Monat, nicht genutzte verfallen am Monatsende. Bei Jedu bomby sorgt eine Fair-Use-Sicherung dafür, dass niemand die KI missbraucht: An einem Tag kann die Familie höchstens 20 Lojzíks nutzen, am nächsten Tag wieder 20, bis ihr die 500 Lojzíks im Monat aufgebraucht habt. Bei normaler Familiennutzung stößt du nicht darauf."
+     "Die Preise enthalten die Mehrwertsteuer. Jährliche Zahlung = 2 Monate gratis. Lojzíks aus dem Tarif erneuern sich jeden Monat, nicht genutzte verfallen am Monatsende. Bei Jedu bomby sorgt eine Fair-Use-Sicherung dafür, dass niemand die KI missbraucht: An einem Tag kann die Familie höchstens 20 Lojzíks nutzen, am nächsten Tag wieder 20, bis ihr die 500 Lojzíks im Monat aufgebraucht habt. Bei normaler Familiennutzung stößt du nicht darauf.",
+     "**Bonus zu jedem kostenpflichtigen Tarif: Belege und Garantie-Erinnerung.** Fotografiere einen Beleg oder leite ihn weiter, und Aloiz speichert ihn, rechnet deine Ausgaben zusammen und erinnert dich einen Monat vor Ende der Garantie. Das Lesen eines Belegs kostet einen Lojzík. Bei Zlatá klasika und Jedu bomby hat die ganze Familie die Belege. Wenn der Tarif endet, kannst du gespeicherte Belege weiter ansehen, nur neue liest Aloiz nicht mehr."
     ]
    },
    {

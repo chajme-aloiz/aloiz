@@ -14,7 +14,7 @@ export const SHARE: Record<Lang, ShareTexts> = {
   sk: { eyebrow: "Zdieľaná akcia", allDay: "Celý deň", weekly: "Každý týždeň", rep: { daily: "Každý deň", biweekly: "Každé 2 týždne", monthly: "Každý mesiac", monthwd: "Každý mesiac", yearly: "Každý rok" }, until: (d) => "do " + d, place: "Kde", bring: "Čo so sebou a čo vybaviť", note: "Poznámka",
     addCal: "Pridať do kalendára", google: "Google Kalendár", ics: "iPhone, Outlook", live: "Keď sa akcia zmení, uvidíš tu vždy aktuálnu verziu.",
     gone: "Akcia už nie je zdieľaná", goneText: "Odkaz bol zrušený alebo akcia zmazaná. Opýtaj sa toho, kto ti ho poslal.",
-    made: "Zdieľané z Aloizu, kde má rodina školský život detí na jednom mieste.", tryIt: "Vyskúšať Aloiz" },
+    made: "Zdieľané z Aloiza, kde má rodina školský život detí na jednom mieste.", tryIt: "Vyskúšať Aloiz" },
   en: { eyebrow: "Shared event", allDay: "All day", weekly: "Every week", rep: { daily: "Every day", biweekly: "Every 2 weeks", monthly: "Every month", monthwd: "Every month", yearly: "Every year" }, until: (d) => "until " + d, place: "Where", bring: "What to bring and do", note: "Note",
     addCal: "Add to calendar", google: "Google Calendar", ics: "iPhone, Outlook", live: "If the event changes, this page always shows the latest version.",
     gone: "This event is no longer shared", goneText: "The link was turned off or the event was deleted. Ask the person who sent it.",
