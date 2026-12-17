@@ -50,11 +50,11 @@ export async function announceNew(db: Db, profile: Profile, opts: { n: number; l
   if (!opts.push || !pushConfigured() || await newsOff(db, profile.id)) return;
   const L = S[normLang(profile.lang)];
   // Bez zdroje a předmětu zprávy: jen „Aloiz“ a věta, co se uložilo (opts.label se do upozornění nepíše)
-  // Jen moduly (bez záznamů v kalendáři): věta a odkaz podle modulu (texty předplatného a auta zatím jen česky)
+  // Jen moduly (bez záznamů v kalendáři): věta podle modulu, odkaz vždy do Ke kontrole (texty předplatného a auta zatím jen česky)
   const mod = opts.n > 0 ? null
-    : rc ? { body: RC[normLang(profile.lang)].saved(rc), url: "/?uctenky=1" }
-    : sb ? { body: subsSaved(sb), url: "/?predplatne=1" }
-    : { body: car > 1 ? "Zapsal jsem " + car + (car < 5 ? " záznamy" : " záznamů") + " do auta" : "Zapsal jsem to do auta", url: "/?auto=1" };
+    : rc ? { body: RC[normLang(profile.lang)].saved(rc), url: "/?kontrola=1" }
+    : sb ? { body: subsSaved(sb), url: "/?kontrola=1" }
+    : { body: car > 1 ? "Zapsal jsem " + car + (car < 5 ? " záznamy" : " záznamů") + " do auta" : "Zapsal jsem to do auta", url: "/?kontrola=1" };
   await sendToUser(db, profile.id, {
     title: "Aloiz",
     body: mod ? mod.body : opts.approve ? L.newFound(opts.n) : L.newSaved(opts.n),

@@ -67,7 +67,7 @@ export async function POST(req: Request) {
     await broadcastNews([profile.id], { n, share: result, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(bg ? { bg: 1 } : {}) });
     if (pushConfigured()) {
       const line = rc && !n ? RC[normLang(profile.lang)].saved(rc) : sb && !n ? subsSaved(sb) : car && !n ? CAR_SAVED(car) : result === "added" ? L.shareAdded(n) : result === "same" ? L.shareSame : result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
-      await sendToUser(db, profile.id, { title: line, body: "", tag: "share", url: rc && !n ? "/?uctenky=1" : sb && !n ? "/?predplatne=1" : car && !n ? "/?auto=1" : result === "added" ? "/?kontrola=1" : "/" }).catch(() => 0);
+      await sendToUser(db, profile.id, { title: line, body: "", tag: "share", url: result === "added" ? "/?kontrola=1" : "/" }).catch(() => 0);
     }
   });
   return Response.json({ ok: true }, { status: 202 });
