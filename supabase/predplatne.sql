@@ -1,43 +1,37 @@
--- Placené tarify přes Google Play: nákupy (předplatné i jednorázoví Lojzíci) ověřené serverem u Googlu.
--- Spusť jednou v Supabase > SQL Editor (bezpečné spustit znovu). Potřebuje lojzici.sql a lojzici-navic.sql.
--- Dokud to neproběhne, nákup v aplikaci skončí chybou a nikomu se nic nestrhne ani nepřidělí.
-
-create table if not exists public.purchases (
-  token text primary key,                 -- purchaseToken z Google Play (jedinečný pro nákup)
-  user_id uuid references auth.users on delete set null,
-  product_id text not null,               -- aloiz_tarif_1 … / lojzici_10
-  kind text not null,                     -- 'sub' = předplatné, 'once' = jednorázový nákup
-  state text not null default '',         -- ACTIVE, IN_GRACE_PERIOD, CANCELED, ON_HOLD, PAUSED, EXPIRED, PENDING, REPLACED, GRANTED
-  expires_at timestamptz,                 -- do kdy je předplatné zaplacené
-  auto_renew boolean,
-  offer text,                             -- základní plán / nabídka (např. mesicne/uvod)
-  order_id text,
-  linked_token text,                      -- předchozí nákup při změně tarifu
-  test boolean not null default false,    -- zkušební nákup (licenční tester)
-  raw jsonb,
+-- Aloiz: Předplatné a smlouvy (17. 12. 2026, tarif Zlatá klasika a vyšší).
+-- Spusťte celé v Supabase > SQL Editor > New query > Run. Dá se spustit opakovaně, nic nesmaže.
+create table if not exists public.subs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  family_id uuid,
+  source_id uuid references public.sources on delete set null,  -- poslední faktura nebo e-mail
+  name text not null default '',                 -- služba (Netflix, O2 mobil…)
+  logo text not null default '',                 -- web poskytovatele pro logo (netflix.com)
+  category text not null default 'other',        -- media, phone, energy, insurance, sport, software, other
+  amount numeric,                                -- kolik za jedno období
+  currency text not null default 'CZK',
+  period text not null default '',               -- month, quarter, half, year, week
+  next_pay date,                                 -- příští platba nebo obnovení
+  contract_until date,                           -- smlouva do (doba určitá, konec pojistného období)
+  notice_days int,                               -- výpovědní lhůta ve dnech
+  auto_renew boolean not null default true,      -- samo se prodlužuje
+  cancel_url text not null default '',           -- kde se dá zrušit
+  remind boolean not null default false,         -- připomenout před prodloužením (úkol)
+  task_id text not null default '',              -- úkol „Zrušit, nebo nechat“ (items.id)
+  checked boolean not null default true,         -- false = nové nebo změněné od AI, ke kontrole
+  note text not null default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index if not exists purchases_user on public.purchases (user_id);
+create index if not exists subs_family_idx on public.subs (family_id);
+create index if not exists subs_source_idx on public.subs (source_id);
+drop trigger if exists set_family on public.subs;
+create trigger set_family before insert on public.subs for each row execute function public.set_family();
+alter table public.subs enable row level security;
+drop policy if exists "family subs" on public.subs;
+create policy "family subs" on public.subs for all
+  using (family_id = public.my_family()) with check (family_id = public.my_family());
+grant select, insert, update, delete on public.subs to authenticated;
+grant all on public.subs to service_role;
 
-alter table public.purchases enable row level security;
-drop policy if exists "purchases own read" on public.purchases;
-create policy "purchases own read" on public.purchases for select using (user_id = auth.uid());
--- Zapisuje jen server (po ověření u Googlu)
-grant select on public.purchases to authenticated;
-grant all on public.purchases to service_role;
-
--- Jednorázový nákup Lojzíků: zapíše nákup a přičte Lojzíky navíc najednou a jen jednou (i když přijde dvakrát)
-create or replace function public.grant_lojzici_once(tok text, uid uuid, pid text, n integer, oid text, is_test boolean, info jsonb)
-returns boolean language plpgsql security definer set search_path = public as $$
-begin
-  insert into public.purchases (token, user_id, product_id, kind, state, order_id, test, raw)
-    values (tok, uid, pid, 'once', 'GRANTED', oid, is_test, info)
-    on conflict (token) do nothing;
-  if not found then return false; end if;
-  insert into public.ai_plans (user_id, ai_limit, bonus) values (uid, null, n)
-    on conflict (user_id) do update set bonus = public.ai_plans.bonus + n, updated_at = now();
-  return true;
-end $$;
-revoke all on function public.grant_lojzici_once(text, uuid, text, integer, text, boolean, jsonb) from public, anon, authenticated;
-grant execute on function public.grant_lojzici_once(text, uuid, text, integer, text, boolean, jsonb) to service_role;
+notify pgrst, 'reload schema';

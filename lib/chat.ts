@@ -3,6 +3,7 @@
 import type { Found, ImageInput, PdfInput } from "@/lib/extract";
 import { ingest, type IngestResult, type Profile, type SourceFile } from "@/lib/ingest";
 import { receiptLine } from "@/lib/receipts";
+import { subLine, subsHead } from "@/lib/subs-server";
 import type { adminClient } from "@/lib/supabase-server";
 import { WA, RC, dayLabel, type Lang } from "@/lib/i18n-server";
 import { MAX_AUDIO_BYTES, transcribe, transcribeOn } from "@/lib/transcribe";
@@ -118,9 +119,10 @@ export async function gatherChat<T>(db: Db, who: string, id: string, msg: T, wai
   return rows.filter((r) => mine.has(r.id)).map((r) => r.msg as T);
 }
 
-export function chatReply({ direct, review, same, updated, kids, receipts }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
-  // Účtenky (zatím jen správci a testeři)
-  const rc = receipts?.length ? RC[lang].head(receipts.length) + "\n" + receipts.map((r) => receiptLine(r, lang)).join("\n") : "";
+export function chatReply({ direct, review, same, updated, kids, receipts, subs }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
+  // Účtenky (placené tarify) a předplatné (Zlatá klasika a vyšší, texty zatím jen česky)
+  const rc = [receipts?.length ? RC[lang].head(receipts.length) + "\n" + receipts.map((r) => receiptLine(r, lang)).join("\n") : "",
+    subs?.length ? subsHead + "\n" + subs.map((s) => subLine(s, lang)).join("\n") : ""].filter(Boolean).join("\n\n");
   if (!direct.length && !review.length && !same.length && !updated.length) return rc || L.nothing;
   const line = (i: Found) => "• " + (i.action === "cancel" ? L.cancelled + " " : "") +
     [i.title, i.date ? dayLabel(i.date, lang) : "", i.time, kids.find((k) => k.id === i.childId)?.name || ""].filter(Boolean).join(", ") +

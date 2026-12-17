@@ -43,16 +43,19 @@ export async function cleanupSources(db: SupabaseClient, now = new Date()) {
     const items: Row[] = [];
     const waiting = new Set<string>();
     for (const part of chunks(ids, 100)) {
-      const [it, inbox, rc] = await Promise.all([
+      const [it, inbox, rc, sb] = await Promise.all([
         db.from("items").select("source_id,type,due_date,end_date,repeat_rule,repeat_until,done").in("source_id", part),
         db.from("inbox").select("source_id").in("source_id", part),
         // Účtenka (supabase/uctenky.sql) drží svůj zdroj, dokud ji rodič nesmaže; bez tabulky se nic nemění
         db.from("receipts").select("source_id").in("source_id", part),
+        // Předplatné (supabase/predplatne.sql) drží poslední fakturu stejně
+        db.from("subs").select("source_id").in("source_id", part),
       ]);
       if (it.error || inbox.error) { console.error("cleanup items", it.error?.message || inbox.error?.message); return { removed, files }; }
       items.push(...((it.data || []) as Row[]));
       for (const r of inbox.data || []) if (r.source_id) waiting.add(r.source_id);
       for (const r of rc.error ? [] : rc.data || []) if (r.source_id) waiting.add(r.source_id);
+      for (const r of sb.error ? [] : sb.data || []) if (r.source_id) waiting.add(r.source_id);
     }
     const bySource = new Map<string, Row[]>();
     for (const i of items) { if (!bySource.has(i.source_id)) bySource.set(i.source_id, []); bySource.get(i.source_id)!.push(i); }
