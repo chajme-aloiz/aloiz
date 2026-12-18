@@ -29,7 +29,7 @@ export async function intentOf(text: string, meter?: Meter): Promise<Intent> {
       model: fast,
       max_tokens: 200,
       system: `Rodič píše nebo namlouvá zprávu do aplikace Aloiz (rodinný kalendář a úkoly). Rozhodni, co chce:
-- "question": ptá se na něco, co už v kalendáři nebo úkolech je (kdy, kde, co, kolik, co zaplatit, co zabalit, jestli něco má...).
+- "question": ptá se na něco, co už v kalendáři, úkolech, účtenkách, autě nebo předplatném je (kdy, kde, co, kolik, co zaplatit, co zabalit, kdy jsem co kupoval, kdy byl servis, jestli něco má...).
 - "add": sděluje nebo vkládá novou informaci k uložení (akce, termín, úkol, věc k donesení, přeposlaná zpráva ze školy), nebo chce něco zapsat či připomenout.
 Když si nejsi jistý, zvol "add".`,
       messages: [{ role: "user", content: s }],
@@ -91,29 +91,104 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
       ...extra,
     ].filter(Boolean).join(" | ");
   });
-  return { kids, today, lines };
+  return { kids, today, lines, scope };
+}
+
+const cut = (v: unknown, n = 80) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+const money = (v: unknown, cur?: unknown) => (v === null || v === undefined || v === "" ? "" : String(v) + " " + (cur || "CZK"));
+const SEASON: Record<string, string> = { summer: "letní", winter: "zimní" };
+
+/** Moduly mimo kalendář (účtenky, auto, předplatné) jako krátké řádky pro AI. Bez tabulky nebo bez dat prázdné. */
+async function modulesContext(db: SupabaseClient, scope: { col: string; val: string }) {
+  const own = <Q>(q: Q) => (q as unknown as { eq(c: string, v: string): Q }).eq(scope.col, scope.val);
+  const [rc, cars, log, subs] = await Promise.all([
+    own(db.from("receipts").select("*")).order("bought", { ascending: false, nullsFirst: false }).limit(300),
+    own(db.from("cars").select("*")).limit(20),
+    own(db.from("car_log").select("*")).order("day", { ascending: false, nullsFirst: false }).limit(300),
+    own(db.from("subs").select("*")).limit(100),
+  ]);
+  type Row = Record<string, unknown>;
+  const rows = (r: { data: unknown; error: unknown }) => (r.error ? [] : ((r.data || []) as Row[]));
+  const receipts = rows(rc).map((r) => {
+    const items = (Array.isArray(r.lines) ? (r.lines as Row[]) : []).filter((l) => l && !l.hide && l.name)
+      .slice(0, 8).map((l) => (l.qty && Number(l.qty) !== 1 ? l.qty + "× " : "") + cut(l.name, 60) + (l.price ? " (" + l.price + ")" : ""));
+    return [
+      r.bought ? "koupeno " + r.bought : "bez data",
+      cut(r.product, 100) || "nákup",
+      r.shop ? "obchod: " + cut(r.shop) : "",
+      r.total != null ? "cena " + money(r.total, r.currency) : "",
+      r.warranty && r.warranty_until ? "záruka do " + r.warranty_until : "",
+      r.online ? "přes internet" : "",
+      items.length ? "položky: " + items.join("; ") : "",
+      r.note ? "pozn.: " + cut(r.note, 150) : "",
+    ].filter(Boolean).join(" | ");
+  });
+  const carRows = rows(cars);
+  const carName = new Map(carRows.map((c) => [String(c.id), cut(c.name) || cut(c.model) || cut(c.plate) || "auto"]));
+  const carLines = carRows.map((c) => {
+    const tires = (c.tires && typeof c.tires === "object" ? c.tires : {}) as Record<string, Row>;
+    const tireText = Object.entries(tires).filter(([, t]) => t && typeof t === "object")
+      .map(([k, t]) => (SEASON[k] || k) + " pneu " + [t.size, t.dot ? "DOT " + t.dot : "", t.depth ? "dezén " + t.depth + " mm" : "", t.bought ? "koupeny " + t.bought : "", t.shop ? "v " + cut(t.shop, 40) : ""].filter(Boolean).join(" "));
+    return [
+      "auto " + carName.get(String(c.id)),
+      c.model ? "model: " + cut(c.model) : "", c.plate ? "SPZ " + cut(c.plate, 20) : "", c.vin ? "VIN " + cut(c.vin, 20) : "",
+      c.made ? "rok výroby " + c.made : "", c.bought ? "koupeno " + c.bought : "",
+      c.stk_until ? "STK do " + c.stk_until : "", c.ins_until ? "povinné ručení do " + c.ins_until : "", c.vig_until ? "dálniční známka do " + c.vig_until : "",
+      c.mounted ? "teď na autě " + (SEASON[String(c.mounted)] || c.mounted) + " pneu" : "",
+      ...tireText,
+    ].filter(Boolean).join(" | ");
+  });
+  const logLines = rows(log).map((l) => {
+    const info = (l.info && typeof l.info === "object" ? l.info : {}) as Row;
+    const extra = Object.entries(info).filter(([, v]) => v !== null && v !== "" && typeof v !== "object").map(([k, v]) => k + "=" + cut(v, 60));
+    return [
+      l.day || "bez data",
+      l.car_id ? carName.get(String(l.car_id)) || "auto" : "auto neurčeno",
+      cut(l.kind, 20), cut(l.title, 100),
+      l.season ? (SEASON[String(l.season)] || l.season) + " pneu" : "",
+      l.oil ? "výměna oleje" : "", l.km ? l.km + " km" : "",
+      l.price != null ? "cena " + money(l.price, l.currency) : "",
+      l.shop ? "kde: " + cut(l.shop) : "", l.address ? "adresa: " + cut(l.address) : "", l.phone ? "tel. " + cut(l.phone, 20) : "",
+      ...extra, l.note ? "pozn.: " + cut(l.note, 150) : "",
+    ].filter(Boolean).join(" | ");
+  });
+  const subLines = rows(subs).map((s) => [
+    cut(s.name) || "služba", s.category ? "druh " + s.category : "",
+    s.amount != null ? money(s.amount, s.currency) + (s.period ? " za " + s.period : "") : "",
+    s.next_pay ? "příští platba " + s.next_pay : "", s.contract_until ? "smlouva do " + s.contract_until : "",
+    s.notice_days ? "výpovědní lhůta " + s.notice_days + " dní" : "", s.auto_renew === false ? "neprodlužuje se samo" : "",
+    s.note ? "pozn.: " + cut(s.note, 150) : "",
+  ].filter(Boolean).join(" | "));
+  const parts: string[] = [];
+  if (receipts.length) parts.push("Účtenky (nákupy a záruky), jedna na řádek:\n" + receipts.join("\n"));
+  if (carLines.length) parts.push("Auta rodiny:\n" + carLines.join("\n"));
+  if (logLines.length) parts.push("Záznamy k autu (servis, opravy, STK, přezutí, pneumatiky, díly, tachometr…), nejnovější první:\n" + logLines.join("\n"));
+  if (subLines.length) parts.push("Předplatné a pravidelné platby (období: month = měsíc, quarter = čtvrtletí, half = půl roku, year = rok, week = týden):\n" + subLines.join("\n"));
+  return parts.join("\n\n");
 }
 
 /** Odpoví na dotaz rodiče podle jeho kalendáře a úkolů. Vrací prostý text (hodí se i do WhatsAppu). */
 export async function answerQuestion(db: SupabaseClient, profile: { id: string; tz?: string }, question: string, lang: Lang, model?: string, meter?: Meter): Promise<string> {
   const tz = profile.tz || "Europe/Prague";
-  const { kids, today, lines } = await familyContext(db, profile.id, lang, tz);
+  const { kids, today, lines, scope } = await familyContext(db, profile.id, lang, tz);
+  const modules = await modulesContext(db, scope).catch((e) => { console.error("ask modules failed", e instanceof Error ? e.message : e); return ""; });
   const weekday = new Date(today + "T12:00:00Z").toLocaleDateString("cs-CZ", { weekday: "long", timeZone: "UTC" });
   const use = model || process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
   const res = await anthropic().messages.create({
     model: use,
     max_tokens: 2000,
-    system: `Jsi Aloiz, pomocník rodin s kalendářem a úkoly. Rodič se ptá na svůj rodinný kalendář. Odpověz jen podle údajů níže.
+    system: `Jsi Aloiz, pomocník rodin s kalendářem a úkoly. Rodič se ptá na svůj rodinný kalendář, úkoly, účtenky, auto nebo předplatné. Odpověz jen podle údajů níže.
 Dnes je ${today} (${weekday}). "Tento týden" je pondělí až neděle týdne, ve kterém je dnešek. V sobotu a v neděli tím rodič spíš myslí nadcházející týden: když to není jasné, uveď obojí.
 Členové rodiny: ${kids.map((k) => k.name + (k.nicks ? " (také " + k.nicks + ")" : "")).join(", ") || "zatím nikdo"}.
 "Já", "mě", "mám" atd. znamená rodiče, který se ptá (člen "${kids.find((k) => /^(Já|Ja|Me|Ich|Yo|Moi|我|मैं)$/.test(k.name))?.name || "Já"}"), ale u otázek typu "co mám zaplatit" nebo "co mám připravit" myslí rodič celou rodinu.
 Položky rodiny, jedna na řádek (datum | čas | pro koho | typ | název | místo | poznámka | opakování | stav | další údaje):
 ${lines.join("\n") || "(žádné položky)"}
-Pravidla:
+${modules ? "\n" + modules + "\n" : ""}Pravidla:
 - Odpověz v jazyce: ${AI_LANG[lang]}. Česky a slovensky rodiči tykej.
 - Krátce a věcně, nejvýš pár řádků. Data piš lidsky (např. "ve čtvrtek 4. 12. v 8:00"), u více položek použij odrážky "• ".
 - Prostý text bez Markdownu, bez tučného písma a nadpisů.
 - Splněné úkoly (HOTOVO) zmiň jen, když se na ně rodič ptá.
+- Hledej ve všech údajích výše: kalendáři, úkolech, účtenkách, autě i předplatném. Na nákupy ("kdy jsem kupoval…", "kolik stálo…", "kde jsem koupil…") se dívej hlavně do účtenek a záznamů k autu, a řekni, odkud to víš (např. "podle účtenky").
 - Nevymýšlej. Když v údajích odpověď není, řekni to a nabídni, že stačí poslat fotku nebo napsat, co přidat.`,
     messages: [{ role: "user", content: question.slice(0, 2000) }],
     output_config: { effort: "low" },
