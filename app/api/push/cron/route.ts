@@ -7,6 +7,7 @@ import { cleanupSources } from "@/lib/source-cleanup";
 import { dailyHealthCheck } from "@/lib/link-health";
 import { cleanupTrials } from "@/lib/trial";
 import { refreshSubscriptions } from "@/lib/play";
+import { syncDueCarRegistry } from "@/lib/car-registry";
 import { accessOf, familiesOf, kidsAsSeenBy, seesMember, sharedKidsOf } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
@@ -20,6 +21,10 @@ export async function GET(req: Request) {
   const given = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "") || new URL(req.url).searchParams.get("key");
   if (!secret || given !== secret) return new Response("forbidden", { status: 403 });
   const db = adminClient();
+  after(() => syncDueCarRegistry(db).then(
+    (r) => { if (r.checked || r.failed) console.log("car registry sync", r); },
+    (e) => console.error("car registry sync failed", e instanceof Error ? e.message : e),
+  ));
   // Školní systémy (Bakaláři): stáhnout propojení, na která přišla řada. Běží až po odpovědi plánovači.
   after(() => syncDue(db).then(() => undefined, (e) => console.error("school sync failed", e)));
   // Jednou denně (ve 3:00) smazat zdroje, které už nejsou potřeba (šetří místo na fotky)
