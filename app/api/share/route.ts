@@ -1,6 +1,6 @@
 // POST /api/share: fotka nebo PDF nasdílené do Aloize z jiné aplikace (Sdílet > Aloiz).
-// Aplikace pošle soubory a poznámku a hned se zavře. Přečte se to tady na pozadí (stejně jako WhatsApp)
-// a po dokončení přijde jednořádkové upozornění „Přidal jsem N položek“ (do otevřené aplikace i do telefonu).
+// Aplikace pošle soubory a poznámku a vrátí se na Dnes s horním stavem čtení.
+// Po dokončení přijde upozornění s výsledkem (do otevřené aplikace i do telefonu).
 import { after } from "next/server";
 import { adminClient, emailAllowed, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
 import { ingest, type Profile, type SourceFile } from "@/lib/ingest";
