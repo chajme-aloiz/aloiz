@@ -1,0 +1,39 @@
+name: Import STK z otevřených dat
+
+on:
+  schedule:
+    - cron: "30 3 2 * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Znovu projít aktuální CSV soubory
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: car-stk-open-data-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run test:car-stk-open-data
+      - name: Importovat aktuální data STK
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OPEN_DATA_IMPORT_FORCE: ${{ inputs.force }}
+        run: npm run import:car-stk-open-data

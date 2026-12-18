@@ -49,17 +49,6 @@ function parseDate(value: unknown): string | null {
   return date.toISOString().slice(0, 10);
 }
 
-function parseKilometers(value: unknown): number | null {
-  if (typeof value === "number") {
-    return Number.isSafeInteger(value) && value >= 0 ? value : null;
-  }
-  if (typeof value !== "string") return null;
-  const digits = value.trim().replace(/\s/g, "");
-  if (!/^\d+$/.test(digits)) return null;
-  const kilometers = Number(digits);
-  return Number.isSafeInteger(kilometers) ? kilometers : null;
-}
-
 function addYears(value: string, years: number): string {
   const [year, month, day] = value.split("-").map(Number);
   const lastDay = new Date(Date.UTC(year + years, month, 0)).getUTCDate();
@@ -131,7 +120,6 @@ export async function syncCarRegistry(db: SupabaseClient, car: Vehicle) {
 
     const stkUntil = parseDate(vehicle.PravidelnaTechnickaProhlidkaDo);
     const stkDay = stkUntil ? inspectionDate(vehicle, stkUntil) : null;
-    const stkKm = parseKilometers(vehicle.StavTachometru);
     const brand = cleanText(vehicle.TovarniZnacka);
     const modelName = cleanText(vehicle.ObchodniOznaceni);
     const model = [brand, modelName].filter(Boolean).join(" ");
@@ -140,14 +128,11 @@ export async function syncCarRegistry(db: SupabaseClient, car: Vehicle) {
 
     if (stkUntil) {
       const info = { provider: PROVIDER, validUntil: stkUntil };
-      const prior = await db.from("car_log").select("id,day,km").eq("car_id", car.id).eq("kind", "stk")
+      const prior = await db.from("car_log").select("id,day").eq("car_id", car.id).eq("kind", "stk")
         .contains("info", info).maybeSingle();
       if (prior.error) throw new CarRegistryError("save_failed", 500);
-      if (prior.data && (prior.data.day !== stkDay || (stkKm !== null && prior.data.km !== stkKm))) {
-        const updated = await db.from("car_log").update({
-          day: stkDay,
-          ...(stkKm !== null ? { km: stkKm } : {}),
-        }).eq("id", prior.data.id).select("*").single();
+      if (prior.data && prior.data.day !== stkDay) {
+        const updated = await db.from("car_log").update({ day: stkDay }).eq("id", prior.data.id).select("*").single();
         if (updated.error) throw new CarRegistryError("save_failed", 500);
         log = updated.data;
       } else if (!prior.data) {
@@ -157,7 +142,6 @@ export async function syncCarRegistry(db: SupabaseClient, car: Vehicle) {
           car_id: car.id,
           kind: "stk",
           day: stkDay,
-          km: stkKm,
           title: `Platnost STK do ${stkUntil} (registr)`,
           note: "Automaticky načteno z Registru silničních vozidel podle VIN.",
           info: { ...info, observedAt: attemptedAt.toISOString() },
