@@ -13,6 +13,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { TIERS, tierOf } from "@/lib/plans.js";
 import { subActive } from "@/lib/play";
+import { isReviewer, REVIEW_LIMIT } from "@/lib/review";
 
 export type Period = "month" | "week" | "day" | "total";
 /** Placený tarif, který účet právě má (vlastní, nebo sdílený od někoho z rodiny). */
@@ -93,6 +94,7 @@ export async function quota(db: SupabaseClient, user: { id: string; email?: stri
   // Vlastní limit od provozovatele (ai_plans) a tarif: platí to výhodnější
   let limit = typeof own === "number" && own >= 0 ? own : defaultLimit();
   if (tier && tier.limit >= 0) limit = Math.max(limit, tier.limit);
+  if (isReviewer(user.email)) limit = Math.max(limit, REVIEW_LIMIT); // recenzent Google Play
   const special = unlimitedEmail(user.email) || (typeof own === "number" && own < 0); // ai_limit -1 = bez omezení
   let unlimited = special || (!!tier && tier.limit < 0);
   // Jednorázoví Lojzíci navíc (sloupec bonus z supabase/lojzici-navic.sql): přičtou se k měsíčním a nepropadají

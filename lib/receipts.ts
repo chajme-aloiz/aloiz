@@ -7,6 +7,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FoundReceipt } from "@/lib/extract";
 import { isAdmin } from "@/lib/link-health";
+import { isReviewer } from "@/lib/review";
 import { paidPlan } from "@/lib/lojzik";
 import { RC, numDate, money, type Lang } from "@/lib/i18n-server";
 
@@ -18,7 +19,7 @@ export const WARN_DAYS = 30;
 /** Kdo má účtenky zapnuté. Zatím správci a zkušební uživatelé z proměnné RECEIPTS_EMAILS (e-maily oddělené čárkou,
  *  ve Vercelu, ať nejsou ve veřejném kódu); později placené tarify. */
 export function receiptsOn(email?: string | null) {
-  if (isAdmin(email)) return true;
+  if (isAdmin(email) || isReviewer(email)) return true;
   const list = (process.env.RECEIPTS_EMAILS || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
   return !!email && list.includes(email.toLowerCase());
 }

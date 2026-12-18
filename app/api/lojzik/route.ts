@@ -6,6 +6,7 @@ import { receiptsOn } from "@/lib/receipts";
 import { SUBS_TIER } from "@/lib/subs-server";
 import { CAR_TIER, hasCars } from "@/lib/cars";
 import { isAdmin } from "@/lib/link-health";
+import { isReviewer } from "@/lib/review";
 import { accountTag, playConfigured } from "@/lib/play";
 
 /** Má rodina uložené účtenky? Po skončení tarifu zůstanou ke čtení. */
@@ -23,7 +24,7 @@ async function hasSubs(db: ReturnType<typeof adminClient>, userId: string) {
   const r = await (fam.data?.family_id ? q.eq("family_id", fam.data.family_id) : q.eq("user_id", userId));
   return !r.error && (r.count || 0) > 0;
 }
-const carEmail = (e?: string | null) => !!e && (process.env.CAR_EMAILS || "").split(",").map((x) => x.trim().toLowerCase()).includes(e.toLowerCase());
+const carEmail = (e?: string | null) => isReviewer(e) || !!e && (process.env.CAR_EMAILS || "").split(",").map((x) => x.trim().toLowerCase()).includes(e.toLowerCase());
 
 export async function GET(req: Request) {
   const user = await userFromRequest(req);

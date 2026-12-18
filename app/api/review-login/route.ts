@@ -1,10 +1,8 @@
 // POST /api/review-login: přihlášení recenzenta (Google Play apod.) jen zadáním e-mailu, bez otevírání schránky.
-// Funguje JEN pro adresy v env REVIEW_EMAILS (výchozí aloiz-review@seznam.cz). Účet je běžný neplatící
-// (4 Lojzíci), nic dalšího se mu nepřidává. Ostatní adresy dostanou {review:false} a přihlásí se odkazem jako dřív.
+// Funguje JEN pro adresy v env REVIEW_EMAILS (výchozí aloiz-review@seznam.cz). Účet má 10 Lojzíků
+// a všechny placené moduly (lib/review.ts). Ostatní adresy dostanou {review:false} a přihlásí se odkazem jako dřív.
 import { adminClient } from "@/lib/supabase-server";
-
-const reviewEmails = () =>
-  (process.env.REVIEW_EMAILS ?? "aloiz-review@seznam.cz").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+import { reviewEmails } from "@/lib/review";
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
