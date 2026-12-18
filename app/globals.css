@@ -1141,9 +1141,20 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .car-date-field>label{position:absolute;z-index:1;top:8px;inset-inline-start:13px;font-size:12px;line-height:1.2;color:var(--muted)}
 .car-date-field>input{width:100%;min-height:54px;padding:23px 12px 7px}
 .car-date-field:focus-within>label{color:var(--rasp)}
+html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.car-registry-action{display:flex;justify-content:center;margin-top:8px}
+.car-registry-action .btn{height:36px;padding:0 18px;font-size:14px}
+.car-oil-field{margin-top:12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.car-oil-field>label{display:block;margin-bottom:4px;color:var(--muted);font-size:12px}
+.car-oil-control{display:flex;align-items:center;gap:12px}
+.car-oil-control>input{flex:1;min-width:0;min-height:38px;padding:4px 8px;border:0;background:transparent}
+.car-oil-control>input:focus{border:0;outline:0}
+.car-oil-units{display:flex;flex:none;padding:3px;border-radius:20px;background:var(--paper)}
+.car-oil-units button{min-height:32px;padding:0 12px;border:0;border-radius:17px;background:transparent;color:var(--muted);font:inherit;font-size:13px}
+.car-oil-units button[aria-pressed="true"]{background:var(--rasp-btn);color:var(--on-rasp)}
 .car-form-actions{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;margin-top:18px}
 .car-form-main-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-.car-form-actions>.car-delete{position:absolute;inset-inline-end:0;height:40px;padding:0 10px;border-radius:20px;font-size:12px;gap:6px}
+.car-form-actions>.car-delete{position:absolute;inset-inline-start:0;height:40px;padding:0 10px;border-radius:20px;font-size:12px;gap:6px}
 .car-tire-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0}
 .car-tire-head .subhead{margin:0;font-size:18px}
 .car-season-toggle{display:inline-flex;align-items:center;gap:8px;padding:6px 0 6px 6px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
@@ -1153,7 +1164,7 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .car-season-toggle[aria-pressed="true"] .car-season-switch{background:var(--rasp-btn)}
 .car-season-toggle[aria-pressed="true"] .car-season-switch i{transform:translateX(16px)}
 :dir(rtl) .car-season-toggle[aria-pressed="true"] .car-season-switch i{transform:translateX(-16px)}
-@media(max-width:520px){.car-form-actions{flex-direction:column;gap:8px}.car-form-actions>.car-delete{position:static;align-self:flex-end}}
+@media(max-width:520px){.car-form-actions{min-height:40px;margin-top:10px}}
 .tires{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:520px){.tires{grid-template-columns:1fr}}
 .tirecard{padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}

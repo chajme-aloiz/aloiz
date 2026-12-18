@@ -11,8 +11,8 @@ create table if not exists public.cars (
   stk_until date,                           -- příští STK
   ins_until date,                           -- konec povinného ručení
   vig_until date,                           -- konec dálniční známky
-  oil_km int not null default 15000,        -- výměna oleje po … km
-  oil_months int not null default 12,       -- … nebo po … měsících
+  oil_km int not null default 15000,        -- výměna oleje po … km; 0 = vypnuto
+  oil_months int not null default 12,       -- … nebo po … měsících; 0 = vypnuto
   mounted text not null default '',         -- co je teď na autě: summer / winter / ''
   mounted_day date,                         -- kdy to rodič ručně zadal (novější přezutí ze servisní knihy má přednost)
   tires jsonb not null default '{}',        -- {summer:{size,dot,depth,bought,shop}, winter:{…}}
