@@ -1178,6 +1178,7 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .tirewarn{margin:6px 0 2px;color:var(--rasp);font-weight:600;font-size:14px}
 .carsechead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .carsechead .chiplink{display:inline-flex;align-items:center;gap:4px;flex:none}
+.carsechead .car-log-add{flex:none;padding-inline:12px;gap:6px;white-space:nowrap}
 .carsechead .chiplink svg{width:16px;height:16px}
 .carshop{padding:12px 0;border-bottom:1px solid var(--line)}
 .carshop:last-child{border-bottom:none}
