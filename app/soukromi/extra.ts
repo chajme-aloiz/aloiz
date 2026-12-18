@@ -5,6 +5,7 @@ import type { Lang } from "@/lib/i18n-server";
 export type PrivacyMore = {
   opH: string; opNone: string;           // Kdo Aloiz provozuje (text, když OPERATOR_INFO není vyplněné)
   dataMore: string[];                    // další položky v seznamu „Jaká data ukládáme“
+  askHistory: string;                    // historie konverzací v Zeptej se Aloize
   kidsH: string; kids: string;           // údaje o dětech
   basis: string;                         // právní základ (věta pod „K čemu data používáme“)
   whoMore: [string, string][];           // další zpracovatelé
@@ -19,6 +20,7 @@ export type PrivacyMore = {
 export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
   cs: {
     opH: "Kdo Aloiz provozuje",
+    askHistory: "Historie konverzací v sekci Zeptej se Aloize (otázky a odpovědi) se ukládá k tvému účtu, nesdílí se s rodinou a automaticky se maže po 90 dnech. Smazat ji můžeš i dřív přímo v aplikaci.",
     opNone: "Aloiz je ve zkušebním provozu a provozuje ho soukromá osoba, která je správcem tvých údajů. Spojit se s ní můžeš přes Nastavení > Nahlásit chybu / nápad.",
     dataMore: [
       "Pokud připojíš školní systém: adresu školy a přihlašovací jméno. U Bakalářů a Školy OnLine zašifrovaný přístupový klíč, heslo neukládáme. U EduPage, která aplikacím dlouhodobý klíč nedává, ukládáme zašifrované heslo a přihlášení, aby se Aloiz mohl přihlašovat sám. Klíč k šifře je jen na serveru, ne v databázi, a heslo se smaže, jakmile připojení zrušíš. U Twigsee (aplikace školek) ukládáme zašifrovaný přístupový klíč a otisk hesla, kterým se Twigsee přihlašuje (ne heslo samotné), aby se Aloiz mohl přihlašovat sám; smaže se, jakmile připojení zrušíš. Zprávy, úkoly a akce ze školy čte Aloiz stejně jako ostatní zdroje. Pokud připojíš školní jídelnu (Strava.cz, iCanteen nebo MobilKredit): číslo nebo adresu jídelny, přihlašovací jméno a zašifrované heslo, protože tyto systémy jiný způsob přihlášení nemá. Aloiz se přihlásí jen, když se díváš na obědy nebo je ruší či objednává (například u nemoci), a heslo smaže, jakmile jídelnu odpojíš.",
@@ -48,6 +50,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
   },
   en: {
     opH: "Who runs Aloiz",
+    askHistory: "Questions and answers in Ask Aloiz are saved to your account, are not shared with your family, and are automatically deleted after 90 days. You can delete them sooner in the app.",
     opNone: "Aloiz is in a trial phase and is run by a private individual who is the controller of your data. You can get in touch via Settings > Report a bug / idea.",
     dataMore: [
       "If you connect a school system: the school address and your username. For Bakaláři and Škola OnLine, an encrypted access key; we don’t store your password. For EduPage, which gives apps no long-term key, we store your password and sign-in session encrypted so Aloiz can sign in on its own. The encryption key is only on the server, not in the database, and the password is deleted as soon as you disconnect. For Twigsee (the nursery app), we store an encrypted access key and the password hash Twigsee uses for signing in (not the password itself), so Aloiz can sign in on its own; it is deleted as soon as you disconnect. Aloiz reads messages, tasks and events from school like any other source. If you connect a school canteen (Strava.cz, iCanteen or MobilKredit): the canteen number or address, your username and your encrypted password, because these systems offer no other way to sign in. Aloiz signs in only when you view lunches or when it cancels or orders them (for example when a child is sick), and deletes the password as soon as you disconnect the canteen.",
@@ -77,6 +80,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
   },
   sk: {
     opH: "Kto Aloiz prevádzkuje",
+    askHistory: "História konverzácií v časti Opýtaj sa Aloiza (otázky a odpovede) sa ukladá k tvojmu účtu, nezdieľa sa s rodinou a automaticky sa maže po 90 dňoch. Zmazať ju môžeš aj skôr priamo v aplikácii.",
     opNone: "Aloiz je v skúšobnej prevádzke a prevádzkuje ho súkromná osoba, ktorá je prevádzkovateľom tvojich údajov. Spojiť sa s ňou môžeš cez Nastavenia > Nahlásiť chybu / nápad.",
     dataMore: [
       "Ak pripojíš školský systém: adresu školy a prihlasovacie meno. Pri Bakalároch a Škole OnLine zašifrovaný prístupový kľúč, heslo neukladáme. Pri EduPage, ktorá aplikáciám dlhodobý kľúč nedáva, ukladáme zašifrované heslo a prihlásenie, aby sa Aloiz mohol prihlasovať sám. Kľúč k šifre je len na serveri, nie v databáze, a heslo sa zmaže, hneď ako pripojenie zrušíš. Pri Twigsee (aplikácia škôlok) ukladáme zašifrovaný prístupový kľúč a odtlačok hesla, ktorým sa Twigsee prihlasuje (nie heslo samotné), aby sa Aloiz mohol prihlasovať sám; zmaže sa, hneď ako pripojenie zrušíš. Správy, úlohy a akcie zo školy číta Aloiz rovnako ako ostatné zdroje. Ak pripojíš školskú jedáleň (Strava.cz, iCanteen alebo MobilKredit): číslo alebo adresu jedálne, prihlasovacie meno a zašifrované heslo, pretože tieto systémy iný spôsob prihlásenia nemajú. Aloiz sa prihlási, len keď sa pozeráš na obedy alebo ich ruší či objednáva (napríklad pri chorobe), a heslo zmaže, hneď ako jedáleň odpojíš.",
@@ -106,6 +110,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
   },
   pl: {
     opH: "Kto prowadzi Aloiz",
+    askHistory: "Historia rozmów w sekcji Zapytaj Aloiza (pytania i odpowiedzi) jest zapisywana na twoim koncie, nie jest udostępniana rodzinie i jest automatycznie usuwana po 90 dniach. Możesz usunąć ją wcześniej w aplikacji.",
     opNone: "Aloiz jest w fazie testów i prowadzi go osoba prywatna, która jest administratorem twoich danych. Możesz się z nią skontaktować przez Ustawienia > Zgłoś błąd / pomysł.",
     dataMore: [
       "Jeśli połączysz system szkolny: adres szkoły i login. W przypadku Bakaláři i Škola OnLine zaszyfrowany klucz dostępu, hasła nie przechowujemy. W przypadku EduPage, który nie daje aplikacjom długoterminowego klucza, przechowujemy zaszyfrowane hasło i sesję logowania, aby Aloiz mógł logować się sam. Klucz szyfrujący jest tylko na serwerze, nie w bazie danych, a hasło zostaje usunięte, gdy tylko rozłączysz połączenie. W przypadku Twigsee (aplikacja przedszkoli) przechowujemy zaszyfrowany klucz dostępu i skrót hasła, którym loguje się Twigsee (nie samo hasło), aby Aloiz mógł logować się sam; zostaje usunięty, gdy tylko rozłączysz połączenie. Wiadomości, zadania i wydarzenia ze szkoły Aloiz czyta tak samo jak inne źródła. Jeśli połączysz stołówkę szkolną (Strava.cz, iCanteen lub MobilKredit): numer lub adres stołówki, login i zaszyfrowane hasło, ponieważ te systemy nie oferują innego sposobu logowania. Aloiz loguje się tylko wtedy, gdy przeglądasz obiady albo gdy je odwołuje lub zamawia (np. przy chorobie), i usuwa hasło, gdy tylko odłączysz stołówkę.",
@@ -135,6 +140,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
   },
   de: {
     opH: "Wer Aloiz betreibt",
+    askHistory: "Fragen und Antworten im Bereich „Frag Aloiz“ werden in deinem Konto gespeichert, nicht mit deiner Familie geteilt und nach 90 Tagen automatisch gelöscht. Du kannst sie in der App auch früher löschen.",
     opNone: "Aloiz ist in der Testphase und wird von einer Privatperson betrieben, die Verantwortliche für deine Daten ist. Du erreichst sie über Einstellungen > Fehler / Idee melden.",
     dataMore: [
       "Wenn du ein Schulsystem verbindest: die Adresse der Schule und deinen Benutzernamen. Bei Bakaláři und Škola OnLine einen verschlüsselten Zugangsschlüssel; dein Passwort speichern wir nicht. Bei EduPage, das Apps keinen dauerhaften Schlüssel gibt, speichern wir dein Passwort und die Anmeldung verschlüsselt, damit Aloiz sich selbst anmelden kann. Der Schlüssel zur Verschlüsselung liegt nur auf dem Server, nicht in der Datenbank, und das Passwort wird gelöscht, sobald du die Verbindung trennst. Bei Twigsee (App für Kitas) speichern wir einen verschlüsselten Zugangsschlüssel und den Passwort-Hash, mit dem sich Twigsee anmeldet (nicht das Passwort selbst), damit Aloiz sich selbst anmelden kann; er wird gelöscht, sobald du die Verbindung trennst. Nachrichten, Aufgaben und Termine der Schule liest Aloiz wie alle anderen Quellen. Wenn du eine Schulkantine verbindest (Strava.cz, iCanteen oder MobilKredit): die Nummer oder Adresse der Kantine, deinen Benutzernamen und dein verschlüsseltes Passwort, weil diese Systeme keine andere Anmeldung anbieten. Aloiz meldet sich nur an, wenn du dir das Mittagessen ansiehst oder es abbestellt bzw. bestellt (z. B. bei Krankheit), und löscht das Passwort, sobald du die Kantine trennst.",
@@ -164,6 +170,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
   },
   es: {
     opH: "Quién gestiona Aloiz",
+    askHistory: "Las preguntas y respuestas de «Pregunta a Aloiz» se guardan en tu cuenta, no se comparten con tu familia y se eliminan automáticamente después de 90 días. También puedes borrarlas antes desde la aplicación.",
     opNone: "Aloiz está en fase de prueba y lo gestiona una persona particular, que es la responsable de tus datos. Puedes contactar con ella en Ajustes > Informar de un error / idea.",
     dataMore: [
       "Si conectas un sistema escolar: la dirección del colegio y tu usuario. En Bakaláři y Škola OnLine, una clave de acceso cifrada; no guardamos tu contraseña. En EduPage, que no da a las apps una clave duradera, guardamos tu contraseña y tu sesión cifradas para que Aloiz pueda iniciar sesión solo. La clave de cifrado está solo en el servidor, no en la base de datos, y la contraseña se borra en cuanto cancelas la conexión. En Twigsee (app de guarderías), guardamos una clave de acceso cifrada y la huella de la contraseña con la que inicia sesión Twigsee (no la contraseña en sí) para que Aloiz pueda iniciar sesión solo; se borra en cuanto cancelas la conexión. Aloiz lee los mensajes, tareas y eventos del colegio como cualquier otra fuente. Si conectas un comedor escolar (Strava.cz, iCanteen o MobilKredit): el número o la dirección del comedor, tu usuario y tu contraseña cifrada, porque estos sistemas no ofrecen otra forma de iniciar sesión. Aloiz solo inicia sesión cuando miras las comidas o cuando las anula o las pide (por ejemplo, si un niño está enfermo), y borra la contraseña en cuanto desconectas el comedor.",
@@ -193,6 +200,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
   },
   fr: {
     opH: "Qui gère Aloiz",
+    askHistory: "Les questions et réponses de « Demande à Aloiz » sont enregistrées dans ton compte, ne sont pas partagées avec ta famille et sont supprimées automatiquement après 90 jours. Tu peux aussi les supprimer plus tôt dans l’application.",
     opNone: "Aloiz est en phase de test et est géré par une personne privée, responsable du traitement de tes données. Tu peux la contacter via Réglages > Signaler un bug / une idée.",
     dataMore: [
       "Si tu connectes un système scolaire : l’adresse de l’école et ton identifiant. Pour Bakaláři et Škola OnLine, une clé d’accès chiffrée ; nous ne conservons pas ton mot de passe. Pour EduPage, qui ne donne pas de clé durable aux applications, nous conservons ton mot de passe et ta session chiffrés afin qu’Aloiz puisse se connecter seul. La clé de chiffrement se trouve uniquement sur le serveur, pas dans la base de données, et le mot de passe est supprimé dès que tu annules la connexion. Pour Twigsee (application des crèches), nous conservons une clé d’accès chiffrée et l’empreinte du mot de passe avec laquelle Twigsee se connecte (pas le mot de passe lui-même) afin qu’Aloiz puisse se connecter seul ; elle est supprimée dès que tu annules la connexion. Aloiz lit les messages, devoirs et événements de l’école comme toute autre source. Si tu connectes une cantine scolaire (Strava.cz, iCanteen ou MobilKredit) : le numéro ou l’adresse de la cantine, ton identifiant et ton mot de passe chiffré, car ces systèmes n’offrent pas d’autre moyen de connexion. Aloiz se connecte uniquement quand tu consultes les repas ou quand il les annule ou les commande (par exemple en cas de maladie), et supprime le mot de passe dès que tu déconnectes la cantine.",
@@ -222,6 +230,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
   },
   it: {
     opH: "Chi gestisce Aloiz",
+    askHistory: "Le domande e le risposte nella sezione «Chiedi ad Aloiz» vengono salvate nel tuo account, non sono condivise con la tua famiglia e vengono eliminate automaticamente dopo 90 giorni. Puoi eliminarle prima dall’app.",
     opNone: "Aloiz è in fase di prova ed è gestito da una persona privata, titolare del trattamento dei tuoi dati. Puoi contattarla da Impostazioni > Segnala un errore / un’idea.",
     dataMore: [
       "Se colleghi un sistema scolastico: l’indirizzo della scuola e il nome utente. Per Bakaláři e Škola OnLine una chiave di accesso cifrata; la password non la conserviamo. Per EduPage, che non dà alle app una chiave a lungo termine, conserviamo la password e l’accesso cifrati, così Aloiz può accedere da solo. La chiave di cifratura è solo sul server, non nel database, e la password viene eliminata appena scolleghi il collegamento. Per Twigsee (app degli asili) conserviamo una chiave di accesso cifrata e l’impronta della password con cui accede Twigsee (non la password stessa), così Aloiz può accedere da solo; viene eliminata appena scolleghi il collegamento. Aloiz legge messaggi, compiti ed eventi della scuola come qualsiasi altra fonte. Se colleghi una mensa scolastica (Strava.cz, iCanteen o MobilKredit): il numero o l’indirizzo della mensa, il nome utente e la password cifrata, perché questi sistemi non offrono un altro modo di accedere. Aloiz accede solo quando guardi i pasti o quando li disdice o li prenota (ad esempio in caso di malattia) ed elimina la password appena scolleghi la mensa.",
@@ -251,6 +260,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
   },
   pt: {
     opH: "Quem opera o Aloiz",
+    askHistory: "As perguntas e respostas em «Pergunte ao Aloiz» são salvas na sua conta, não são compartilhadas com sua família e são apagadas automaticamente após 90 dias. Você também pode apagá-las antes no aplicativo.",
     opNone: "O Aloiz está em fase de testes e é operado por uma pessoa física, que é a controladora dos seus dados. Você pode entrar em contato em Configurações > Relatar um problema / ideia.",
     dataMore: [
       "Se você conectar um sistema escolar: o endereço da escola e seu usuário. No Bakaláři e no Škola OnLine, uma chave de acesso criptografada; não guardamos sua senha. No EduPage, que não dá aos apps uma chave de longo prazo, guardamos sua senha e a sessão de login criptografadas para que o Aloiz possa entrar sozinho. A chave de criptografia fica só no servidor, não no banco de dados, e a senha é apagada assim que você desconecta. No Twigsee (o app da creche), guardamos uma chave de acesso criptografada e o hash da senha que o Twigsee usa para o login (não a senha em si), para que o Aloiz possa entrar sozinho; isso é apagado assim que você desconecta. O Aloiz lê as mensagens, tarefas e eventos da escola como qualquer outra origem. Se você conectar uma cantina escolar (Strava.cz, iCanteen ou MobilKredit): o número ou endereço da cantina, seu usuário e sua senha criptografada, porque esses sistemas não oferecem outra forma de login. O Aloiz só entra quando você vê as refeições ou quando as cancela ou pede (por exemplo, quando uma criança está doente), e apaga a senha assim que você desconecta a cantina.",
@@ -280,6 +290,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
   },
   tr: {
     opH: "Aloiz’i kim işletiyor",
+    askHistory: "Aloiz’e Sor bölümündeki soru ve yanıtlar hesabında saklanır, ailenle paylaşılmaz ve 90 gün sonra otomatik olarak silinir. Uygulamadan daha önce de silebilirsin.",
     opNone: "Aloiz deneme aşamasındadır ve verilerinin sorumlusu olan bir özel kişi tarafından işletilmektedir. Ona Ayarlar > Hata / fikir bildir üzerinden ulaşabilirsin.",
     dataMore: [
       "Bir okul sistemi bağlarsan: okulun adresi ve kullanıcı adın. Bakaláři ve Škola OnLine için şifrelenmiş bir erişim anahtarı; şifreni saklamayız. Uygulamalara uzun süreli anahtar vermeyen EduPage için Aloiz’in kendi kendine giriş yapabilmesi amacıyla şifreni ve oturumunu şifrelenmiş olarak saklarız. Şifreleme anahtarı veritabanında değil, yalnızca sunucudadır ve bağlantıyı kaldırdığın anda şifre silinir. Twigsee (anaokulu uygulaması) için, Aloiz’in kendi kendine giriş yapabilmesi amacıyla şifrelenmiş bir erişim anahtarı ve Twigsee’nin giriş için kullandığı şifre özetini (şifrenin kendisini değil) saklarız; bağlantıyı kaldırdığın anda silinir. Aloiz okulun mesajlarını, görevlerini ve etkinliklerini diğer kaynaklar gibi okur. Bir okul yemekhanesi bağlarsan (Strava.cz, iCanteen veya MobilKredit): yemekhanenin numarası veya adresi, kullanıcı adın ve şifrelenmiş şifren, çünkü bu sistemler başka bir giriş yolu sunmaz. Aloiz yalnızca yemeklere baktığında veya onları iptal ettiğinde ya da sipariş ettiğinde (örneğin hastalık durumunda) giriş yapar ve yemekhanenin bağlantısını kaldırdığın anda şifreyi siler.",
@@ -309,6 +320,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
   },
   ar: {
     opH: "من يشغّل Aloiz",
+    askHistory: "تُحفظ الأسئلة والإجابات في «اسأل Aloiz» ضمن حسابك، ولا تُشارك مع عائلتك، وتُحذف تلقائيًا بعد 90 يومًا. ويمكنك حذفها قبل ذلك من التطبيق.",
     opNone: "Aloiz في مرحلة تجريبية ويشغّله شخص بصفته الفردية، وهو المسؤول عن بياناتك. يمكنك التواصل معه عبر الإعدادات > الإبلاغ عن خطأ / فكرة.",
     dataMore: [
       "إذا ربطت نظامًا مدرسيًا: عنوان المدرسة واسم المستخدم. في Bakaláři وŠkola OnLine نحفظ مفتاح وصول مشفّرًا، ولا نحفظ كلمة المرور. في EduPage، الذي لا يمنح التطبيقات مفتاحًا طويل الأمد، نحفظ كلمة المرور وجلسة الدخول مشفّرتين حتى يتمكن Aloiz من تسجيل الدخول بنفسه. مفتاح التشفير موجود على الخادم فقط وليس في قاعدة البيانات، وتُحذف كلمة المرور فور إلغاء الربط. في Twigsee (تطبيق الروضات) نحفظ مفتاح وصول مشفّرًا وبصمة كلمة المرور التي يسجّل بها Twigsee الدخول (وليس كلمة المرور نفسها) حتى يتمكن Aloiz من تسجيل الدخول بنفسه، وتُحذف فور إلغاء الربط. يقرأ Aloiz رسائل المدرسة ومهامها وأحداثها مثل أي مصدر آخر. إذا ربطت مطعمًا مدرسيًا (Strava.cz أو iCanteen أو MobilKredit): رقم المطعم أو عنوانه واسم المستخدم وكلمة المرور مشفّرة، لأن هذه الأنظمة لا تتيح طريقة أخرى لتسجيل الدخول. لا يسجّل Aloiz الدخول إلا عندما تطّلع على الوجبات أو عندما يلغيها أو يطلبها (مثلًا عند المرض)، ويحذف كلمة المرور فور فصل المطعم.",
@@ -338,6 +350,7 @@ export const PRIVACY_MORE: Record<Lang, PrivacyMore> = {
   },
   hi: {
     opH: "Aloiz कौन चलाता है",
+    askHistory: "Aloiz से पूछें में आपके सवाल और जवाब आपके खाते में सहेजे जाते हैं, परिवार के साथ साझा नहीं किए जाते और 90 दिनों बाद अपने-आप मिटा दिए जाते हैं। आप उन्हें ऐप से पहले भी मिटा सकते हैं।",
     opNone: "Aloiz अभी परीक्षण चरण में है और इसे एक निजी व्यक्ति चलाते हैं, जो आपके डेटा के नियंत्रक हैं। आप सेटिंग्स > गड़बड़ी / सुझाव भेजें के ज़रिए उनसे संपर्क कर सकते हैं।",
     dataMore: [
       "अगर आप कोई स्कूल सिस्टम जोड़ते हैं: स्कूल का पता और यूज़रनेम। Bakaláři और Škola OnLine के लिए एक एन्क्रिप्टेड एक्सेस की; पासवर्ड हम सेव नहीं करते। EduPage, जो ऐप्स को लंबे समय की की नहीं देता, उसके लिए हम पासवर्ड और लॉग इन एन्क्रिप्टेड रूप में सेव करते हैं ताकि Aloiz खुद लॉग इन कर सके। एन्क्रिप्शन की सिर्फ़ सर्वर पर है, डेटाबेस में नहीं, और कनेक्शन हटाते ही पासवर्ड मिट जाता है। Twigsee (किंडरगार्टन का ऐप) के लिए हम एक एन्क्रिप्टेड एक्सेस की और पासवर्ड का वह हैश सेव करते हैं जिससे Twigsee लॉग इन करता है (पासवर्ड खुद नहीं), ताकि Aloiz खुद लॉग इन कर सके; कनेक्शन हटाते ही यह मिट जाता है। स्कूल के संदेश, काम और कार्यक्रम Aloiz बाकी स्रोतों की तरह ही पढ़ता है। अगर आप स्कूल कैंटीन जोड़ते हैं (Strava.cz, iCanteen या MobilKredit): कैंटीन का नंबर या पता, यूज़रनेम और एन्क्रिप्टेड पासवर्ड, क्योंकि इन सिस्टम में लॉग इन का कोई और तरीका नहीं है। Aloiz सिर्फ़ तब लॉग इन करता है जब आप भोजन देखते हैं या जब वह उसे रद्द या ऑर्डर करता है (जैसे बीमारी में), और कैंटीन हटाते ही पासवर्ड मिटा देता है।",

@@ -169,7 +169,7 @@ export function measure(m: Meter | undefined, model: string, usage?: Usage | nul
 
 /** Zapíše použití AI (jeden Lojzík). Vrací id záznamu, nebo null. */
 export async function spendLojzik(db: SupabaseClient, userId: string, what: { kind: string; label: string; sourceId?: string | null; meter?: Meter }) {
-  const row = { user_id: userId, kind: what.kind.slice(0, 20), label: what.label.replace(/\s+/g, " ").trim().slice(0, 200), source_id: what.sourceId || null };
+  const row = { user_id: userId, kind: what.kind.slice(0, 20), label: what.kind === "dotaz" ? "Dotaz" : what.label.replace(/\s+/g, " ").trim().slice(0, 200), source_id: what.sourceId || null };
   const m = what.meter || {};
   const models = Object.keys(m);
   // Hlavní model = ten s nejvíc tokeny; tokeny po modelech kvůli ceně (sloupce z supabase/ai-tokeny.sql)

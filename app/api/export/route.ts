@@ -5,6 +5,7 @@ import { kidsAsSeenBy, inScope, scopeOf } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
 
 const DAYS = 7; // jak dlouho platí odkazy na stažení fotek a PDF
+const ASK_HISTORY_DAYS = 90;
 
 export async function GET(req: Request) {
   const user = await userFromRequest(req);
@@ -12,7 +13,7 @@ export async function GET(req: Request) {
   const db = adminClient();
   const scope = await scopeOf(db, user.id);
 
-  const [{ data: profile }, { data: kids }, { data: items }, { data: sources }, inbox, adults, fb] = await Promise.all([
+  const [{ data: profile }, { data: kids }, { data: items }, { data: sources }, inbox, adults, fb, askHistory] = await Promise.all([
     db.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     inScope(db.from("children").select("*"), scope, "id").order("created_at"),
     inScope(db.from("items").select("*"), scope, "child_id").order("created_ms"),
@@ -20,7 +21,13 @@ export async function GET(req: Request) {
     db.from("inbox").select("source,items,created_at").eq("user_id", user.id),
     scope.col === "family_id" ? db.from("family_members").select("display_name,joined_at").eq("family_id", scope.val) : Promise.resolve({ data: [] }),
     db.from("feedback").select("kind,message,created_at").eq("user_id", user.id),
+    db.from("ask_history").select("thread_id,question,answer,created_at").eq("user_id", user.id)
+      .gte("created_at", new Date(Date.now() - ASK_HISTORY_DAYS * 86400_000).toISOString()).order("created_at"),
   ]);
+  if (askHistory.error) {
+    console.error("export ask history failed", askHistory.error.message);
+    return Response.json({ error: "failed" }, { status: 500 });
+  }
   // Propojené školní systémy (bez zašifrovaného klíče). Bez tabulky school_links prostě prázdné.
   const schools = await db.from("school_links").select("system,school_name,school_url,username,student_name,child_id,last_sync,created_at").eq("user_id", user.id);
   const p = (profile || {}) as Record<string, unknown>;
@@ -66,6 +73,7 @@ export async function GET(req: Request) {
     })),
     sources: outSources,
     waiting_for_review: inbox.data || [],
+    ask_history: askHistory.data || [],
     school_links: schools.error ? [] : (schools.data || []).map((x) => ({ system: x.system, school: x.school_name, school_url: x.school_url, username: x.username, student: x.student_name, member_id: x.child_id, last_sync: x.last_sync, linked: x.created_at })),
     feedback_sent: fb.data || [],
   };

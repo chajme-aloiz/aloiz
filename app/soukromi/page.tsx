@@ -50,6 +50,7 @@ export default async function Soukromi() {
 
       <h2 style={s.h2}>{m.keepH}</h2>
       <p>{m.keep}</p>
+      <p>{m.askHistory}</p>
 
       <h2 style={s.h2}>{m.exportH}</h2>
       <p>{m.export}</p>

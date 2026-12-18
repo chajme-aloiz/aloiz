@@ -56,6 +56,20 @@ create index if not exists children_user_idx on public.children (user_id);
 create index if not exists inbox_user_idx on public.inbox (user_id);
 create index if not exists profiles_email_idx on public.profiles (lower(email));
 
+-- Historie dotazů v „Zeptej se Aloize“ (detailní mazání po 90 dnech nastavuje ask-history.sql).
+create table if not exists public.ask_history (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade,
+  thread_id uuid not null,
+  question text not null,
+  answer text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists ask_history_user_thread_time on public.ask_history (user_id, thread_id, created_at desc);
+create index if not exists ask_history_user_time on public.ask_history (user_id, created_at desc);
+alter table public.ask_history enable row level security;
+revoke all on public.ask_history from public, anon, authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.children enable row level security;
 alter table public.items enable row level security;
@@ -92,7 +106,7 @@ create trigger on_auth_user_created after insert on auth.users
 grant usage on schema public to anon, authenticated, service_role;
 grant select, insert, update, delete on public.profiles, public.children, public.items to authenticated;
 grant select, delete on public.inbox to authenticated;
-grant all on public.profiles, public.children, public.items, public.inbox to service_role;
+grant all on public.profiles, public.children, public.items, public.inbox, public.ask_history to service_role;
 
 -- ===== Zdroje, úkoly u událostí a ukládání bez kontroly (stejné jako zdroje-a-nastaveni.sql) =====
 create table if not exists public.sources (

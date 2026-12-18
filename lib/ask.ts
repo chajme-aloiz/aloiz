@@ -168,7 +168,7 @@ async function modulesContext(db: SupabaseClient, scope: { col: string; val: str
 }
 
 /** Odpoví na dotaz rodiče podle jeho kalendáře a úkolů. Vrací prostý text (hodí se i do WhatsAppu). */
-export async function answerQuestion(db: SupabaseClient, profile: { id: string; tz?: string }, question: string, lang: Lang, model?: string, meter?: Meter): Promise<string> {
+export async function answerQuestion(db: SupabaseClient, profile: { id: string; tz?: string }, question: string, lang: Lang, model?: string, meter?: Meter, history: { question: string; answer: string }[] = []): Promise<string> {
   const tz = profile.tz || "Europe/Prague";
   const { kids, today, lines, scope } = await familyContext(db, profile.id, lang, tz);
   const modules = await modulesContext(db, scope).catch((e) => { console.error("ask modules failed", e instanceof Error ? e.message : e); return ""; });
@@ -190,7 +190,13 @@ ${modules ? "\n" + modules + "\n" : ""}Pravidla:
 - Splněné úkoly (HOTOVO) zmiň jen, když se na ně rodič ptá.
 - Hledej ve všech údajích výše: kalendáři, úkolech, účtenkách, autě i předplatném. Na nákupy ("kdy jsem kupoval…", "kolik stálo…", "kde jsem koupil…") se dívej hlavně do účtenek a záznamů k autu, a řekni, odkud to víš (např. "podle účtenky").
 - Nevymýšlej. Když v údajích odpověď není, řekni to a nabídni, že stačí poslat fotku nebo napsat, co přidat.`,
-    messages: [{ role: "user", content: question.slice(0, 2000) }],
+    messages: [
+      ...history.flatMap((turn) => [
+        { role: "user" as const, content: turn.question.slice(0, 2000) },
+        { role: "assistant" as const, content: turn.answer.slice(0, 10000) },
+      ]),
+      { role: "user", content: question.slice(0, 2000) },
+    ],
     output_config: { effort: "low" },
   });
   measure(meter, use, res.usage);
