@@ -1152,9 +1152,9 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .car-oil-units{display:flex;flex:none;padding:3px;border-radius:20px;background:var(--paper)}
 .car-oil-units button{min-height:32px;padding:0 12px;border:0;border-radius:17px;background:transparent;color:var(--muted);font:inherit;font-size:13px}
 .car-oil-units button[aria-pressed="true"]{background:var(--rasp-btn);color:var(--on-rasp)}
-.car-form-actions{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;margin-top:18px}
-.car-form-main-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-.car-form-actions>.car-delete{position:absolute;inset-inline-start:0;height:40px;padding:0 10px;border-radius:20px;font-size:12px;gap:6px}
+.car-form-actions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:56px;margin-top:18px;column-gap:8px}
+.car-form-main-actions{grid-column:2;display:flex;align-items:center;justify-content:center;gap:8px}
+.car-form-actions>.car-delete{grid-column:1;justify-self:start;height:40px;padding:0 10px;border-radius:20px;font-size:12px;gap:6px;white-space:nowrap}
 .car-tire-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0}
 .car-tire-head .subhead{margin:0;font-size:18px}
 .car-season-toggle{display:inline-flex;align-items:center;gap:8px;padding:6px 0 6px 6px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
@@ -1164,7 +1164,11 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .car-season-toggle[aria-pressed="true"] .car-season-switch{background:var(--rasp-btn)}
 .car-season-toggle[aria-pressed="true"] .car-season-switch i{transform:translateX(16px)}
 :dir(rtl) .car-season-toggle[aria-pressed="true"] .car-season-switch i{transform:translateX(-16px)}
-@media(max-width:520px){.car-form-actions{min-height:40px;margin-top:10px}}
+@media(max-width:520px){
+  .car-form-actions{grid-template-columns:1fr;grid-template-rows:auto auto;row-gap:8px;min-height:104px;margin-top:10px}
+  .car-form-actions>.car-delete{grid-column:1;grid-row:1;justify-self:start}
+  .car-form-main-actions{grid-column:1;grid-row:2}
+}
 .tires{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:520px){.tires{grid-template-columns:1fr}}
 .tirecard{padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
