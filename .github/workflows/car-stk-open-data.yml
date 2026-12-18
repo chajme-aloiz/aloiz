@@ -21,7 +21,7 @@ concurrency:
 jobs:
   import:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v5
