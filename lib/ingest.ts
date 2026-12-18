@@ -177,8 +177,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   }
   let cars: number | undefined;
   if (carFound.length && carList) {
-    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
-    cars = (await saveCarEntries(db, profile.id, carFound, carList, sourceId, today)) || undefined;
+    cars = (await saveCarEntries(db, profile.id, carFound, carList, sourceId)) || undefined;
   }
   if (!rest.length) return { ...empty, same, receipts, subs, cars };
 

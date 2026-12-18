@@ -47,7 +47,7 @@ export async function hasCars(db: SupabaseClient, userId: string) {
 
 /** Uloží nalezené záznamy do servisní knihy. Auto: podle AI, podle SPZ, jediné auto rodiny; když rodina auto nemá,
  *  založí ho; když jich má víc a není jasné které, uloží bez auta a aplikace se zeptá. Vrací počet uložených. */
-export async function saveCarEntries(db: SupabaseClient, userId: string, list: FoundCar[], cars: KnownCar[], sourceId: string | null, today: string) {
+export async function saveCarEntries(db: SupabaseClient, userId: string, list: FoundCar[], cars: KnownCar[], sourceId: string | null) {
   let saved = 0;
   const known = [...cars];
   for (const c of list) {
@@ -76,7 +76,7 @@ export async function saveCarEntries(db: SupabaseClient, userId: string, list: F
     if (c.carBought) info.carBought = c.carBought;
     if (c.model) info.model = c.model;
     const row = {
-      user_id: userId, car_id: id || null, source_id: sourceId, kind: c.kind, oil: c.oil, day: c.date || today, km: c.km,
+      user_id: userId, car_id: id || null, source_id: sourceId, kind: c.kind, oil: c.oil, day: c.date || null, km: c.km,
       title: c.title, price: c.kind === "km" ? null : c.price, currency: c.currency, shop: c.shop, web: c.shopDomain, phone: c.shopPhone,
       address: c.shopAddress, season: c.season, info, dash: c.dash,
     };

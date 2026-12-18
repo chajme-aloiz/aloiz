@@ -302,7 +302,7 @@ Auto (pole car):
 - Model auta poznáš i z názvu zboží (např. "Stěrače pro Peugeot 5008" = model "Peugeot 5008", carId toho auta, když ho rodina má).
 - part: u nákupu dílu nebo věci do auta krátký obecný název v jednotném tvaru, podle kterého se nákupy téže věci seskupí (např. "Stěrače", "Žárovky", "Motorový olej", "Autobaterie", "Pneumatiky", "Brzdové destičky", "Kapalina do ostřikovačů"); u služby bez nákupu dílu "".
 - oil: true, když se měnil motorový olej.
-- date: den, kdy se to stalo (YYYY-MM-DD), jinak "". km: stav tachometru jako číslo (z dokladu nebo fotky), jinak 0.
+- date: den, kdy se událost skutečně stala (YYYY-MM-DD). U servisního dokladu použij datum návštěvy/servisu, u STK datum kontroly, u přezutí datum přezutí, u nákupu datum nákupu a u fotky tachometru datum pořízení, pokud je uvedené. Nikdy nepoužívej datum nahrání zprávy, dnešní datum ani datum platnosti jako datum události; pokud datum události není doložené, vrať "". km: stav tachometru jako číslo (z dokladu nebo fotky), jinak 0.
 - title: krátce co se dělalo, v jazyce výstupu (např. "Servisní prohlídka, výměna oleje", "Přezutí na zimní", "4× Michelin Alpin 205/55 R16").
 - price, currency: celková cena (číslo) a kód měny, jinak 0 a "CZK".
 - shop: název servisu nebo obchodu krátce, shopDomain jeho web (jen doména, např. "pneu-kvalitne.cz"), shopPhone telefon, shopAddress adresa provozovny. Co není, "".

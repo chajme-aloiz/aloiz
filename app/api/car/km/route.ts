@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   if (!user) return Response.json({ error: "login" }, { status: 401 });
   const db = adminClient();
   if (!(await carFor(db, user))) return Response.json({ error: "forbidden" }, { status: 403 });
-  let body: { carId?: string; image?: { data?: string; media_type?: string } };
+  let body: { carId?: string; image?: { data?: string; media_type?: string }; eventDate?: string };
   try { body = await req.json(); } catch { return Response.json({ error: "bad_input" }, { status: 400 }); }
   const type = TYPES.find((x) => x === body.image?.media_type);
   const data = String(body.image?.data || "");
@@ -43,7 +43,11 @@ deska: krátký popis vzhledu palubní desky, podle kterého jde auto příště
   const km = m ? Number(m[1].replace(/[\s.,]/g, "")) : NaN;
   const dash = (text.match(/deska\s*:\s*(.+)/i)?.[1] || "").trim().slice(0, 300);
   if (!Number.isFinite(km) || km <= 0 || km > 5_000_000) return Response.json({ error: "no_km" }, { status: 422 });
-  const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
+  const parsedEventDate = /^\d{4}-\d{2}-\d{2}$/.test(body.eventDate || "")
+    ? new Date(`${body.eventDate}T00:00:00Z`)
+    : null;
+  const day = parsedEventDate && Number.isFinite(parsedEventDate.getTime()) &&
+    parsedEventDate.toISOString().slice(0, 10) === body.eventDate ? body.eventDate! : null;
   const ins = await db.from("car_log").insert({ user_id: user.id, car_id: car.data.id, kind: "km", day, km, title: "", dash }).select("*").single();
   if (ins.error) return Response.json({ error: "failed" }, { status: 500 });
   if (!car.data.dash && dash) await db.from("cars").update({ dash }).eq("id", car.data.id);

@@ -49,15 +49,26 @@ function parseDate(value: unknown): string | null {
   return date.toISOString().slice(0, 10);
 }
 
+function addYears(value: string, years: number): string {
+  const [year, month, day] = value.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year + years, month, 0)).getUTCDate();
+  return new Date(Date.UTC(year + years, month - 1, Math.min(day, lastDay))).toISOString().slice(0, 10);
+}
+
+function inspectionDate(vehicle: RegistryVehicle, validUntil: string): string {
+  for (const key of ["DatumPosledniTechnickeProhlidky", "DatumPosledniPravidelneTechnickeProhlidky", "DatumTechnickeProhlidky", "DatumProhlidky", "PravidelnaTechnickaProhlidkaOd"]) {
+    const date = parseDate(vehicle[key]);
+    if (date) return date;
+  }
+  // The registry's validity date follows a two-year period after a regular inspection.
+  return addYears(validUntil, -2);
+}
+
 function apiVehicle(payload: unknown): RegistryVehicle | null {
   if (!isRecord(payload) || !("Data" in payload)) return null;
   const data = payload.Data;
   const row = Array.isArray(data) ? data[0] : data;
   return isRecord(row) ? row : null;
-}
-
-function todayInPrague(at: Date): string {
-  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(at);
 }
 
 export async function syncCarRegistry(db: SupabaseClient, car: Vehicle) {
@@ -108,24 +119,29 @@ export async function syncCarRegistry(db: SupabaseClient, car: Vehicle) {
     }
 
     const stkUntil = parseDate(vehicle.PravidelnaTechnickaProhlidkaDo);
+    const stkDay = stkUntil ? inspectionDate(vehicle, stkUntil) : null;
     const brand = cleanText(vehicle.TovarniZnacka);
     const modelName = cleanText(vehicle.ObchodniOznaceni);
     const model = [brand, modelName].filter(Boolean).join(" ");
     const changed = !!stkUntil && stkUntil !== car.stk_until;
     let log = null;
 
-    if (changed) {
+    if (stkUntil) {
       const info = { provider: PROVIDER, validUntil: stkUntil };
-      const prior = await db.from("car_log").select("id").eq("car_id", car.id).eq("kind", "stk")
+      const prior = await db.from("car_log").select("id,day").eq("car_id", car.id).eq("kind", "stk")
         .contains("info", info).maybeSingle();
       if (prior.error) throw new CarRegistryError("save_failed", 500);
-      if (!prior.data) {
+      if (prior.data && prior.data.day !== stkDay) {
+        const updated = await db.from("car_log").update({ day: stkDay }).eq("id", prior.data.id).select("*").single();
+        if (updated.error) throw new CarRegistryError("save_failed", 500);
+        log = updated.data;
+      } else if (!prior.data && changed) {
         const inserted = await db.from("car_log").insert({
           user_id: car.user_id,
           family_id: car.family_id,
           car_id: car.id,
           kind: "stk",
-          day: todayInPrague(attemptedAt),
+          day: stkDay,
           title: `Platnost STK do ${stkUntil} (registr)`,
           note: "Automaticky načteno z Registru silničních vozidel podle VIN.",
           info: { ...info, observedAt: attemptedAt.toISOString() },
