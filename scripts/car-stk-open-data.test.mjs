@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { Readable } from "node:stream";
 import {
   canonicalizeHeader,
   inspectionKey,
@@ -8,6 +9,7 @@ import {
   normalizeInspectionRecord,
   parseCsvLine,
   parseOdometer,
+  scanCsvStream,
 } from "./car-stk-open-data.mjs";
 
 test("canonicalizes accented CSV headers", () => {
@@ -51,4 +53,18 @@ test("rejects an inspection row without a date or odometer", () => {
   const headers = makeHeaderMap(["PČV", "Platnost od", "Stav tachometru"]);
   assert.equal(normalizeInspectionRecord(["00123", "", "123456"], headers), null);
   assert.equal(normalizeInspectionRecord(["00123", "2026-06-15", ""], headers), null);
+});
+
+test("stops scanning when the record handler requests it", async () => {
+  const source = { route: "/test", requiredHeaders: [["VIN"], ["PCV"]] };
+  const input = Readable.from(["VIN,PCV\nAB,1\nCD,2\nEF,3\n"]);
+  const rows = [];
+
+  const count = await scanCsvStream(input, source, (values) => {
+    rows.push(values);
+    return rows.length < 2;
+  });
+
+  assert.equal(count, 2);
+  assert.deepEqual(rows, [["AB", "1"], ["CD", "2"]]);
 });

@@ -190,11 +190,13 @@ async function openCsv(source, metadata, token) {
   if (!metadata.filename.toLowerCase().endsWith(".gz")) return response;
   const gunzip = createGunzip();
   response.on("error", (error) => gunzip.destroy(error));
+  gunzip.on("close", () => {
+    if (!response.destroyed) response.destroy();
+  });
   return response.pipe(gunzip);
 }
 
-async function scanCsv(source, metadata, token, onRecord) {
-  const input = await openCsv(source, metadata, token);
+export async function scanCsvStream(input, source, onRecord) {
   input.setEncoding("utf8");
   const lines = createInterface({ input, crlfDelay: Infinity });
   let headerMap = null;
@@ -211,15 +213,24 @@ async function scanCsv(source, metadata, token, onRecord) {
       continue;
     }
     if (!line) continue;
-    await onRecord(parseCsvLine(line), headerMap);
+    const shouldContinue = await onRecord(parseCsvLine(line), headerMap);
     count += 1;
     if (count > 0 && count % 5_000_000 === 0) {
       console.log(`[car-stk-open-data] ${source.route} rows=${count}`);
+    }
+    if (shouldContinue === false) {
+      lines.close();
+      input.destroy();
+      break;
     }
   }
   if (!headerMap) throw new Error(`Open-data CSV was empty: ${source.route}.`);
   if (!count) throw new Error(`Open-data CSV contained no records: ${source.route}.`);
   return count;
+}
+
+async function scanCsv(source, metadata, token, onRecord) {
+  return scanCsvStream(await openCsv(source, metadata, token), source, onRecord);
 }
 
 async function loadCars(db) {
@@ -266,25 +277,27 @@ async function importVehicleMappings(db, cars, metadata, token, scanAll) {
   }
   if (!carsByVin.size) return { scanned: false, changed: false };
 
-  const mappings = new Map();
-  const rows = await scanCsv(SOURCES.vehicles, metadata, token, (values, headers) => {
-    const vin = firstValue(values, headers, ["VIN"]).toUpperCase();
-    if (!carsByVin.has(vin)) return;
-    const pcv = firstValue(values, headers, ["PCV", "PČV"]);
-    if (pcv) mappings.set(vin, pcv);
-  });
-
+  const pendingVins = new Set(carsByVin.keys());
+  let mapped = 0;
   let changed = false;
-  for (const [vin, pcv] of mappings) {
-    for (const car of carsByVin.get(vin) || []) {
-      if (car.registry_pcv === pcv) continue;
-      const { error } = await db.from("cars").update({ registry_pcv: pcv }).eq("id", car.id);
-      if (error) throw new Error(`Could not save vehicle registry mapping: ${error.message}`);
-      car.registry_pcv = pcv;
-      changed = true;
-    }
-  }
-  console.log(`[car-stk-open-data] vehicle mapping scan rows=${rows} mapped=${mappings.size}`);
+  const rows = await scanCsv(SOURCES.vehicles, metadata, token, async (values, headers) => {
+    const vin = firstValue(values, headers, ["VIN"]).toUpperCase();
+    if (!pendingVins.has(vin)) return;
+    const pcv = firstValue(values, headers, ["PCV", "PČV"]);
+    if (!pcv) return;
+    const matches = carsByVin.get(vin) || [];
+    const changedCars = matches.filter((car) => car.registry_pcv !== pcv);
+    const results = await Promise.all(changedCars.map((car) =>
+      db.from("cars").update({ registry_pcv: pcv }).eq("id", car.id)));
+    const failed = results.find((result) => result.error);
+    if (failed?.error) throw new Error(`Could not save vehicle registry mapping: ${failed.error.message}`);
+    for (const car of matches) car.registry_pcv = pcv;
+    pendingVins.delete(vin);
+    mapped += matches.length;
+    changed ||= changedCars.length > 0;
+    return pendingVins.size > 0;
+  });
+  console.log(`[car-stk-open-data] vehicle mapping scan rows=${rows} mapped=${mapped} unmatched=${pendingVins.size}`);
   return { scanned: true, changed };
 }
 
@@ -411,12 +424,22 @@ async function importInspections(db, cars, metadata, token) {
     return 0;
   }
   const records = new Map();
+  let scanned = 0;
+  let matched = 0;
+  const flush = async () => {
+    if (!records.size) return;
+    await saveInspections(db, cars, records, metadata);
+    matched += records.size;
+    records.clear();
+  };
   const rowCount = await scanCsv(SOURCES.inspections, metadata, token, (values, headers) => {
     const record = normalizeInspectionRecord(values, headers);
     if (record && carByPcv.has(record.pcv)) records.set(inspectionKey(record), record);
+    scanned += 1;
+    if (scanned % 500_000 === 0) return flush();
   });
-  await saveInspections(db, cars, records, metadata);
-  console.log(`[car-stk-open-data] inspection scan rows=${rowCount} matching=${records.size}`);
+  await flush();
+  console.log(`[car-stk-open-data] inspection scan rows=${rowCount} matching=${matched}`);
   return rowCount;
 }
 
