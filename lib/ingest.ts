@@ -26,8 +26,10 @@ export type Profile = Record<string, any> & { id: string };
 
 /** direct = uloženo rovnou, review = čeká na kontrolu, same = už v kalendáři bylo, updated = upravená uložená položka */
 export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; same: Found[]; updated: Found[]; kids: Kid[];
-  /** Uložilo záznamy, které čekají na otevření v Ke kontrole. */
+  /** Uložilo záznamy označené tečkou do prvního otevření. */
   needsCheck?: boolean;
+  /** Cíl pro upozornění po uložení; položky s tečkou se nesměrují na Ke kontrole. */
+  notificationUrl?: string;
   /** Uložené účtenky (zatím jen správci, lib/receipts.ts) */
   receipts?: FoundReceipt[];
   /** Uložená předplatná (tarif Zlatá klasika a vyšší, lib/subs-server.ts) */
@@ -63,22 +65,32 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
   const n = r.direct.length + r.updated.length + r.review.length;
   const rc = r.receipts?.length || 0, sb = r.subs?.length || 0, car = r.cars || 0;
   const autoTypes: string[] = Array.isArray(profile.auto_types) ? profile.auto_types : [];
-  let needsCheck = !!r.needsCheck || (!!rc && !autoTypes.includes("receipt"))
+  const approvalTypes: string[] = Array.isArray(profile.approval_types) ? profile.approval_types : [];
+  const moduleApproval = (!!rc && approvalTypes.includes("receipt") && !autoTypes.includes("receipt"))
+    || (!!sb && approvalTypes.includes("sub") && !autoTypes.includes("sub"))
+    || (!!car && approvalTypes.includes("car") && !autoTypes.includes("car"));
+  const needsApproval = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind)
+    || !!moduleApproval
+    || r.review.some((i) => i.action === "new" && approvalTypes.includes(i.type));
+  const needsCheck = !!r.needsCheck || (!!rc && !autoTypes.includes("receipt"))
     || (!!sb && !autoTypes.includes("sub")) || (!!car && !autoTypes.includes("car"));
+  const itemIds = [...r.direct, ...r.updated].map((i) => i.id).filter(Boolean);
+  const summary = [...new Set([...r.direct, ...r.updated, ...r.review].map((i) => i.title?.trim()).filter(Boolean))]
+    .join(", ").slice(0, 180);
+  const moduleUrl = rc ? "/?uctenky=1" : sb ? "/?predplatne=1" : car ? "/?auto=1" : "/";
+  const notificationUrl = needsApproval
+    ? moduleApproval && !n ? "/?kontrola=1" : "/"
+    : n === 1 && itemIds.length === 1 ? "/?polozka=" + encodeURIComponent(itemIds[0])
+    : n ? "/?dnes=1" : moduleUrl;
   if (n || rc || sb || car) {
-    const school = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
-    const approvalTypes: string[] = Array.isArray(profile.approval_types) ? profile.approval_types : [];
-    const moduleApproval = (rc && approvalTypes.includes("receipt") && !autoTypes.includes("receipt"))
-      || (sb && approvalTypes.includes("sub") && !autoTypes.includes("sub"))
-      || (car && approvalTypes.includes("car") && !autoTypes.includes("car"));
-    const approve = school || r.review.some((i) => i.action === "new") || !!moduleApproval;
+    const approve = needsApproval || r.review.some((i) => i.action === "new");
     try {
       const scope = await scopeOf(db, profile.id);
-      await announceNew(db, profile, { n, label: input.label, approve, needsCheck, push: input.push !== false, rc, sb, car,
+      await announceNew(db, profile, { n, label: input.label, approve, needsCheck, needsApproval, summary, url: notificationUrl, push: input.push !== false, rc, sb, car,
         familyId: scope.col === "family_id" ? String(scope.val) : undefined });
     } catch (e) { console.error("announce failed", e instanceof Error ? e.message : e); }
   }
-  return { ...r, needsCheck };
+  return { ...r, needsCheck, notificationUrl };
 }
 
 async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise<IngestResult> {
