@@ -14,7 +14,7 @@ type Profile = Record<string, any> & { id: string };
 export const newsTopic = (userId: string) => "aloiz-news-" + userId;
 
 /** Pošle signál „máš novinky“ otevřeným aplikacím. Obsah záznamů nenese, aplikace si je načte sama. */
-export async function broadcastNews(userIds: string[], payload: { n: number; approve?: boolean; needsCheck?: boolean; summary?: string; url?: string; share?: string; bg?: number; rc?: number; sb?: number; car?: number }) {
+export async function broadcastNews(userIds: string[], payload: { n: number; count?: number; approve?: boolean; needsCheck?: boolean; summary?: string; url?: string; share?: string; bg?: number; rc?: number; sb?: number; car?: number }) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key || !userIds.length) return;
   try {
@@ -36,7 +36,7 @@ async function newsOff(db: Db, userId: string) {
 }
 
 /** Ohlásí nově uložené (nebo ke schválení nalezené) záznamy: rodině do otevřené aplikace, odesílateli i do telefonu. */
-export async function announceNew(db: Db, profile: Profile, opts: { n: number; label: string; approve: boolean; needsCheck: boolean; needsApproval: boolean; summary: string; url: string; familyId?: string; push: boolean;
+export async function announceNew(db: Db, profile: Profile, opts: { n: number; count: number; label: string; approve: boolean; needsCheck: boolean; needsApproval: boolean; summary: string; url: string; familyId?: string; push: boolean;
   /** Kolik se uložilo do modulů (účtenky, předplatné, auto) */
   rc?: number; sb?: number; car?: number }) {
   const rc = opts.rc || 0, sb = opts.sb || 0, car = opts.car || 0;
@@ -46,7 +46,7 @@ export async function announceNew(db: Db, profile: Profile, opts: { n: number; l
     const { data } = await db.from("family_members").select("user_id").eq("family_id", opts.familyId);
     ids = [...new Set([profile.id, ...((data || []) as { user_id: string }[]).map((m) => m.user_id).filter(Boolean)])];
   }
-  await broadcastNews(ids, { n: opts.n, approve: opts.approve, needsCheck: opts.needsCheck, summary: opts.summary, url: opts.url, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}) });
+  await broadcastNews(ids, { n: opts.n, count: opts.count, approve: opts.approve, needsCheck: opts.needsCheck, summary: opts.summary, url: opts.url, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}) });
   if (!opts.push || !pushConfigured() || await newsOff(db, profile.id)) return;
   const L = S[normLang(profile.lang)];
   // Bez zdroje a předmětu zprávy: jen „Aloiz“ a věta, co se uložilo (opts.label se do upozornění nepíše)
@@ -55,7 +55,7 @@ export async function announceNew(db: Db, profile: Profile, opts: { n: number; l
     : rc ? { body: RC[normLang(profile.lang)].saved(rc) }
     : sb ? { body: subsSaved(sb) }
     : { body: car > 1 ? "Zapsal jsem " + car + (car < 5 ? " záznamy" : " záznamů") + " do auta" : "Zapsal jsem to do auta" };
-  const body = mod ? mod.body : opts.approve ? L.newFound(opts.n) : L.newSaved(opts.n);
+  const body = mod ? mod.body : opts.approve ? L.newFound(opts.count) : L.newSaved(opts.count);
   await sendToUser(db, profile.id, {
     title: "Aloiz",
     body: opts.summary ? body + ": " + opts.summary : body,

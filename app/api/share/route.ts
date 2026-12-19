@@ -67,7 +67,21 @@ export async function POST(req: Request) {
     // Otevřená aplikace ukáže hlášku dole, zavřená dostane upozornění (jen jeden řádek, bez dalšího textu)
     await broadcastNews([profile.id], { n, share: result, url: notificationUrl, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(bg ? { bg: 1 } : {}) });
     if (pushConfigured()) {
-      const line = rc && !n ? RC[normLang(profile.lang)].saved(rc) : sb && !n ? subsSaved(sb) : car && !n ? CAR_SAVED(car) : result === "added" ? L.shareAdded(n) : result === "same" ? L.shareSame : result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
+      const total = n + rc + sb + car;
+      const moduleDetails = [
+        rc ? RC[normLang(profile.lang)].saved(rc) : "",
+        sb ? subsSaved(sb) : "",
+        car ? CAR_SAVED(car) : "",
+      ].filter(Boolean);
+      const line = n && total > n ? L.shareAdded(total) + " · " + moduleDetails.join(" · ")
+        : rc && !n ? RC[normLang(profile.lang)].saved(rc)
+        : sb && !n ? subsSaved(sb)
+        : car && !n ? CAR_SAVED(car)
+        : result === "added" ? L.shareAdded(n)
+        : result === "same" ? L.shareSame
+        : result === "none" ? L.shareNone
+        : result === "noLojzik" ? L.shareNoLojzik
+        : L.shareFail;
       await sendToUser(db, profile.id, { title: line, body: "", tag: "share", url: result === "added" ? notificationUrl : "/" }).catch(() => 0);
     }
   });
