@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: Znovu projít aktuální CSV soubory
+        description: Znovu načíst záznamy STK z aktuálního CSV
         required: false
         type: boolean
         default: false
