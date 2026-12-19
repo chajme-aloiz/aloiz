@@ -26,6 +26,8 @@ export type Profile = Record<string, any> & { id: string };
 
 /** direct = uloženo rovnou, review = čeká na kontrolu, same = už v kalendáři bylo, updated = upravená uložená položka */
 export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; same: Found[]; updated: Found[]; kids: Kid[];
+  /** Uložilo záznamy, které čekají na otevření v Ke kontrole. */
+  needsCheck?: boolean;
   /** Uložené účtenky (zatím jen správci, lib/receipts.ts) */
   receipts?: FoundReceipt[];
   /** Uložená předplatná (tarif Zlatá klasika a vyšší, lib/subs-server.ts) */
@@ -60,21 +62,23 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
   // Otevřená aplikace se hned obnoví, zavřená dostane upozornění (Nastavení > Upozornění > Nové záznamy)
   const n = r.direct.length + r.updated.length + r.review.length;
   const rc = r.receipts?.length || 0, sb = r.subs?.length || 0, car = r.cars || 0;
+  const autoTypes: string[] = Array.isArray(profile.auto_types) ? profile.auto_types : [];
+  let needsCheck = !!r.needsCheck || (!!rc && !autoTypes.includes("receipt"))
+    || (!!sb && !autoTypes.includes("sub")) || (!!car && !autoTypes.includes("car"));
   if (n || rc || sb || car) {
     const school = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
-    const autoTypes: string[] = Array.isArray(profile.auto_types) ? profile.auto_types : [];
     const approvalTypes: string[] = Array.isArray(profile.approval_types) ? profile.approval_types : [];
     const moduleApproval = (rc && approvalTypes.includes("receipt") && !autoTypes.includes("receipt"))
       || (sb && approvalTypes.includes("sub") && !autoTypes.includes("sub"))
       || (car && approvalTypes.includes("car") && !autoTypes.includes("car"));
-    const approve = school || r.review.length > 0 || !!moduleApproval || !(r.direct.length + r.updated.length);
+    const approve = school || r.review.some((i) => i.action === "new") || !!moduleApproval;
     try {
       const scope = await scopeOf(db, profile.id);
-      await announceNew(db, profile, { n, label: input.label, approve, push: input.push !== false, rc, sb, car,
+      await announceNew(db, profile, { n, label: input.label, approve, needsCheck, push: input.push !== false, rc, sb, car,
         familyId: scope.col === "family_id" ? String(scope.val) : undefined });
     } catch (e) { console.error("announce failed", e instanceof Error ? e.message : e); }
   }
-  return r;
+  return { ...r, needsCheck };
 }
 
 async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise<IngestResult> {
@@ -245,7 +249,9 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
       const r = await db.from("items").update({ review: mark("cancel", i.change, occ) }).eq("id", row.id);
       if (!r.error) review.push(i);
     }
-    return { items, direct, review, same, updated, kids, receipts, subs, cars };
+    const needsCheck = certainDirect.length < stored.length || updated.length > 0
+      || rest.some((i) => i.action === "cancel" && byId.has(i.matchId));
+    return { items, direct, review, same, updated, kids, receipts, subs, cars, needsCheck };
   }
 
   // Kde není poznat, pro koho to je, patří záznam tomu, kdo ho zadal („Já“)

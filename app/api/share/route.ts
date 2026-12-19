@@ -50,7 +50,7 @@ export async function POST(req: Request) {
 
   after(async () => {
     const L = S[normLang(profile.lang)];
-    let n = 0, rc = 0, sb = 0, car = 0, result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
+    let n = 0, rc = 0, sb = 0, car = 0, needsCheck = false, result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
     try {
       const kind = pdfs.length ? "pdf" : images.length ? "foto" : body.kind === "hlas" ? "hlas" : "text";
       const r = await ingest(db, profile as Profile, { text, note, images, pdfs: pdfs.map((p) => ({ data: p.data })), files, label, kind, push: false });
@@ -58,6 +58,7 @@ export async function POST(req: Request) {
       rc = r.receipts?.length || 0;
       sb = r.subs?.length || 0;
       car = r.cars || 0;
+      needsCheck = !!r.needsCheck;
       result = n || rc || sb || car ? "added" : r.same.length ? "same" : "none";
     } catch (e) {
       result = e instanceof NoLojzikError ? "noLojzik" : "fail";
@@ -67,7 +68,7 @@ export async function POST(req: Request) {
     await broadcastNews([profile.id], { n, share: result, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(bg ? { bg: 1 } : {}) });
     if (pushConfigured()) {
       const line = rc && !n ? RC[normLang(profile.lang)].saved(rc) : sb && !n ? subsSaved(sb) : car && !n ? CAR_SAVED(car) : result === "added" ? L.shareAdded(n) : result === "same" ? L.shareSame : result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
-      await sendToUser(db, profile.id, { title: line, body: "", tag: "share", url: result === "added" ? "/?kontrola=1" : "/" }).catch(() => 0);
+      await sendToUser(db, profile.id, { title: line, body: "", tag: "share", url: result === "added" ? (needsCheck ? "/?kontrola=1" : "/?dnes=1") : "/" }).catch(() => 0);
     }
   });
   return Response.json({ ok: true }, { status: 202 });
