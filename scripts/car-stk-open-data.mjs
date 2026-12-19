@@ -266,10 +266,10 @@ async function saveImportState(db, source, metadata) {
   if (error) throw new Error(`Could not save ${source} import state: ${error.message}`);
 }
 
-async function importVehicleMappings(db, cars, metadata, token, scanAll) {
+async function importVehicleMappings(db, cars, metadata, token) {
   const carsByVin = new Map();
   for (const car of cars) {
-    if (scanAll || !car.registry_pcv) {
+    if (!car.registry_pcv) {
       const vin = car.vin.toUpperCase();
       if (!carsByVin.has(vin)) carsByVin.set(vin, []);
       carsByVin.get(vin).push(car);
@@ -463,11 +463,10 @@ async function main() {
     loadImportState(db),
   ]);
   const force = process.env.OPEN_DATA_IMPORT_FORCE === "true";
-  const vehicleVersionChanged = state.get("vehicles")?.filename !== vehicleMetadata.filename;
   const inspectionVersionChanged = state.get("inspections")?.filename !== inspectionMetadata.filename;
-  const mappingNeeded = force || vehicleVersionChanged || cars.some((car) => !car.registry_pcv);
+  const mappingNeeded = cars.some((car) => !car.registry_pcv);
   const mapping = mappingNeeded
-    ? await importVehicleMappings(db, cars, vehicleMetadata, token, force || vehicleVersionChanged)
+    ? await importVehicleMappings(db, cars, vehicleMetadata, token)
     : { scanned: false, changed: false };
   if (mapping.scanned) await saveImportState(db, "vehicles", vehicleMetadata);
 
