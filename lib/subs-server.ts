@@ -60,7 +60,7 @@ async function syncTask(db: SupabaseClient, userId: string, s: Row, ownerChildId
 }
 
 /** Uloží nalezená předplatná (nová založí, známá aktualizuje) a nastaví připomínky. Vrací uložená (prázdné, když tabulka ještě není). */
-export async function saveSubs(db: SupabaseClient, userId: string, found: FoundSub[], sourceId: string | null, ownerChildId: string, today: string, lang: Lang = "cs") {
+export async function saveSubs(db: SupabaseClient, userId: string, found: FoundSub[], sourceId: string | null, ownerChildId: string, today: string, lang: Lang = "cs", mode: "direct" | "dot" | "approval" = "dot") {
   if (!found.length) return [] as FoundSub[];
   const fam = await db.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
   const q = db.from("subs").select("*");
@@ -77,7 +77,8 @@ export async function saveSubs(db: SupabaseClient, userId: string, found: FoundS
       ...(f.contractUntil ? { contract_until: f.contractUntil } : {}),
       ...(f.noticeDays ? { notice_days: f.noticeDays } : {}),
       auto_renew: f.autoRenew, ...(f.cancelUrl ? { cancel_url: f.cancelUrl } : {}),
-      ...(sourceId ? { source_id: sourceId } : {}), checked: false, updated_at: new Date().toISOString(),
+      ...(sourceId ? { source_id: sourceId } : {}), checked: mode === "direct", approval_required: mode === "approval",
+      updated_at: new Date().toISOString(),
     };
     const old = rows.find((r) => sameSub(r, { name: f.name, logo: f.domain }));
     let row: Row;

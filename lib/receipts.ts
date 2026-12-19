@@ -66,7 +66,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
 /** Uloží nalezené účtenky a k věcem se zárukou založí úkol. Vrací počet uložených (0, když tabulka ještě není). */
-export async function saveReceipts(db: SupabaseClient, userId: string, list: FoundReceipt[], sourceId: string | null, ownerChildId: string, today: string, lang: Lang = "cs") {
+export async function saveReceipts(db: SupabaseClient, userId: string, list: FoundReceipt[], sourceId: string | null, ownerChildId: string, today: string, lang: Lang = "cs", mode: "direct" | "dot" | "approval" = "dot") {
   let saved = 0;
   for (const r of list) {
     const until = warrantyUntil(r);
@@ -89,6 +89,7 @@ export async function saveReceipts(db: SupabaseClient, userId: string, list: Fou
       user_id: userId, source_id: sourceId, shop: r.shop, ...(r.shopAddress ? { shop_address: r.shopAddress } : {}), ...(r.brand ? { logo: r.brand } : {}), ...(r.shopDomain ? { shop_logo: r.shopDomain } : {}), bought: r.date || null, total: r.total, currency: r.currency,
       product: r.product, lines: r.lines, warranty: r.warranty, warranty_months: r.warranty ? r.warrantyMonths || DEFAULT_WARRANTY_MONTHS : null,
       warranty_until: until || null, online: r.online, task_id: taskId,
+      checked: mode === "direct", approval_required: mode === "approval",
     };
     let row = await db.from("receipts").insert(rec);
     // Bez spuštěných uctenky-adresa.sql / uctenky-logo.sql / uctenky-logo-obchod.sql: nejdřív bez loga obchodu, pak bez všech novějších sloupců

@@ -1,6 +1,6 @@
 # Aloiz
 
-Školní i rodinný život na jednom místě. Rodič vyfotí lísteček, nahraje PDF, vloží text, namluví zprávu nebo přepošle školní e-mail. Claude z toho vytáhne, co kdy a pro koho z rodiny, rodič to zkontroluje a uloží. Všechno se dá odebírat jako kalendář v telefonu.
+Školní i rodinný život na jednom místě. Rodič vyfotí lísteček, nahraje PDF, vloží text, namluví zprávu nebo přepošle školní e-mail. Claude z toho vytáhne, co kdy a pro koho z rodiny; Aloiz pak podle nastavení položky přidá rovnou, označí ke kontrole nebo nabídne ke schválení. Všechno se dá odebírat jako kalendář v telefonu.
 
 ## Z čeho se skládá
 
@@ -18,6 +18,7 @@
 ## Nastavení krok za krokem
 
 1. **Supabase**: nový projekt (region Frankfurt). V *SQL Editor* spusťte celý soubor `supabase/schema.sql` a potom `supabase/ask-history.sql` (zapne automatické mazání historie dotazů po 90 dnech). Na již běžícím projektu spusťte `supabase/ask-history.sql` před nasazením změn. V *Authentication > URL Configuration* nastavte Site URL na adresu aplikace na Vercelu. V *Authentication > Providers* zapněte Email, případně Google.
+   Na již běžícím projektu spusťte `supabase/schvalovani-typu.sql` po `schema.sql` a po SQL souborech zapnutých modulů (účtenky, předplatná, auto); přidá sloupce pro samostatné nastavení přidání, tečky a schválení.
 2. **Claude API**: na console.anthropic.com vytvořte API klíč a nastavte měsíční limit útraty.
 3. **Vercel**: *Add New Project* z GitHub repozitáře `aloiz`, v *Environment Variables* vyplňte hodnoty podle `.env.example`.
 4. **Postmark** (přeposílání e-mailů): server, záložka *Inbound*, webhook `https://<adresa-aplikace>/api/inbound?key=<INBOUND_SECRET>`. Rodiče přeposílají na `aloiz@aloiz.eu`: tato schránka má u poskytovatele domény nastavené automatické přeposílání na inbound adresu Postmarku (`xxxx@inbound.postmarkapp.com`). Do `NEXT_PUBLIC_INBOUND_ADDRESS` patří `aloiz@aloiz.eu` (adresa, kterou rodiče vidí v aplikaci). Pokud schránka při přeposílání přepíše odesílatele na sebe, `/api/inbound` vezme původního odesílatele z `Reply-To` nebo `X-Original-From`.

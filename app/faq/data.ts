@@ -90,7 +90,7 @@ export const FAQ: FaqCat[] = [
     "id": "musim-kazdy-zaznam-schvalovat",
     "q": "Musím každý záznam schvalovat?",
     "a": [
-     "Ne. Co Aloiz přečte, uloží hned a označí **tečkou „nezkontrolováno“**. Mrkneš, jestli to sedí, a tečka zmizí, když záznam potvrdíš nebo upravíš. Všechno neověřené najdeš na obrazovce **Ke kontrole**. Výjimka jsou zprávy ze školních systémů: ty ti Aloiz nejdřív ukáže ke schválení."
+     "Ne. V **Nastavení** si pro každý typ zvlášť zvolíš, jestli ho Aloiz přidá bez tečky, označí tečkou do prvního otevření, nebo počká na schválení. Stávající nastavení zůstane zachované. Položky ze školních systémů vždy čekají na schválení."
     ]
    },
    {

@@ -19,6 +19,7 @@ create table if not exists public.subs (
   remind boolean not null default false,         -- připomenout před prodloužením (úkol)
   task_id text not null default '',              -- úkol „Zrušit, nebo nechat“ (items.id)
   checked boolean not null default true,         -- false = nové nebo změněné od AI, ke kontrole
+  approval_required boolean not null default false,
   note text not null default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

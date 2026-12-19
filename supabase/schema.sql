@@ -126,8 +126,11 @@ create policy "own sources" on public.sources for all using (user_id = auth.uid(
 
 alter table public.items add column if not exists parent_id text not null default '';
 alter table public.items add column if not exists source_id uuid references public.sources on delete set null;
+alter table public.items add column if not exists review text not null default '';
 alter table public.inbox add column if not exists source_id uuid references public.sources on delete set null;
+alter table public.inbox add column if not exists approval boolean not null default false;
 alter table public.profiles add column if not exists auto_types text[] not null default '{}';
+alter table public.profiles add column if not exists approval_types text[] not null default '{}';
 
 grant select, insert, update, delete on public.sources to authenticated;
 grant all on public.sources to service_role;

@@ -47,7 +47,7 @@ export async function hasCars(db: SupabaseClient, userId: string) {
 
 /** Uloží nalezené záznamy do servisní knihy. Auto: podle AI, podle SPZ, jediné auto rodiny; když rodina auto nemá,
  *  založí ho; když jich má víc a není jasné které, uloží bez auta a aplikace se zeptá. Vrací počet uložených. */
-export async function saveCarEntries(db: SupabaseClient, userId: string, list: FoundCar[], cars: KnownCar[], sourceId: string | null) {
+export async function saveCarEntries(db: SupabaseClient, userId: string, list: FoundCar[], cars: KnownCar[], sourceId: string | null, mode: "direct" | "dot" | "approval" = "dot") {
   let saved = 0;
   const known = [...cars];
   for (const c of list) {
@@ -81,7 +81,12 @@ export async function saveCarEntries(db: SupabaseClient, userId: string, list: F
       address: c.shopAddress, season: c.season, info, dash: c.dash,
     };
     // Ke kontrole (sloupec checked z auto-kontrola.sql); bez něj se uloží po staru
-    let r = await db.from("car_log").insert({ ...row, checked: false });
+    let r = await db.from("car_log").insert({ ...row, checked: mode === "direct", approval_required: mode === "approval" });
+    if (r.error?.message.includes("approval_required")) {
+      console.error("car_log approval column missing", r.error.message);
+      continue;
+    }
+    if (r.error) r = await db.from("car_log").insert({ ...row, checked: mode === "direct" });
     if (r.error) r = await db.from("car_log").insert(row);
     if (r.error) { console.error("car_log save failed", r.error.message); continue; }
     saved++;

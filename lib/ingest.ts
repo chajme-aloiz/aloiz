@@ -62,7 +62,12 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
   const rc = r.receipts?.length || 0, sb = r.subs?.length || 0, car = r.cars || 0;
   if (n || rc || sb || car) {
     const school = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
-    const approve = school || !(r.direct.length + r.updated.length);
+    const autoTypes: string[] = Array.isArray(profile.auto_types) ? profile.auto_types : [];
+    const approvalTypes: string[] = Array.isArray(profile.approval_types) ? profile.approval_types : [];
+    const moduleApproval = (rc && approvalTypes.includes("receipt") && !autoTypes.includes("receipt"))
+      || (sb && approvalTypes.includes("sub") && !autoTypes.includes("sub"))
+      || (car && approvalTypes.includes("car") && !autoTypes.includes("car"));
+    const approve = school || r.review.length > 0 || !!moduleApproval || !(r.direct.length + r.updated.length);
     try {
       const scope = await scopeOf(db, profile.id);
       await announceNew(db, profile, { n, label: input.label, approve, push: input.push !== false, rc, sb, car,
@@ -130,6 +135,10 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   // Celostátní prázdniny a státní svátky Aloiz ukazuje sám, ze zprávy je neukládáme (ani ke schválení)
   // Účtenky: správci a placené tarify (lib/receipts.ts), ze školních systémů nikdy
   const school0 = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
+  const autoTypes: string[] = Array.isArray(profile.auto_types) ? profile.auto_types : [];
+  const approvalTypes: string[] = Array.isArray(profile.approval_types) ? profile.approval_types : [];
+  const captureMode = (type: string): "direct" | "dot" | "approval" =>
+    school0 ? "approval" : autoTypes.includes(type) ? "direct" : approvalTypes.includes(type) ? "approval" : "dot";
   let found: FoundReceipt[] = [];
   const onReceipts = !school0 && await receiptsFor(db, profile) ? (r: FoundReceipt[]) => { found = r; } : undefined;
   // Předplatné: tarif Zlatá klasika a vyšší (lib/subs-server.ts), ze školních systémů nikdy
@@ -166,23 +175,23 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   if (found.length) {
     const owner = kids.some((k) => k.id === self) ? self : kids[0]?.id || "";
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
-    if (await saveReceipts(db, profile.id, found, sourceId, owner, today, lang)) receipts = found;
+    if (await saveReceipts(db, profile.id, found, sourceId, owner, today, lang, captureMode("receipt"))) receipts = found;
   }
   let subs: FoundSub[] | undefined;
   if (foundSubs.length) {
     const owner = kids.some((k) => k.id === self) ? self : kids[0]?.id || "";
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
-    const saved = await saveSubs(db, profile.id, foundSubs, sourceId, owner, today, lang);
+    const saved = await saveSubs(db, profile.id, foundSubs, sourceId, owner, today, lang, captureMode("sub"));
     if (saved.length) subs = saved;
   }
   let cars: number | undefined;
   if (carFound.length && carList) {
-    cars = (await saveCarEntries(db, profile.id, carFound, carList, sourceId)) || undefined;
+    cars = (await saveCarEntries(db, profile.id, carFound, carList, sourceId, captureMode("car"))) || undefined;
   }
   if (!rest.length) return { ...empty, same, receipts, subs, cars };
 
-  // Co má rodič v nastavení povolené ukládat rovnou, uloží se hned. Zbytek čeká na kontrolu.
-  const auto: string[] = school ? [] : Array.isArray(profile.auto_types) ? profile.auto_types : [];
+  // Každý typ se podle nastavení uloží bez tečky, s tečkou, nebo se zařadí ke schválení.
+  const auto: string[] = school ? [] : autoTypes;
   const now = Date.now();
   // Co už v kalendáři je, se samo neuloží: počká na kontrolu, kde se rodič ukáže varování
   const dates = [...new Set(rest.map((i) => i.date).filter(Boolean))];
@@ -193,27 +202,36 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const fresh = rest.filter((i) => i.action === "new" || !byId.has(i.matchId));
   fresh.forEach((i) => { i.action = "new"; i.matchId = ""; });
 
-  // Kontrola později (sloupec items.review): všechno se uloží hned a dostane značku ke kontrole.
+  // Kontrola později (sloupec items.review): uložené položky dostanou značku ke kontrole.
   // Zrušení nic nemaže, jen označí uložený záznam; smaže ho až rodič.
   // Ze školních systémů (Bakaláři, EduPage, Škola OnLine, Twigsee) přijde hodně věcí a ne všechny rodič chce: nic se neuloží,
-  // dokud to neschválí (karta „Našel jsem N věcí“). Ostatní zdroje se ukládají hned s tečkou Ke kontrole.
+  // dokud to neschválí (karta „Našel jsem N věcí“). Ostatní typy následují vlastní nastavení.
   if (!school && kids.length && !(await db.from("items").select("review").limit(1)).error) {
     const who = kids.some((k) => k.id === self) ? self : kids[0].id;
     const direct: Found[] = [], updated: Found[] = [], review: Found[] = [];
-    const rows = fresh.map((i) => {
+    const approval = fresh.filter((i) => !school && captureMode(i.type) === "approval");
+    const stored = fresh.filter((i) => !approval.includes(i));
+    const certainDirect = stored.filter((i) => auto.includes(i.type) && isCertain(i) && !findDup(i, existing));
+    const rows = stored.map((i) => {
       // Kde není poznat, pro koho to je, patří záznam tomu, kdo ho zadal („Já“), bez upozornění
       const it = { ...i, childId: i.childId || (i.forParents || i.forKids ? "" : who) };
       return { ...toRow(it, profile.id, input.label, sourceId, now, L.untitled),
-        review: findDup(it, existing) ? mark("dup") : mark("new", i.uncertain) };
+        review: findDup(it, existing) ? mark("dup") : certainDirect.includes(i) ? "" : mark("new", i.uncertain) };
     });
     if (rows.length) {
       // Řádky mají různé sloupce (for_parents jen u některých): chybějící sloupec = výchozí hodnota, ne null
       const r = await db.from("items").insert(rows, { defaultToNull: false });
       if (r.error) {
         console.error("ingest save failed", r.error.message);
-        await db.from("inbox").insert({ user_id: profile.id, source: input.label, items: fresh, ...(sourceId ? { source_id: sourceId } : {}) });
+        const queued = await db.from("inbox").insert({ user_id: profile.id, source: input.label, items: fresh, approval: true, ...(sourceId ? { source_id: sourceId } : {}) });
+        if (queued.error) throw new Error("ingest fallback inbox failed: " + queued.error.message);
         review.push(...fresh);
-      } else direct.push(...fresh);
+      } else direct.push(...stored);
+    }
+    if (!review.length && approval.length) {
+      const r = await db.from("inbox").insert({ user_id: profile.id, source: input.label, items: approval, approval: true, ...(sourceId ? { source_id: sourceId } : {}) });
+      if (r.error) throw new Error("approval inbox insert failed: " + r.error.message);
+      review.push(...approval);
     }
     for (const i of rest.filter((x) => x.action === "update" && byId.has(x.matchId))) {
       const id = await applyUpdate(db, i, byId.get(i.matchId)!, profile.id, input.label, sourceId, now, L.untitled);
@@ -245,8 +263,16 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     if (r.error) { console.error("ingest auto save failed", r.error.message); review = [...direct, ...review]; direct = []; }
   }
   if (review.length) {
-    const r = await db.from("inbox").insert({ user_id: profile.id, source: input.label, items: review, ...(sourceId ? { source_id: sourceId } : {}) });
-    if (r.error) throw new Error("inbox insert failed: " + r.error.message);
+    const approval = review.filter((i) => i.action !== "new" || captureMode(i.type) === "approval");
+    const legacy = review.filter((i) => !approval.includes(i));
+    if (legacy.length) {
+      const r = await db.from("inbox").insert({ user_id: profile.id, source: input.label, items: legacy, ...(sourceId ? { source_id: sourceId } : {}) });
+      if (r.error) throw new Error("inbox insert failed: " + r.error.message);
+    }
+    if (approval.length) {
+      const r = await db.from("inbox").insert({ user_id: profile.id, source: input.label, items: approval, approval: true, ...(sourceId ? { source_id: sourceId } : {}) });
+      if (r.error) throw new Error("approval inbox insert failed: " + r.error.message);
+    }
   }
   return { items, direct, review, same, updated, kids, receipts, subs, cars };
 }

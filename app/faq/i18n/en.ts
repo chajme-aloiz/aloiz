@@ -87,7 +87,7 @@ const FAQ: FaqCat[] = [
     "id": "musim-kazdy-zaznam-schvalovat",
     "q": "Do I have to approve every entry?",
     "a": [
-     "No. Whatever Aloiz reads, it saves right away and marks with a **“not checked” dot**. You take a quick look to see if it’s right, and the dot disappears when you confirm or edit the entry. You’ll find everything unchecked on the **To check** screen. The exception is messages from school systems: Aloiz shows you those for approval first."
+     "No. In **Settings**, choose separately for each type whether Aloiz adds it without a dot, marks it with a dot until you first open it, or waits for your approval. Existing preferences are preserved. Items from school systems always wait for approval."
     ]
    },
    {
