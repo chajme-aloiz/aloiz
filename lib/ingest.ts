@@ -79,7 +79,7 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
     .join(", ").slice(0, 180);
   const moduleUrl = rc ? "/?uctenky=1" : sb ? "/?predplatne=1" : car ? "/?auto=1" : "/";
   const notificationUrl = needsApproval
-    ? moduleApproval && !n ? "/?kontrola=1" : "/"
+    ? "/?kontrola=1"
     : n === 1 && itemIds.length === 1 ? "/?polozka=" + encodeURIComponent(itemIds[0])
     : n ? "/?dnes=1" : moduleUrl;
   if (n || rc || sb || car) {
