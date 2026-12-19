@@ -3,8 +3,7 @@
 // 2) zavřená dostane upozornění do telefonu (dá se vypnout v Nastavení > Upozornění > Nové záznamy).
 import { adminClient } from "@/lib/supabase-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
-import { S, RC, normLang } from "@/lib/i18n-server";
-import { subsSaved } from "@/lib/subs-server";
+import { S, normLang } from "@/lib/i18n-server";
 
 type Db = ReturnType<typeof adminClient>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -49,16 +48,10 @@ export async function announceNew(db: Db, profile: Profile, opts: { n: number; c
   await broadcastNews(ids, { n: opts.n, count: opts.count, approve: opts.approve, needsCheck: opts.needsCheck, summary: opts.summary, url: opts.url, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}) });
   if (!opts.push || !pushConfigured() || await newsOff(db, profile.id)) return;
   const L = S[normLang(profile.lang)];
-  // Bez zdroje a předmětu zprávy: jen „Aloiz“ a věta, co se uložilo (opts.label se do upozornění nepíše)
-  // Jen moduly (bez záznamů v kalendáři): věta podle modulu.
-  const mod = opts.n > 0 ? null
-    : rc ? { body: RC[normLang(profile.lang)].saved(rc) }
-    : sb ? { body: subsSaved(sb) }
-    : { body: car > 1 ? "Zapsal jsem " + car + (car < 5 ? " záznamy" : " záznamů") + " do auta" : "Zapsal jsem to do auta" };
-  const body = mod ? mod.body : opts.approve ? L.newFound(opts.count) : L.newSaved(opts.count);
+  const body = opts.approve ? L.newFound(opts.count) : L.newSaved(opts.count);
   await sendToUser(db, profile.id, {
     title: "Aloiz",
-    body: opts.summary ? body + ": " + opts.summary : body,
+    body,
     tag: "news", url: opts.url,
   }).catch(() => 0);
 }

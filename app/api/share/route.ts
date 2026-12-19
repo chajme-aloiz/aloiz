@@ -9,10 +9,7 @@ import { NoLojzikError } from "@/lib/lojzik";
 import { TooLongError, checkSize } from "@/lib/msg-limits";
 import { broadcastNews } from "@/lib/news";
 import { pushConfigured, sendToUser } from "@/lib/push";
-import { S, RC, normLang } from "@/lib/i18n-server";
-import { subsSaved } from "@/lib/subs-server";
-// Modul Auto: hláška zatím jen česky (ČEKÁ NA PŘEKLAD)
-const CAR_SAVED = (n: number) => n > 1 ? "Zapsal jsem " + n + (n < 5 ? " záznamy" : " záznamů") + " do auta" : "Zapsal jsem to do auta";
+import { S, normLang } from "@/lib/i18n-server";
 
 export const maxDuration = 60;
 
@@ -68,16 +65,7 @@ export async function POST(req: Request) {
     await broadcastNews([profile.id], { n, share: result, url: notificationUrl, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(bg ? { bg: 1 } : {}) });
     if (pushConfigured()) {
       const total = n + rc + sb + car;
-      const moduleDetails = [
-        rc ? RC[normLang(profile.lang)].saved(rc) : "",
-        sb ? subsSaved(sb) : "",
-        car ? CAR_SAVED(car) : "",
-      ].filter(Boolean);
-      const line = n && total > n ? L.shareAdded(total) + " · " + moduleDetails.join(" · ")
-        : rc && !n ? RC[normLang(profile.lang)].saved(rc)
-        : sb && !n ? subsSaved(sb)
-        : car && !n ? CAR_SAVED(car)
-        : result === "added" ? L.shareAdded(n)
+      const line = result === "added" ? L.newSaved(total)
         : result === "same" ? L.shareSame
         : result === "none" ? L.shareNone
         : result === "noLojzik" ? L.shareNoLojzik
