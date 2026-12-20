@@ -57,16 +57,13 @@ type IngestInput = {
   childId?: string;
   /** Přeposlaný e-mail: komu byl původně poslán (adresy z hlavičky přeposlané zprávy). Osobní věci patří jemu, jinak tomu, kdo ho přeposlal. */
   recipients?: string[];
-  /** Upozornit do telefonu (výchozí ano). Ruční stažení ze školy v aplikaci ne, rodič je u toho. */
-  push?: boolean;
 };
 
 export async function ingest(db: Db, profile: Profile, input: IngestInput): Promise<IngestResult> {
   const r = await ingestCore(db, profile, input);
-  // Otevřená aplikace se hned obnoví, zavřená dostane upozornění (Nastavení > Upozornění > Nové záznamy)
+  // Otevřená aplikace si záznamy znovu načte; souhrn novinek se ukáže při jejím dalším otevření.
   const n = r.direct.length + r.updated.length + r.review.length;
   const rc = r.receipts?.length || 0, sb = r.subs?.length || 0, car = r.cars || 0;
-  const count = n + rc + sb + car;
   const autoTypes: string[] = Array.isArray(profile.auto_types) ? profile.auto_types : [];
   const approvalTypes: string[] = Array.isArray(profile.approval_types) ? profile.approval_types : [];
   const moduleApproval = (!!rc && approvalTypes.includes("receipt") && !autoTypes.includes("receipt"))
@@ -78,18 +75,15 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
   const needsCheck = !!r.needsCheck || (!!rc && !autoTypes.includes("receipt"))
     || (!!sb && !autoTypes.includes("sub")) || (!!car && !autoTypes.includes("car"));
   const itemIds = [...r.direct, ...r.updated].map((i) => i.id).filter(Boolean);
-  const summary = [...new Set([...r.direct, ...r.updated, ...r.review].map((i) => i.title?.trim()).filter(Boolean))]
-    .join(", ").slice(0, 180);
   const moduleUrl = rc ? "/?uctenky=1" : sb ? "/?predplatne=1" : car ? "/?auto=1" : "/";
   const notificationUrl = needsApproval
     ? "/?kontrola=1"
     : n === 1 && itemIds.length === 1 ? "/?polozka=" + encodeURIComponent(itemIds[0])
     : n ? "/?dnes=1" : moduleUrl;
   if (n || rc || sb || car) {
-    const approve = needsApproval || r.review.some((i) => i.action === "new");
     try {
       const scope = await scopeOf(db, profile.id);
-      await announceNew(db, profile, { n, count, label: input.label, approve, needsCheck, needsApproval, summary, url: notificationUrl, push: input.push !== false, rc, sb, car,
+      await announceNew(db, profile, { n, rc, sb, car,
         familyId: scope.col === "family_id" ? String(scope.val) : undefined });
     } catch (e) { console.error("announce failed", e instanceof Error ? e.message : e); }
   }

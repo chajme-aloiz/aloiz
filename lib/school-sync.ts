@@ -41,7 +41,7 @@ async function setLink(db: Db, id: string, patch: Partial<SchoolLink>) {
   if (r.error) console.error("school link update failed", r.error.message);
 }
 
-/** auto = stažení na pozadí (cron): nové věci rodiči ohlásí upozorněním do telefonu. */
+/** Stažení na pozadí může rodiče upozornit, když je potřeba znovu přihlásit školní účet. */
 export async function syncLink(db: Db, link: SchoolLink, auto = false): Promise<SyncResult> {
   // Zámek: obnovovací klíč jde použít jen jednou, takže dvě stahování najednou (plánovač a tlačítko) by se pohádala
   const stale = new Date(Date.now() - 120_000).toISOString();
@@ -49,7 +49,7 @@ export async function syncLink(db: Db, link: SchoolLink, auto = false): Promise<
     .eq("id", link.id).or("locked_at.is.null,locked_at.lt." + stale).select("*").maybeSingle();
   if (!claimed) return { ok: false, status: "busy", found: 0, saved: 0 };
   try {
-    const r = await syncClaimed(db, claimed as SchoolLink, auto);
+    const r = await syncClaimed(db, claimed as SchoolLink);
     // Semafor připojení: zapsat výsledek (jen skutečné pokusy o stažení)
     if (["ok", "no_lojzik", "error", "relogin"].includes(r.status)) {
       await noteHealth(db, link.id, r.status === "relogin" ? "login" : r.kind ?? null);
@@ -62,14 +62,14 @@ export async function syncLink(db: Db, link: SchoolLink, auto = false): Promise<
   }
 }
 
-async function syncClaimed(db: Db, link: SchoolLink, auto: boolean): Promise<SyncResult> {
+async function syncClaimed(db: Db, link: SchoolLink): Promise<SyncResult> {
   const none = (status: string): SyncResult => ({ ok: false, status, found: 0, saved: 0 });
   if (!link.token_enc || !["bakalari", "edupage", "skolaonline", "twigsee"].includes(link.system)) return none(link.status);
   const { data: profile } = await db.from("profiles").select("*").eq("id", link.user_id).maybeSingle();
   if (!profile || !emailAllowed(profile.email)) return none("not_allowed");
-  if (link.system === "edupage") return syncEduPage(db, link, profile as Profile, auto);
-  if (link.system === "skolaonline") return syncSol(db, link, profile as Profile, auto);
-  if (link.system === "twigsee") return syncTw(db, link, profile as Profile, auto);
+  if (link.system === "edupage") return syncEduPage(db, link, profile as Profile);
+  if (link.system === "skolaonline") return syncSol(db, link, profile as Profile);
+  if (link.system === "twigsee") return syncTw(db, link, profile as Profile);
 
   // 1) Nový přístup. Obnovovací klíč se tím vymění, nový je potřeba uložit hned, jinak by se propojení ztratilo.
   let tokens: bk.Tokens;
@@ -130,7 +130,7 @@ async function syncClaimed(db: Db, link: SchoolLink, auto: boolean): Promise<Syn
         text: "Školní akce z kalendáře Bakalářů" + (e.EventType?.Name ? " (" + e.EventType.Name + ")" : "") + ": " + (e.Title || "") + ", " + times +
           (e.Description ? ". " + bk.htmlToText(e.Description).slice(0, 1500) : "") + (e.Note ? " Poznámka: " + bk.htmlToText(e.Note).slice(0, 300) : "") });
     }
-    const r = await readMessages(db, link, profile as Profile, { kind: "bakalari", sys: "Bakaláři", note, childId: kid?.id || undefined, push: auto }, fresh, today,
+    const r = await readMessages(db, link, profile as Profile, { kind: "bakalari", sys: "Bakaláři", note, childId: kid?.id || undefined }, fresh, today,
       parts[0].status === "fulfilled");
     await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(),
       last_error: r.error || (partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 400) : null) });
@@ -173,7 +173,7 @@ function epDetails(i: ep.EpItem) {
   return out.join("; ");
 }
 
-async function syncEduPage(db: Db, link: SchoolLink, profile: Profile, auto: boolean): Promise<SyncResult> {
+async function syncEduPage(db: Db, link: SchoolLink, profile: Profile): Promise<SyncResult> {
   const none = (status: string): SyncResult => ({ ok: false, status, found: 0, saved: 0 });
   const sub = ep.subFromUrl(link.school_url);
   let secret: EpSecret;
@@ -240,7 +240,7 @@ async function syncEduPage(db: Db, link: SchoolLink, profile: Profile, auto: boo
     const note = "Zprávy a akce jsou ze školního systému EduPage" + (who ? " a týkají se člena rodiny " + who : "") +
       (link.student_name ? " (v EduPage žák " + link.student_name + ")" : "") +
       ". Věci, které už proběhly nebo jsou jen informativní bez úkolu či termínu, vynech.";
-    const r = await readMessages(db, link, profile, { kind: "edupage", sys: "EduPage", note, childId: kid?.id || undefined, push: auto }, fresh, today, !partErr);
+    const r = await readMessages(db, link, profile, { kind: "edupage", sys: "EduPage", note, childId: kid?.id || undefined }, fresh, today, !partErr);
     const names = h.user.students.join(", ").slice(0, 120);
     await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), ...(names && names !== link.student_name ? { student_name: names } : {}),
       last_error: r.error || (partErr ? "part: " + partErr.slice(0, 400) : null) });
@@ -253,7 +253,7 @@ async function syncEduPage(db: Db, link: SchoolLink, profile: Profile, auto: boo
 }
 
 // ---------- Škola OnLine ----------
-async function syncSol(db: Db, link: SchoolLink, profile: Profile, auto: boolean): Promise<SyncResult> {
+async function syncSol(db: Db, link: SchoolLink, profile: Profile): Promise<SyncResult> {
   const none = (status: string): SyncResult => ({ ok: false, status, found: 0, saved: 0 });
   const relogin = async () => { await setLink(db, link.id, { status: "relogin", token_enc: null, last_error: "login" }); return none("relogin"); };
   // 1) Nový přístup. Obnovovací klíč se tím (nejspíš) vymění, nový je potřeba uložit hned.
@@ -306,7 +306,7 @@ async function syncSol(db: Db, link: SchoolLink, profile: Profile, auto: boolean
     const note = "Zprávy a akce jsou ze školního systému Škola OnLine" + (who ? " a týkají se člena rodiny " + who : "") +
       (names ? " (ve Škole OnLine " + (kids.length > 1 ? "žáci " : "žák ") + names + ")" : "") +
       ". Věci, které už proběhly nebo jsou jen informativní bez úkolu či termínu, vynech.";
-    const r = await readMessages(db, link, profile, { kind: "skolaonline", sys: "Škola OnLine", note, childId: kid?.id || undefined, push: auto }, fresh, today,
+    const r = await readMessages(db, link, profile, { kind: "skolaonline", sys: "Škola OnLine", note, childId: kid?.id || undefined }, fresh, today,
       parts[0].status === "fulfilled");
     await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), ...(names && names.slice(0, 120) !== link.student_name ? { student_name: names.slice(0, 120) } : {}),
       last_error: r.error || (partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 400) : null) });
@@ -322,7 +322,7 @@ async function syncSol(db: Db, link: SchoolLink, profile: Profile, auto: boolean
 // ---------- Twigsee (mateřské školy) ----------
 export const sealTw = (s: tw.TwSecret, userId: string) => seal(JSON.stringify(s), userId);
 
-async function syncTw(db: Db, link: SchoolLink, profile: Profile, auto: boolean): Promise<SyncResult> {
+async function syncTw(db: Db, link: SchoolLink, profile: Profile): Promise<SyncResult> {
   const none = (status: string): SyncResult => ({ ok: false, status, found: 0, saved: 0 });
   const relogin = async () => { await setLink(db, link.id, { status: "relogin", token_enc: null, last_error: "login" }); return none("relogin"); };
   let secret: tw.TwSecret;
@@ -380,7 +380,7 @@ async function syncTw(db: Db, link: SchoolLink, profile: Profile, auto: boolean)
     const note = "Zprávy a akce jsou z aplikace mateřské školy Twigsee" + (who ? " a týkají se člena rodiny " + who : "") +
       (names ? " (v Twigsee " + (kids.length > 1 ? "děti " : "dítě ") + names + ")" : "") +
       ". Věci, které už proběhly nebo jsou jen informativní bez úkolu či termínu (např. fotky z dne ve školce), vynech.";
-    const r = await readMessages(db, link, profile, { kind: "twigsee", sys: "Twigsee", note, childId: kid?.id || undefined, push: auto }, fresh, today,
+    const r = await readMessages(db, link, profile, { kind: "twigsee", sys: "Twigsee", note, childId: kid?.id || undefined }, fresh, today,
       parts[0].status === "fulfilled");
     await setLink(db, link.id, { status: "ok", last_sync: new Date().toISOString(), ...(names && names.slice(0, 120) !== link.student_name ? { student_name: names.slice(0, 120) } : {}),
       last_error: r.error || (partErrs.length ? "part: " + partErrs.join(" | ").slice(0, 400) : null) });
@@ -415,7 +415,7 @@ function sinceDay(seen: Set<string>, link: SchoolLink, today: string) {
 /** Přečte nové zprávy a akce najednou jedním voláním AI (nejvýš 1 Lojzík, strhne se jen když AI něco najde)
  *  a zapamatuje si je jako přečtené. Co se do jednoho čtení nevejde, počká na další stažení. */
 async function readMessages(db: Db, link: SchoolLink, profile: Profile,
-  src: { kind: string; sys: string; note: string; childId?: string; push?: boolean }, fresh: Msg[], today: string, allMessages: boolean) {
+  src: { kind: string; sys: string; note: string; childId?: string }, fresh: Msg[], today: string, allMessages: boolean) {
   const out = { found: 0, saved: 0, error: null as string | null };
   const msgs = [...fresh].sort((a, b) => a.date.localeCompare(b.date));
   const pick: Msg[] = [];
@@ -432,7 +432,7 @@ async function readMessages(db: Db, link: SchoolLink, profile: Profile,
     const label = src.sys + ": " + (pick.length === 1 ? pick[0].title.slice(0, 110)
       : [nm ? nm + " " + (nm === 1 ? "zpráva" : nm < 5 ? "zprávy" : "zpráv") : "", ne ? ne + " " + (ne === 1 ? "akce" : ne < 5 ? "akce" : "akcí") : ""].filter(Boolean).join(" a "));
     try {
-      const r = await ingest(db, profile, { kind: src.kind, note: src.note, childId: src.childId, text, label, push: !!src.push });
+      const r = await ingest(db, profile, { kind: src.kind, note: src.note, childId: src.childId, text, label });
       out.found = r.items.length;
       out.saved = r.direct.length + (r.updated?.length || 0);
     } catch (e) {

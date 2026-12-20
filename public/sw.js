@@ -14,6 +14,11 @@ self.addEventListener("install", (e) => {
 });
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("aloiz-") && !KEEP.includes(k)) await caches.delete(k);
+  if (self.registration.getNotifications) {
+    for (const n of await self.registration.getNotifications().catch(() => [])) {
+      if (["news", "share"].includes(n.tag) || (typeof n.tag === "string" && n.tag.startsWith("assign-"))) n.close();
+    }
+  }
   await self.clients.claim();
 })()));
 
@@ -90,11 +95,8 @@ self.addEventListener("push", (e) => {
 });
 
 async function notify(d) {
-  // Výsledek nasdílené fotky: když je Aloiz zrovna otevřený, ukáže hlášku sám dole, upozornění by bylo navíc
-  if (d.tag === "share") {
-    const all = await self.clients.matchAll({ type: "window" });
-    if (all.some((c) => c.visibilityState === "visible")) return;
-  }
+  // Nové záznamy se zobrazují v souhrnu po otevření aplikace, ne jako Web Push.
+  if (d.tag === "news" || d.tag === "share" || (typeof d.tag === "string" && d.tag.startsWith("assign-"))) return;
   return self.registration.showNotification(d.title || "Aloiz", {
     body: d.body || "",
     tag: d.tag || undefined,

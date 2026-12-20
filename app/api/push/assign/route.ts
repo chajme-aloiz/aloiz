@@ -1,62 +1,7 @@
-// POST /api/push/assign { ids: [...] }: rodič přidělil položky jinému dospělému z rodiny,
-// Upozornění dostanou ti, koho se to týká
-// (každé jen jednou).
-import { adminClient, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
-import { pushConfigured, sendToUser } from "@/lib/push";
-import { S, normLang } from "@/lib/i18n-server";
-import { scopeOf } from "@/lib/family";
-
-type Member = { user_id: string; self_child_id: string | null; display_name: string | null; role?: string; kids?: string[] };
+// Upozornění při přidělení nových záznamů byla nahrazena souhrnem po otevření aplikace.
+import { userFromRequest } from "@/lib/supabase-server";
 
 export async function POST(req: Request) {
-  const user = await userFromRequest(req);
-  if (!user) return Response.json({ error: "login" }, { status: 401 });
-  if (isAnon(user)) return registerOnly(); // zkouška bez registrace
-  if (!pushConfigured()) return Response.json({ sent: 0 });
-  const body = await req.json().catch(() => ({}));
-  const ids = (Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 50);
-  if (!ids.length) return Response.json({ sent: 0 });
-
-  const db = adminClient();
-  const scope = await scopeOf(db, user.id);
-  if (scope.col !== "family_id") return Response.json({ sent: 0 });
-  // Sloupce role a kids přibyly se spoluprace.sql; bez nich se načte starý tvar
-  const load = (table: string, cols: string, old: string, col: string, val: string | string[]) => {
-    const q = (c: string) => (Array.isArray(val) ? db.from(table).select(c).eq("family_id", scope.val).in(col, val) : db.from(table).select(c).eq(col, val));
-    return q(cols).then((r) => (r.error ? q(old) : r));
-  };
-  const [mres, ires] = await Promise.all([
-    load("family_members", "user_id,self_child_id,display_name,role,kids", "user_id,self_child_id,display_name", "family_id", scope.val),
-    load("items", "id,title,type,child_id,also_ids,due_date,due_time,done", "id,title,type,child_id,due_date,due_time,done", "id", ids),
-  ]);
-  const members = (mres.data || []) as unknown as Member[];
-  const items = (ires.data || []) as unknown as { id: string; title: string; type: string; child_id: string | null; also_ids?: string[] | null; due_date: string; due_time: string; done: boolean }[];
-  const me = members.find((m) => m.user_id === user.id);
-  const others = members.filter((m) => m.user_id !== user.id);
-  const byChild = new Map(others.filter((m) => m.self_child_id).map((m) => [m.self_child_id as string, m.user_id]));
-  const langs = new Map<string, ReturnType<typeof normLang>>();
-  const langOf = async (id: string) => {
-    if (!langs.has(id)) { const { data: p } = await db.from("profiles").select("lang").eq("id", id).maybeSingle(); langs.set(id, normLang(p?.lang)); }
-    return langs.get(id)!;
-  };
-  let sent = 0;
-  const notify = async (target: string, key: string, it: (typeof items)[number], title: (L: (typeof S)["cs"], who: string) => string) => {
-    const { data: fresh } = await db.from("notify_log")
-      .upsert({ user_id: target, key }, { onConflict: "user_id,key", ignoreDuplicates: true }).select("key");
-    if (!fresh?.length) return;
-    const L = S[await langOf(target)];
-    const who = String(me?.display_name || "").trim() || L.someone;
-    const when = [it.due_date ? it.due_date.split("-").reverse().map(Number).slice(0, 2).join(". ") + "." : "", it.due_time || ""].filter(Boolean).join(" ");
-    sent += await sendToUser(db, target, { title: title(L, who), body: it.title + (when ? " · " + when : ""), tag: "assign-" + it.id });
-  };
-  for (const it of items) {
-    if (it.done) continue;
-    // Položka patří jinému dospělému
-    // U záznamu pro víc lidí dostane upozornění každý z nich
-    for (const id of [it.child_id, ...(it.also_ids || [])]) {
-      const owner = id ? byChild.get(id) : undefined;
-      if (owner) await notify(owner, "assign:" + it.id + ":" + id, it, (L, who) => (it.type === "udalost" ? L.assignEvent(who) : L.assignTask(who)));
-    }
-  }
-  return Response.json({ sent });
+  if (!(await userFromRequest(req))) return Response.json({ error: "login" }, { status: 401 });
+  return Response.json({ sent: 0 });
 }

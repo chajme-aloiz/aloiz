@@ -1,6 +1,6 @@
 // POST /api/share: fotka nebo PDF nasdílené do Aloize z jiné aplikace (Sdílet > Aloiz).
 // Aplikace pošle soubory a poznámku a vrátí se na Dnes s horním stavem čtení.
-// Po dokončení přijde upozornění s výsledkem (do otevřené aplikace i do telefonu).
+// Po dokončení přijde výsledek do otevřené aplikace.
 import { after } from "next/server";
 import { adminClient, emailAllowed, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
 import { ingest, type Profile, type SourceFile } from "@/lib/ingest";
@@ -8,8 +8,6 @@ import type { ImageInput, PdfInput } from "@/lib/extract";
 import { NoLojzikError } from "@/lib/lojzik";
 import { TooLongError, checkSize } from "@/lib/msg-limits";
 import { broadcastNews } from "@/lib/news";
-import { pushConfigured, sendToUser } from "@/lib/push";
-import { S, normLang } from "@/lib/i18n-server";
 
 export const maxDuration = 60;
 
@@ -46,11 +44,10 @@ export async function POST(req: Request) {
   ];
 
   after(async () => {
-    const L = S[normLang(profile.lang)];
     let n = 0, rc = 0, sb = 0, car = 0, duplicate = false, notificationUrl = "/", result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
     try {
       const kind = pdfs.length ? "pdf" : images.length ? "foto" : body.kind === "hlas" ? "hlas" : "text";
-      const r = await ingest(db, profile as Profile, { text, note, images, pdfs: pdfs.map((p) => ({ data: p.data })), files, label, kind, push: false });
+      const r = await ingest(db, profile as Profile, { text, note, images, pdfs: pdfs.map((p) => ({ data: p.data })), files, label, kind });
       n = r.direct.length + r.updated.length + r.review.length;
       rc = r.receipts?.length || 0;
       duplicate = !!r.receiptDuplicates?.length;
@@ -62,17 +59,8 @@ export async function POST(req: Request) {
       result = e instanceof NoLojzikError ? "noLojzik" : "fail";
       console.error("share failed", e instanceof Error ? e.message : e);
     }
-    // Otevřená aplikace ukáže hlášku dole, zavřená dostane upozornění (jen jeden řádek, bez dalšího textu)
+    // Otevřená aplikace ukáže výsledek; sdílené záznamy se neoznamují push notifikací.
     await broadcastNews([profile.id], { n, share: result, url: notificationUrl, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(duplicate ? { duplicate: true } : {}), ...(bg ? { bg: 1 } : {}) });
-    if (pushConfigured()) {
-      const total = n + rc + sb + car;
-      const line = result === "added" ? L.newSaved(total) + (duplicate ? " · " + L.shareSame : "")
-        : result === "same" ? L.shareSame
-        : result === "none" ? L.shareNone
-        : result === "noLojzik" ? L.shareNoLojzik
-        : L.shareFail;
-      await sendToUser(db, profile.id, { title: line, body: "", tag: "share", url: result === "added" ? notificationUrl : "/" }).catch(() => 0);
-    }
   });
   return Response.json({ ok: true }, { status: 202 });
 }
