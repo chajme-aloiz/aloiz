@@ -47,25 +47,26 @@ export async function POST(req: Request) {
 
   after(async () => {
     const L = S[normLang(profile.lang)];
-    let n = 0, rc = 0, sb = 0, car = 0, notificationUrl = "/", result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
+    let n = 0, rc = 0, sb = 0, car = 0, duplicate = false, notificationUrl = "/", result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
     try {
       const kind = pdfs.length ? "pdf" : images.length ? "foto" : body.kind === "hlas" ? "hlas" : "text";
       const r = await ingest(db, profile as Profile, { text, note, images, pdfs: pdfs.map((p) => ({ data: p.data })), files, label, kind, push: false });
       n = r.direct.length + r.updated.length + r.review.length;
       rc = r.receipts?.length || 0;
+      duplicate = !!r.receiptDuplicates?.length;
       sb = r.subs?.length || 0;
       car = r.cars || 0;
       notificationUrl = r.notificationUrl || "/";
-      result = n || rc || sb || car ? "added" : r.same.length ? "same" : "none";
+      result = n || rc || sb || car ? "added" : (r.receiptDuplicates?.length || r.same.length) ? "same" : "none";
     } catch (e) {
       result = e instanceof NoLojzikError ? "noLojzik" : "fail";
       console.error("share failed", e instanceof Error ? e.message : e);
     }
     // Otevřená aplikace ukáže hlášku dole, zavřená dostane upozornění (jen jeden řádek, bez dalšího textu)
-    await broadcastNews([profile.id], { n, share: result, url: notificationUrl, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(bg ? { bg: 1 } : {}) });
+    await broadcastNews([profile.id], { n, share: result, url: notificationUrl, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(duplicate ? { duplicate: true } : {}), ...(bg ? { bg: 1 } : {}) });
     if (pushConfigured()) {
       const total = n + rc + sb + car;
-      const line = result === "added" ? L.newSaved(total)
+      const line = result === "added" ? L.newSaved(total) + (duplicate ? " · " + L.shareSame : "")
         : result === "same" ? L.shareSame
         : result === "none" ? L.shareNone
         : result === "noLojzik" ? L.shareNoLojzik

@@ -40,14 +40,15 @@ h1{font-weight:300;letter-spacing:-.04em;margin:0;text-wrap:balance}
 .sec{margin-top:28px}
 .row{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:none}
-.row{cursor:pointer;touch-action:pan-y;transition:background .15s;overflow-x:clip}
-.row.swiping{border-radius:12px}
-.row > *{transition:transform .2s ease}
-.row.swiping > *{transform:translateX(var(--dx,0));transition:none}
-.row.swiping{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23E6215C' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9.5 7V4.8h5V7M6.5 7l.9 12.2c.1.9.8 1.6 1.7 1.6h5.8c.9 0 1.6-.7 1.7-1.6L17.5 7M10 11v6M14 11v6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:24px 24px}
-.row.swl{background-position:right 16px center}
-.row.swr{background-position:left 16px center}
-.row.swipeok{background-color:color-mix(in srgb,var(--rasp) 12%,transparent)}
+.row{cursor:pointer}
+.row,.swipedelete{touch-action:pan-y;transition:background .15s;overflow-x:clip}
+.swipedelete.swiping{border-radius:12px}
+.swipedelete > *{transition:transform .2s ease}
+.swipedelete.swiping > *{transform:translateX(var(--dx,0));transition:none}
+.swipedelete.swiping{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23E6215C' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9.5 7V4.8h5V7M6.5 7l.9 12.2c.1.9.8 1.6 1.7 1.6h5.8c.9 0 1.6-.7 1.7-1.6L17.5 7M10 11v6M14 11v6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:24px 24px}
+.swipedelete.swl{background-position:right 16px center}
+.swipedelete.swr{background-position:left 16px center}
+.swipedelete.swipeok{background-color:color-mix(in srgb,var(--rasp) 12%,transparent)}
 .dlgwrap{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:color-mix(in srgb,var(--ink) 35%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:aiw-in .18s ease-out}
 .dlgwrap.out{opacity:0;transition:opacity .18s}
 .dlg{background:var(--card);border-radius:24px;padding:24px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:dlg-in .22s cubic-bezier(.2,.8,.2,1)}
@@ -1059,7 +1060,7 @@ button.lunchmeal:active{background:var(--soft)}
 .sopt span{width:52px;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;color:var(--rasp);background:color-mix(in srgb,var(--rasp) 10%,transparent)}
 .sopt:active span{background:color-mix(in srgb,var(--rasp) 18%,transparent)}
 /* Podržený řádek: jemné růžové podsvícení, dokud je menu otevřené */
-.row.held{background-color:color-mix(in srgb,var(--rasp) 8%,transparent)}
+.swipedelete.held{background-color:color-mix(in srgb,var(--rasp) 8%,transparent)}
 /* Tlačítka v rychlém menu a v okně Přidat úkol: vzhled jako Vyfotit / Nahrát, text uprostřed (12. 12.) */
 .qtile{min-height:56px;width:100%;border:none;border-radius:18px;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:10px;
   background:#FFFFFF;color:var(--rasp-btn);box-shadow:inset 0 0 0 1px var(--rasp-btn);font:inherit;font-size:16px;font-weight:500;cursor:pointer}

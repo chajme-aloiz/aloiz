@@ -32,6 +32,8 @@ export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; s
   notificationUrl?: string;
   /** Uložené účtenky (zatím jen správci, lib/receipts.ts) */
   receipts?: FoundReceipt[];
+  /** Účtenky, které už jsou uložené a znovu se nepřidaly. */
+  receiptDuplicates?: FoundReceipt[];
   /** Uložená předplatná (tarif Zlatá klasika a vyšší, lib/subs-server.ts) */
   subs?: FoundSub[];
   /** Uložené záznamy do servisní knihy auta (modul Auto, lib/cars.ts) */
@@ -189,10 +191,13 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     if (ids.length) await db.from("items").update({ source_id: sourceId }).in("id", ids);
   }
   let receipts: FoundReceipt[] | undefined;
+  let receiptDuplicates: FoundReceipt[] | undefined;
   if (found.length) {
     const owner = kids.some((k) => k.id === self) ? self : kids[0]?.id || "";
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
-    if (await saveReceipts(db, profile.id, found, sourceId, owner, today, lang, captureMode("receipt"))) receipts = found;
+    const result = await saveReceipts(db, profile.id, found, sourceId, owner, today, lang, captureMode("receipt"), scope);
+    receipts = result.saved.length ? result.saved : undefined;
+    receiptDuplicates = result.duplicates.length ? result.duplicates : undefined;
   }
   let subs: FoundSub[] | undefined;
   if (foundSubs.length) {
@@ -205,7 +210,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   if (carFound.length && carList) {
     cars = (await saveCarEntries(db, profile.id, carFound, carList, sourceId, captureMode("car"))) || undefined;
   }
-  if (!rest.length) return { ...empty, same, receipts, subs, cars };
+  if (!rest.length) return { ...empty, same, receipts, receiptDuplicates, subs, cars };
 
   // Každý typ se podle nastavení uloží bez tečky, s tečkou, nebo se zařadí ke schválení.
   const auto: string[] = school ? [] : autoTypes;
@@ -264,7 +269,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     }
     const needsCheck = certainDirect.length < stored.length || updated.length > 0
       || rest.some((i) => i.action === "cancel" && byId.has(i.matchId));
-    return { items, direct, review, same, updated, kids, receipts, subs, cars, needsCheck };
+    return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, needsCheck };
   }
 
   // Kde není poznat, pro koho to je, patří záznam tomu, kdo ho zadal („Já“)
@@ -293,7 +298,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
       if (r.error) throw new Error("approval inbox insert failed: " + r.error.message);
     }
   }
-  return { items, direct, review, same, updated, kids, receipts, subs, cars };
+  return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars };
 }
 
 /** Značka ke kontrole: druh[@datum][:text] (stejně jako v aplikaci, lib/aloiz-app.js parseReview). */

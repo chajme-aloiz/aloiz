@@ -5,7 +5,7 @@ import { ingest, type IngestResult, type Profile, type SourceFile } from "@/lib/
 import { receiptLine } from "@/lib/receipts";
 import { subLine, subsHead } from "@/lib/subs-server";
 import type { adminClient } from "@/lib/supabase-server";
-import { WA, RC, dayLabel, type Lang } from "@/lib/i18n-server";
+import { WA, S, RC, dayLabel, type Lang } from "@/lib/i18n-server";
 import { MAX_AUDIO_BYTES, transcribe, transcribeOn } from "@/lib/transcribe";
 import { answerQuestion, intentOf } from "@/lib/ask";
 import { inScope, scopeOf } from "@/lib/family";
@@ -124,9 +124,10 @@ export async function gatherChat<T>(db: Db, who: string, id: string, msg: T, wai
   return rows.filter((r) => mine.has(r.id)).map((r) => r.msg as T);
 }
 
-export function chatReply({ direct, review, same, updated, kids, receipts, subs, cars }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
+export function chatReply({ direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
   // Účtenky (placené tarify), předplatné a záznamy do auta (Zlatá klasika a vyšší, texty zatím jen česky, ČEKÁ NA PŘEKLAD)
   const rc = [receipts?.length ? RC[lang].head(receipts.length) + "\n" + receipts.map((r) => receiptLine(r, lang)).join("\n") : "",
+    receiptDuplicates?.length ? S[lang].shareSame : "",
     subs?.length ? subsHead + "\n" + subs.map((s) => subLine(s, lang)).join("\n") : "",
     cars ? (cars > 1 ? "Zapsal jsem " + cars + (cars < 5 ? " záznamy" : " záznamů") + " do auta." : "Zapsal jsem to do auta.") : ""].filter(Boolean).join("\n\n");
   if (!direct.length && !review.length && !same.length && !updated.length) return rc || L.nothing;

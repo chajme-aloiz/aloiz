@@ -6,6 +6,7 @@
 // Čtení účtenky stojí jednoho Lojzíka jako každá jiná zpráva (strhne se v lib/ingest.ts).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FoundReceipt } from "@/lib/extract";
+import { sameTitle } from "@/lib/dup.js";
 import { isAdmin } from "@/lib/link-health";
 import { isReviewer } from "@/lib/review";
 import { paidPlan } from "@/lib/lojzik";
@@ -64,11 +65,33 @@ export function receiptLine(r: FoundReceipt, lang: Lang = "cs") {
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+type ReceiptRow = {
+  shop: string; bought: string | null; total: number | string | null;
+  currency: string; product: string; lines: { name?: string }[] | null;
+};
+const cents = (n: number | string | null) => n == null || !Number.isFinite(Number(n)) ? null : Math.round(Number(n) * 100);
+function sameReceipt(r: FoundReceipt, old: ReceiptRow) {
+  if (!r.date || old.bought !== r.date || cents(r.total) == null || cents(old.total) !== cents(r.total)
+    || (old.currency || "CZK").trim().toUpperCase() !== (r.currency || "CZK").trim().toUpperCase() || !sameTitle(r.shop, old.shop)) return false;
+  const current = [r.product, ...r.lines.map((l) => l.name)].filter((x): x is string => !!x);
+  const previous = [old.product, ...(old.lines || []).map((l) => l.name || "")].filter((x): x is string => !!x);
+  return current.some((a) => previous.some((b) => sameTitle(a, b)));
+}
 
-/** Uloží nalezené účtenky a k věcem se zárukou založí úkol. Vrací počet uložených (0, když tabulka ještě není). */
-export async function saveReceipts(db: SupabaseClient, userId: string, list: FoundReceipt[], sourceId: string | null, ownerChildId: string, today: string, lang: Lang = "cs", mode: "direct" | "dot" | "approval" = "dot") {
-  let saved = 0;
+/** Uloží nalezené účtenky a k věcem se zárukou založí úkol; duplicitní záznamy přeskočí. */
+export async function saveReceipts(db: SupabaseClient, userId: string, list: FoundReceipt[], sourceId: string | null, ownerChildId: string, today: string, lang: Lang = "cs", mode: "direct" | "dot" | "approval" = "dot", scope: { col: "family_id" | "user_id"; val: string } = { col: "user_id", val: userId }) {
+  let owners = [userId];
+  if (scope.col === "family_id") {
+    const members = await db.from("family_members").select("user_id").eq("family_id", scope.val);
+    if (members.error) throw new Error("receipt duplicate scope failed: " + members.error.message);
+    owners = [...new Set([userId, ...(members.data || []).map((member) => member.user_id)])];
+  }
+  const query = await db.from("receipts").select("shop,bought,total,currency,product,lines").in("user_id", owners).limit(2000);
+  if (query.error && query.error.code !== "42P01" && query.error.code !== "PGRST205") throw new Error("receipt duplicate check failed: " + query.error.message);
+  const known = (query.data || []) as ReceiptRow[];
+  const saved: FoundReceipt[] = [], duplicates: FoundReceipt[] = [];
   for (const r of list) {
+    if (known.some((old) => sameReceipt(r, old))) { duplicates.push(r); continue; }
     const until = warrantyUntil(r);
     const day = warnDay(until, today);
     let taskId = "";
@@ -101,7 +124,9 @@ export async function saveReceipts(db: SupabaseClient, userId: string, list: Fou
       if (taskId) await db.from("items").delete().eq("id", taskId);
       continue;
     }
-    saved++;
+    saved.push(r);
+    known.push({ shop: r.shop, bought: r.date || null, total: r.total, currency: r.currency, product: r.product,
+      lines: r.lines.map((line) => ({ name: line.name })) });
   }
-  return saved;
+  return { saved, duplicates };
 }
