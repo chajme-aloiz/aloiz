@@ -1051,6 +1051,8 @@ button.lunchmeal:active{background:var(--soft)}
 /* Rychlé menu jako seznam (12. 12.): menší řádky s ikonou vlevo */
 .qlist{display:flex;flex-direction:column;text-align:start;border-top:1px solid var(--line)}
 .qrow{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 6px;border:none;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;cursor:pointer;border-radius:0}
+.qrow:focus,.qrow:focus-visible{outline:none}
+.qrow.pending{color:var(--rasp);font-weight:700}
 .qrow svg{flex:none;width:20px;height:20px;color:var(--rasp)}
 .qrow:active{background:color-mix(in srgb,var(--rasp) 8%,transparent)}
 /* Sdílení: malý odkaz, kulatá tlačítka vedle sebe */
