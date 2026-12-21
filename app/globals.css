@@ -312,7 +312,12 @@ select.langsel{width:auto;flex:none;min-height:40px;padding-block:6px;padding-in
 .fold[open] summary svg{transform:rotate(90deg)}
 .fold[open] summary small{display:none}
 .foldbody{padding:0 0 18px}
-.langrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.langrow{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 0}
+.langrow > b{font-weight:500;font-size:16px}
+.langrow .dispctl{width:100%;align-items:stretch}
+.langrow .dispctl > .seg:first-child{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.langrow .dispctl > .seg:first-child button{min-width:0;padding-inline:6px;white-space:nowrap}
+.langrow .themeseg{align-self:flex-end}
 .langrow label b{font-weight:500;font-size:16px}
 .langrow select.langsel{color:var(--ink);font-size:15px}
 /* Připomínka: rychlé volby + vlastní počet a jednotka */
@@ -801,7 +806,7 @@ select option.optline{color:var(--line);font-size:10px}
 .economy .card{padding:14px 16px}
 .economy label.f{margin-top:7px}
 .economy div.f{margin-top:11px}
-.economy textarea,.economy input[type=text],.economy input[type=date],.economy input[type=time],.economy select{min-height:40px;padding-block:7px}
+.economy .fl{margin-top:8px}
 .economy textarea{min-height:72px}
 .economy .editdlg{padding:16px}
 /* Kalendář: výběr člena uprostřed horní lišty, nadpis dne vrací na dnešek */
