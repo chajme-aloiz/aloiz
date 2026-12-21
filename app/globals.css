@@ -305,7 +305,8 @@ select.langsel{width:auto;flex:none;min-height:40px;padding-block:6px;padding-in
 .private-toggle-hint.visible{display:block}
 .privatedonerow.single{display:grid;grid-template-columns:minmax(0,1fr);margin-top:8px}
 .privatedonerow .donerow{justify-content:flex-end;min-height:44px;gap:8px;font-size:15px}
-.privmark{font-size:13px;margin-inline-start:5px;vertical-align:1px}
+.privmark{display:inline-flex;margin-inline-start:5px;vertical-align:-2px;color:var(--muted)}
+.privmark svg{display:block;width:14px;height:14px}
 .nopt.dim label{opacity:.45}
 @media (prefers-reduced-motion:reduce){.switch,.switch::after{transition:none}}
 .big.date{letter-spacing:-.02em}
