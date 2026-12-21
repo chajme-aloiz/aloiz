@@ -1173,9 +1173,9 @@ button.lunchmeal:active{background:var(--soft)}
 .srcthumb img.rclogo{width:60%;height:60%;object-fit:contain;border-radius:6px}
 /* Spodní lišta (uživatel 15. 12.): Dnes, až 3 tlačítka podle Nastavení a uprostřed Přidat */
 .fab.hasbar{bottom:0;padding:0;display:block}
-html.hasbar .app{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+html.hasbar .app{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
 html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-.tabbar{display:flex;align-items:flex-start;justify-content:space-around;max-width:480px;margin:0 auto;padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--card);border-top:1px solid var(--line)}
+.tabbar{display:flex;align-items:flex-start;justify-content:space-around;min-height:76px;max-width:480px;margin:0 auto;padding:8px max(8px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--card);border-top:1px solid var(--line)}
 @media (min-width:481px){.tabbar{border-inline:1px solid var(--line);border-radius:20px 20px 0 0}}
 .tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border:none;background:transparent;color:var(--muted);font-size:11.5px;font-weight:500}
 .tab[aria-current="page"]{color:var(--rasp)}
