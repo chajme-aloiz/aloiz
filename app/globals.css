@@ -292,14 +292,18 @@ select.langsel{width:auto;flex:none;min-height:40px;padding-block:6px;padding-in
 .switch:checked{background:var(--rasp-btn)}
 .switch:checked::after{transform:translateX(18px)}
 .switch:disabled{opacity:.4;cursor:default}
-.privatedonerow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:12px;margin-top:8px}
-.privatedonerow.single{grid-template-columns:minmax(0,1fr)}
-.privaterow{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0;min-height:44px;font-size:15px}
-.privaterow .private-label{display:flex;align-items:center;gap:2px;min-width:0}
-.privaterow .tipwrap{position:static}
-.privaterow .info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:26px;margin:0;padding:0;border:0;background:none;color:var(--muted);opacity:.75;cursor:pointer;flex:none}
-.privaterow .info svg{display:block}
-.privaterow .tip{top:40px;inset-inline-start:0;max-width:min(240px,calc(100vw - 32px))}
+.edithead-actions{display:flex;align-items:flex-start;gap:8px;margin-inline-start:auto}
+.edithead-actions>.btn{flex:none}
+.edithead-actions .btn{margin-inline-start:0}
+.private-action{position:relative;display:flex;flex-direction:column;align-items:center;flex:none}
+.private-toggle{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:20px;background:var(--soft);color:var(--muted);cursor:pointer}
+.private-toggle.active{background:var(--rasp-btn);border-color:var(--rasp-btn);color:var(--on-rasp)}
+.private-toggle input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.private-toggle:focus-within{outline:2px solid var(--rasp);outline-offset:2px}
+.private-toggle svg{width:20px;height:20px;pointer-events:none}
+.private-toggle-hint{display:none;position:absolute;z-index:20;top:46px;inset-inline-end:0;width:max-content;max-width:min(240px,calc(100vw - 32px));padding:8px 10px;border-radius:10px;background:#1A1A1A;color:#fff;font-size:12px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.private-toggle-hint.visible{display:block}
+.privatedonerow.single{display:grid;grid-template-columns:minmax(0,1fr);margin-top:8px}
 .privatedonerow .donerow{justify-content:flex-end;min-height:44px;gap:8px;font-size:15px}
 .privmark{font-size:13px;margin-inline-start:5px;vertical-align:1px}
 .nopt.dim label{opacity:.45}
