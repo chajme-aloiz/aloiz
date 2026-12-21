@@ -1081,7 +1081,8 @@ button.lunchmeal:active{background:var(--soft)}
 .rcrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .rcrow:last-child{border-bottom:none}
 .rcrow b{text-align:end;font-weight:600}
-.rccostcurrent{margin-top:12px;padding:4px 14px;border-radius:16px;background:color-mix(in srgb,var(--ink) 4%,var(--card))}
+.rccostcurrent,.carcosthistory{padding:4px 14px;border-radius:16px;background:color-mix(in srgb,var(--ink) 4%,var(--card))}
+.rccostcurrent{margin-top:12px}
 .carcosthead{display:flex;align-items:center;gap:8px;margin-top:20px}
 .carcosthead .subhead{flex:1;min-width:0;margin:0}
 .carcosthead .eyebtn{flex:none}
