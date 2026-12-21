@@ -485,6 +485,8 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 .whoitem .whoname{flex:1}
 .whoitem svg{width:18px;height:18px}
 .whoitem svg path{stroke:var(--rasp)}
+.who-more-sep{height:1px;background:var(--line);margin:6px 8px}
+.whoitem.who-more{justify-content:center;min-height:40px;color:var(--muted);font-size:14px;font-weight:600}
 .dot.all{background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)}
 @keyframes menu-in{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
 .navpair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -781,11 +783,9 @@ select option.optline{color:var(--line);font-size:10px}
 .top.mid{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
 .top.mid > :first-child{justify-self:start}
 .top.mid > :last-child{justify-self:end}
-.top.mid .membercontrols{justify-self:center;gap:2px}
 .top.mid .whodd{align-self:center;min-width:0}
 .top.mid .chip.who{max-width:min(46vw,220px);white-space:nowrap}
 .top.mid .chip.who > :not(svg):not(.dot){overflow:hidden;text-overflow:ellipsis}
-.top.mid .membercontrols .chip.who{max-width:min(38vw,180px)}
 .top.mid .whomenu{left:50%;translate:-50% 0;transform-origin:top center}
 .top.mid .mainmenu{left:auto;right:0;translate:none;transform-origin:top right}
 [dir=rtl] .top.mid .mainmenu{right:auto;left:0;transform-origin:top left}
@@ -932,8 +932,6 @@ button.lunchmeal:active{background:var(--soft)}
 .dateright .whodd,.dateright .menudd{align-self:center;margin-bottom:0}
 .dateright .chip.who{max-width:min(42vw,200px);height:44px;border-radius:22px;padding:0 14px}
 .dateright .chip.who > :not(svg):not(.dot){overflow:hidden;text-overflow:ellipsis}
-.membercontrols{display:flex;align-items:center;gap:4px;min-width:0}
-.moremembers{height:36px;flex:none;padding:0 10px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-size:13px;font-weight:500;white-space:nowrap}
 .todaymembers-dlg{text-align:start;max-height:min(80vh,600px);display:flex;flex-direction:column}
 .todaymembers-dlg .dlgq{text-align:center}
 .todaymembers-list{overflow:auto;margin-top:12px}
