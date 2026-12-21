@@ -1088,8 +1088,8 @@ button.lunchmeal:active{background:var(--soft)}
 .carcosthistory{margin-top:8px}
 .carcostyear + .carcostyear{margin-top:8px;border-top:1px solid var(--line)}
 .carcostyearhead{display:flex;justify-content:space-between;gap:12px;padding:10px 0 4px;font-size:15px}
-.carcostitem{min-height:60px;gap:10px}
-.carcostitem .srcthumb{width:42px;height:42px}
+.carcostitem{min-height:52px;gap:10px}
+.carcostitem .srcmeta b{font-size:15px}
 .carcostitem .carcostprice{flex:none;font-size:14px;white-space:nowrap}
 .car-km-link{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 .car-km-label{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
