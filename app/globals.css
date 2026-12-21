@@ -752,7 +752,7 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 @media(max-width:520px){.capture-row{align-items:flex-start;flex-direction:column;gap:8px}.capture-options{max-width:100%;overflow-x:auto}}
 /* Tarify: přepínač Měsíčně | Ročně uprostřed (uživatel 17. 12.) */
 .seg.planseg{display:flex;width:fit-content;margin-inline:auto}
-.taskstabs{margin:6px 0 10px}
+.taskstabs{display:flex;width:fit-content;margin:14px auto 10px}
 .srcmeta small b.rcshopname{font-weight:700;font-size:inherit;color:var(--ink);white-space:normal;overflow:visible}
 .kpseg button[aria-pressed="true"]{background:var(--rasp);color:#fff}
 /* Karta člena v Rodině: kompaktní (uživatel 1. 12.) */
