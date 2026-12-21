@@ -6,12 +6,13 @@ export default function Home() {
   const app = useRef<HTMLDivElement>(null);
   const fab = useRef<HTMLDivElement>(null);
   const toast = useRef<HTMLDivElement>(null);
+  const todaySticky = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let unmount: (() => void) | undefined;
     let cancelled = false;
     import("@/lib/aloiz-app").then(({ mount }) => {
-      if (cancelled || !app.current || !fab.current || !toast.current) return;
+      if (cancelled || !app.current || !fab.current || !toast.current || !todaySticky.current) return;
       unmount = mount({
         supabase: browserClient(),
         inboundAddress: process.env.NEXT_PUBLIC_INBOUND_ADDRESS || "",
@@ -22,7 +23,7 @@ export default function Home() {
         // Zkouška bez registrace: ochrana proti robotům (Cloudflare Turnstile, nepovinné) a zjištění, jestli je zapnutá
         turnstileKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "",
         supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "", supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
-        appEl: app.current, fabEl: fab.current, toastEl: toast.current,
+        appEl: app.current, fabEl: fab.current, toastEl: toast.current, todayStickyEl: todaySticky.current,
       });
     });
     return () => { cancelled = true; unmount?.(); };
@@ -38,6 +39,7 @@ export default function Home() {
         <p><a href="/soukromi">Ochrana soukromí</a> · <a href="/podminky">Podmínky používání</a></p>
       </div>
       <div className="app" ref={app} />
+      <div className="today-sticky" ref={todaySticky} aria-hidden="true" />
       <div className="fab" ref={fab} />
       <div className="toast" ref={toast} role="status" hidden />
     </>

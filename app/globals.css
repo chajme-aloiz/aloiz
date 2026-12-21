@@ -984,6 +984,18 @@ button.lunchmeal:active{background:var(--soft)}
 .dateright .whodd,.dateright .menudd{align-self:center;margin-bottom:0}
 .dateright .chip.who{max-width:min(42vw,200px);height:44px;border-radius:22px;padding:0 14px}
 .dateright .chip.who > :not(svg):not(.dot){overflow:hidden;text-overflow:ellipsis}
+.today-sticky{position:fixed;z-index:45;inset-block-start:0;inset-inline:0;visibility:hidden;opacity:0;transform:translateY(-105%);pointer-events:none;
+  background:color-mix(in srgb,var(--paper) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s linear .28s}
+html.today-sticky-on .today-sticky{visibility:visible;opacity:1;transform:translateY(0);pointer-events:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.today-sticky-inner{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:480px;margin:0 auto;padding:calc(7px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 7px max(16px,env(safe-area-inset-left,0px))}
+.today-sticky .logo{width:62px;height:27px}
+.today-sticky .dateright{gap:8px;margin:0}
+.today-sticky .dateright .chip.who{height:40px;padding-inline:12px}
+.today-sticky .dateright .iconbtn{width:40px;height:40px;border-radius:20px}
+.todayview .today-brand{transition:opacity .2s}
+html.today-sticky-on .todayview .datehead .dateright{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.today-sticky,.today-sticky-inner,.todayview .today-brand{transition:none!important}}
 .todaymembers-dlg{text-align:start;max-height:min(80vh,600px);display:flex;flex-direction:column}
 .todaymembers-dlg .dlgq{text-align:center}
 .todaymembers-list{overflow:auto;margin-top:12px}
