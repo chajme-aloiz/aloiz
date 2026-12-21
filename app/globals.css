@@ -1113,6 +1113,7 @@ button.lunchmeal:active{background:var(--soft)}
 .qrow:focus,.qrow:focus-visible{outline:none}
 .qrow.pending{color:var(--rasp);font-weight:700}
 .qrow svg{flex:none;width:20px;height:20px;color:var(--rasp)}
+.qrow .qcheck{margin-inline-start:auto;color:var(--rasp);font-weight:600}
 .qrow:active{background:color-mix(in srgb,var(--rasp) 8%,transparent)}
 /* Sdílení: malý odkaz, kulatá tlačítka vedle sebe */
 .slink{margin-top:6px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
