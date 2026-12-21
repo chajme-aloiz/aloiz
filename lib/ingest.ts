@@ -7,7 +7,7 @@ import { subsFor, saveSubs } from "@/lib/subs-server";
 import { carFor, familyCars, saveCarEntries } from "@/lib/cars";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
-import { accessFor, namesOf, inScope, scopeOf } from "@/lib/family";
+import { accessFor, namesOf, inScope, privateToOtherUser, scopeOf } from "@/lib/family";
 import { findDup } from "@/lib/dup.js";
 import { planChange } from "@/lib/change.js";
 import { isRepeat } from "@/lib/repeat.js";
@@ -44,6 +44,8 @@ type Row = Record<string, any>;
 const ITEM_COLS = "id,title,type,due_date,due_time,place,note,child_id,done,repeat_rule,repeat_until,skip_dates,parent_id,source_id";
 // Konec akce („Do kdy“) jen když je spuštěné supabase/do-kdy.sql
 const END_COLS = ITEM_COLS + ",end_date,end_time";
+const missingPrivateColumn = (error: { message?: string } | null) =>
+  !!error && /is_private/i.test(error.message || "") && /(column|schema cache|does not exist|could not find)/i.test(error.message || "");
 const rowShape = (r: Row) => ({
   id: r.id, title: r.title || "", type: r.type, date: r.due_date || "", time: r.due_time || "", place: r.place || "", note: r.note || "",
   endDate: r.end_date || "", endTime: r.end_time || "",
@@ -118,14 +120,20 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   // Uložené položky, které může zpráva zopakovat, změnit nebo zrušit (a události, ke kterým může patřit nový úkol)
   const since = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   const known = async (cols: string, ends: boolean) => {
-    const r = await inScope(db.from("items").select(cols), scope, "child_id")
-      .or(`due_date.gte.${since},repeat_rule.neq."",due_date.eq.""${ends ? `,end_date.gte.${since}` : ""}`).order("due_date").limit(150);
-    return { rows: (r.data || []) as unknown as Row[], error: r.error };
+    const fetch = async (withPrivacy: boolean) => {
+      const q = inScope(db.from("items").select(withPrivacy ? cols + ",user_id,is_private" : cols), scope, "child_id");
+      const r = await q.or(`due_date.gte.${since},repeat_rule.neq."",due_date.eq.""${ends ? `,end_date.gte.${since}` : ""}`)
+        .order("due_date").limit(150);
+      return { rows: (r.data || []) as unknown as Row[], error: r.error };
+    };
+    let r = await fetch(true);
+    if (missingPrivateColumn(r.error)) r = await fetch(false);
+    return r;
   };
   let res = await known(END_COLS, true);
   if (res.error) res = await known(ITEM_COLS, false);
   const knownRows = res.rows;
-  const rows: Row[] = (knownRows || []).filter((r) => !(r.type !== "udalost" && r.done)
+  const rows: Row[] = (knownRows || []).filter((r) => !privateToOtherUser(r, profile.id) && !(r.type !== "udalost" && r.done)
     && !(isRepeat(r.repeat_rule) && r.repeat_until && r.repeat_until < since)).slice(0, 100);
   const byId = new Map(rows.map((r) => [r.id as string, r]));
   const events = rows.map((r) => ({
@@ -211,10 +219,15 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const now = Date.now();
   // Co už v kalendáři je, se samo neuloží: počká na kontrolu, kde se rodič ukáže varování
   const dates = [...new Set(rest.map((i) => i.date).filter(Boolean))];
-  const { data: oldRows } = dates.length
-    ? await inScope(db.from("items").select("child_id,due_date,title,type"), scope, "child_id").in("due_date", dates)
-    : { data: [] };
-  const existing = (oldRows || []).map((r) => ({ childId: r.child_id || "", date: r.due_date || "", title: r.title || "", type: r.type }));
+  const loadExisting = async (withPrivacy: boolean) => {
+    const cols = withPrivacy ? "child_id,due_date,title,type,user_id,is_private" : "child_id,due_date,title,type";
+    const r = await inScope(db.from("items").select(cols), scope, "child_id").in("due_date", dates);
+    return { rows: (r.data || []) as unknown as Row[], error: r.error };
+  };
+  let old = dates.length ? await loadExisting(true) : { rows: [] as Row[], error: null };
+  if (missingPrivateColumn(old.error) && dates.length) old = await loadExisting(false);
+  const existing = old.rows.filter((r) => !privateToOtherUser(r, profile.id))
+    .map((r) => ({ childId: r.child_id || "", date: r.due_date || "", title: r.title || "", type: r.type }));
   const fresh = rest.filter((i) => i.action === "new" || !byId.has(i.matchId));
   fresh.forEach((i) => { i.action = "new"; i.matchId = ""; });
 

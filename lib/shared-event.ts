@@ -20,8 +20,8 @@ export async function loadSharedEvent(token: string): Promise<SharedEvent | null
   const { data: share } = await db.from("item_shares").select("item_id,family_id").eq("token", token).maybeSingle();
   if (!share) return null;
   const { data: it } = await db.from("items").select("*").eq("id", share.item_id).maybeSingle();
-  if (!it || (share.family_id && it.family_id && it.family_id !== share.family_id)) return null;
-  const { data: kids } = await db.from("items").select("title,done,due_date").eq("parent_id", it.id).eq("family_id", it.family_id);
+  if (!it || it.is_private || (share.family_id && it.family_id && it.family_id !== share.family_id)) return null;
+  const { data: kids } = await db.from("items").select("*").eq("parent_id", it.id).eq("family_id", it.family_id);
   const today = iso(new Date());
   const weekly = isRepeat(it.repeat_rule) && !!it.due_date;
   return {
@@ -29,6 +29,6 @@ export async function loadSharedEvent(token: string): Promise<SharedEvent | null
     endDate: it.type === "udalost" ? it.end_date || "" : "", endTime: it.type === "udalost" ? it.end_time || "" : "",
     weekly, rule: weekly ? it.repeat_rule : "", rrule: weekly ? rrule(it.repeat_rule, it.due_date) : "",
     until: it.repeat_until || "", next: weekly ? nextOccurrence(it.repeat_rule, it.due_date, today, it.repeat_until || "", it.skip_dates || []) : it.due_date || "",
-    tasks: (kids || []).filter((k) => !k.done).map((k) => k.title).filter(Boolean),
+    tasks: (kids || []).filter((k) => !k.done && !k.is_private).map((k) => k.title).filter(Boolean),
   };
 }

@@ -35,6 +35,7 @@ create table if not exists public.items (
   place text not null default '',
   note text not null default '',
   done boolean not null default false,
+  is_private boolean not null default false,
   source text not null default '',
   repeat_rule text not null default '',   -- '' nebo 'weekly'
   repeat_until text not null default '',
@@ -755,7 +756,10 @@ create table if not exists public.item_shares (
 );
 alter table public.item_shares enable row level security;
 drop policy if exists "family shares read" on public.item_shares;
-create policy "family shares read" on public.item_shares for select using (family_id = public.my_family() and public.my_role() = 'full');
+create policy "family shares read" on public.item_shares for select using (
+  family_id = public.my_family() and public.my_role() = 'full'
+  and exists (select 1 from public.items i where i.id = item_shares.item_id and not i.is_private)
+);
 revoke all on public.item_shares from authenticated, anon;
 grant select on public.item_shares to authenticated;
 grant all on public.item_shares to service_role;
@@ -765,7 +769,7 @@ language plpgsql security definer set search_path = public as $$
 declare f uuid := public.my_family(); tok text;
 begin
   if f is null or public.my_role() <> 'full' then raise exception 'not_allowed'; end if;
-  if not exists (select 1 from public.items where id = item and family_id = f) then raise exception 'not_allowed'; end if;
+  if not exists (select 1 from public.items where id = item and family_id = f and not is_private) then raise exception 'not_allowed'; end if;
   insert into public.item_shares (item_id, family_id, created_by) values (item, f, auth.uid()) on conflict (item_id) do nothing;
   select token into tok from public.item_shares where item_id = item;
   return tok;
@@ -1008,6 +1012,41 @@ end $$;
 
 grant execute on function public.my_kid(text), public.coparent_kids(), public.create_invite(text, text[]),
   public.invite_info(text), public.join_family(text), public.unshare_child(text, uuid), public.merge_members(text, text) to authenticated;
+
+-- Soukromé položky vidí a mění jen účet, který je vytvořil.
+drop policy if exists "private items owner" on public.items;
+create policy "private items owner" on public.items as restrictive for all to authenticated
+  using (not is_private or user_id = auth.uid())
+  with check (not is_private or user_id = auth.uid());
+
+create or replace function public.source_visible_for_current_user(source_key text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select not exists (
+    select 1 from public.items i
+    where i.source_id::text = source_key and i.is_private and i.user_id is distinct from auth.uid()
+  )
+$$;
+revoke execute on function public.source_visible_for_current_user(text) from public, anon;
+grant execute on function public.source_visible_for_current_user(text) to authenticated, service_role;
+
+drop policy if exists "private sources owner" on public.sources;
+create policy "private sources owner" on public.sources as restrictive for all to authenticated
+  using (public.source_visible_for_current_user(id::text))
+  with check (public.source_visible_for_current_user(id::text));
+drop policy if exists "private source files owner" on storage.objects;
+create policy "private source files owner" on storage.objects as restrictive for all to authenticated
+  using (bucket_id <> 'sources' or public.source_visible_for_current_user((storage.foldername(name))[2]))
+  with check (bucket_id <> 'sources' or public.source_visible_for_current_user((storage.foldername(name))[2]));
+
+create or replace function public.remove_share_for_private_item() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.is_private then delete from public.item_shares where item_id = new.id; end if;
+  return new;
+end $$;
+drop trigger if exists remove_share_for_private_item on public.items;
+create trigger remove_share_for_private_item after insert or update on public.items
+  for each row execute function public.remove_share_for_private_item();
 
 -- Ať Data API hned ví o nových sloupcích
 notify pgrst, 'reload schema';

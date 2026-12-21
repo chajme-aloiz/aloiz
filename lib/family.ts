@@ -88,3 +88,7 @@ export const seesMember = (a: Access | undefined, childId: string | null | undef
 /** Všichni členové záznamu: hlavní child_id a další (also_ids, víc lidí u jednoho záznamu). */
 export const memberIds = (i: { child_id?: string | null; also_ids?: string[] | null }) =>
   [i.child_id, ...(i.also_ids || [])].filter((x, k, a): x is string => !!x && a.indexOf(x) === k);
+
+/** Whether a private item belongs to someone other than the requesting user. */
+export const privateToOtherUser = (item: { is_private?: boolean; user_id?: string | null }, userId: string) =>
+  item.is_private === true && item.user_id !== userId;

@@ -2,7 +2,7 @@
 // Tělo může nést {endpoint} tohoto zařízení: odpověď pak řekne, jak dopadlo právě tady
 // (here: ok | gone | fail | missing = zařízení u tohoto účtu není uložené).
 import { adminClient, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
-import { accessFor, kidsAsSeenBy, inScope, scopeOf, seesMember } from "@/lib/family";
+import { accessFor, kidsAsSeenBy, inScope, privateToOtherUser, scopeOf, seesMember } from "@/lib/family";
 import { pushConfigured, sendToUserDetailed } from "@/lib/push";
 import { dayDigest, localNow, type Item, type Kid } from "@/lib/notify";
 import { S, normLang } from "@/lib/i18n-server";
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     inScope(db.from("items").select("*"), scope, "child_id").neq("due_date", ""),
     accessFor(db, user.id),
   ]);
-  const items = (all || []).filter((i) => seesMember(acc, i.child_id, i.also_ids));
+  const items = (all || []).filter((i) => !privateToOtherUser(i, user.id) && seesMember(acc, i.child_id, i.also_ids));
   const day = localNow(new Date(), profile?.tz || "Europe/Prague").date;
   const lang = normLang(profile?.lang);
   const body = dayDigest((items || []) as Item[], await kidsAsSeenBy(db, user.id, (kids || []) as Kid[], lang), day, lang);

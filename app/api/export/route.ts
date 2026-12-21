@@ -1,7 +1,7 @@
 // GET /api/export: stažení všech dat přihlášeného rodiče a jeho rodiny jako jeden soubor JSON
 // (Nastavení > Účet > Stáhnout moje data). Slouží jako záloha a pro přenos dat jinam (GDPR, přenositelnost).
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
-import { kidsAsSeenBy, inScope, scopeOf } from "@/lib/family";
+import { kidsAsSeenBy, inScope, privateToOtherUser, scopeOf } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
 
 const DAYS = 7; // jak dlouho platí odkazy na stažení fotek a PDF
@@ -32,11 +32,14 @@ export async function GET(req: Request) {
   const schools = await db.from("school_links").select("system,school_name,school_url,username,student_name,child_id,last_sync,created_at").eq("user_id", user.id);
   const p = (profile || {}) as Record<string, unknown>;
   const members = await kidsAsSeenBy(db, user.id, (kids || []) as { id: string; name: string }[], normLang(p.lang));
+  const visibleItems = (items || []).filter((i) => !privateToOtherUser(i, user.id));
+  const privateSourceIds = new Set((items || []).filter((i) => privateToOtherUser(i, user.id)).map((i) => i.source_id).filter(Boolean));
 
   // Fotky a PDF: odkazy na stažení platí jen pár dní, proto je u nich uvedeno datum
   const until = new Date(Date.now() + DAYS * 86400 * 1000).toISOString();
   const outSources = [];
   for (const s of sources || []) {
+    if (privateSourceIds.has(s.id)) continue;
     // Zašifrovaný zdroj (lib/source-seal.ts): server ho přečíst neumí, otevře ho jen aplikace v zařízení uživatele
     if (s.enc) {
       outSources.push({ id: s.id, kind: s.kind, label: s.label, encrypted: true, created_at: s.created_at });
@@ -66,7 +69,7 @@ export async function GET(req: Request) {
       const c = k as Record<string, unknown>;
       return { id: c.id, name: c.name, class: c.cls, school: c.school, nicknames: c.nicks, color: c.color, created_at: c.created_at };
     }),
-    items: (items || []).map((i) => ({
+    items: visibleItems.map((i) => ({
       id: i.id, type: i.type, title: i.title, member_id: i.child_id, other_member_ids: i.also_ids || [], date: i.due_date, time: i.due_time, place: i.place, note: i.note, end_date: i.end_date || "", end_time: i.end_time || "",
       done: i.done, kind: i.kind || "", payment: i.pay && Object.keys(i.pay).length ? i.pay : null, done_dates: i.done_dates || [], repeat: i.repeat_rule, repeat_until: i.repeat_until, skipped_dates: i.skip_dates, reminder: i.remind ?? "",
       parent_event_id: i.parent_id || "", source_id: i.source_id || "", created_at: new Date(Number(i.created_ms)).toISOString(),

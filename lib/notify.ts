@@ -7,6 +7,7 @@ import { isRepeat, occurrences } from "./repeat.js";
 export type Kid = { id: string; name: string; self?: boolean };
 export type Item = {
   id: string; user_id?: string; remind_user_id?: string | null; child_id: string | null; also_ids?: string[] | null; type: string; title: string; due_date: string; due_time: string;
+  is_private?: boolean;
   place: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[] | null; remind?: string | null;
   kind?: string | null; pay?: { amount?: number; currency?: string } | null; done_dates?: string[] | null; parent_id?: string | null;
   end_date?: string | null;

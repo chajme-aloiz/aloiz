@@ -14,6 +14,10 @@ alter table public.trash enable row level security;
 drop policy if exists "family trash" on public.trash;
 create policy "family trash" on public.trash for all
   using (family_id = public.my_family()) with check (family_id = public.my_family());
+drop policy if exists "private trash owner" on public.trash;
+create policy "private trash owner" on public.trash as restrictive for all to authenticated
+  using ((item->>'is_private') is distinct from 'true' or user_id = auth.uid())
+  with check ((item->>'is_private') is distinct from 'true' or user_id = auth.uid());
 grant select, insert, update, delete on public.trash to authenticated;
 grant all on public.trash to service_role;
 

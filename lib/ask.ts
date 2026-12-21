@@ -6,7 +6,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AI_LANG, type Lang } from "./i18n-server";
-import { kidsAsSeenBy, inScope, scopeOf } from "./family";
+import { kidsAsSeenBy, inScope, privateToOtherUser, scopeOf } from "./family";
 import { addDays, expand, localNow, type Item } from "./notify";
 import { ruleCs } from "./repeat.js";
 
@@ -44,7 +44,7 @@ Když si nejsi jistý, zvol "add".`,
 }
 
 // Sloupce položky, které AI k odpovědi nepotřebuje
-const HIDDEN = new Set(["id", "user_id", "family_id", "child_id", "also_ids", "source_id", "parent_id", "created_ms", "created_at", "updated_at",
+const HIDDEN = new Set(["id", "user_id", "family_id", "child_id", "also_ids", "source_id", "parent_id", "is_private", "created_ms", "created_at", "updated_at",
   "skip_dates", "remind", "pay", "kind", "handler_id", "type", "title", "due_date", "due_time", "place", "note", "done", "repeat_rule", "repeat_until", "source", "occ"]);
 
 function payText(p: unknown) {
@@ -65,7 +65,7 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
   const nameOf = new Map(kids.map((k) => [k.id, k.name]));
   const today = localNow(new Date(), tz).date;
   const from = addDays(today, -60), to = addDays(today, 180);
-  const rows = (itemRows || []) as (Item & Record<string, unknown>)[];
+  const rows = ((itemRows || []) as (Item & Record<string, unknown>)[]).filter((i) => !privateToOtherUser(i, userId));
   const dated = expand(rows, from, to) as (Item & Record<string, unknown> & { occ: string })[];
   const undated = rows.filter((i) => !i.due_date).map((i) => ({ ...i, occ: "" }));
   const all = [...dated, ...undated].sort((a, b) => (a.occ || "9999").localeCompare(b.occ || "9999") || (a.due_time || "99").localeCompare(b.due_time || "99"));

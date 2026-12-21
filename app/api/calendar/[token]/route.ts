@@ -59,7 +59,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     inScope(db.from("items").select("*"), scope, "child_id").neq("due_date", ""),
     accessFor(db, profile.id),
   ]);
-  const items = (all || []).filter((i) => seesMember(acc, i.child_id, i.also_ids));
+  const items = (all || []).filter((i) => !i.is_private && seesMember(acc, i.child_id, i.also_ids));
   const lang = normLang(profile.lang);
   const name = new Map((await kidsAsSeenBy(db, profile.id, (kids || []) as { id: string; name: string }[], lang)).map((k) => [k.id, k.name]));
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";

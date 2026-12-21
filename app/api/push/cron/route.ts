@@ -8,7 +8,7 @@ import { dailyHealthCheck } from "@/lib/link-health";
 import { cleanupTrials } from "@/lib/trial";
 import { refreshSubscriptions } from "@/lib/play";
 import { syncDueCarRegistry } from "@/lib/car-registry";
-import { accessOf, familiesOf, kidsAsSeenBy, seesMember, sharedKidsOf } from "@/lib/family";
+import { accessOf, familiesOf, kidsAsSeenBy, privateToOtherUser, seesMember, sharedKidsOf } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { addDays, dueNotes, localNow, type Item, type Kid, type Settings } from "@/lib/notify";
@@ -86,7 +86,7 @@ export async function GET(req: Request) {
     // Chůva nebo babička s přístupem jen k vybraným dětem dostává jen jejich věci
     const acc = access.get(p.id);
     const mine = kids.filter((k) => kidOf(k, key));
-    const userItems = items.filter((i) => itemOf(i, key) && seesMember(acc, i.child_id, i.also_ids));
+    const userItems = items.filter((i) => itemOf(i, key) && !privateToOtherUser(i, p.id) && seesMember(acc, i.child_id, i.also_ids));
     let notes = dueNotes(now, s, userItems, mine, 20, p.id);
     if (!notes.length) continue;
     // Až když je co poslat, zjistíme, jak členy rodiny vidí tento rodič („Já“, vlastní pojmenování)
