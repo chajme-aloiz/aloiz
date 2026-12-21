@@ -253,7 +253,7 @@ const FAQ: FaqCat[] = [
     "id": "da-se-zobrazeni-zhustit-nebo-prepnout",
     "q": "Dá sa zobrazenie zhustiť alebo prepnúť na tmavé?",
     "a": [
-     "Áno. Nastavenia > Zobrazenie: **Vzdušné / Kompaktné** a **Deň / Noc**."
+     "Áno. Nastavenia > Zobrazenie: **Vzdušné / Kompaktné / Úsporné** a **Deň / Noc**."
     ]
    }
   ]

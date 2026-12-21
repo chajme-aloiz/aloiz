@@ -256,7 +256,7 @@ export const FAQ: FaqCat[] = [
     "id": "da-se-zobrazeni-zhustit-nebo-prepnout",
     "q": "Dá se zobrazení zhustit nebo přepnout na tmavé?",
     "a": [
-     "Ano. Nastavení > Zobrazení: **Vzdušné / Kompaktní** a **Den / Noc**."
+     "Ano. Nastavení > Zobrazení: **Vzdušné / Kompaktní / Úsporný** a **Den / Noc**."
     ]
    }
   ]

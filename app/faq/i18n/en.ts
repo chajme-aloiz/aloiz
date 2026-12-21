@@ -253,7 +253,7 @@ const FAQ: FaqCat[] = [
     "id": "da-se-zobrazeni-zhustit-nebo-prepnout",
     "q": "Can the view be made more compact or switched to dark?",
     "a": [
-     "Yes. Settings > Layout: **Airy / Compact** and **Day / Night**."
+     "Yes. Settings > Layout: **Airy / Compact / Economy** and **Day / Night**."
     ]
    }
   ]

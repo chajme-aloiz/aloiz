@@ -779,6 +779,31 @@ select option.optline{color:var(--line);font-size:10px}
 .compact .daylist > .dayhead ~ .dayhead::before{top:-11px}
 .compact .daylist > .row.nested:not(:has(+ .row.nested)){margin-bottom:3px}
 .compact .daylist > .row.nested:has(+ .dayhead){margin-bottom:6px}
+.economy .app{padding-top:8px}
+.economy .datehead{margin-top:10px}
+.economy .whorow{margin-top:8px;gap:6px}
+.economy .sec{margin-top:12px}
+.economy .prep{margin-top:10px;padding:8px 12px}
+.economy .prep .row{padding:3px 0}
+.economy .subhead{margin-top:14px}
+.economy .dayhead{margin-top:8px}
+.economy .eyebrow + .dayhead{margin-top:5px}
+.economy .row{padding:3px 0;gap:8px}
+.economy .sub{margin-top:0}
+.economy .row.nested{padding-block:2px}
+.economy .row.nested:not(:has(+ .row.nested)){margin-bottom:3px}
+.economy .row.sickrow{padding:3px 8px;margin:2px 0}
+.economy .daylist > .dayhead ~ .dayhead{margin-top:10px}
+.economy .daylist > .dayhead ~ .dayhead::before{top:-7px}
+.economy .daylist > .row.nested:not(:has(+ .row.nested)){margin-bottom:2px}
+.economy .daylist > .row.nested:has(+ .dayhead){margin-bottom:3px}
+.economy .stack{gap:6px}
+.economy .card{padding:14px 16px}
+.economy label.f{margin-top:7px}
+.economy div.f{margin-top:11px}
+.economy textarea,.economy input[type=text],.economy input[type=date],.economy input[type=time],.economy select{min-height:40px;padding-block:7px}
+.economy textarea{min-height:72px}
+.economy .editdlg{padding:16px}
 /* Kalendář: výběr člena uprostřed horní lišty, nadpis dne vrací na dnešek */
 .top.mid{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
 .top.mid > :first-child{justify-self:start}
