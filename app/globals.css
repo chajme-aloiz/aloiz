@@ -781,9 +781,11 @@ select option.optline{color:var(--line);font-size:10px}
 .top.mid{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
 .top.mid > :first-child{justify-self:start}
 .top.mid > :last-child{justify-self:end}
+.top.mid .membercontrols{justify-self:center;gap:2px}
 .top.mid .whodd{align-self:center;min-width:0}
 .top.mid .chip.who{max-width:min(46vw,220px);white-space:nowrap}
 .top.mid .chip.who > :not(svg):not(.dot){overflow:hidden;text-overflow:ellipsis}
+.top.mid .membercontrols .chip.who{max-width:min(38vw,180px)}
 .top.mid .whomenu{left:50%;translate:-50% 0;transform-origin:top center}
 .top.mid .mainmenu{left:auto;right:0;translate:none;transform-origin:top right}
 [dir=rtl] .top.mid .mainmenu{right:auto;left:0;transform-origin:top left}
@@ -930,6 +932,14 @@ button.lunchmeal:active{background:var(--soft)}
 .dateright .whodd,.dateright .menudd{align-self:center;margin-bottom:0}
 .dateright .chip.who{max-width:min(42vw,200px);height:44px;border-radius:22px;padding:0 14px}
 .dateright .chip.who > :not(svg):not(.dot){overflow:hidden;text-overflow:ellipsis}
+.membercontrols{display:flex;align-items:center;gap:4px;min-width:0}
+.moremembers{height:36px;flex:none;padding:0 10px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-size:13px;font-weight:500;white-space:nowrap}
+.todaymembers-dlg{text-align:start;max-height:min(80vh,600px);display:flex;flex-direction:column}
+.todaymembers-dlg .dlgq{text-align:center}
+.todaymembers-list{overflow:auto;margin-top:12px}
+.todaymember{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+.todaymember input{width:20px;height:20px;margin:0;accent-color:var(--rasp-btn);flex:none}
+.todaymember .dot{width:10px;height:10px;border-radius:50%}
 
 /* Zkouška bez registrace */
 .trialcta{margin-top:28px}
