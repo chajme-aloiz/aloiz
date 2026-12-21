@@ -1097,8 +1097,6 @@ button.lunchmeal:active{background:var(--soft)}
 .carvigplate b{color:var(--ink)}
 .carviglinks{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0 6px}
 .carvighead{margin-top:22px}
-.carvighead .btn{flex:none;gap:6px;white-space:nowrap}
-.carvighead .btn svg{width:16px;height:16px}
 .car-km-link{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 .car-km-label{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .car-km-label .note{margin:0}
