@@ -503,7 +503,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-nastavim-pripominku-u-konkretni-veci",
     "q": "Comment régler un rappel pour une chose précise ?",
     "a": [
-     "Dans la modification de l’élément, choisis **Rappel** : à l’heure de début, X minutes/heures avant, la veille au soir, une semaine avant, seulement dans le résumé du matin, ou personnalisé."
+     "Dans la modification de l’élément, choisis **Rappel** : à l’heure de début, X minutes/heures avant, la veille au soir, une semaine avant, seulement dans le résumé du matin, ou personnalisé.",
+     "Le rappel individuel d’un élément est envoyé uniquement au compte qui l’a configuré ; les résumés du matin et du soir suivent toujours les réglages de chaque membre de la famille."
     ]
    }
   ]

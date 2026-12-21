@@ -503,7 +503,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-nastavim-pripominku-u-konkretni-veci",
     "q": "Jak ustawić przypomnienie dla konkretnej rzeczy?",
     "a": [
-     "W edycji wpisu wybierz **Przypomnienie**: o godzinie rozpoczęcia, X minut/godzin wcześniej, wieczorem dzień wcześniej, tydzień wcześniej, tylko w porannym podsumowaniu albo własne."
+     "W edycji wpisu wybierz **Przypomnienie**: o godzinie rozpoczęcia, X minut/godzin wcześniej, wieczorem dzień wcześniej, tydzień wcześniej, tylko w porannym podsumowaniu albo własne.",
+     "Osobne przypomnienie dotyczące wpisu otrzymuje tylko konto, które je ustawiło; poranne i wieczorne podsumowania nadal zależą od ustawień każdego członka rodziny."
     ]
    }
   ]

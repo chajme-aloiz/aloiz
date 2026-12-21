@@ -503,7 +503,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-nastavim-pripominku-u-konkretni-veci",
     "q": "¿Cómo pongo un recordatorio para algo concreto?",
     "a": [
-     "En la edición del elemento elige **Recordatorio**: a la hora de inicio, X minutos/horas antes, la tarde anterior, una semana antes, solo en el resumen de la mañana, o personalizado."
+     "En la edición del elemento elige **Recordatorio**: a la hora de inicio, X minutos/horas antes, la tarde anterior, una semana antes, solo en el resumen de la mañana, o personalizado.",
+     "El recordatorio individual de un elemento solo se envía a la cuenta que lo configuró; los resúmenes de la mañana y de la tarde siguen según los ajustes de cada miembro de la familia."
     ]
    }
   ]

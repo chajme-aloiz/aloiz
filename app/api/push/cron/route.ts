@@ -87,10 +87,10 @@ export async function GET(req: Request) {
     const acc = access.get(p.id);
     const mine = kids.filter((k) => kidOf(k, key));
     const userItems = items.filter((i) => itemOf(i, key) && seesMember(acc, i.child_id, i.also_ids));
-    let notes = dueNotes(now, s, userItems, mine);
+    let notes = dueNotes(now, s, userItems, mine, 20, p.id);
     if (!notes.length) continue;
     // Až když je co poslat, zjistíme, jak členy rodiny vidí tento rodič („Já“, vlastní pojmenování)
-    notes = dueNotes(now, s, userItems, await kidsAsSeenBy(db, p.id, mine, normLang((p as { lang?: string }).lang)));
+    notes = dueNotes(now, s, userItems, await kidsAsSeenBy(db, p.id, mine, normLang((p as { lang?: string }).lang)), 20, p.id);
     // Zapsat do deníku; vrátí jen ty, které tam ještě nebyly
     const { data: fresh } = await db.from("notify_log")
       .upsert(notes.map((n) => ({ user_id: p.id, key: n.key })), { onConflict: "user_id,key", ignoreDuplicates: true })

@@ -6,7 +6,7 @@ import { isRepeat, occurrences } from "./repeat.js";
 
 export type Kid = { id: string; name: string; self?: boolean };
 export type Item = {
-  id: string; child_id: string | null; also_ids?: string[] | null; type: string; title: string; due_date: string; due_time: string;
+  id: string; user_id?: string; remind_user_id?: string | null; child_id: string | null; also_ids?: string[] | null; type: string; title: string; due_date: string; due_time: string;
   place: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[] | null; remind?: string | null;
   kind?: string | null; pay?: { amount?: number; currency?: string } | null; done_dates?: string[] | null; parent_id?: string | null;
   end_date?: string | null;
@@ -243,7 +243,7 @@ function dayText(date: string, today: string, lang: Lang) {
  * Co se má poslat právě teď. Volá se každých pár minut; okno `windowMin` pokryje zpoždění plánovače.
  * Klíče se ukládají do notify_log, takže se nic nepošle dvakrát.
  */
-export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], windowMin = 20): Note[] {
+export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], windowMin = 20, recipientId?: string): Note[] {
   const tz = s.tz || "Europe/Prague";
   const lang = normLang(s.lang);
   const L = S[lang];
@@ -277,6 +277,9 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
   const ahead = Math.min(370, Math.max(3, Math.ceil(maxLead / 1440) + 2));
   for (const it of expand(items, addDays(local.date, -1), addDays(local.date, ahead))) {
     if (!open(it)) continue;
+    const reminder = (it.remind || "").trim();
+    const reminderOwner = it.remind_user_id === undefined ? it.user_id : it.remind_user_id;
+    if (recipientId && reminder && reminder !== "off" && reminderOwner !== recipientId) continue;
     for (const lead of leadsFor(it, s)) {
       const fire = zonedMs(it.due_date, it.due_time || "00:00", tz) - lead * 60000;
       if (fire > t || t - fire >= windowMin * 60000) continue;

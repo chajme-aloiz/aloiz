@@ -503,7 +503,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-nastavim-pripominku-u-konkretni-veci",
     "q": "Como coloco um lembrete em uma coisa específica?",
     "a": [
-     "Na edição do item, escolha **Lembrete**: na hora do início, X minutos/horas antes, na noite anterior, uma semana antes, só no resumo da manhã ou personalizado."
+     "Na edição do item, escolha **Lembrete**: na hora do início, X minutos/horas antes, na noite anterior, uma semana antes, só no resumo da manhã ou personalizado.",
+     "O lembrete individual de um item é enviado somente à conta que o configurou; os resumos da manhã e da noite continuam seguindo as configurações de cada pessoa da família."
     ]
    }
   ]

@@ -503,7 +503,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-nastavim-pripominku-u-konkretni-veci",
     "q": "Wie stelle ich eine Erinnerung für eine bestimmte Sache ein?",
     "a": [
-     "Wähle in der Bearbeitung des Eintrags **Erinnerung**: zur Startzeit, X Minuten/Stunden vorher, am Vorabend, eine Woche vorher, nur in der Morgenübersicht oder eigene."
+     "Wähle in der Bearbeitung des Eintrags **Erinnerung**: zur Startzeit, X Minuten/Stunden vorher, am Vorabend, eine Woche vorher, nur in der Morgenübersicht oder eigene.",
+     "Eine eigene Erinnerung für einen Eintrag erhält nur das Konto, das sie eingerichtet hat; Morgen- und Abendübersichten richten sich weiterhin nach den Einstellungen jedes Familienmitglieds."
     ]
    }
   ]

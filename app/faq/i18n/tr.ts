@@ -503,7 +503,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-nastavim-pripominku-u-konkretni-veci",
     "q": "Belirli bir şey için nasıl hatırlatma kurarım?",
     "a": [
-     "Kaydın düzenlemesinde **Hatırlatma**’yı seç: başlangıç saatinde, X dakika/saat önce, önceki akşam, bir hafta önce, yalnızca sabah özetinde veya özel."
+     "Kaydın düzenlemesinde **Hatırlatma**’yı seç: başlangıç saatinde, X dakika/saat önce, önceki akşam, bir hafta önce, yalnızca sabah özetinde veya özel.",
+     "Bir kayda özel hatırlatma yalnızca onu ayarlayan hesaba gönderilir; sabah ve akşam özetleri ise aile üyelerinin kendi ayarlarına göre gönderilmeye devam eder."
     ]
    }
   ]

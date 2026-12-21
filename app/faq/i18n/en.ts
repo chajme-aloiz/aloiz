@@ -503,7 +503,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-nastavim-pripominku-u-konkretni-veci",
     "q": "How do I set a reminder for a specific thing?",
     "a": [
-     "In the entry’s edit view, choose **Reminder**: at the start time, X minutes/hours before, the evening before, a week before, only in the morning summary, or custom."
+     "In the entry’s edit view, choose **Reminder**: at the start time, X minutes/hours before, the evening before, a week before, only in the morning summary, or custom.",
+     "An individual reminder on an entry is sent only to the account that set it; morning and evening summaries still follow each family member’s own settings."
     ]
    }
   ]

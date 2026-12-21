@@ -503,7 +503,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-nastavim-pripominku-u-konkretni-veci",
     "q": "Come imposto un promemoria per una cosa precisa?",
     "a": [
-     "Nella modifica della voce scegli **Promemoria**: all’ora di inizio, X minuti/ore prima, la sera prima, una settimana prima, solo nel riepilogo del mattino, oppure personalizzato."
+     "Nella modifica della voce scegli **Promemoria**: all’ora di inizio, X minuti/ore prima, la sera prima, una settimana prima, solo nel riepilogo del mattino, oppure personalizzato.",
+     "Il promemoria specifico di una voce viene inviato solo all’account che lo ha impostato; i riepiloghi del mattino e della sera continuano a seguire le impostazioni di ciascun membro della famiglia."
     ]
    }
   ]

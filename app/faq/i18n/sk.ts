@@ -503,7 +503,8 @@ const FAQ: FaqCat[] = [
     "id": "jak-nastavim-pripominku-u-konkretni-veci",
     "q": "Ako nastavím pripomienku pri konkrétnej veci?",
     "a": [
-     "V úprave záznamu vyber **Pripomienka**: v čase začiatku, X minút/hodín vopred, večer vopred, týždeň vopred, len v rannom súhrne, alebo vlastnú."
+     "V úprave záznamu vyber **Pripomienka**: v čase začiatku, X minút/hodín vopred, večer vopred, týždeň vopred, len v rannom súhrne, alebo vlastnú.",
+     "Samostatnú pripomienku pri zázname dostane iba účet, ktorý ju nastavil; ranné a večerné súhrny sa naďalej riadia nastavením každého člena rodiny."
     ]
    }
   ]
