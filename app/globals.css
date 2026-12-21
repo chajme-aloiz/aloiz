@@ -299,7 +299,7 @@ select.langsel{width:auto;flex:none;min-height:40px;padding-block:6px;padding-in
 .private-toggle{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:20px;background:var(--soft);color:var(--muted);cursor:pointer}
 .private-toggle.active{background:var(--rasp-btn);border-color:var(--rasp-btn);color:var(--on-rasp)}
 .private-toggle input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.private-toggle:focus-within{outline:2px solid var(--rasp);outline-offset:2px}
+.private-toggle:has(input:focus-visible){outline:2px solid var(--rasp);outline-offset:2px}
 .private-toggle svg{width:20px;height:20px;pointer-events:none}
 .private-toggle-hint{display:none;position:absolute;z-index:20;top:46px;inset-inline-end:0;width:max-content;max-width:min(240px,calc(100vw - 32px));padding:8px 10px;border-radius:10px;background:#1A1A1A;color:#fff;font-size:12px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.15)}
 .private-toggle-hint.visible{display:block}
