@@ -1243,7 +1243,7 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .car-season-toggle[aria-pressed="true"] .car-season-switch i{transform:translateX(16px)}
 :dir(rtl) .car-season-toggle[aria-pressed="true"] .car-season-switch i{transform:translateX(-16px)}
 @media(max-width:520px){
-  .car-form-actions{grid-template-columns:1fr;grid-template-rows:auto auto;row-gap:8px;min-height:104px;margin-top:10px}
+  .car-form-actions{grid-template-columns:1fr;grid-template-rows:auto auto;row-gap:8px;min-height:104px;margin-top:28px}
   .car-form-main-actions{grid-column:1;grid-row:1}
   .car-form-actions>.car-delete{grid-column:1;grid-row:2;justify-self:start}
 }
