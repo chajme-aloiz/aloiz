@@ -2,7 +2,7 @@
 // /admin: stránka pro správce Aloize (ADMIN_EMAILS): Lojzíci podle e-mailu a semafor připojení
 // (jak fungují neoficiální připojení: zelená / oranžová / červená).
 // Data jsou jen z běžných stažení (lib/link-health.ts), stránka nic nestahuje.
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { browserClient } from "@/lib/supabase-browser";
 import type { SystemHealth } from "@/lib/link-health";
 
@@ -140,43 +140,12 @@ function Lojzici() {
 }
 
 type Sum = { month: string; total: number; users: number; trial: number; free: number; plan: number; unlimited: number; gone: number };
-/** Posledních 20 záznamů o tom, co dělali ostatní uživatelé (bez správců). Jen druh akce, ne obsah. */
+/** Souhrn aktivit ostatních uživatelů bez správců; citlivý obsah se nezobrazuje. */
 function Aktivita() {
-  const [list, setList] = useState<{ at: string; email: string; trial: boolean; what: string }[] | null>(null);
   const [open, setOpen] = useState(false);
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-  const show = async () => {
-    setBusy(true); setMsg("");
-    const { data: s } = await browserClient().auth.getSession();
-    const token = s.session?.access_token;
-    const r = token ? await fetch("/api/admin/aktivita", { headers: { Authorization: "Bearer " + token } }).catch(() => null) : null;
-    setBusy(false);
-    if (!token) return setMsg("Nejdřív se přihlas v Aloizovi.");
-    if (r?.status === 403) return setMsg("Tohle je jen pro správce Aloize.");
-    if (!r?.ok) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
-    setList((await r.json()).items || []);
-  };
   return (
-    <Fold title="Aktivita uživatelů" onOpen={() => { setOpen(true); if (!list) show(); }}>
+    <Fold title="Aktivita uživatelů" onOpen={() => setOpen(true)}>
       {open && <Pocitadlo />}
-      {busy && !list && <p style={{ margin: 0, fontSize: 14, color: "var(--muted)" }}>Načítám…</p>}
-      {list && <button onClick={show} disabled={busy} style={btn}>{busy ? "Načítám…" : "Obnovit"}</button>}
-      {msg && <p style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
-      {list && (
-        <div style={{ marginTop: 10 }}>
-          {list.length === 0 && <p style={{ fontSize: 14, color: "var(--muted)" }}>Zatím žádná aktivita jiných uživatelů.</p>}
-          {list.map((a, i) => (
-            <div key={i} style={{ padding: "8px 0", borderTop: "1px solid var(--line)" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 15 }}>
-                <b style={{ wordBreak: "break-all" }}>{a.email || (a.trial ? "zkouška bez registrace" : "bez e-mailu")}</b>
-                <span style={{ fontSize: 13, color: "var(--muted)", whiteSpace: "nowrap" }}>{fmt(a.at)}</span>
-              </div>
-              <div style={{ fontSize: 14, color: "var(--muted)" }}>{a.what}</div>
-            </div>
-          ))}
-        </div>
-      )}
     </Fold>
   );
 }
@@ -191,30 +160,74 @@ const OBDOBI: { key: string; label: string; od: () => Date }[] = [
   { key: "7d", label: "Posledních 7 dní", od: () => new Date(Date.now() - 7 * 864e5) },
   { key: "mesic", label: "Tento měsíc", od: () => { const d = startOfDay(); d.setDate(1); return d; } },
   { key: "30d", label: "Posledních 30 dní", od: () => new Date(Date.now() - 30 * 864e5) },
+  { key: "vse", label: "Sakum prdum", od: () => new Date(0) },
   { key: "vlastni", label: "Vlastní rozsah", od: () => startOfDay() },
 ];
 const localDay = (d = new Date()) => { const x = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return x.toISOString().slice(0, 10); };
-type Pocty = { error?: string; total: number; registered: number; anon: number; fresh: number; missing?: string[]; seen?: boolean };
+type ActivityKey = "ai" | "open" | "trial" | "register" | "login" | "manual" | "school" | "feedback" | "push" | "deleted";
+type ActivityStat = { key: ActivityKey; label: string; count: number | null };
+type ActivityEntry = { at: string; email: string; trial: boolean; what: string };
+type Pocty = { error?: string; total: number; registered: number; anon: number; fresh: number; missing?: string[]; seen?: boolean; activities?: ActivityStat[] };
+type ActivityRange = { from: Date; to: Date };
+function activityRange(period: string, od: string, doo: string): ActivityRange | null {
+  if (period === "vlastni") {
+    if (!od || !doo) return null;
+    const from = new Date(od + "T00:00:00"), to = new Date(doo + "T00:00:00");
+    to.setDate(to.getDate() + 1);
+    return from < to ? { from, to } : null;
+  }
+  const selected = OBDOBI.find((o) => o.key === period);
+  return selected ? { from: selected.od(), to: new Date(Date.now() + 6e4) } : null;
+}
+function ObdobiVyber({ period, setPeriod, od, setOd, doo, setDo }: {
+  period: string; setPeriod: (value: string) => void; od: string; setOd: (value: string) => void; doo: string; setDo: (value: string) => void;
+}) {
+  const [menu, setMenu] = useState(false);
+  const input = { font: "inherit", fontSize: 14, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit", minWidth: 0 } as const;
+  const dateIn = { ...input, fontSize: 13, padding: "4px 6px", width: "100%", boxSizing: "border-box" } as const;
+  const small = { fontSize: 13, color: "var(--muted)", display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap", flex: "1 1 0", minWidth: 0 } as const;
+  return (
+    <>
+      <div style={{ position: "relative" }}>
+        <button type="button" onClick={() => setMenu(!menu)} style={{ ...input, cursor: "pointer" }}>
+          {OBDOBI.find((o) => o.key === period)?.label} {menu ? "▴" : "▾"}
+        </button>
+        {menu && (
+          <div style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, zIndex: 5, minWidth: 220, padding: 4, borderRadius: 10, border: "1px solid var(--line)", background: "var(--paper)", boxShadow: "0 6px 20px rgba(0,0,0,.12)" }}>
+            {OBDOBI.map((o) => (
+              <button key={o.key} type="button" onClick={() => { setPeriod(o.key); setMenu(false); }}
+                style={{ display: "block", width: "100%", textAlign: "left", font: "inherit", fontSize: 14, padding: "8px 10px", border: 0, borderRadius: 8, background: o.key === period ? "var(--soft)" : "transparent", color: "inherit", fontWeight: o.key === period ? 700 : 400, cursor: "pointer" }}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {period === "vlastni" && (
+        <div style={{ display: "flex", gap: 6, alignItems: "center", width: "100%", marginTop: 8 }}>
+          <label style={small}>Od <input type="date" value={od} max={doo} onChange={(e) => setOd(e.target.value)} style={dateIn} /></label>
+          <label style={small}>Do <input type="date" value={doo} min={od} max={localDay()} onChange={(e) => setDo(e.target.value)} style={dateIn} /></label>
+        </div>
+      )}
+    </>
+  );
+}
 /** Kolik RŮZNÝCH uživatelů (bez správců) bylo v období aktivních; registrovaní a zkoušky bez registrace zvlášť. */
 function Pocitadlo() {
   const [key, setKey] = useState("24h");
-  const [menu, setMenu] = useState(false);
   const [od, setOd] = useState(localDay(new Date(Date.now() - 6 * 864e5)));
   const [doo, setDo] = useState(localDay());
   const [res, setRes] = useState<Pocty | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [selected, setSelected] = useState<{ activity: ActivityStat; period: string; od: string; doo: string } | null>(null);
   const go = async () => {
-    let from: Date, to: Date;
-    if (key === "vlastni") {
-      if (!od || !doo) return;
-      from = new Date(od + "T00:00:00"); to = new Date(doo + "T00:00:00"); to.setDate(to.getDate() + 1); // Do včetně
-      if (from >= to) { setRes(null); return setMsg("Zkontroluj data: Od musí být před Do."); }
-    } else { from = OBDOBI.find((o) => o.key === key)!.od(); to = new Date(Date.now() + 6e4); }
+    const range = activityRange(key, od, doo);
+    if (!range) { setRes(null); return setMsg("Zkontroluj data: Od musí být před Do."); }
     setBusy(true); setMsg("");
     const { data: s } = await browserClient().auth.getSession();
     const token = s.session?.access_token;
-    const r = token ? await fetch("/api/admin/aktivita?od=" + encodeURIComponent(from.toISOString()) + "&do=" + encodeURIComponent(to.toISOString()),
+    const r = token ? await fetch("/api/admin/aktivita?od=" + encodeURIComponent(range.from.toISOString()) + "&do=" + encodeURIComponent(range.to.toISOString()),
       { headers: { Authorization: "Bearer " + token } }).catch(() => null) : null;
     setBusy(false);
     if (!token) return setMsg("Nejdřív se přihlas v Aloizovi.");
@@ -227,8 +240,6 @@ function Pocitadlo() {
     return () => clearTimeout(t);
   }, [key, od, doo]); // eslint-disable-line react-hooks/exhaustive-deps
   const input = { font: "inherit", fontSize: 14, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit", minWidth: 0 } as const;
-  const dateIn = { ...input, fontSize: 13, padding: "4px 6px", width: "100%", boxSizing: "border-box" } as const;
-  const small = { fontSize: 13, color: "var(--muted)", display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap", flex: "1 1 0", minWidth: 0 } as const;
   const row = (label: string, value: number | string) => (
     <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid var(--line)", fontSize: 15 }}>
       <span style={{ color: "var(--muted)" }}>{label}</span><b>{value}</b>
@@ -237,30 +248,10 @@ function Pocitadlo() {
   return (
     <div style={{ marginBottom: 12, padding: "10px 12px", borderRadius: 12, background: "var(--soft)" }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-        <div style={{ position: "relative" }}>
-          <button type="button" onClick={() => setMenu(!menu)} style={{ ...input, cursor: "pointer" }}>
-            {OBDOBI.find((o) => o.key === key)?.label} {menu ? "▴" : "▾"}
-          </button>
-          {menu && (
-            <div style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, zIndex: 5, minWidth: 220, padding: 4, borderRadius: 10, border: "1px solid var(--line)", background: "var(--paper)", boxShadow: "0 6px 20px rgba(0,0,0,.12)" }}>
-              {OBDOBI.map((o) => (
-                <button key={o.key} type="button" onClick={() => { setKey(o.key); setMenu(false); }}
-                  style={{ display: "block", width: "100%", textAlign: "left", font: "inherit", fontSize: 14, padding: "8px 10px", border: 0, borderRadius: 8, background: o.key === key ? "var(--soft)" : "transparent", color: "inherit", fontWeight: o.key === key ? 700 : 400, cursor: "pointer" }}>
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+        <ObdobiVyber period={key} setPeriod={setKey} od={od} setOd={setOd} doo={doo} setDo={setDo} />
         {key !== "vlastni" && <button type="button" onClick={go} disabled={busy} style={{ ...input, cursor: "pointer" }}>{busy ? "Počítám…" : "Obnovit"}</button>}
-        {key === "vlastni" && busy && <span style={{ fontSize: 13, color: "var(--muted)" }}>Počítám…</span>}
       </div>
-      {key === "vlastni" && (
-        <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 8 }}>
-          <label style={small}>Od <input type="date" value={od} max={doo} onChange={(e) => setOd(e.target.value)} style={dateIn} /></label>
-          <label style={small}>Do <input type="date" value={doo} min={od} max={localDay()} onChange={(e) => setDo(e.target.value)} style={dateIn} /></label>
-        </div>
-      )}
+      {key === "vlastni" && busy && <span style={{ fontSize: 13, color: "var(--muted)" }}>Počítám…</span>}
       {msg && <p style={{ margin: "8px 0 0", fontSize: 14 }}>{msg}</p>}
       {res && !res.error && (
         <div style={{ marginTop: 8 }}>
@@ -271,11 +262,91 @@ function Pocitadlo() {
           {row("Registrovaní", res.registered)}
           {row("Zkouška bez registrace", res.anon)}
           {row("Z toho nově založené účty", res.fresh)}
+          <h3 style={{ fontSize: 14, margin: "14px 0 4px" }}>Aktivity podle typu</h3>
+          {res.activities?.map((activity) => (
+            <button key={activity.key} type="button" onClick={() => setSelected({ activity, period: key, od, doo })}
+              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, width: "100%", padding: "8px 0", border: 0, borderTop: "1px solid var(--line)", background: "transparent", color: "inherit", textAlign: "left", font: "inherit", cursor: "pointer" }}>
+              <span>{activity.label}</span><b>{activity.count === null ? "–" : activity.count.toLocaleString("cs-CZ")}　›</b>
+            </button>
+          ))}
+          {!!res.missing?.length && (
+            <p style={{ fontSize: 13, margin: "8px 0 0", color: "var(--muted)" }}>
+              Některé typy se nepodařilo načíst: {[...new Set(res.missing)].join(", ")}.
+            </p>
+          )}
           {res.seen === false && (
             <p style={{ fontSize: 13, margin: "8px 0 0" }}>Ještě není spuštěné SQL aktivni-uzivatele.sql, takže se nepočítá samotné otevření apky.</p>
           )}
         </div>
       )}
+      {selected && <ActivityDetail key={selected.activity.key + selected.period + selected.od + selected.doo} {...selected} onClose={() => setSelected(null)} />}
+    </div>
+  );
+}
+
+function ActivityDetail({ activity, period: initialPeriod, od: initialOd, doo: initialDo, onClose }: {
+  activity: ActivityStat; period: string; od: string; doo: string; onClose: () => void;
+}) {
+  const [period, setPeriod] = useState(initialPeriod);
+  const [od, setOd] = useState(initialOd);
+  const [doo, setDo] = useState(initialDo);
+  const [items, setItems] = useState<ActivityEntry[]>([]);
+  const [hasMore, setHasMore] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const requestId = useRef(0);
+  const load = async (append = false) => {
+    const range = activityRange(period, od, doo);
+    if (!range) { setItems([]); setHasMore(false); return setMsg("Zkontroluj data: Od musí být před Do."); }
+    const request = ++requestId.current;
+    if (!append) { setItems([]); setHasMore(false); }
+    setBusy(true); setMsg("");
+    const { data } = await browserClient().auth.getSession();
+    const token = data.session?.access_token;
+    const offset = append ? items.length : 0;
+    const query = new URLSearchParams({ typ: activity.key, od: range.from.toISOString(), do: range.to.toISOString(), offset: String(offset) });
+    const response = token ? await fetch("/api/admin/aktivita?" + query, { headers: { Authorization: "Bearer " + token } }).catch(() => null) : null;
+    if (request !== requestId.current) return;
+    setBusy(false);
+    if (!token) return setMsg("Nejdřív se přihlas v Aloizovi.");
+    if (response?.status === 403) return setMsg("Tohle je jen pro správce Aloize.");
+    if (!response?.ok) return setMsg("Nepodařilo se načíst. Zkus to znovu.");
+    const result = await response.json() as { items: ActivityEntry[]; hasMore: boolean };
+    setItems((current) => append ? [...current, ...result.items] : result.items);
+    setHasMore(result.hasMore);
+  };
+  useEffect(() => {
+    const timer = setTimeout(() => load(), period === "vlastni" ? 350 : 0);
+    return () => { clearTimeout(timer); requestId.current++; };
+  }, [period, od, doo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const input = { font: "inherit", fontSize: 14, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit", minWidth: 0 } as const;
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="activity-detail-title" onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, background: "rgba(0,0,0,.42)" }}>
+      <section style={{ width: "100%", maxWidth: 560, maxHeight: "90dvh", overflow: "auto", padding: 18, borderRadius: 18, border: "1px solid var(--line)", background: "var(--paper)", boxShadow: "0 18px 60px rgba(0,0,0,.22)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <h2 id="activity-detail-title" style={{ flex: 1, margin: 0, fontSize: 20 }}>{activity.label}</h2>
+          <button type="button" onClick={onClose} aria-label="Zavřít" style={{ ...input, cursor: "pointer" }}>×</button>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 12 }}>
+          <ObdobiVyber period={period} setPeriod={setPeriod} od={od} setOd={setOd} doo={doo} setDo={setDo} />
+          {period !== "vlastni" && <button type="button" disabled={busy} onClick={() => load()} style={{ ...input, cursor: "pointer" }}>{busy ? "Načítám…" : "Obnovit"}</button>}
+        </div>
+        {period === "vlastni" && busy && <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--muted)" }}>Načítám…</p>}
+        {msg && <p role="alert" style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
+        {items.length === 0 && !busy && !msg && <p style={{ margin: "14px 0 0", fontSize: 14, color: "var(--muted)" }}>V tomto období není žádná aktivita tohoto typu.</p>}
+        {items.map((item, index) => (
+          <div key={index} style={{ padding: "8px 0", borderTop: "1px solid var(--line)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14 }}>
+              <b style={{ wordBreak: "break-all" }}>{item.email || (item.trial ? "zkouška bez registrace" : "bez e-mailu")}</b>
+              <span style={{ color: "var(--muted)", whiteSpace: "nowrap" }}>{fmt(item.at)}</span>
+            </div>
+            <div style={{ fontSize: 14, color: "var(--muted)" }}>{item.what}</div>
+          </div>
+        ))}
+        {hasMore && <button type="button" onClick={() => load(true)} disabled={busy} style={{ ...input, width: "100%", marginTop: 10, cursor: "pointer" }}>{busy ? "Načítám…" : "Načíst další"}</button>}
+      </section>
     </div>
   );
 }
