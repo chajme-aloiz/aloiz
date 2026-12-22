@@ -300,3 +300,23 @@ test("výpis v PDF z Revolutu bez AI i podle plánu od AI", () => {
   assert.deepEqual(got(readWithPlan(pages, makePlan(pages, ai))), want);
   assert.deepEqual(got(readWithPlan(pages, makePlan(pages, {...ai, type: at}))), want);
 });
+// Vymyšlený výpis s rozvržením České spořitelny: čtyři patra hlavičky, obchod na řádku „d.tran.“ oddělený mezerami
+const SP = (close, split) => {
+  const c = (x, y, s, r) => ({x: r ? r - s.length * 4 : x, y, w: s.length * 4, s});
+  const head = y => [c(48, y, "Zaúčtováno"), c(100, y, "Položka"), c(244, y, "Číslo protiúčtu"), c(398, y, "Variabilní symbol"), c(0, y, "Částka", 547), c(48, y - 10, "Provedeno"), c(244, y - 10, "Název protiúčtu"), c(398, y - 10, "Konstantní symbol"),
+    c(100, y - 19, "Částka obratu cizí měny"), c(244, y - 19, "Kurz měny obratu / Kurz měny účtu"), c(398, y - 19, "Specifický symbol"), c(100, y - 29, "Popis")];
+  const card = (y, day, amount, tran, city, shop) => [c(48, y, day), c(100, y, "Platba kartou"), c(398, y, "30012026"), c(0, y, amount, 546), c(398, y - 10, "1178"), c(398, y - 20, "4500000000"), c(100, y - 33, "XXXXXXXXXXXX0000 d.tran." + tran),
+    ...(split ? [c(326, y - 33, "CZ  " + city), c(392, y - 33, shop)] : [c(326, y - 33, "CZ  " + city + "      " + shop)]), c(100, y - 43, "CZK        " + amount.slice(1) + " d.zúč. " + day), c(326, y - 43, "částka v Kč:"), c(390, y - 43, amount.slice(1))];
+  return [[c(400, 760, "EVA VZOROVÁ"), c(43, 640, "Počáteční zůstatek:"), c(0, 640, "9 765.40", 248), c(43, 611, "Konečný zůstatek:"), c(0, 611, close, 248), c(43, 592, "Disponibilní zůstatek:"), c(0, 592, "19 785.20", 248),
+    c(49, 568, "PŘEHLED POHYBŮ NA ÚČTU"), c(244, 568, "Počáteční zůstatek:"), c(0, 568, "9 765.40", 547), ...head(555), ...card(511, "01.02.2026", "-159.00", "30.01.2026", "Praha 1", "www.vzor.cz"),
+    c(48, 456, "06.02.2026"), c(100, 456, "Vklad hotovosti přes bankomat"), c(398, 456, "6022026"), c(0, 456, "+2 500.00", 546), c(398, 446, "2022000000"), c(100, 434, "vloženo v ATM 0000"), c(326, 434, "414000XXXXXX0000 dne 06022026"), c(100, 423, "Praha,Vzorová 1/1"), c(43, 300, "Vzorová spořitelna, a.s."), c(480, 300, "Pokračování na další straně")],
+    [...head(700), ...card(656, "07.02.2026", "-9.90", "05.02.2026", "Praha 18", "Lidl dekuje za"), c(48, 601, "07.02.2026"), c(100, 601, "Tuzemská odchozí úhrada"), c(244, 601, "2000000004/6000"), c(398, 601, "8384"), c(0, 601, "-900.00", 546), c(100, 591, "okamžitá"), c(244, 591, "Jan Vzorný"), c(398, 582, "411"), c(100, 570, "TAJNÁ ZPRÁVA (ubytování)"), c(100, 559, "07.02.2026")]];
+};
+test("výpis v PDF z České spořitelny", () => {
+  for (const split of [false, true]){
+    const res = readPdfStatement(SP("11 196.50", split));
+    assert.deepEqual(res.rows?.map(x => [x.day, x.amount, x.name.toLowerCase(), x.kind]), [["2026-01-30", -159, "www.vzor.cz", ""], ["2026-02-06", 2500, "", ""], ["2026-02-05", -9.9, "lidl", ""], ["2026-02-07", -900, "jan vzorný", ""]]);
+    assert.ok(!/TAJN|0000|Praha/.test(JSON.stringify(res)));
+  }
+  assert.equal(readPdfStatement(SP("11 196.60")).error, "pdf");
+});
