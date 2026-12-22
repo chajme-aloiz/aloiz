@@ -1361,6 +1361,8 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .krnew{border-style:dashed;border-color:var(--muted);width:40px;padding:0;justify-content:center}
 .krmanage{margin-top:12px;display:inline-flex;align-items:center;gap:6px}
 .krmanage svg{width:15px;height:15px}
+.moredays .chiplink{display:inline-flex;align-items:center;gap:6px}
+.moredays svg{width:16px;height:16px;flex:none}
 .krlinks{display:flex;flex-wrap:wrap;gap:0 20px}
 .krio{margin:0 0 14px;font-size:15px;line-height:1.45;color:var(--muted)}
 .krjob{margin-top:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
