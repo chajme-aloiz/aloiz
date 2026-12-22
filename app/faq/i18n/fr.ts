@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Aujourd’hui** – ce qui a lieu aujourd’hui, la carte **Pour demain**, les tâches dont l’échéance approche (3 jours ou moins) et en dessous, jour après jour, **Prochains jours**. En faisant défiler vers le bas, les semaines suivantes se chargent.",
      "- **Calendrier** – vue du mois. Touche un jour pour voir ce qu’il contient et y ajouter un élément.",
      "- **Tâches** – toutes les tâches en cours : à un jour précis, avec échéance (« À échéance ») et **Sans date**. En haut, tu choisis le membre de la famille.",
-     "- **À acheter** – liste de courses. Les tâches comme « Acheter un maillot » s’y rassemblent toutes seules, le reste s’ajoute à la main.",
+     "- **Courses** – liste de courses, tu la trouves dans le menu ≡ > **Modules**. Les tâches comme « Acheter un maillot » s’y rassemblent toutes seules, le reste s’ajoute à la main.",
      "- **Pour demain / À compléter** – ce qu’il faut emballer ou préparer pour demain. Tu coches ce qui est réglé.",
      "- **Fait** – tâches terminées.",
      "- **À vérifier** – éléments avec un point que tu n’as pas encore vérifiés.",

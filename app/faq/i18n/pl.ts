@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Dziś** – co jest dzisiaj, karta **Jutro czeka cię**, zadania ze zbliżającym się terminem (3 dni i mniej), a pod spodem płynnie **Kolejne dni**, dzień po dniu. Przewijając w dół, wczytujesz kolejne tygodnie.",
      "- **Kalendarz** – przegląd miesiąca. Stuknięciem w dzień widzisz, co w nim jest, i możesz dodać do niego wpis.",
      "- **Zadania** – wszystkie niezałatwione zadania: na konkretny dzień, z terminem („Z terminem”) i **Bez terminu**. Na górze wybierasz członka rodziny.",
-     "- **Do kupienia** – lista zakupów. Zadania typu „Kupić strój kąpielowy” zbierają się tu same, inne rzeczy dopiszesz ręcznie.",
+     "- **Zakupy** – lista zakupów, znajdziesz ją w menu ≡ > **Moduły**. Zadania typu „Kupić strój kąpielowy” zbierają się tu same, inne rzeczy dopiszesz ręcznie.",
      "- **Jutro czeka cię / Do uzupełnienia** – co trzeba spakować lub przygotować na jutro. Odhaczasz to, co załatwione.",
      "- **Zrobione** – załatwione zadania.",
      "- **Do sprawdzenia** – wpisy z kropką, których jeszcze nie sprawdziłeś.",

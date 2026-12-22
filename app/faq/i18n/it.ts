@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Oggi** – cosa c’è oggi, la scheda **Da preparare per domani**, le attività con scadenza vicina (3 giorni o meno) e sotto, giorno per giorno, **Prossimi giorni**. Scorrendo verso il basso si caricano altre settimane.",
      "- **Calendario** – panoramica mensile. Toccando un giorno vedi cosa c’è e puoi aggiungervi una voce.",
      "- **Attività** – tutte le attività in sospeso: in un giorno preciso, con scadenza («Entro») e **Senza data**. In alto scegli il membro della famiglia.",
-     "- **Da comprare** – lista della spesa. Attività come «Comprare il costume» finiscono qui da sole, altre cose le aggiungi a mano.",
+     "- **Spesa** – lista della spesa, la trovi nel menu ≡ > **Moduli**. Attività come «Comprare il costume» finiscono qui da sole, altre cose le aggiungi a mano.",
      "- **Da preparare per domani / Da completare** – cosa preparare o mettere in borsa per domani. Spunti ciò che è sistemato.",
      "- **Fatto** – attività sbrigate.",
      "- **Da controllare** – voci con il puntino che non hai ancora controllato.",

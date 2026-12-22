@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Bugün** – bugün ne var, **Yarın için hazırla** kartı, son tarihi yaklaşan görevler (3 gün veya daha az) ve altında gün gün **Sonraki günler**. Aşağı kaydırdıkça sonraki haftalar yüklenir.",
      "- **Takvim** – aylık görünüm. Bir güne dokununca o gün ne olduğunu görür ve o güne kayıt ekleyebilirsin.",
      "- **Görevler** – tüm açık görevler: belirli bir günde, son tarihli («Son tarih») ve **Tarihsiz**. Üstte aile üyesini seçersin.",
-     "- **Alınacaklar** – alışveriş listesi. «Mayo al» gibi görevler buraya kendiliğinden toplanır, başka şeyleri elle eklersin.",
+     "- **Alışveriş** – alışveriş listesi, ≡ menüsü > **Modüller** altında bulursun. «Mayo al» gibi görevler buraya kendiliğinden toplanır, başka şeyleri elle eklersin.",
      "- **Yarın için hazırla / Tamamlanacak** – yarın için neyin hazırlanması veya çantaya konması gerektiği. Halledilenleri işaretlersin.",
      "- **Tamam** – tamamlanan görevler.",
      "- **Kontrol edilecek** – henüz kontrol etmediğin noktalı kayıtlar.",
