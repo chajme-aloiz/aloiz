@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { parseShop, buildShop, isShopList, boughtSet, boughtPay, addToShop, splitItems } from "../lib/shop.js";
+
+const items = s => parseShop(s)?.items;
+const round = s => { const p = parseShop(s); return buildShop(p, p.items); };
+
+test("nákup se rozdělí na věci a složí zpátky s čárkami", () => {
+  assert.deepEqual(items("Koupit Brambory, kola, mlete maso, ovoce"), ["Brambory", "kola", "mlete maso", "ovoce"]);
+  assert.equal(round("Koupit mléko,rohlíky ; máslo a vejce"), "Koupit mléko, rohlíky, máslo, vejce");
+  assert.equal(round("Nákup na oslavu: chleba, sýr, džus, brčka"), "Nákup na oslavu: chleba, sýr, džus, brčka");
+  assert.equal(round("Milch, Brot, Eier, Butter kaufen"), "Milch, Brot, Eier, Butter kaufen");
+  assert.equal(round("Buy milk, bread, butter and eggs"), "Buy milk, bread, butter, eggs");
+});
+test("čárka v čísle a v závorce nedělí", () => {
+  assert.deepEqual(items("Koupit 1,5 l mléka, zeleninu (mrkev, celer), sůl"), ["1,5 l mléka", "zeleninu (mrkev, celer)", "sůl"]);
+});
+test("seznam jen u nákupu s více než 3 věcmi", () => {
+  assert.equal(isShopList({type: "ukol", title: "Koupit a, b, c, d"}), true);
+  assert.equal(isShopList({type: "ukol", title: "Koupit Rozmaryn, bazalka"}), false);
+  assert.equal(isShopList({type: "ukol", title: "Koupit mléko, chleba, sýr"}), false);
+  assert.equal(isShopList({type: "ukol", title: "Zabalit plavky, ručník, čepici, brýle"}), false);
+  assert.equal(isShopList({type: "udalost", title: "Koupit a, b, c, d"}), false);
+  assert.equal(isShopList({type: "ukol", kind: "pay", title: "Koupit a, b, c, d"}), false);
+});
+test("koupené: bez smazaných věcí a jen pro daný termín", () => {
+  const pay = boughtPay(["Mléko", "sýr"], new Set(["mléko", "pryč"]), "2026-12-22");
+  assert.deepEqual(pay, {bought: ["mléko"], occ: "2026-12-22"});
+  assert.equal(boughtSet({pay}, "2026-12-22").size, 1);
+  assert.equal(boughtSet({pay}, "2026-12-29").size, 0);
+  assert.equal(boughtSet({pay: {amount: 5}}).size, 0);
+});
+test("přidání věci, která už v seznamu je, ji vrátí mezi nekoupené", () => {
+  const r = addToShop(["mléko", "sýr"], new Set(["mléko"]), splitItems("Mléko, máslo"));
+  assert.deepEqual(r.items, ["mléko", "sýr", "máslo"]);
+  assert.equal(r.set.size, 0);
+});
