@@ -71,6 +71,14 @@ function apiVehicle(payload: unknown): RegistryVehicle | null {
   return isRecord(row) ? row : null;
 }
 
+function registryPcv(vehicle: RegistryVehicle): string {
+  for (const key of ["PCV", "Pcv", "pcv", "PČV"]) {
+    const value = String(vehicle[key] ?? "").trim();
+    if (/^\d+$/.test(value)) return value;
+  }
+  return "";
+}
+
 export async function syncCarRegistry(db: SupabaseClient, car: Vehicle) {
   if (car.registry_country !== "CZ") return { status: "unsupported" as const };
   if (!/^[A-HJ-NPR-Z0-9]{17}$/i.test(car.vin || "")) {
@@ -156,6 +164,9 @@ export async function syncCarRegistry(db: SupabaseClient, car: Vehicle) {
       registry_status: "synced",
     };
     if (stkUntil) patch.stk_until = stkUntil;
+    // PČV = klíč k otevřeným datům prohlídek; import (scripts/car-stk-open-data.mjs) pak nemusí hodiny hledat VIN ve výpisu vozidel.
+    const pcv = registryPcv(vehicle);
+    if (pcv) patch.registry_pcv = pcv;
     if (model && !car.model) patch.model = model;
     const saved = await db.from("cars").update(patch).eq("id", car.id);
     if (saved.error) throw new CarRegistryError("save_failed", 500);

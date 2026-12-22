@@ -2,7 +2,10 @@ name: Import STK z otevřených dat
 
 on:
   schedule:
+    # Nový měsíční výpis ministerstva (vychází počátkem měsíce)
     - cron: "30 3 2 * *"
+    # Týdně dohledat historii pro nově přidaná auta (bez nového výpisu nic nestahuje)
+    - cron: "30 3 * * 0"
   workflow_dispatch:
     inputs:
       force:
@@ -35,5 +38,6 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DATAOVOZIDLECH_API_KEY: ${{ secrets.DATAOVOZIDLECH_API_KEY }}
           OPEN_DATA_IMPORT_FORCE: ${{ inputs.force }}
         run: npm run import:car-stk-open-data
