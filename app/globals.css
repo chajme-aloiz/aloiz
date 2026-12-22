@@ -1518,6 +1518,7 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .exalso .exrow:last-of-type{border-bottom:none}
 .exq{margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
 .exq label small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
+.exmask{margin:0;max-height:38vh;overflow:auto;font-size:12px;line-height:1.5;white-space:pre;color:var(--muted)}
 .exbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .exask .note a{color:inherit}
 .exmain .exover{color:var(--rasp);font-weight:600}
