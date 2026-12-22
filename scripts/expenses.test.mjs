@@ -4,6 +4,7 @@ import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ah
 import { guessSub } from "../lib/subs.js";
 import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson } from "../lib/bank-csv.js";
 import { readPdfStatement } from "../lib/bank-pdf.js";
+import { isMasked, makePlan, mask, outline, readWithPlan } from "../lib/bank-plan.js";
 
 test("známé obchody a název pro porovnání", () => {
   assert.equal(shopKey("ALBERT 0123, s.r.o."), "albert");
@@ -245,4 +246,29 @@ test("výpis v PDF z ČSOB přes Nový rok", () => {
   assert.ok(!res.rows[2].back);
   assert.ok(!/TAJN|1111|2222|Praha/i.test(JSON.stringify(res)));
   assert.equal(readPdfStatement(CS("1 001,00")).error, "pdf");
+});
+test("neznámá banka: AI vidí jen začerněný výpis", () => {
+  const o = outline(CS("1 000,00")), text = JSON.stringify(o.map(l => l.c.map(c => c[2])));
+  assert.ok(isMasked(o));
+  assert.ok(!/Vzor|Eva|Jan|TAJN|PEKARNA|Money|[0-8]/i.test(text));
+  assert.match(text, /Počáteční zůstatek/);
+  assert.equal(mask("Jan Nový"), "xxx xxxx");
+  assert.equal(mask("3. listopadu 2026"), "9. listopadu 9999");
+  assert.equal(mask("-1 234,50 CZK"), "-9 999,99 CZK");
+  assert.ok(!isMasked([{n: 1, p: 1, c: [[0, 9, "Eva"]]}]));
+});
+test("neznámá banka: pohyby podle plánu od AI, jen když sedí zůstatky", () => {
+  const r = (x1, x2) => ({x1, x2}), at = (line, x1, x2) => ({line, x1, x2}), pages = CS("1 000,00"), n = s => outline(pages).find(l => l.c.some(c => c[2].startsWith(s))).n;
+  const ai = {day: r(34, 58), amount: r(440, 490), out: r(0, 0), in: r(0, 0), left: r(520, 562), name: at(0, 227, 370), type: at(0, 63, 200), card: at(2, 63, 200), open: {n: n("Počáteční"), x: 534}, close: {n: n("Konečný"), x: 526}};
+  const plan = JSON.parse(JSON.stringify(makePlan(pages, ai)));
+  assert.ok(!/Vzor|Eva/.test(JSON.stringify(plan)));
+  assert.deepEqual(readWithPlan(pages, plan).rows?.map(x => [x.day, x.amount, x.name.toLowerCase(), x.kind]).filter(x => x[1] !== 50), [["2026-12-29", -90, "pekarna vzor", ""], ["2027-01-02", 1000, "firma vzor s.r.o.", ""], ["2027-01-04", -60, "eva vzorová", "move"]]);
+  assert.equal(readWithPlan(CS("999,00"), plan).error, "pdf");
+  assert.equal(readWithPlan(pages, {...plan, amount: plan.left}).error, "pdf");
+  // Zvlášť sloupec odchozích a příchozích, měsíc slovem, částka se znaménkem měny
+  const c = (x, y, s) => ({x, y, w: s.length * 4, s});
+  const rev = [[c(40, 700, "Opening balance"), c(300, 700, "€100.00"), c(40, 680, "Closing balance"), c(300, 680, "€1,080.00"), c(40, 640, "Date"), c(120, 640, "Description"), c(300, 640, "Money out"), c(400, 640, "Money in"),
+    c(40, 620, "Nov 3, 2026"), c(120, 620, "Shop Vzor"), c(300, 620, "€20.00"), c(40, 600, "Nov 4, 2026"), c(120, 600, "Firma Vzor"), c(400, 600, "€1,000.00")]];
+  const p2 = makePlan(rev, {day: r(40, 90), amount: r(0, 0), out: r(295, 345), in: r(395, 445), left: r(0, 0), name: at(0, 120, 290), type: at(0, 0, 0), card: at(0, 0, 0), open: {n: 1, x: 300}, close: {n: 2, x: 300}});
+  assert.deepEqual(readWithPlan(rev, p2).rows?.map(x => [x.day, x.amount, x.cur, x.name]), [["2026-11-03", -20, "EUR", "Shop Vzor"], ["2026-11-04", 1000, "EUR", "Firma Vzor"]]);
 });
