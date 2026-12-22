@@ -4,7 +4,7 @@ import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ah
 import { guessSub } from "../lib/subs.js";
 import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson } from "../lib/bank-csv.js";
 import { readPdfStatement } from "../lib/bank-pdf.js";
-import { isMasked, makePlan, mask, outline, readWithPlan } from "../lib/bank-plan.js";
+import { isMasked, makePlan, mask, outline, readKnown, readWithPlan } from "../lib/bank-plan.js";
 
 test("známé obchody a název pro porovnání", () => {
   assert.equal(shopKey("ALBERT 0123, s.r.o."), "albert");
@@ -277,4 +277,26 @@ test("neznámá banka: platba na internetu je nákup, ne převod na jméno drži
   const pg = [[c(40, 720, "Eva Vzorová"), c(40, 700, "Počáteční zůstatek"), c(300, 700, "100,00"), c(40, 680, "Konečný zůstatek"), c(300, 680, "80,00"), c(40, 640, "3. 11. 2026"), c(120, 640, "Platba na internetu"), c(300, 640, "-20,00"), c(120, 628, "Eva Vzorová"), c(120, 616, "Obchod Vzor")]];
   const plan = makePlan(pg, {day: r(40, 90), amount: r(290, 330), out: r(0, 0), in: r(0, 0), left: r(0, 0), name: at(1, 120, 280), type: at(0, 120, 280), card: at(2, 120, 280), open: {n: 2, x: 300}, close: {n: 3, x: 300}});
   assert.deepEqual(readWithPlan(pg, plan).rows?.map(x => [x.name, x.kind]), [["Obchod Vzor", ""]]);
+});
+// Vymyšlený výpis s rozvržením Revolutu: oba zůstatky na jednom řádku, zvlášť odchozí a příchozí peníze
+const REV = close => {
+  const c = (x, y, s) => ({x, y, w: s.length * 4, s}), row = (y, day, what, out, inn, left, ...under) => [c(43, y, day), c(125, y, what), ...(out ? [c(335, y, out)] : []), ...(inn ? [c(417, y, inn)] : []), c(507, y, left), ...under.map((s, k) => c(125, y - 7 * (k + 1), s))];
+  return [[c(447, 757, "Výpis v CZK"), c(40, 689, "EVA VZOROVÁ"), c(516, 573, "Závěrečný"), c(43, 567, "Produkt"), c(253, 567, "Počáteční zůstatek"), c(335, 567, "Odchozí peníze"), c(417, 567, "Příchozí peníze"), c(524, 561, "zůstatek"),
+    c(43, 542, "Účet (běžný účet)"), c(253, 542, "80,00 CZK"), c(335, 542, "754,88 CZK"), c(417, 542, "1 500,00 CZK"), c(507, 542, close),
+    c(43, 432, "Datum"), c(125, 432, "Popis"), c(335, 432, "Odchozí peníze"), c(417, 432, "Příchozí peníze"), c(523, 432, "Zůstatek"),
+    ...row(413, "16. 9. 2026", "Dobití Google Pay kartou *0000", "", "1 000,00 CZK", "1 080,00 CZK", "Od: *0000"),
+    ...row(389, "17. 9. 2026", "Molitan Vzor", "150,00 CZK", "", "930,00 CZK", "Komu: Molitan Vzor, Praha", "Karta: 111111******0000"),
+    ...row(341, "23. 11. 2026", "EVA VZOROVÁ", "604,88 CZK", "", "325,12 CZK", "Reference: TAJNÉ", "Poplatek: 4,88 CZK"),
+    ...row(259, "27. 11. 2026", "Převod od uživatele JAN VZORNÝ", "", "500,00 CZK", "825,12 CZK", "Reference: TAJNÉ")]];
+};
+test("výpis v PDF z Revolutu bez AI i podle plánu od AI", () => {
+  const want = [["2026-09-16", 1000, "move"], ["2026-09-17", -150, "", "molitan vzor"], ["2026-11-23", -600, "move"], ["2026-11-23", -4.88, "fee"], ["2026-11-27", 500, "", "jan vzorný"]];
+  const got = x => x.rows?.map(m => m.kind ? [m.day, m.amount, m.kind] : [m.day, m.amount, m.kind, m.name.toLowerCase()]), res = readKnown(REV("825,12 CZK"), "EUR");
+  assert.deepEqual(got(res), want);
+  assert.ok(res.rows.every(m => m.cur === "CZK") && res.rows[1].ai && !/TAJN|1111/.test(JSON.stringify(res)));
+  assert.equal(readKnown(REV("999,00 CZK"), "CZK").error, "pdf");
+  const r = (x1, x2) => ({x1, x2}), pages = REV("825,12 CZK"), n = outline(pages).find(l => l.c.length === 5 && l.c[0][2].startsWith("Účet")).n, zt = {line: 0, x1: 0, x2: 0}, at = {line: 0, x1: 125, x2: 330};
+  const ai = {day: r(43, 90), amount: r(0, 0), out: r(335, 391), in: r(417, 473), left: r(0, 0), name: at, type: zt, card: zt, open: {n, x: 253}, close: {n, x: 507}};
+  assert.deepEqual(got(readWithPlan(pages, makePlan(pages, ai))), want);
+  assert.deepEqual(got(readWithPlan(pages, makePlan(pages, {...ai, type: at}))), want);
 });
