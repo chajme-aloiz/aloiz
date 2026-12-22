@@ -224,3 +224,25 @@ test("výpis v PDF z Air Bank, poplatek zvlášť", () => {
   assert.deepEqual(fee.rows?.map(x => [x.amount, x.kind]), [[10000, ""], [-255, "move"], [-10, "fee"], [-400, ""]]);
   assert.equal(readPdfStatement(AB("1,00", "10,00")).error, "pdf");
 });
+// Vymyšlený výpis s rozvržením ČSOB: datum bez roku, druh pohybu a pod ním účet nebo „Místo:“ v jednom sloupci
+const CS = close => {
+  const at = (x, y, s, r) => ({x: r ? r - s.length * 4 : x, y, w: s.length * 4, s});
+  const move = (y, day, type, name, amount, left, rows) => [at(34, y, day), at(63, y, type), ...(name ? [at(227, y, name)] : []), at(401, y, "251"), at(0, y, amount, 489), at(0, y, left, 561), ...rows.flatMap(([a, b], k) => [...(a ? [at(63, y - 9.5 * (k + 1), a)] : []), ...(b ? [at(227, y - 9.5 * (k + 1), b)] : [])])];
+  return [[at(34, 762, "Období:"), at(97, 762, "1. 12. 2026 - 31. 1. 2027"), at(34, 739, "Název účtu:"), at(97, 739, "Eva Vzorová"), at(34, 646, "Měna:"), at(97, 646, "CZK"),
+    at(312, 522, "Počáteční zůstatek:"), at(0, 522, "100,00", 558), at(312, 511, "Konečný zůstatek:"), at(0, 511, close, 558),
+    {x: 34, y: 423, w: 24, s: "Datum"}, at(63, 423, "Označení platby"), at(227, 423, "Název protiúčtu"), at(378, 423, "Identifikace"), at(0, 423, "Částka", 489), at(0, 423, "Zůstatek", 561),
+    at(34, 414, "Valuta"), at(63, 414, "Protiúčet nebo poznámka"), at(227, 414, "VS"), at(306, 414, "KS"), at(362, 414, "SS"),
+    ...move(400, "29.12.", "Transakce platební kartou", "", "-90,00", "10,00", [["", "205000273"], ["Místo: PEKARNA VZOR", "Praha 10"], ["Částka: 90 CZK 27.12.2026"]]),
+    ...move(350, "02.01.", "Příchozí úhrada", "FIRMA VZOR s.r.o.", "1 000,00", "1 010,00", [["0000111111/5500", "7711111111"], ["TAJNÁ ZPRÁVA"]]),
+    ...move(300, "03.01.", "Příchozí úhrada na kartu", "", "50,00", "1 060,00", [["", "206000327"], ["Částka: 50 CZK 03.01.2027", "Jan Vzorný"], ["MC MoneySend"]]),
+    ...move(250, "04.01.", "Odchozí úhrada", "Eva Vzorová", "-60,00", "1 000,00", [["222222/2700", "2222222"]]),
+    at(34, 200, "Vklad na tomto účtu podléhá ochraně")]];
+};
+test("výpis v PDF z ČSOB přes Nový rok", () => {
+  const res = readPdfStatement(CS("1 000,00"));
+  assert.deepEqual(res.rows?.map(x => [x.day, x.amount, x.cur, x.name.toLowerCase(), x.kind]), [["2026-12-27", -90, "CZK", "pekarna vzor", ""], ["2027-01-02", 1000, "CZK", "firma vzor s.r.o.", ""], ["2027-01-03", 50, "CZK", "jan vzorný", ""], ["2027-01-04", -60, "CZK", "eva vzorová", "move"]]);
+  // Peníze poslané na kartu jsou příjem, ne vrácená platba
+  assert.ok(!res.rows[2].back);
+  assert.ok(!/TAJN|1111|2222|Praha/i.test(JSON.stringify(res)));
+  assert.equal(readPdfStatement(CS("1 001,00")).error, "pdf");
+});
