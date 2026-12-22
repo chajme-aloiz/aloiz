@@ -3,7 +3,8 @@
 import type { ImageInput, PdfInput } from "@/lib/extract";
 import { ingest, saveSource, type SourceFile } from "@/lib/ingest";
 import { NoLojzikError } from "@/lib/lojzik";
-import { TOO_LONG_TEXT, TooLongError } from "@/lib/msg-limits";
+import { TooLongError } from "@/lib/msg-limits";
+import { dictText } from "@/lib/i18n-dict";
 import { forwardedTo } from "@/lib/mail-who.js";
 import { adminClient, emailAllowed } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
@@ -92,7 +93,7 @@ export async function POST(req: Request) {
     }
     // Moc dlouhý e-mail (lib/msg-limits.ts): nic se nečte ani neukládá, rodiči odpovíme hláškou
     if (e instanceof TooLongError) {
-      await replyMail(from, "Re: " + (mail.Subject || L.noSubject).slice(0, 150), TOO_LONG_TEXT);
+      await replyMail(from, "Re: " + (mail.Subject || L.noSubject).slice(0, 150), dictText(lang, "aiErr.too_long"));
       return Response.json({ ok: true, matched: true, tooLong: true });
     }
     console.error("inbound extract failed", e instanceof Error ? e.message : e);

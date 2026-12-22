@@ -3,7 +3,8 @@
 import { takeSchemaError, type Found, type ImageInput, type PdfInput } from "@/lib/extract";
 import { ingest, type IngestResult, type Profile, type SourceFile } from "@/lib/ingest";
 import { receiptLine } from "@/lib/receipts";
-import { subLine, subsHead } from "@/lib/subs-server";
+import { subLine } from "@/lib/subs-server";
+import { dictText } from "@/lib/i18n-dict";
 import type { adminClient } from "@/lib/supabase-server";
 import { WA, S, RC, dayLabel, type Lang } from "@/lib/i18n-server";
 import { MAX_AUDIO_BYTES, transcribe, transcribeOn } from "@/lib/transcribe";
@@ -11,7 +12,7 @@ import { answerQuestion, intentOf } from "@/lib/ask";
 import { inScope, scopeOf } from "@/lib/family";
 import { isAdmin } from "@/lib/link-health";
 import { NoLojzikError, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
-import { TOO_LONG_TEXT, TooLongError, checkSize } from "@/lib/msg-limits";
+import { TooLongError, checkSize } from "@/lib/msg-limits";
 
 export const MAX_BYTES = 5_000_000; // limit Claude pro jeden obrázek
 
@@ -100,7 +101,7 @@ export async function readChat(o: {
     await send(echo + chatReply(r, lang, L, origin) + (schemaErr && isAdmin(profile.email) ? "\n\n(Moduly se nepřečetly: " + schemaErr.slice(0, 400) + ")" : ""));
   } catch (e) {
     if (e instanceof NoLojzikError) return send(L.noLojzik);
-    if (e instanceof TooLongError) return send(TOO_LONG_TEXT);
+    if (e instanceof TooLongError) return send(dictText(lang, "aiErr.too_long"));
     const msg = e instanceof Error ? e.message : String(e);
     console.error(L.source + " handle failed", msg);
     // Správce uvidí i přesnou chybu (aby šla nahlásit), ostatní jen obecnou větu
@@ -125,11 +126,11 @@ export async function gatherChat<T>(db: Db, who: string, id: string, msg: T, wai
 }
 
 export function chatReply({ direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
-  // Účtenky (placené tarify), předplatné a záznamy do auta (Zlatá klasika a vyšší, texty zatím jen česky, ČEKÁ NA PŘEKLAD)
+  // Účtenky (placené tarify), předplatné a záznamy do auta (Zlatá klasika a vyšší)
   const rc = [receipts?.length ? RC[lang].head(receipts.length) + "\n" + receipts.map((r) => receiptLine(r, lang)).join("\n") : "",
     receiptDuplicates?.length ? S[lang].shareSame : "",
-    subs?.length ? subsHead + "\n" + subs.map((s) => subLine(s, lang)).join("\n") : "",
-    cars ? (cars > 1 ? "Zapsal jsem " + cars + (cars < 5 ? " záznamy" : " záznamů") + " do auta." : "Zapsal jsem to do auta.") : ""].filter(Boolean).join("\n\n");
+    subs?.length ? dictText(lang, "sb.head") + "\n" + subs.map((s) => subLine(s, lang)).join("\n") : "",
+    cars ? dictText(lang, "car.saved", cars) : ""].filter(Boolean).join("\n\n");
   if (!direct.length && !review.length && !same.length && !updated.length) return rc || L.nothing;
   const line = (i: Found) => "• " + (i.action === "cancel" ? L.cancelled + " " : "") +
     [i.title, i.date ? dayLabel(i.date, lang) : "", i.time, kids.find((k) => k.id === i.childId)?.name || ""].filter(Boolean).join(", ") +

@@ -9,6 +9,7 @@ import { paidPlan } from "@/lib/lojzik";
 import { modulesOpen } from "@/lib/open-modules";
 import { SUB_SOURCE, defaultRemind, sameSub, subTask, nextPay } from "@/lib/subs.js";
 import { money, numDate, type Lang } from "@/lib/i18n-server";
+import { dictText } from "@/lib/i18n-dict";
 
 /** Od kterého tarifu je Předplatné (2 = Zlatá klasika, 3 = Jedu bomby; Pohodinda ne) */
 export const SUBS_TIER = 2;
@@ -19,25 +20,24 @@ export async function subsFor(db: SupabaseClient, user: { id: string; email?: st
   return ((await paidPlan(db, user.id)).plan?.tier || 0) >= SUBS_TIER;
 }
 
-/** Krátký řádek do odpovědi na WhatsAppu, Telegramu, Messengeru nebo v e-mailu (zatím jen česky) */
+/** Částka s obdobím: „199 Kč měsíčně“ */
+const price = (amount: number, currency: string, period: string, lang: Lang) => money(amount, currency, lang) + (period ? " " + dictText(lang, "sb.per." + period) : "");
+
+/** Krátký řádek do odpovědi na WhatsAppu, Telegramu, Messengeru nebo v e-mailu */
 export function subLine(s: FoundSub, lang: Lang = "cs") {
-  const per: Record<string, string> = { month: "měsíčně", quarter: "čtvrtletně", half: "pololetně", year: "ročně", week: "týdně" };
-  return "• " + [s.name, s.amount != null ? money(s.amount, s.currency, lang) + (per[s.period] ? " " + per[s.period] : "") : "",
-    s.contractUntil ? "smlouva do " + numDate(s.contractUntil, lang) : s.nextPay ? "platba " + numDate(s.nextPay, lang) : ""].filter(Boolean).join(", ");
+  return "• " + [s.name, s.amount != null ? price(s.amount, s.currency, s.period, lang) : "",
+    s.contractUntil ? dictText(lang, "sb.until", numDate(s.contractUntil, lang)) : s.nextPay ? dictText(lang, "sb.next", numDate(s.nextPay, lang)) : ""].filter(Boolean).join(", ");
 }
-export const subsHead = "Uložené předplatné:";
-export const subsSaved = (n: number) => n > 1 ? "Uložil jsem " + n + " předplatná" : "Uložil jsem předplatné";
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 type Row = Record<string, unknown> & { id: string; name: string; logo: string; task_id: string };
 
 /** Text úkolu-připomínky (stejně jako v aplikaci, klíče sb.task*) */
 export function subTaskText(s: { name: string; amount: number | null; currency: string; period: string; contract_until?: string | null }, deadline: string, repeat: string, lang: Lang = "cs") {
-  const per: Record<string, string> = { month: "měsíčně", quarter: "čtvrtletně", half: "pololetně", year: "ročně", week: "týdně" };
-  const price = s.amount != null ? money(s.amount, s.currency, lang) + (per[s.period] ? " " + per[s.period] : "") : "";
+  const sum = s.amount != null ? price(s.amount, s.currency, s.period, lang) : "";
   return {
-    title: ("Zrušit, nebo nechat: " + s.name).slice(0, 140),
-    note: [repeat ? "Zrušit je potřeba před další platbou" : "Vypovědět nejpozději do " + numDate(deadline, lang), price].filter(Boolean).join(" · ").slice(0, 240),
+    title: dictText(lang, "sb.taskTitle", s.name).slice(0, 140),
+    note: [repeat ? dictText(lang, "sb.taskBefore") : dictText(lang, "sb.taskBy", numDate(deadline, lang)), sum].filter(Boolean).join(" · ").slice(0, 240),
   };
 }
 
