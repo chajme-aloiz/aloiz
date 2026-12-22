@@ -41,8 +41,8 @@
       "chosenIconUrl": "https://aloiz.vercel.app/icon-512.png"
     },
     {
-      "name": "Koupit",
-      "shortName": "Koupit",
+      "name": "Nákup",
+      "shortName": "Nákup",
       "url": "/?go=shop",
       "chosenIconUrl": "https://aloiz.vercel.app/icon-512.png"
     }

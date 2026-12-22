@@ -22,7 +22,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { name: "Přidat", short_name: "Přidat", url: "/?go=add", icons: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }] },
       { name: "Hledat", short_name: "Hledat", url: "/?go=search", icons: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }] },
       { name: "Kalendář", short_name: "Kalendář", url: "/?go=calendar", icons: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }] },
-      { name: "Koupit", short_name: "Koupit", url: "/?go=shop", icons: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }] },
+      { name: "Nákup", short_name: "Nákup", url: "/?go=shop", icons: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }] },
     ],
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },

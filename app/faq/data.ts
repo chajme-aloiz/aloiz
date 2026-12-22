@@ -220,7 +220,7 @@ export const FAQ: FaqCat[] = [
      "- **Dnes** – co je dnes, karta **Zítra tě čeká**, úkoly s blížící se lhůtou (3 dny a méně) a pod tím plynule **Další dny** po dnech. Posouváním dolů se načítají další týdny.",
      "- **Kalendář** – měsíční přehled. Klepnutím na den vidíš, co v něm je, a můžeš na něj přidat záznam.",
      "- **Úkoly** – všechny nevyřízené úkoly: na konkrétní den, s lhůtou „Do termínu“ a **Bez termínu**. Nahoře vybereš člena rodiny.",
-     "- **Koupit** – nákupní seznam. Úkoly typu „Koupit plavky“ se sem samy sběhnou, další věci připíšeš ručně.",
+     "- **Nákup** – nákupní seznam. Úkoly typu „Koupit plavky“ se sem samy sběhnou, další věci připíšeš ručně.",
      "- **Zítra tě čeká / Doplnit** – co je potřeba zabalit nebo nachystat na zítřek. Zaškrtáváš, co je vyřešené.",
      "- **Hotovo** – vyřízené úkoly.",
      "- **Ke kontrole** – záznamy s tečkou, které jsi ještě nezkontroloval.",
