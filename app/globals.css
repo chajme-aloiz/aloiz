@@ -1,15 +1,15 @@
 :root{
   --paper:#F6F5F1; --card:#FFFFFF; --ink:#17171A; --muted:#6B6A66; --line:#E4E2DC; --soft:#EDEBE5;
-  --rasp:#E6215C; --rasp-btn:#D41A52; --on-rasp:#FFFFFF; --warn:#D9A441; --warn-ink:#8A5A00;
+  --rasp:#E6215C; --rasp-btn:#D41A52; --on-rasp:#FFFFFF; --warn:#D9A441; --warn-ink:#8A5A00; --money-in:#1E7A46;
   --logo-dark:#1A1A1A;
   --font:'Urbanist','Noto Sans Arabic','Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#141416; --card:#1E1E21; --ink:#F2F1EC; --muted:#A3A29C; --line:#2E2E32; --soft:#26262A;
-  --rasp:#F0447A; --rasp-btn:#D41A52; --warn:#D9A441; --warn-ink:#E8BE6A; --logo-dark:#F2F1EC; color-scheme:dark}}
+  --rasp:#F0447A; --rasp-btn:#D41A52; --warn:#D9A441; --warn-ink:#E8BE6A; --money-in:#6FCF97; --logo-dark:#F2F1EC; color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#141416; --card:#1E1E21; --ink:#F2F1EC; --muted:#A3A29C; --line:#2E2E32; --soft:#26262A;
-  --rasp:#F0447A; --rasp-btn:#D41A52; --warn:#D9A441; --warn-ink:#E8BE6A; --logo-dark:#F2F1EC; color-scheme:dark}
+  --rasp:#F0447A; --rasp-btn:#D41A52; --warn:#D9A441; --warn-ink:#E8BE6A; --money-in:#6FCF97; --logo-dark:#F2F1EC; color-scheme:dark}
 html,body{background:var(--paper)}
 body{color:var(--ink);font-family:var(--font);font-size:16px;-webkit-font-smoothing:antialiased;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1487,6 +1487,8 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .extiles > div,.extiles > button{background:var(--card);border:1.5px solid transparent;border-radius:18px;padding:12px 14px;min-width:0;color:var(--ink);font:inherit;text-align:start}
 .extiles > button[aria-pressed="true"]{border-color:var(--rasp)}
 .extiles > button[aria-pressed="true"] small{color:var(--rasp)}
+.extiles > button.in[aria-pressed="true"]{border-color:var(--money-in)}
+.extiles > button.in[aria-pressed="true"] small{color:var(--money-in)}
 .extiles .wide{grid-column:1/-1}
 .extiles small{color:var(--muted);font-size:14px}
 .extiles b{display:block;font-size:21px;font-weight:600;overflow-wrap:anywhere}
@@ -1497,15 +1499,13 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .exmain small{font-size:13px;color:var(--muted)}
 .exnum{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;flex:none}
 .extiles .exnum{font-weight:inherit;white-space:normal}
-.exnum.in{color:#1E7A46}
+.exnum.in{color:var(--money-in)}
 .exnum.off{color:var(--muted);font-weight:500}
-[data-theme="dark"] .exnum.in{color:#6FCF97}
-@media(prefers-color-scheme:dark){html:not([data-theme="light"]) .exnum.in{color:#6FCF97}}
 .sbhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .sbhead .muted{font-weight:500;letter-spacing:0;text-transform:none;font-size:14px}
 .exbar{display:block;height:6px;margin-top:4px;border-radius:3px;background:var(--soft);overflow:hidden}
 .exbar i{display:block;height:100%;border-radius:3px;background:var(--rasp)}
-.exday{margin-top:20px;font-size:14px;font-weight:600;color:var(--muted)}
+.exday{margin-top:20px;font-size:14px;font-weight:700;color:var(--rasp)}
 .exlock{display:inline-flex;vertical-align:-2px;margin-inline-end:6px;color:var(--rasp)}
 .exlock svg{width:15px;height:15px}
 .exbig{margin-top:6px;font-size:30px}
