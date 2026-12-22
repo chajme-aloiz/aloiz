@@ -1258,6 +1258,14 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .car-registry-action{display:flex;justify-content:center;margin-top:8px}
 .car-registry-action .btn[hidden]{display:none}
 .car-registry-action .btn{height:36px;padding:0 18px;font-size:14px}
+.car-oil-field{margin-top:12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.car-oil-field>label{display:block;margin-bottom:4px;color:var(--muted);font-size:12px}
+.car-oil-control{display:flex;align-items:center;gap:12px}
+.car-oil-control>input{flex:1;min-width:0;min-height:38px;padding:4px 8px;border:0;background:transparent}
+.car-oil-control>input:focus{border:0;outline:0}
+.car-oil-units{display:flex;flex:none;padding:3px;border-radius:20px;background:var(--paper)}
+.car-oil-units button{min-height:32px;padding:0 12px;border:0;border-radius:17px;background:transparent;color:var(--muted);font:inherit;font-size:13px}
+.car-oil-units button[aria-pressed="true"]{background:var(--rasp-btn);color:var(--on-rasp)}
 .car-form-actions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:56px;margin-top:18px;column-gap:8px}
 .car-form-main-actions{grid-column:2;display:flex;align-items:center;justify-content:center;gap:8px}
 .car-form-actions>.car-delete{grid-column:1;justify-self:start;height:40px;padding:0 10px;border-radius:20px;font-size:12px;gap:6px;white-space:nowrap}
