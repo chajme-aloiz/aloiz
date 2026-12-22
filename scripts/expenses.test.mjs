@@ -183,3 +183,23 @@ test("vlastní kategorie: příjem i výdaj, smazaná spadne do Ostatních", () 
   assert.deepEqual(sums(list), {CZK: {in: 900, out: 50, by: {"c-00000001": 50}, inBy: {"i-00000001": 900}}});
   assert.deepEqual(pick(list, {from: "2026-01-01", to: "2026-12-31", type: "in", cat: "i-00000001"}).length, 1);
 });
+// Vymyšlený výpis s rozvržením Raiffeisenbank: tři patra v řádku, desetinná tečka, poplatek před částkou
+const RB = close => {
+  const at = (x, y, s, r) => ({x: r ? r - s.length * 4 : x, y, w: s.length * 4, s});
+  return [[at(35, 708, "Název účtu:"), at(216, 708, "Eva Vzorová"), at(35, 651, "Počáteční zůstatek:"), at(0, 651, "1 000.00", 273), at(35, 606, "Konečný zůstatek:"), at(0, 606, close, 273),
+    at(38, 509, "Datum"), at(100, 509, "Kategorie transakce"), at(208, 509, "Typ transakce"), at(362, 509, "VS"), at(440, 509, "Poplatek"), at(0, 509, "Částka", 557),
+    at(38, 496, "Valuta"), at(100, 496, "Číslo protiúčtu"), at(208, 496, "Zpráva"), at(362, 496, "KS"), at(0, 496, "Původní částka", 557),
+    at(38, 482, "Kód transakce"), at(100, 482, "Název protiúčtu"), at(208, 482, "Poznámka"), at(362, 482, "SS"), at(0, 482, "Kurz", 557),
+    at(38, 464, "26. 11. 2026"), at(100, 464, "Platba"), at(208, 464, "Příchozí úhrada"), at(362, 464, "2611553669"), at(0, 464, "9 730.00 CZK", 557),
+    at(38, 453, "26. 11. 2026"), at(100, 453, "1111111111/0800"), at(208, 453, "VS:2611553669"), at(38, 442, "9823243425"), at(100, 442, "Firma Vzor s.r.o."), at(208, 442, "TAJNÁ ZPRÁVA"),
+    at(38, 420, "29. 11. 2026"), at(100, 420, "Platba kartou"), at(208, 420, "Platba na internetu"), at(0, 420, "0.00 CZK", 479), at(0, 420, "-140.30 CZK", 557),
+    at(38, 408, "27. 11. 2026"), at(208, 408, "KS:1178"), at(362, 408, "1178"), at(0, 408, "-6.05 USD", 557), at(38, 397, "9832775803"), at(100, 397, "EVA VZOROVÁ"), at(208, 398, "PK: 516872XXXXXX0000"), at(0, 397, "23.19 CZK/USD", 557), at(208, 390, "6,05 USD;NETFLIX.COM; DUBLIN 4; IRL"),
+    at(38, 370, "30. 11. 2026"), at(100, 370, "Platba"), at(208, 370, "Odchozí úhrada"), at(0, 370, "-500.00 CZK", 557), at(38, 359, "30. 11. 2026"), at(100, 359, "2222222222/0100"), at(38, 348, "9832775804"), at(100, 348, "VZOROVÁ EVA"),
+    at(35, 310, "Zpráva pro klienta")]];
+};
+test("výpis v PDF z Raiffeisenbank", () => {
+  const res = readPdfStatement(RB("10 089.70"));
+  assert.deepEqual(res.rows?.map(x => [x.day, x.amount, x.cur, x.name, x.kind]), [["2026-11-26", 9730, "CZK", "Firma Vzor s.r.o.", ""], ["2026-11-29", -140.3, "CZK", "Netflix.Com", ""], ["2026-11-30", -500, "CZK", "Vzorová Eva", "move"]]);
+  assert.ok(!/TAJN|tajn|516872|1111/i.test(JSON.stringify(res)));
+  assert.equal(readPdfStatement(RB("9.70")).error, "pdf");
+});
