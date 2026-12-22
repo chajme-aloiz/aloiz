@@ -441,8 +441,14 @@ async function saveInspections(db, cars, records, metadata) {
   const existing = await loadExistingStkLogs(db, cars.map((car) => car.id));
   const byExternalKey = new Map();
   const legacyByValidity = new Map();
+  // Protokol STK vyfocený uživatelem (AI ho zapíše i s km) = tatáž prohlídka, nezakládat druhý záznam.
+  const manualByDay = new Map();
   for (const log of existing) {
     const info = infoObject(log.info);
+    if (!info.openDataKey && !info.provider && log.day) {
+      const key = `${log.car_id}|${log.day}`;
+      if (!manualByDay.has(key)) manualByDay.set(key, log);
+    }
     if (info.openDataKey) byExternalKey.set(`${log.car_id}|${info.openDataKey}`, log);
     if (info.provider === API_PROVIDER && info.validUntil) {
       const key = `${log.car_id}|${info.validUntil}`;
@@ -465,6 +471,13 @@ async function saveInspections(db, cars, records, metadata) {
         if (legacy && !usedLegacy.has(legacy.id)) {
           prior = legacy;
           usedLegacy.add(legacy.id);
+        }
+      }
+      if (!prior) {
+        const manual = manualByDay.get(`${car.id}|${record.validFrom}`);
+        if (manual && !usedLegacy.has(manual.id)) {
+          prior = manual;
+          usedLegacy.add(manual.id);
         }
       }
       const priorInfo = infoObject(prior?.info);
