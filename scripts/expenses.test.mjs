@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat } from "../lib/expenses.js";
+import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, compareTo, pick } from "../lib/expenses.js";
 import { guessSub } from "../lib/subs.js";
 import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson } from "../lib/bank-csv.js";
 
@@ -94,4 +94,20 @@ test("předplatné a pravidelné platby zvlášť", () => {
   assert.deepEqual(["media", "software", "sport", "sub"].map(subCat), Array(4).fill("subs"));
   assert.deepEqual(["phone", "energy", "rent", "insurance", "loan", "other", ""].map(subCat), Array(7).fill("bills"));
   for (const [n, c] of [["Netflix", "media"], ["ČEZ elektřina", "energy"], ["O2 mobil", "phone"], ["Pojištění domu", "insurance"], ["Hypotéka", "loan"], ["Premium box", ""]]) assert.equal(guessSub(n), c, n);
+});
+test("co čeká: úkoly s platbou a pravidelné platby, tatáž jen jednou", () => {
+  const subs = [{id: "n", name: "Netflix", amount: 259, currency: "CZK", period: "month", next_pay: "2026-12-05"}, {id: "e", name: "ČEZ", amount: 2300, period: "month", next_pay: "2027-01-10"}, {id: "x", name: "Končí", amount: 9, period: "month", next_pay: "2027-01-02", auto_renew: false, contract_until: "2026-12-31"}];
+  const pay = (id, date, amount, more = {}) => ({id, title: id, kind: "pay", date, pay: {amount, currency: "CZK"}, ...more});
+  const items = [pay("škola", "2026-12-28", 800), pay("faktura ČEZ", "2027-01-12", 2300), pay("hotovo", "2026-12-29", 5, {done: true}), pay("kroužek", "2026-12-01", 300, {repeat: "weekly", doneDates: ["2026-12-29"]}), pay("staré", "2026-11-01", 1)];
+  assert.deepEqual(ahead(items, subs, "2026-12-22", "2027-01-21").map(x => x.day + " " + x.name), ["2026-12-22 kroužek", "2026-12-28 škola", "2027-01-05 Netflix", "2027-01-05 kroužek", "2027-01-10 ČEZ", "2027-01-12 kroužek", "2027-01-19 kroužek"]);
+});
+test("srovnání: běžící měsíc ke stejnému dni, uzavřený celý", () => {
+  assert.deepEqual(compareTo("2027-01", "2027-01-09"), {prev: "2026-12", year: "2026-01", day: "09"});
+  assert.deepEqual(compareTo("2026-12", "2027-01-09"), {prev: "2026-11", year: "2025-12", day: "31"});
+});
+test("výběr pohybů podle otázky", () => {
+  const m = (day, amount, name, cat, kid = "") => ({day, amount, name, cat, kid, cur: "CZK"});
+  const list = [m("2026-09-01", -100, "H&M", "clothes", "k"), m("2026-10-01", 30, "H&M Praha", "clothes", "k"), m("2026-10-02", -50, "Lidl", "food"), m("2026-10-03", 900, "Firma", "income"), m("2026-10-04", -500, "Převod", "move"), m("2027-01-01", -7, "Lidl", "food")];
+  const q = {from: "2026-09-01", to: "2026-12-31", type: "out", cat: "", kid: "", shop: ""}, sum = x => pick(list, {...q, ...x}).reduce((n, y) => n + y.amount, 0);
+  assert.deepEqual([sum({}), sum({kid: "k"}), sum({shop: "Lidl"}), sum({cat: "clothes"}), sum({type: "in"}), sum({type: "left"})], [-120, -70, -50, -70, 900, 780]);
 });

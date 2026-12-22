@@ -10,6 +10,7 @@ import { refreshSubscriptions } from "@/lib/play";
 import { syncDueCarRegistry } from "@/lib/car-registry";
 import { accessOf, familiesOf, kidsAsSeenBy, privateToOtherUser, seesMember, sharedKidsOf } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
+import { remindLimits } from "@/lib/expenses-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { addDays, dueNotes, localNow, type Item, type Kid, type Settings } from "@/lib/notify";
 
@@ -45,6 +46,9 @@ export async function GET(req: Request) {
   // Neregistrované účty na zkoušku: nejpozději do 24 hodin od založení smazat i s daty a soubory (pár v každém běhu)
   after(() => cleanupTrials(db).then((r) => { if (r.deleted) console.log("trial cleanup", r); }, (e) => console.error("trial cleanup failed", e)));
   if (!pushConfigured()) return Response.json({ ok: false, error: "not_configured" });
+
+  // Výdaje: překročený měsíční limit připomenout v podvečer, nejvýš jednou za měsíc a kategorii
+  if (clock >= "18:00" && clock < "18:05") after(() => remindLimits(db, localNow(new Date(), "Europe/Prague").date).then((n) => { if (n) console.log("expense limits", n); }, (e) => console.error("expense limits failed", e)));
 
   const { data: subs, error } = await db.from("push_subs").select("endpoint,p256dh,auth,user_id");
   if (error) return Response.json({ ok: false, error: error.message }, { status: 500 });
