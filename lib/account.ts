@@ -3,6 +3,7 @@
 // Používá ho zrušení účtu (/api/account) i úklid neregistrovaných účtů na zkoušku (lib/trial.ts).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { familiesOf } from "@/lib/family";
+import { releaseChronicles } from "@/lib/chronicle-server";
 
 export async function deleteAccount(db: SupabaseClient, user: { id: string }): Promise<boolean> {
   // Společná rodina: záznamy, které rodič přidal, převést na jiného dospělého z rodiny
@@ -45,6 +46,9 @@ export async function deleteAccount(db: SupabaseClient, user: { id: string }): P
     const { error } = await db.storage.from("sources").remove(list.slice(i, i + 100));
     if (error) { console.error("account files delete failed", error.message); return false; }
   }
+
+  // Kronika: společné zápisy zůstanou rodině, osobní deník a jeho fotky zmizí s účtem
+  if (!await releaseChronicles(db, user.id)) return false;
 
   const { error } = await db.auth.admin.deleteUser(user.id);
   if (error) { console.error("account delete failed", error.message); return false; }
