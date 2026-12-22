@@ -1,0 +1,22 @@
+{{$l := "cs"}}{{with .Data}}{{with .aloiz_lang}}{{$l = .}}{{end}}{{end}}
+{{$d := "ltr"}}{{$h := "Ahoj, tady Aloiz"}}{{$p := "Klepni na tlačítko a otevřu ti aplikaci."}}{{$b := "Otevřít Aloize"}}{{$n := "Odkaz funguje jen jednou a po čase vyprší. Pokud o něj nežádáš, e-mail prostě smaž."}}
+{{if eq $l "en"}}{{$h = "Hi, it’s Aloiz"}}{{$p = "Tap the button and I’ll open the app for you."}}{{$b = "Open Aloiz"}}{{$n = "The link works only once and expires after a while. If you didn’t ask for it, just delete this email."}}
+{{else if eq $l "sk"}}{{$h = "Ahoj, tu Aloiz"}}{{$p = "Ťukni na tlačidlo a otvorím ti aplikáciu."}}{{$b = "Otvoriť Aloiza"}}{{$n = "Odkaz funguje len raz a po čase vyprší. Ak oň nežiadaš, e-mail jednoducho zmaž."}}
+{{else if eq $l "pl"}}{{$h = "Cześć, tu Aloiz"}}{{$p = "Kliknij przycisk, a otworzę ci aplikację."}}{{$b = "Otwórz Aloiza"}}{{$n = "Link działa tylko raz i po pewnym czasie wygasa. Jeśli to nie twoja prośba, po prostu usuń tę wiadomość."}}
+{{else if eq $l "de"}}{{$h = "Hallo, hier ist Aloiz"}}{{$p = "Tippe auf die Schaltfläche und ich öffne dir die App."}}{{$b = "Aloiz öffnen"}}{{$n = "Der Link funktioniert nur einmal und läuft nach einiger Zeit ab. Wenn du ihn nicht angefordert hast, lösche diese E-Mail einfach."}}
+{{else if eq $l "es"}}{{$h = "Hola, soy Aloiz"}}{{$p = "Toca el botón y te abro la aplicación."}}{{$b = "Abrir Aloiz"}}{{$n = "El enlace solo funciona una vez y caduca al cabo de un tiempo. Si no lo has pedido, borra este correo sin más."}}
+{{else if eq $l "fr"}}{{$h = "Bonjour, c’est Aloiz"}}{{$p = "Touche le bouton et je t’ouvre l’application."}}{{$b = "Ouvrir Aloiz"}}{{$n = "Le lien ne fonctionne qu’une fois et expire au bout d’un moment. Si tu ne l’as pas demandé, supprime simplement cet e-mail."}}
+{{else if eq $l "it"}}{{$h = "Ciao, sono Aloiz"}}{{$p = "Tocca il pulsante e ti apro l’app."}}{{$b = "Apri Aloiz"}}{{$n = "Il link funziona una sola volta e dopo un po’ scade. Se non l’hai richiesto, elimina pure questa email."}}
+{{else if eq $l "pt"}}{{$h = "Oi, aqui é o Aloiz"}}{{$p = "Toque no botão e eu abro o app para você."}}{{$b = "Abrir o Aloiz"}}{{$n = "O link funciona só uma vez e expira depois de um tempo. Se você não pediu, é só apagar este e-mail."}}
+{{else if eq $l "tr"}}{{$h = "Merhaba, ben Aloiz"}}{{$p = "Düğmeye dokun, uygulamayı senin için açayım."}}{{$b = "Aloiz’i aç"}}{{$n = "Bağlantı yalnızca bir kez çalışır ve bir süre sonra geçersiz olur. Bunu sen istemediysen bu e-postayı silmen yeterli."}}
+{{else if eq $l "ar"}}{{$d = "rtl"}}{{$h = "مرحبًا، أنا Aloiz"}}{{$p = "اضغط على الزر وسأفتح لك التطبيق."}}{{$b = "فتح Aloiz"}}{{$n = "يعمل الرابط مرة واحدة فقط وتنتهي صلاحيته بعد فترة. إذا لم تطلبه، فاحذف هذه الرسالة ببساطة."}}
+{{else if eq $l "hi"}}{{$h = "नमस्ते, मैं Aloiz हूँ"}}{{$p = "बटन पर टैप करें, मैं आपके लिए ऐप खोल दूँगा।"}}{{$b = "Aloiz खोलें"}}{{$n = "लिंक सिर्फ़ एक बार काम करता है और कुछ समय बाद बंद हो जाता है। अगर आपने इसे नहीं माँगा, तो यह ईमेल बस हटा दें।"}}
+{{end}}<div dir="{{$d}}" lang="{{$l}}" style="background:#F6F5F2;padding:32px 16px;font-family:Urbanist,Helvetica,Arial,sans-serif;color:#1A1A1A">
+<div style="max-width:440px;margin:0 auto;background:#FFFFFF;border-radius:24px;padding:36px 28px;text-align:center">
+<div dir="ltr" style="font-size:34px;line-height:1;letter-spacing:-1px"><span style="color:#E6215C">a</span>lo<span style="color:#E6215C">i</span>z</div>
+<h1 style="font-size:24px;line-height:1.25;font-weight:600;margin:28px 0 8px">{{$h}}</h1>
+<p style="font-size:16px;line-height:1.5;margin:0 0 24px">{{$p}}</p>
+<a href="{{.ConfirmationURL}}" style="display:inline-block;background:#D91A52;color:#FFFFFF;text-decoration:none;font-size:17px;font-weight:600;padding:15px 34px;border-radius:28px">{{$b}}</a>
+<p style="font-size:13px;line-height:1.5;color:#6B6B6B;margin:28px 0 0">{{$n}}</p>
+</div>
+</div>
