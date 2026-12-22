@@ -8,6 +8,8 @@ import type { ImageInput, PdfInput } from "@/lib/extract";
 import { NoLojzikError } from "@/lib/lojzik";
 import { TooLongError, checkSize } from "@/lib/msg-limits";
 import { broadcastNews } from "@/lib/news";
+import { pushConfigured, sendToUser } from "@/lib/push";
+import { S, normLang } from "@/lib/i18n-server";
 
 export const maxDuration = 60;
 
@@ -20,7 +22,7 @@ export async function POST(req: Request) {
   if (!emailAllowed(user.email)) return Response.json({ error: "not_allowed" }, { status: 403 });
 
   // bg = fotka, text nebo hlasovka z obrazovky Přidat (čtení na pozadí, apka mezitím jde používat)
-  let body: { note?: string; label?: string; images?: ImageInput[]; pdfs?: (PdfInput & { name?: string })[]; bg?: boolean; text?: string; kind?: string };
+  let body: { note?: string; label?: string; images?: ImageInput[]; pdfs?: (PdfInput & { name?: string })[]; bg?: boolean; shared?: boolean; text?: string; kind?: string };
   try { body = await req.json(); } catch { return Response.json({ error: "bad_input" }, { status: 400 }); }
   const images = (body.images || []).filter((i) => IMAGE_TYPES.has(i.media_type) && typeof i.data === "string").slice(0, 10);
   const pdfs = (body.pdfs || []).filter((p) => typeof p.data === "string").slice(0, 5);
@@ -59,8 +61,14 @@ export async function POST(req: Request) {
       result = e instanceof NoLojzikError ? "noLojzik" : "fail";
       console.error("share failed", e instanceof Error ? e.message : e);
     }
-    // Otevřená aplikace ukáže výsledek; sdílené záznamy se neoznamují push notifikací.
+    // Otevřená aplikace ukáže výsledek; uložené záznamy se neoznamují push notifikací.
     await broadcastNews([profile.id], { n, share: result, url: notificationUrl, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(duplicate ? { duplicate: true } : {}), ...(bg ? { bg: 1 } : {}) });
+    // Po sdílení se aplikace zavře: když se nic neuložilo, jinak by se to rodič nedozvěděl (public/sw.js to v otevřené aplikaci neukáže)
+    if (body.shared === true && ["none", "fail", "noLojzik"].includes(result) && pushConfigured()) {
+      const L = S[normLang(profile.lang)];
+      const line = result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
+      await sendToUser(db, profile.id, { title: line, body: label, tag: "share-fail", url: "/" }).catch(() => 0);
+    }
   });
   return Response.json({ ok: true }, { status: 202 });
 }

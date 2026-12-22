@@ -64,6 +64,13 @@ function inspectionDate(vehicle: RegistryVehicle, validUntil: string): string {
   return addYears(validUntil, -2);
 }
 
+/** Nové auto ještě na žádné prohlídce nebylo: první platnost STK běží od první registrace (osobní auto 4 roky, malý přívěs 6 let). */
+export function neverInspected(vehicle: RegistryVehicle, validUntil: string): boolean {
+  const first = parseDate(vehicle.DatumPrvniRegistrace) || parseDate(vehicle.DatumPrvniRegistraceVCr);
+  if (!first) return false;
+  return [4, 6].some((years) => Math.abs(Date.parse(addYears(first, years)) - Date.parse(validUntil)) <= 31 * DAY);
+}
+
 function apiVehicle(payload: unknown): RegistryVehicle | null {
   if (!isRecord(payload) || !("Data" in payload)) return null;
   const data = payload.Data;
@@ -134,7 +141,7 @@ export async function syncCarRegistry(db: SupabaseClient, car: Vehicle) {
     const changed = !!stkUntil && stkUntil !== car.stk_until;
     let log = null;
 
-    if (stkUntil) {
+    if (stkUntil && !neverInspected(vehicle, stkUntil)) {
       const info = { provider: PROVIDER, validUntil: stkUntil };
       const prior = await db.from("car_log").select("id,day").eq("car_id", car.id).eq("kind", "stk")
         .contains("info", info).maybeSingle();

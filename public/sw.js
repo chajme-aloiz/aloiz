@@ -97,6 +97,11 @@ self.addEventListener("push", (e) => {
 async function notify(d) {
   // Nové záznamy se zobrazují v souhrnu po otevření aplikace, ne jako Web Push.
   if (d.tag === "news" || d.tag === "share" || (typeof d.tag === "string" && d.tag.startsWith("assign-"))) return;
+  // Nepovedené čtení po sdílení: otevřená aplikace to ukáže sama
+  if (d.tag === "share-fail") {
+    const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (open.some((c) => c.visibilityState === "visible" && c.url.startsWith(self.location.origin))) return;
+  }
   return self.registration.showNotification(d.title || "Aloiz", {
     body: d.body || "",
     tag: d.tag || undefined,

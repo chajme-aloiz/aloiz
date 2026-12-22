@@ -63,7 +63,7 @@ type IngestInput = {
 
 export async function ingest(db: Db, profile: Profile, input: IngestInput): Promise<IngestResult> {
   const r = await ingestCore(db, profile, input);
-  // Otevřená aplikace si záznamy znovu načte; souhrn novinek se ukáže při jejím dalším otevření.
+  // Otevřená aplikace si záznamy znovu načte; a ukáže okno Nové záznamy.
   const n = r.direct.length + r.updated.length + r.review.length;
   const rc = r.receipts?.length || 0, sb = r.subs?.length || 0, car = r.cars || 0;
   const autoTypes: string[] = Array.isArray(profile.auto_types) ? profile.auto_types : [];
