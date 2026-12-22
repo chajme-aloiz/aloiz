@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FoundSub } from "@/lib/extract";
 import { receiptsOn } from "@/lib/receipts";
 import { paidPlan } from "@/lib/lojzik";
+import { modulesOpen } from "@/lib/open-modules";
 import { SUB_SOURCE, defaultRemind, sameSub, subTask, nextPay } from "@/lib/subs.js";
 import { money, numDate, type Lang } from "@/lib/i18n-server";
 
@@ -14,7 +15,7 @@ export const SUBS_TIER = 2;
 
 /** Smí účet číst předplatné? Správci a RECEIPTS_EMAILS (zkušebně) a tarif Zlatá klasika nebo vyšší, i rodinný. */
 export async function subsFor(db: SupabaseClient, user: { id: string; email?: string | null }) {
-  if (receiptsOn(user.email)) return true;
+  if (modulesOpen() || receiptsOn(user.email)) return true;
   return ((await paidPlan(db, user.id)).plan?.tier || 0) >= SUBS_TIER;
 }
 
