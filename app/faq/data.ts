@@ -256,7 +256,7 @@ export const FAQ: FaqCat[] = [
     "id": "da-se-zobrazeni-zhustit-nebo-prepnout",
     "q": "Dá se zobrazení zhustit nebo přepnout na tmavé?",
     "a": [
-     "Ano. Nastavení > Zobrazení: **Vzdušné / Kompaktní / Úsporný** a **Den / Noc**."
+     "Ano. Nastavení > Zobrazení: **Vzdušné / Kompaktní / Úsporné** a **Den / Noc**."
     ]
    }
   ]
@@ -484,8 +484,8 @@ export const FAQ: FaqCat[] = [
      "- **Den před akcí** (18:00): co k ní ještě není vyřízené.",
      "- **V neděli** (18:00): přehled celého týdne.",
      "- **Připomínky** u jednotlivých záznamů.",
-     "- **Nové záznamy** z e-mailu, WhatsAppu a školy.",
-     "Každé jde zapnout nebo vypnout v Nastavení > Upozornění."
+     "Každé jde zapnout nebo vypnout v Nastavení > Upozornění.",
+     "Na **nové záznamy** upozornění nechodí. Kolik jich Aloiz přidal, ukáže okno přímo v aplikaci."
     ]
    },
    {
