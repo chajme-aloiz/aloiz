@@ -1,1 +1,1 @@
-{{$l := "cs"}}{{with .Data}}{{with .aloiz_lang}}{{$l = .}}{{end}}{{end}}{{if eq $l "en"}}Your link to Aloiz{{else if eq $l "sk"}}Tvoj odkaz do Aloiza{{else if eq $l "pl"}}Twój link do Aloiza{{else if eq $l "de"}}Dein Link zu Aloiz{{else if eq $l "es"}}Tu enlace a Aloiz{{else if eq $l "fr"}}Ton lien vers Aloiz{{else if eq $l "it"}}Il tuo link per Aloiz{{else if eq $l "pt"}}Seu link para o Aloiz{{else if eq $l "tr"}}Aloiz bağlantın{{else if eq $l "ar"}}رابطك إلى Aloiz{{else if eq $l "hi"}}Aloiz के लिए आपका लिंक{{else}}Tvůj odkaz do Aloize{{end}}
+Aloiz – login
