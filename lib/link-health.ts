@@ -4,6 +4,8 @@
 // supabase/zdravi-pripojeni.sql; dokud není spuštěné, zápis se tiše přeskočí a semafor bere last_sync.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendToUser, pushConfigured } from "@/lib/push";
+import { normLang } from "@/lib/i18n-server";
+import { dictText } from "@/lib/i18n-dict";
 import { BakalariAuthError } from "@/lib/bakalari";
 import { EduPageAuthError } from "@/lib/edupage";
 import { SolAuthError } from "@/lib/skolaonline";
@@ -150,9 +152,11 @@ export async function tellRelogin(db: Db, link: { id: string; user_id: string; s
       if (bad >= 3 && bad * 2 >= n) return;
     }
     const name = sysName(link.system);
+    const { data: prof } = await db.from("profiles").select("lang").eq("id", link.user_id).maybeSingle();
+    const lang = normLang(prof?.lang);
     await sendToUser(db, link.user_id, {
-      title: "Přihlášení do " + name + " neplatí",
-      body: "Asi se změnilo heslo. Připoj účet znovu v Nastavení > Školní systémy.",
+      title: dictText(lang, "relogin.h", name),
+      body: dictText(lang, "relogin.p"),
       tag: "relogin-" + link.id, url: "/?go=schools",
     });
   } catch (e) { console.error("relogin push failed", e instanceof Error ? e.message : e); }

@@ -13,8 +13,7 @@ export const msgLimits = () => ({
   maxImages: num(process.env.MSG_MAX_IMAGES, 3),           // fotky najednou
 });
 
-/** Hláška při překročení (zatím jen česky, i v aplikaci, e-mailu a na WhatsAppu). */
-export const TOO_LONG_TEXT = "Tohle je na mě moc dlouhé. Pošli mi jen tu část, kde jsou termíny.";
+// Hláška při překročení: klíč aiErr.too_long (lib/i18n), i v e-mailu a v chatech.
 
 export class TooLongError extends Error {
   constructor(public why: string) { super("too_long: " + why); }
