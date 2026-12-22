@@ -1347,3 +1347,5 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .buyedit .ico-trash{color:var(--muted)}
 .buybox{display:flex;flex:none;padding:8px;margin:-8px}
 .packrow > svg{flex:none;color:var(--muted)}
+.buyic{display:inline-flex;margin-inline-end:6px;vertical-align:-3px;color:var(--rasp)}
+.buyic svg{display:block;width:17px;height:17px}

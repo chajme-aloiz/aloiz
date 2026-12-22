@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseShop, buildShop, isShopList, boughtSet, boughtPay, addToShop, splitItems } from "../lib/shop.js";
+import { parseShop, buildShop, isShopList, boughtSet, boughtPay, addToShop, splitItems, shortShop } from "../lib/shop.js";
 
 const items = s => parseShop(s)?.items;
 const round = s => { const p = parseShop(s); return buildShop(p, p.items); };
@@ -34,4 +34,10 @@ test("přidání věci, která už v seznamu je, ji vrátí mezi nekoupené", ()
   const r = addToShop(["mléko", "sýr"], new Set(["mléko"]), splitItems("Mléko, máslo"));
   assert.deepEqual(r.items, ["mléko", "sýr", "máslo"]);
   assert.equal(r.set.size, 0);
+});
+test("krátký název: první tři věci a tři tečky", () => {
+  assert.equal(shortShop({type: "ukol", title: "Koupit Brambory, kola, pifko, dzusy, mliko"}), "Koupit Brambory, kola, pifko…");
+  assert.equal(shortShop({type: "ukol", title: "Milch, Brot, Eier, Butter kaufen"}), "Milch, Brot, Eier… kaufen");
+  assert.equal(shortShop({type: "ukol", title: "Koupit Rozmaryn, bazalka"}), "Koupit Rozmaryn, bazalka");
+  assert.equal(shortShop({type: "udalost", title: "Výlet, hrad, zámek, zoo"}), "Výlet, hrad, zámek, zoo");
 });
