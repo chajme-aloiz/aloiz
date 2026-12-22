@@ -272,3 +272,9 @@ test("neznámá banka: pohyby podle plánu od AI, jen když sedí zůstatky", ()
   const p2 = makePlan(rev, {day: r(40, 90), amount: r(0, 0), out: r(295, 345), in: r(395, 445), left: r(0, 0), name: at(0, 120, 290), type: at(0, 0, 0), card: at(0, 0, 0), open: {n: 1, x: 300}, close: {n: 2, x: 300}});
   assert.deepEqual(readWithPlan(rev, p2).rows?.map(x => [x.day, x.amount, x.cur, x.name]), [["2026-11-03", -20, "EUR", "Shop Vzor"], ["2026-11-04", 1000, "EUR", "Firma Vzor"]]);
 });
+test("neznámá banka: platba na internetu je nákup, ne převod na jméno držitele karty", () => {
+  const c = (x, y, s) => ({x, y, w: s.length * 4, s}), r = (x1, x2) => ({x1, x2}), at = (line, x1, x2) => ({line, x1, x2});
+  const pg = [[c(40, 720, "Eva Vzorová"), c(40, 700, "Počáteční zůstatek"), c(300, 700, "100,00"), c(40, 680, "Konečný zůstatek"), c(300, 680, "80,00"), c(40, 640, "3. 11. 2026"), c(120, 640, "Platba na internetu"), c(300, 640, "-20,00"), c(120, 628, "Eva Vzorová"), c(120, 616, "Obchod Vzor")]];
+  const plan = makePlan(pg, {day: r(40, 90), amount: r(290, 330), out: r(0, 0), in: r(0, 0), left: r(0, 0), name: at(1, 120, 280), type: at(0, 120, 280), card: at(2, 120, 280), open: {n: 2, x: 300}, close: {n: 3, x: 300}});
+  assert.deepEqual(readWithPlan(pg, plan).rows?.map(x => [x.name, x.kind]), [["Obchod Vzor", ""]]);
+});
