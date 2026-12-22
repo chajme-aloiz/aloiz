@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Dnes** – čo je dnes, karta **Zajtra ťa čaká**, úlohy s blížiacou sa lehotou (3 dni a menej) a pod tým plynulo **Ďalšie dni** po dňoch. Posúvaním nadol sa načítavajú ďalšie týždne.",
      "- **Kalendár** – mesačný prehľad. Ťuknutím na deň vidíš, čo v ňom je, a môžeš naň pridať záznam.",
      "- **Úlohy** – všetky nevybavené úlohy: na konkrétny deň, s lehotou „Do termínu“ a **Bez termínu**. Hore vyberieš člena rodiny.",
-     "- **Kúpiť** – nákupný zoznam. Úlohy typu „Kúpiť plavky“ sa sem samy zbehnú, ďalšie veci pripíšeš ručne.",
+     "- **Nákup** – nákupný zoznam, nájdeš ho v menu ≡ > **Moduly**. Úlohy typu „Kúpiť plavky“ sa sem samy zbehnú, ďalšie veci pripíšeš ručne.",
      "- **Zajtra ťa čaká / Doplniť** – čo treba zbaliť alebo nachystať na zajtra. Zaškrtávaš, čo je vyriešené.",
      "- **Hotovo** – vybavené úlohy.",
      "- **Na kontrolu** – záznamy s bodkou, ktoré si ešte neskontroloval.",

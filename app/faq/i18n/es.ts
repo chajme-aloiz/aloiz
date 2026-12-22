@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Hoy** – qué hay hoy, la tarjeta **Para mañana**, las tareas con plazo cercano (3 días o menos) y debajo, día a día, **Próximos días**. Al bajar se cargan más semanas.",
      "- **Calendario** – vista del mes. Tocando un día ves lo que hay y puedes añadirle un elemento.",
      "- **Tareas** – todas las tareas pendientes: de un día concreto, con plazo («Con plazo») y **Sin fecha**. Arriba eliges al miembro de la familia.",
-     "- **Comprar** – lista de la compra. Las tareas tipo «Comprar bañador» se juntan aquí solas, y otras cosas las añades a mano.",
+     "- **Compras** – lista de la compra, la encuentras en el menú ≡ > **Módulos**. Las tareas tipo «Comprar bañador» se juntan aquí solas, y otras cosas las añades a mano.",
      "- **Para mañana / Por completar** – lo que hay que meter en la mochila o preparar para mañana. Vas marcando lo que está listo.",
      "- **Hecho** – tareas terminadas.",
      "- **Por revisar** – elementos con punto que aún no has revisado.",

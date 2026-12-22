@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Heute** – was heute ansteht, die Karte **Morgen steht an**, Aufgaben mit naher Frist (3 Tage oder weniger) und darunter fortlaufend **Nächste Tage**, Tag für Tag. Beim Nach-unten-Scrollen werden weitere Wochen geladen.",
      "- **Kalender** – Monatsübersicht. Tippst du auf einen Tag, siehst du, was ansteht, und kannst einen Eintrag hinzufügen.",
      "- **Aufgaben** – alle offenen Aufgaben: an einem bestimmten Tag, mit Frist („Mit Frist“) und **Ohne Termin**. Oben wählst du das Familienmitglied.",
-     "- **Kaufen** – Einkaufsliste. Aufgaben wie „Badeanzug kaufen“ landen hier von selbst, anderes trägst du von Hand ein.",
+     "- **Einkauf** – Einkaufsliste, du findest sie im Menü ≡ > **Module**. Aufgaben wie „Badeanzug kaufen“ landen hier von selbst, anderes trägst du von Hand ein.",
      "- **Morgen steht an / Zu erledigen** – was für morgen eingepackt oder vorbereitet werden muss. Du hakst ab, was erledigt ist.",
      "- **Erledigt** – erledigte Aufgaben.",
      "- **Zu prüfen** – Einträge mit Punkt, die du noch nicht geprüft hast.",

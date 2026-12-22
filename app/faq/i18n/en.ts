@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Today** – what’s on today, the **Get ready for tomorrow** card, tasks with an approaching deadline (3 days or less) and below that, day by day, **Coming up**. Scrolling down loads further weeks.",
      "- **Calendar** – a monthly overview. Tap a day to see what’s on it and add an entry to it.",
      "- **Tasks** – all open tasks: on a specific day, with a deadline (“Due by”) and **No date**. Choose a family member at the top.",
-     "- **To buy** – a shopping list. Tasks like “Buy swimsuit” gather here by themselves, and you can add other things by hand.",
+     "- **Shopping** – a shopping list, you’ll find it in the menu ≡ > **Modules**. Tasks like “Buy swimsuit” gather here by themselves, and you can add other things by hand.",
      "- **Get ready for tomorrow / To complete** – what needs to be packed or prepared for tomorrow. Tick off what’s sorted.",
      "- **Done** – completed tasks.",
      "- **To check** – entries with a dot that you haven’t checked yet.",
