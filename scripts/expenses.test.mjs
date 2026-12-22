@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, compareTo, pick } from "../lib/expenses.js";
+import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, compareTo, pick, realCat } from "../lib/expenses.js";
 import { guessSub } from "../lib/subs.js";
 import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson } from "../lib/bank-csv.js";
+import { readPdfStatement } from "../lib/bank-pdf.js";
 
 test("známé obchody a název pro porovnání", () => {
   assert.equal(shopKey("ALBERT 0123, s.r.o."), "albert");
@@ -17,7 +18,7 @@ test("oprava rodiny má přednost, příjem a vrácené peníze", () => {
   assert.equal(sortMove("Firma", -500, {firma: {c: "income"}}), "");
   assert.equal(sortMove("constructor", -5), "");
   assert.deepEqual(sums([{amount: 1000, cur: "CZK", cat: "income"}, {amount: -300.1, cur: "CZK", cat: "food"}, {amount: 100, cur: "CZK", cat: "food"}, {amount: -5000, cur: "CZK", cat: "move"}]),
-    {CZK: {in: 1000, out: 200.1, by: {food: 200.1}}});
+    {CZK: {in: 1000, out: 200.1, by: {food: 200.1}, inBy: {income: 1000}}});
 });
 const mv = (id, src, day, amount, x = {}) => ({id, src, day, amount, cur: "CZK", name: x.name || id, cat: "other", kid: "", ...x});
 test("nic dvakrát: účtenka a platba kartou", () => {
@@ -131,4 +132,54 @@ Debetní položky;2;1 500,00 CZK;
   assert.equal(res.skipped, 0);
   assert.deepEqual(res.rows.map(x => [x.day, x.amount, x.name, x.kind, x.ai]), [["2026-11-03", -1000, "Eva Vzorová", "move", false], ["2026-11-04", -500, "Eva Vzorová", "", false],
     ["2026-11-30", 196.74, "Připsání úroků", "", false], ["2026-11-30", -29.51, "Daň z připsání úroku", "tax", false]]);
+});
+// Vymyšlený výpis se stejným rozvržením jako skutečný z běžného účtu mBank
+const HEAD = "#Klient;\nEVA VZOROVÁ;\nDLOUHÁ 12/3;\n\n#Měna účtu:;\nCZK;\n\n#Datum zaúčtování transakce;#Datum uskutečnění transakce;#Popis transakce;#Zpráva pro příjemce;#Plátce/Příjemce;#Číslo účtu plátce/příjemce;#KS;#VS;#SS;#Částka transakce;#Účetní zůstatek po transakci;\n";
+const MOVES = [
+  ["PLATBA KARTOU", "Lidl dekuje za naku/Praha 15", "", "", -100, "Lidl", "", "food"],
+  ["PLATBA KARTOU", "NORMA 7059         /PRAHA 10 H", "", "", -59.3, "Norma", "", "food"],
+  ["PLATBA KARTOU", "DEKUJEME, ROHLIK.CZ/Prague 8", "", "", -1563.8, "Rohlik.Cz", "", "food"],
+  ["PLATBA KARTOU", "WWW.O2.SK/DOBIJANIE/WWW.O2.SK/", "", "", -195.91, "Www.O2.Sk/Dobijanie", "", "bills"],
+  ["POS VRÁCENÍ ZBOŽÍ", "NEZNAMY KRAM       /Brno", "", "", 50, "Neznamy Kram", "", "income"],
+  ["PŘÍCHOZÍ PLATBA Z MBANK", "TAJNÁ ZPRÁVA", "EVA VZOROVÁ", "670100-1111111111/6210", 5000, "Eva Vzorová", "move", "income"],
+  ["ODCHOZÍ OKAMŽITÁ PLATBA", "TAJNÁ ZPRÁVA", "KLARKA N.", "000131-1111111111/0100", -700, "Klarka N.", "", ""],
+  ["ÚVĚR - ÚHRADA SPLÁTKY", "UG 01234567/2024", "", "", -27912.97, "Úvěr - úhrada splátky", "", "bills"],
+  ["VÝBĚR Z BANKOMATU", "CESKA SPORITELNA, A/PRAHA", "", "", -1600, "", "cash", ""],
+];
+const cz = n => n.toLocaleString("cs-CZ", {minimumFractionDigits: 2}).replace("−", "-"), cardText = m => m[2] || m[0].startsWith("ÚVĚR") ? m[1] : m[1] + "      DATUM PROVEDENÍ TRANSAKCE: 2026-11-30";
+test("mBank běžný účet: obchod z platby kartou, vlastní jméno je převod, splátka úvěru", () => {
+  const res = readStatement(HEAD + MOVES.map(m => `01-12-2026;01-12-2026;${m[0]};"${cardText(m)}";"${m[2]}  ";'${m[3]}';;;;${cz(m[4])};0,00;`).join("\n"));
+  assert.deepEqual(res.rows.map(x => [x.amount, x.name, x.kind, sortMove(x.name, x.amount)]), MOVES.map(m => m.slice(4)));
+  assert.deepEqual(res.rows.map(x => !!x.back), MOVES.map(m => m[0].startsWith("POS")));
+  assert.ok(!/TAJN|tajn/i.test(JSON.stringify(res)));
+});
+const pdfOf = (moves, end) => {
+  const at = (x, y, s) => ({x, y, w: s.length * 4, s}), pages = [[at(326, 700, "EVA VZOROVÁ"), at(40, 574, "Měna účtu"), at(210, 574, "CZK"), at(44, 450, "Počáteční zůstatek:"), at(500, 450, "30 000,00 CZK"), at(44, 433, "Datum"), at(162, 433, "Popis transakce"), at(414, 433, "Částka")]];
+  let y = 400, left = 30000;
+  for (const m of moves){
+    if (y < 100){ pages.at(-1).push(at(518, 31, "Strana : " + pages.length)); pages.push([at(44, 742, "Datum"), at(162, 742, "Popis transakce")]); y = 706; }
+    left = Math.round((left + m[4]) * 100) / 100;
+    pages.at(-1).push(at(51, y, "01.12.2026"), at(110, y, "01.12.2026"), at(162, y, m[0]), at(441, y, cz(m[4])), at(520, y, cz(left)));
+    const more = m[2] ? [m[2], m[3], m[1]] : cardText(m).replace(/ +/g, " ").split(/(?<=PROVEDENÍ) /);
+    more.forEach((s, k) => pages.at(-1).push(at(162, y - 10 * (k + 1), s))); y -= 50;
+  }
+  pages.at(-1).push(at(44, y, "Konečný zůstatek:"), at(500, y, cz(end ?? left) + " CZK"), at(40, y - 20, "Prosíme o kontrolu uvedených údajů."));
+  return pages;
+};
+test("výpis v PDF dá totéž co CSV, nesedící zůstatek se odmítne", () => {
+  const csv = readStatement(HEAD + MOVES.map(m => `01-12-2026;01-12-2026;${m[0]};"${cardText(m)}";"${m[2]}  ";'${m[3]}';;;;${cz(m[4])};0,00;`).join("\n"));
+  assert.deepEqual(readPdfStatement(pdfOf(MOVES)), csv);
+  assert.equal(readPdfStatement(pdfOf(MOVES, 1)).error, "pdf");
+  assert.equal(readPdfStatement(pdfOf([])).error, "empty");
+  assert.equal(readPdfStatement([[]]).error, "scan");
+  assert.equal(readPdfStatement([[{x: 1, y: 1, w: 50, s: "Pozvánka na besídku"}]]).error, "pdf");
+});
+test("vlastní kategorie: příjem i výdaj, smazaná spadne do Ostatních", () => {
+  const own = [{id: "c-00000001", name: "Pes"}, {id: "i-00000001", name: "Výplata"}];
+  assert.deepEqual(["c-00000001", "i-00000001", "c-00000009", "i-00000009", "food", ""].map(c => realCat(c, own)), ["c-00000001", "i-00000001", "other", "income", "food", ""]);
+  assert.equal(sortMove("Firma", -5, {firma: {c: "i-00000001"}}), "");
+  assert.equal(sortMove("Firma", 5, {firma: {c: "i-00000001"}}), "i-00000001");
+  const list = [{day: "2026-12-01", amount: 900, cur: "CZK", cat: "i-00000001", name: "Firma"}, {day: "2026-12-01", amount: -50, cur: "CZK", cat: "c-00000001", name: "Granule"}];
+  assert.deepEqual(sums(list), {CZK: {in: 900, out: 50, by: {"c-00000001": 50}, inBy: {"i-00000001": 900}}});
+  assert.deepEqual(pick(list, {from: "2026-01-01", to: "2026-12-31", type: "in", cat: "i-00000001"}).length, 1);
 });

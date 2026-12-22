@@ -1521,6 +1521,9 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .exbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .exask .note a{color:inherit}
 .exmain .exover{color:var(--rasp);font-weight:600}
+.excatadd{display:flex;gap:8px;align-items:center;margin-top:10px}
+.excatadd input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.ex .chip svg{width:15px;height:15px}
 .excmp{margin-top:14px}
 .exans{margin-top:18px}
 .exans .exrow:last-child{border-bottom:none}

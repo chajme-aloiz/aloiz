@@ -640,7 +640,7 @@ export const FAQ: FaqCat[] = [
      "**Úvodní akce:** kdo si předplatné objedná do **30. 6. 2027**, má první měsíc za čtvrtinu ceny: Pohodinda 12 Kč, Zlatá klasika 22 Kč, Jedu bomby 50 Kč. Platí pro měsíční předplatné, jednou pro každého nového předplatitele. Od druhého měsíce platíš běžnou cenu.",
      "Ceny jsou včetně DPH. Roční platba = 2 měsíce zdarma. Lojzíci z tarifu se obnovují každý měsíc a nevyužití na konci měsíce propadají. U Jedu bomby hlídá pojistka férového používání, aby AI nikdo nezneužíval: za jeden den může rodina použít nejvýš 20 Lojzíků, další den je to zase 20, dokud nevyčerpáte 500 Lojzíků za měsíc. Při běžném rodinném používání na ni nenarazíš.",
      "**Bonus ke každému placenému tarifu: Účtenky a hlídání záruk.** Vyfoť nebo přepošli účtenku a Aloiz ji uloží, sečte útratu a měsíc před koncem záruky ti připomene, že končí. Přečtení účtenky stojí jednoho Lojzíka. U Zlaté klasiky a Jedu bomby má Účtenky celá rodina. Když tarif skončí, uložené účtenky si dál přečteš, jen nové už Aloiz nečte.",
-     "**Od Zlaté klasiky celé Výdaje.** Na jednom místě vidíš, kolik do rodiny přišlo, kolik odešlo a za co. Předplatné (Netflix) a pravidelné platby (energie, telefon) mají každé svůj součet. Výdaje se berou z účtenek a zaplacených úkolů, zbytek připíšeš ručně nebo nahraješ výpis z banky v CSV."
+     "**Od Zlaté klasiky celé Výdaje.** Na jednom místě vidíš, kolik do rodiny přišlo, kolik odešlo a za co. Předplatné (Netflix) a pravidelné platby (energie, telefon) mají každé svůj součet. Výdaje se berou z účtenek a zaplacených úkolů, zbytek připíšeš ručně nebo nahraješ výpis z banky v CSV nebo PDF. K hotovým kategoriím si přidáš vlastní."
     ]
    },
    {
