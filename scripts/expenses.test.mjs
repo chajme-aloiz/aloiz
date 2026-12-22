@@ -38,6 +38,7 @@ test("hotovost se s kartou spojí jen podle názvu", () => {
   assert.equal(mergeMoves([mv("a", "manual", "2026-12-01", -100, {name: "Trhy"}), mv("b", "csv", "2026-12-01", -100, {name: "Kino"})]).length, 2);
   assert.equal(mergeMoves([mv("a", "manual", "2026-12-01", -100, {name: "Kino"}), mv("b", "csv", "2026-12-02", -100, {name: "Kino Lucerna"})]).length, 1);
   assert.equal(mergeMoves([mv("a", "manual", "2026-12-10", 42000, {name: "Výplata"}), mv("b", "csv", "2026-12-10", 42000, {name: "Firma"})]).length, 1);
+  assert.equal(mergeMoves([mv("a", "manual", "2026-12-01", -100, {name: "Kino", cash: true}), mv("b", "csv", "2026-12-01", -100, {name: "Kino"})]).length, 2);
 });
 test("platby předplatného", () => {
   const days = (s, a, b) => subPayments(s, a, b).map(x => x.day);
@@ -104,8 +105,8 @@ test("co čeká: úkoly s platbou a pravidelné platby, tatáž jen jednou", () 
   assert.deepEqual(ahead(items, subs, "2026-12-22", "2027-01-21").map(x => x.day + " " + x.name), ["2026-12-22 kroužek", "2026-12-28 škola", "2027-01-05 Netflix", "2027-01-05 kroužek", "2027-01-10 ČEZ", "2027-01-12 kroužek", "2027-01-19 kroužek"]);
 });
 test("srovnání: běžící měsíc ke stejnému dni, uzavřený celý", () => {
-  assert.deepEqual(compareTo("2027-01", "2027-01-09"), {prev: "2026-12", year: "2026-01", day: "09"});
-  assert.deepEqual(compareTo("2026-12", "2027-01-09"), {prev: "2026-11", year: "2025-12", day: "31"});
+  assert.deepEqual(compareTo("2027-01", "2027-01-09"), {prev: "2026-12", day: "09"});
+  assert.deepEqual(compareTo("2026-12", "2027-01-09"), {prev: "2026-11", day: "31"});
 });
 test("výběr pohybů podle otázky", () => {
   const m = (day, amount, name, cat, kid = "") => ({day, amount, name, cat, kid, cur: "CZK"});

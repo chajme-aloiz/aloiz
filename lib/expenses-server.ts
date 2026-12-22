@@ -23,9 +23,9 @@ type User = { id: string; email?: string | null; is_anonymous?: boolean };
 export type Rules = Record<string, { c: string; ai?: boolean }>;
 export type OwnCat = { id: string; name: string };
 type Book = { rules: Rules; cats: OwnCat[] };
-type Data = { amount?: number; cur?: string; name?: string; cat?: string; kid?: string; note?: string; fix?: boolean; hide?: boolean; split?: boolean };
+type Data = { amount?: number; cur?: string; name?: string; cat?: string; kid?: string; note?: string; fix?: boolean; hide?: boolean; split?: boolean; cash?: boolean };
 type Row = { id: string; user_id: string; family_id: string; day: string; src: "manual" | "csv" | "sub" | "auto"; key: string | null; private: boolean; data: string };
-export type Move = { id: string; src: string; ref?: string; source?: string; day: string; amount: number; cur: string; name: string; cat: string; kid: string; note?: string; priv?: boolean; by?: string; fix?: boolean; split?: boolean; also?: { id: string; src: string; ref?: string; name: string }[] };
+export type Move = { id: string; src: string; ref?: string; source?: string; day: string; amount: number; cur: string; name: string; cat: string; kid: string; note?: string; priv?: boolean; by?: string; fix?: boolean; split?: boolean; cash?: boolean; also?: { id: string; src: string; ref?: string; name: string }[] };
 
 /** Od kterého tarifu jsou Výdaje (2 = Zlatá klasika). Pro všechny otevřené od 22. 12. (rozhodnutí uživatele). */
 export const EXPENSES_TIER = 2;
@@ -251,7 +251,7 @@ async function moves(db: SupabaseClient, userId: string, family: string, from: s
     if (d.hide) continue;
     const amount = num(d.amount), name = d.name || "";
     const cat = d.fix || r.src === "manual" ? d.cat : d.cat === "move" ? "move" : sortMove(name, amount, rules) || d.cat;
-    out.push({ id: r.id, src: r.src, ...(r.src === "sub" ? { ref: r.key?.split(":")[1] } : {}), day: r.day, amount, cur: cur(d.cur), name, cat: realCat(cat, cats) || "other", kid: d.kid || "", note: d.note || "", priv: r.private, by: r.user_id, fix: !!d.fix, split: !!d.split });
+    out.push({ id: r.id, src: r.src, ...(r.src === "sub" ? { ref: r.key?.split(":")[1] } : {}), day: r.day, amount, cur: cur(d.cur), name, cat: realCat(cat, cats) || "other", kid: d.kid || "", note: d.note || "", priv: r.private, ...(d.cash ? { cash: true } : {}), by: r.user_id, fix: !!d.fix, split: !!d.split });
   }
   for (const m of auto) {
     const f = fixes.get(m.id);
@@ -266,8 +266,8 @@ export async function monthOf(db: SupabaseClient, user: User, month: string, tod
   if (add) await noteSubs(db, user.id, family, today);
   const part = async (mo: string, last = "31") => { const { from, to } = monthRange(mo); return (await moves(db, user.id, family, from, to, book)).filter((m) => m.day.startsWith(mo) && m.day.slice(8) <= last); };
   const c = compareTo(month, today);
-  const [list, prev, year, limits] = await Promise.all([part(month), part(c.prev, c.day), part(c.year, c.day), loadLimits(db, family)]);
-  return { list, ...book, limits, prev: sums(prev), year: sums(year) };
+  const [list, prev, limits] = await Promise.all([part(month), part(c.prev, c.day), loadLimits(db, family)]);
+  return { list, ...book, limits, prev: sums(prev) };
 }
 
 const Cat = z.string().refine((c) => EX_ALL.includes(c) || OWN_CAT.test(c));
@@ -276,7 +276,7 @@ const Amount = z.number().refine((n) => Number.isFinite(n) && Math.abs(n) >= 0.0
 const Kid = z.string().max(64).regex(/^[\w-]*$/);
 export const SaveIn = z.object({
   id: z.string().max(140).optional(), day: Day, amount: Amount, cur: z.string().regex(/^[A-Z]{3}$/), name: z.string().trim().max(80),
-  cat: Cat, kid: Kid.default(""), note: z.string().trim().max(300).default(""), priv: z.boolean().default(false), same: z.boolean().default(false),
+  cat: Cat, kid: Kid.default(""), note: z.string().trim().max(300).default(""), priv: z.boolean().default(false), same: z.boolean().default(false), cash: z.boolean().optional(),
 });
 export const ImportIn = z.object({
   rows: z.array(z.object({ day: Day, amount: Amount, cur: z.string().regex(/^[A-Z]{3}$/), name: z.string().max(60), cat: Cat })).min(1).max(EX_MAX),
@@ -326,7 +326,7 @@ export async function saveMove(db: SupabaseClient, user: User, e: z.infer<typeof
   const before = old ? read(old) || {} : {}, id = old?.id || randomUUID();
   // U výpisu a předplatného se částka, den a název nemění, jen zařazení
   const fixed = !!old && old.src !== "manual";
-  const data: Data = { ...before, ...(fixed ? {} : { amount: e.amount, cur: e.cur, name: e.name }), cat: e.cat, kid: e.kid, note: e.note, fix: true };
+  const data: Data = { ...before, ...(fixed ? {} : { amount: e.amount, cur: e.cur, name: e.name, cash: e.cash ?? before.cash }), cat: e.cat, kid: e.kid, note: e.note, fix: true };
   // Soukromý smí pohyb udělat jen ten, kdo ho přidal, jinak by ho druhému vzal z očí
   const priv = old && old.user_id !== user.id ? old.private : e.priv;
   const row = { id, user_id: old?.user_id || user.id, family_id: old?.family_id || family, day: fixed ? old.day : e.day, src: old?.src || "manual", key: old?.key || null, private: priv, data: seal(JSON.stringify(data), bind(id)), updated_at: new Date().toISOString() };
@@ -490,7 +490,7 @@ export async function exportExpenses(db: SupabaseClient, userId: string) {
     const rows = await all<Row>("export", (a, b) => db.from("expenses").select("id,user_id,family_id,day,src,key,private,data").or(visible(family, userId)).order("day").order("id").range(a, b), true);
     return rows.flatMap((r) => {
       const d = read(r);
-      return !d || d.hide || r.src === "auto" ? [] : [{ day: r.day, amount: d.amount, currency: d.cur, name: d.name, category: cats.find((c) => c.id === d.cat)?.name || realCat(d.cat, cats), member_id: d.kid || "", note: d.note || "", from: r.src, private: r.private }];
+      return !d || d.hide || r.src === "auto" ? [] : [{ day: r.day, amount: d.amount, currency: d.cur, name: d.name, category: cats.find((c) => c.id === d.cat)?.name || realCat(d.cat, cats), member_id: d.kid || "", note: d.note || "", from: r.src, cash: !!d.cash, private: r.private }];
     });
   } catch (e) { console.error((e as Error).message); return null; }
 }
