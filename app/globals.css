@@ -1355,15 +1355,23 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .krmodes button{width:42px;padding:0;height:36px;display:flex;align-items:center;justify-content:center;border-radius:18px}
 .krmodes button[aria-pressed="true"]{color:var(--rasp)}
 .krmodes{align-self:flex-end;margin-bottom:4px;border-radius:22px}
-.krchips{display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:18px}
-.krchips .chip{max-width:100%;height:40px;padding:0 12px;gap:6px;overflow:hidden;border-radius:20px;white-space:nowrap}
 .kr .chip svg{width:16px;height:16px}
-.krnew{border-style:dashed;border-color:var(--muted);width:40px;padding:0;justify-content:center}
-.krmanage{margin-top:12px;display:inline-flex;align-items:center;gap:6px}
-.krmanage svg{width:15px;height:15px}
 .moredays .chiplink{display:inline-flex;align-items:center;gap:6px}
 .moredays svg{width:16px;height:16px;flex:none}
-.krlinks{display:flex;flex-wrap:wrap;gap:0 20px}
+.krdd{position:relative;min-width:0;flex:1}
+.krhead{margin:0;font-size:inherit;font-weight:inherit;line-height:inherit}
+.krhead button{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:8px;max-width:100%;padding:0;border:none;background:transparent;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.krhead button > svg{width:20px;height:20px;color:var(--rasp);transition:transform .18s}
+.krhead button[aria-expanded="true"] > svg{transform:rotate(180deg)}
+.krhead small{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-width:0;margin-top:2px;font-size:14px;letter-spacing:0;font-weight:500;color:var(--rasp)}
+.krhead small svg{width:15px;height:15px;flex:none}
+.krhead small span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.datehead .krdd{align-self:center;margin-bottom:0}
+.datehead .krdd .whomenu{inset-inline-start:0;inset-inline-end:auto;min-width:260px;max-width:min(320px,calc(100vw - 40px));transform-origin:top left}
+[dir=rtl] .datehead .krdd .whomenu{transform-origin:top right}
+.krdd .whoitem svg{flex:none;color:var(--rasp)}
+.krdd .whoitem svg *{stroke:currentColor}
+.krdd .whoname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .krio{margin:0 0 14px;font-size:15px;line-height:1.45;color:var(--muted)}
 .krjob{margin-top:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .krjob .note{margin:0}
