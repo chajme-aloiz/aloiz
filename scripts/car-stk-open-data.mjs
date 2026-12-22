@@ -12,10 +12,12 @@ const SOURCES = {
   },
   inspections: {
     route: "/vypiszregistru/technickeprohlidky",
+    // Ministerstvo v této sadě stav tachometru nezveřejňuje (sloupce: PČV, Typ, Stav, Kód STK,
+    // Název STK, Platnost od, Platnost do, Číslo protokolu, Aktuální; ověřeno na výpisu 2. 12. 2026).
+    // Kilometry jsou veřejně jen na kontrolatachometru.cz, ta nemá rozhraní pro aplikace.
     requiredHeaders: [
       ["PCV", "PČV"],
       ["PLATNOSTOD"],
-      ["STAVTACHOMETRU", "STAVTACHOMETRUKM", "STAVKM", "STAVKILOMETRU", "TACHOMETR", "KM"],
     ],
   },
 };
@@ -23,6 +25,10 @@ const PAGE_SIZE = 1000;
 const OPEN_DATA_PROVIDER = "mdcr_open_data";
 const API_PROVIDER = "dataovozidlech.cz";
 const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/i;
+const API_URL = "https://api.dataovozidlech.cz/api/vehicletechnicaldata/v2";
+// Evidenční kontrola (přepis, dovoz) není technická prohlídka a platnost STK neurčuje.
+const SKIPPED_TYPES = new Set(["E"]);
+const STATE_NAMES = { A: "způsobilé", B: "částečně způsobilé", C: "nezpůsobilé" };
 
 export function canonicalizeHeader(value) {
   return String(value || "")
@@ -113,9 +119,52 @@ export function normalizeInspectionRecord(values, headerMap) {
     "TACHOMETR",
     "KM",
   ]));
-  if (!pcv || !validFrom || odometer === null) return null;
+  if (!pcv || !validFrom) return null;
+  const typeText = firstValue(values, headerMap, ["TYP", "TYPPROHLIDKY"]);
+  const type = typeText.match(/^\s*([A-Z])\b/i)?.[1]?.toUpperCase() || "";
+  if (SKIPPED_TYPES.has(type)) return null;
   const protocolNumber = firstValue(values, headerMap, ["CISLOPROTOKOLU", "PROTOKOL"]);
-  return { pcv, validFrom, validUntil, odometer, protocolNumber };
+  const state = firstValue(values, headerMap, ["STAV"]).toUpperCase();
+  const station = firstValue(values, headerMap, ["NAZEVSTK"]);
+  const current = /^(true|1|ano)$/i.test(firstValue(values, headerMap, ["AKTUALNI"]));
+  return {
+    pcv,
+    validFrom,
+    validUntil,
+    odometer,
+    protocolNumber,
+    type,
+    typeName: typeText.replace(/^\s*[A-Z]\s*-\s*/i, "").trim(),
+    state: STATE_NAMES[state] ? state : "",
+    station,
+    current,
+  };
+}
+
+export function inspectionTitle(record) {
+  if (record.type === "P" && record.validUntil) return `Platnost STK do ${record.validUntil} (registr)`;
+  const name = record.typeName ? `STK – ${record.typeName.toLowerCase()}` : "STK";
+  return `${name} (registr)`;
+}
+
+export function inspectionNote(record) {
+  return [
+    record.state ? `Výsledek: ${STATE_NAMES[record.state]}.` : "",
+    record.station ? `Stanice: ${record.station}.` : "",
+    "Automaticky načteno z otevřených dat Ministerstva dopravy.",
+  ].filter(Boolean).join(" ");
+}
+
+export function apiPcv(payload) {
+  if (!payload || typeof payload !== "object") return "";
+  const data = payload.Data;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row || typeof row !== "object") return "";
+  for (const key of ["PCV", "Pcv", "pcv", "PČV"]) {
+    const value = String(row[key] ?? "").trim();
+    if (/^\d+$/.test(value)) return value;
+  }
+  return "";
 }
 
 export function inspectionKey(record) {
@@ -196,7 +245,16 @@ async function openCsv(source, metadata, token) {
   return response.pipe(gunzip);
 }
 
-export async function scanCsvStream(input, source, onRecord) {
+export async function scanCsvStream(input, source, onRecord, linePrefilter = null) {
+  try {
+    return await scanLines(input, source, onRecord, linePrefilter);
+  } finally {
+    // Po chybě (např. změněné sloupce) jinak stahování běží dál a proces visí do vypršení limitu.
+    if (!input.destroyed) input.destroy();
+  }
+}
+
+async function scanLines(input, source, onRecord, linePrefilter) {
   input.setEncoding("utf8");
   const lines = createInterface({ input, crlfDelay: Infinity });
   let headerMap = null;
@@ -213,9 +271,10 @@ export async function scanCsvStream(input, source, onRecord) {
       continue;
     }
     if (!line) continue;
-    const shouldContinue = await onRecord(parseCsvLine(line), headerMap);
     count += 1;
-    if (count > 0 && count % 5_000_000 === 0) {
+    if (linePrefilter && !linePrefilter(line)) continue;
+    const shouldContinue = await onRecord(parseCsvLine(line), headerMap);
+    if (count % 5_000_000 === 0) {
       console.log(`[car-stk-open-data] ${source.route} rows=${count}`);
     }
     if (shouldContinue === false) {
@@ -229,15 +288,24 @@ export async function scanCsvStream(input, source, onRecord) {
   return count;
 }
 
-async function scanCsv(source, metadata, token, onRecord) {
-  return scanCsvStream(await openCsv(source, metadata, token), source, onRecord);
+async function scanCsv(source, metadata, token, onRecord, linePrefilter) {
+  return scanCsvStream(await openCsv(source, metadata, token), source, onRecord, linePrefilter);
+}
+
+// PČV je v souboru prohlídek první sloupec; řádky cizích aut se tak přeskočí bez rozkládání.
+export function firstColumnIn(set) {
+  return (line) => {
+    const comma = line.indexOf(",");
+    const first = (comma < 0 ? line : line.slice(0, comma)).replace(/^\uFEFF/, "").replace(/"/g, "");
+    return set.has(first);
+  };
 }
 
 async function loadCars(db) {
   const cars = [];
   for (let from = 0; ; from += PAGE_SIZE) {
     const { data, error } = await db.from("cars")
-      .select("id,user_id,family_id,vin,registry_pcv")
+      .select("id,user_id,family_id,vin,stk_until,registry_pcv")
       .eq("registry_country", "CZ")
       .neq("vin", "")
       .order("id")
@@ -251,7 +319,7 @@ async function loadCars(db) {
 }
 
 async function loadImportState(db) {
-  const { data, error } = await db.from("car_registry_open_data_state").select("source,filename,dataset_date");
+  const { data, error } = await db.from("car_registry_open_data_state").select("source,filename,dataset_date,imported_at");
   if (error) throw new Error(`Could not load open-data import state: ${error.message}`);
   return new Map((data || []).map((row) => [row.source, row]));
 }
@@ -264,6 +332,39 @@ async function saveImportState(db, source, metadata) {
     imported_at: new Date().toISOString(),
   });
   if (error) throw new Error(`Could not save ${source} import state: ${error.message}`);
+}
+
+// Rychlá cesta: PČV z API Datové kostky (pár vteřin na auto místo ~3,5 h procházení výpisu vozidel).
+async function mapPcvFromApi(db, cars, apiKey) {
+  let mapped = 0;
+  let failed = 0;
+  for (const car of cars) {
+    if (car.registry_pcv) continue;
+    try {
+      const url = new URL(API_URL);
+      url.searchParams.set("vin", car.vin.toUpperCase());
+      const response = await fetch(url, {
+        headers: { api_key: apiKey, accept: "application/json" },
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (response.status === 401 || response.status === 403) {
+        console.log("[car-stk-open-data] API key rejected; falling back to vehicle file");
+        return { mapped, changed: mapped > 0 };
+      }
+      if (!response.ok) { failed += 1; continue; }
+      const pcv = apiPcv(await response.json());
+      if (!pcv) { failed += 1; continue; }
+      const { error } = await db.from("cars").update({ registry_pcv: pcv }).eq("id", car.id);
+      if (error) throw new Error(`Could not save vehicle registry mapping: ${error.message}`);
+      car.registry_pcv = pcv;
+      mapped += 1;
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("Could not save")) throw error;
+      failed += 1;
+    }
+  }
+  console.log(`[car-stk-open-data] API mapping mapped=${mapped} failed=${failed}`);
+  return { mapped, changed: mapped > 0 };
 }
 
 async function importVehicleMappings(db, cars, metadata, token) {
@@ -351,6 +452,7 @@ async function saveInspections(db, cars, records, metadata) {
 
   const updates = [];
   const inserts = [];
+  const stkUpdates = new Map();
   const usedLegacy = new Set();
   for (const record of records.values()) {
     for (const car of carByPcv.get(record.pcv) || []) {
@@ -374,12 +476,17 @@ async function saveInspections(db, cars, records, metadata) {
         pcv: record.pcv,
         validUntil: record.validUntil,
         protocolNumber: record.protocolNumber || null,
+        inspectionType: record.type || null,
+        inspectionState: record.state || null,
+        station: record.station || null,
         inspectionDataset: metadata.filename,
       };
       if (prior) {
-        const patch = { day: record.validFrom, km: record.odometer, info };
-        if (prior.day !== patch.day || prior.km !== patch.km || priorInfo.openDataKey !== key ||
-            priorInfo.inspectionDataset !== metadata.filename) {
+        // Kilometry v otevřených datech nejsou: ručně nebo z fotky zapsané km nepřepisovat.
+        const patch = { day: record.validFrom, info };
+        if (record.odometer !== null) patch.km = record.odometer;
+        if (prior.day !== patch.day || (patch.km !== undefined && prior.km !== patch.km) ||
+            priorInfo.openDataKey !== key || priorInfo.inspectionDataset !== metadata.filename) {
           updates.push({ id: prior.id, patch });
         }
         byExternalKey.set(externalKey, { ...prior, ...patch });
@@ -391,12 +498,16 @@ async function saveInspections(db, cars, records, metadata) {
           kind: "stk",
           day: record.validFrom,
           km: record.odometer,
-          title: record.validUntil
-            ? `Platnost STK do ${record.validUntil} (registr)`
-            : "STK (registr)",
-          note: "Automaticky načteno z otevřených dat Ministerstva dopravy.",
+          title: inspectionTitle(record),
+          note: inspectionNote(record),
           info,
         });
+      }
+      // Záloha, když API Datové kostky neodpovídá: platnost z aktuální pravidelné prohlídky.
+      if (record.current && record.type === "P" && record.validUntil &&
+          (!car.stk_until || record.validUntil > car.stk_until)) {
+        car.stk_until = record.validUntil;
+        stkUpdates.set(car.id, record.validUntil);
       }
     }
   }
@@ -411,13 +522,29 @@ async function saveInspections(db, cars, records, metadata) {
     const { error } = await db.from("car_log").insert(batch);
     if (error) throw new Error(`Could not save STK records: ${error.message}`);
   }
+  for (const [id, stkUntil] of stkUpdates) {
+    const { error } = await db.from("cars").update({ stk_until: stkUntil }).eq("id", id);
+    if (error) throw new Error(`Could not update STK validity: ${error.message}`);
+  }
+  console.log(`[car-stk-open-data] stk validity updated=${stkUpdates.size}`);
   console.log(`[car-stk-open-data] inspections saved=${inserts.length + updates.length} inserted=${inserts.length} updated=${updates.length}`);
 }
 
+// Auta, kterým PČV doplnila aplikace (API) až po posledním importu, zatím nemají historii prohlídek.
+// Ty se dohledají v posledním výpisu při nejbližším týdenním běhu, ať se nečeká na nový měsíc.
+const NEW_CAR_SCAN_GAP = 6 * 24 * 60 * 60 * 1000;
+async function carsWaitingForHistory(db, cars) {
+  const mapped = cars.filter((car) => car.registry_pcv);
+  if (!mapped.length) return 0;
+  const logs = await loadExistingStkLogs(db, mapped.map((car) => car.id));
+  const done = new Set(logs.filter((log) => infoObject(log.info).openDataKey).map((log) => log.car_id));
+  return mapped.filter((car) => !done.has(car.id)).length;
+}
+
 async function importInspections(db, cars, metadata, token) {
-  const carByPcv = new Map();
+  const carByPcv = new Set();
   for (const car of cars) {
-    if (car.registry_pcv) carByPcv.set(car.registry_pcv, true);
+    if (car.registry_pcv) carByPcv.add(car.registry_pcv);
   }
   if (!carByPcv.size) {
     console.log("[car-stk-open-data] no PČV mappings; skipping inspections file");
@@ -436,8 +563,8 @@ async function importInspections(db, cars, metadata, token) {
     const record = normalizeInspectionRecord(values, headers);
     if (record && carByPcv.has(record.pcv)) records.set(inspectionKey(record), record);
     scanned += 1;
-    if (scanned % 500_000 === 0) return flush();
-  });
+    if (scanned % 5_000 === 0) return flush();
+  }, firstColumnIn(carByPcv));
   await flush();
   console.log(`[car-stk-open-data] inspection scan rows=${rowCount} matching=${matched}`);
   return rowCount;
@@ -464,13 +591,25 @@ async function main() {
   ]);
   const force = process.env.OPEN_DATA_IMPORT_FORCE === "true";
   const inspectionVersionChanged = state.get("inspections")?.filename !== inspectionMetadata.filename;
-  const mappingNeeded = cars.some((car) => !car.registry_pcv);
-  const mapping = mappingNeeded
-    ? await importVehicleMappings(db, cars, vehicleMetadata, token)
-    : { scanned: false, changed: false };
+  let mapping = { scanned: false, changed: false };
+  const apiKey = process.env.DATAOVOZIDLECH_API_KEY;
+  if (apiKey && cars.some((car) => !car.registry_pcv)) {
+    mapping.changed = (await mapPcvFromApi(db, cars, apiKey)).changed;
+  }
+  // Procházení celého výpisu vozidel (~18 mil. řádků, přes 3 hodiny) jen bez klíče k API.
+  // Když API VIN nezná, nezná ho ani výpis (oboje je z téhož registru).
+  if (!apiKey && cars.some((car) => !car.registry_pcv)) {
+    const scanned = await importVehicleMappings(db, cars, vehicleMetadata, token);
+    mapping = { scanned: scanned.scanned, changed: mapping.changed || scanned.changed };
+  }
   if (mapping.scanned) await saveImportState(db, "vehicles", vehicleMetadata);
 
-  if (force || inspectionVersionChanged || mapping.changed) {
+  const waiting = await carsWaitingForHistory(db, cars);
+  const lastImport = Date.parse(state.get("inspections")?.imported_at || "") || 0;
+  const newCarsDue = waiting > 0 && Date.now() - lastImport >= NEW_CAR_SCAN_GAP;
+  if (waiting) console.log(`[car-stk-open-data] cars without inspection history=${waiting} due=${newCarsDue}`);
+
+  if (force || inspectionVersionChanged || mapping.changed || newCarsDue) {
     await importInspections(db, cars, inspectionMetadata, token);
     await saveImportState(db, "inspections", inspectionMetadata);
   } else {
@@ -481,6 +620,7 @@ async function main() {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
     console.error("[car-stk-open-data] failed", error instanceof Error ? error.message : error);
-    process.exitCode = 1;
-  });
+    // Otevřené stahování by jinak drželo proces naživu až do limitu workflow (stalo se 19. 12.).
+    process.exit(1);
+  }).then(() => process.exit(process.exitCode || 0));
 }
