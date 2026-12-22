@@ -1520,3 +1520,7 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .exq label small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
 .exbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .exask .note a{color:inherit}
+.exmain .exover{color:var(--rasp);font-weight:600}
+.excmp{margin-top:14px}
+.exans{margin-top:18px}
+.exans .exrow:last-child{border-bottom:none}

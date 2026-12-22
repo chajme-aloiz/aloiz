@@ -2,7 +2,7 @@
 // Přímo z aplikace se k tabulkám nedá dostat, data v nich jsou zašifrovaná.
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
 import { NoLojzikError } from "@/lib/lojzik";
-import { ImportIn, NamesIn, SaveIn, deleteMoves, expensesFor, giveConsent, hasConsent, importMoves, monthOf, saveMove, sortNames, splitMove, validIds, wipeExpenses } from "@/lib/expenses-server";
+import { AskIn, ImportIn, LimitIn, NamesIn, SaveIn, askMoves, deleteMoves, expensesFor, giveConsent, hasConsent, importMoves, monthOf, saveLimits, saveMove, sortNames, splitMove, validIds, wipeExpenses } from "@/lib/expenses-server";
 
 export const maxDuration = 60;
 const err = (error: string, status: number) => Response.json({ error }, { status });
@@ -47,6 +47,12 @@ export async function POST(req: Request) {
       const n = NamesIn.safeParse(body);
       if (!n.success) return err("bad_input", 400);
       return Response.json({ cats: await sortNames(db, user, n.data.names, body.priv !== true) });
+    }
+    if (body.op === "limits") { const l = LimitIn.safeParse(body); if (!l.success) return err("bad_input", 400); await saveLimits(db, user, l.data); return Response.json({ ok: true }); }
+    if (body.op === "ask") {
+      const q = AskIn.safeParse(body);
+      if (!q.success) return err("bad_input", 400);
+      return Response.json(await askMoves(db, user, q.data.q, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" })));
     }
     if (body.op === "import") {
       const i = ImportIn.safeParse(body);
