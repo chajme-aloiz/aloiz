@@ -125,12 +125,14 @@ export async function gatherChat<T>(db: Db, who: string, id: string, msg: T, wai
   return rows.filter((r) => mine.has(r.id)).map((r) => r.msg as T);
 }
 
-export function chatReply({ direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
+export function chatReply({ direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, chron, expenses, blocked }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
   // Účtenky (placené tarify), předplatné a záznamy do auta (Zlatá klasika a vyšší)
   const rc = [receipts?.length ? RC[lang].head(receipts.length) + "\n" + receipts.map((r) => receiptLine(r, lang)).join("\n") : "",
     receiptDuplicates?.length ? S[lang].shareSame : "",
     subs?.length ? dictText(lang, "sb.head") + "\n" + subs.map((s) => subLine(s, lang)).join("\n") : "",
-    cars ? dictText(lang, "car.saved", cars) : ""].filter(Boolean).join("\n\n");
+    cars ? dictText(lang, "car.saved", cars) : "",
+    chron ? dictText(lang, "kr.saved") : "", expenses ? dictText(lang, "ex.savedTo") : "",
+    ...(blocked || []).map((k) => dictText(lang, k))].filter(Boolean).join("\n\n");
   if (!direct.length && !review.length && !same.length && !updated.length) return rc || L.nothing;
   const line = (i: Found) => "• " + (i.action === "cancel" ? L.cancelled + " " : "") +
     [i.title, i.date ? dayLabel(i.date, lang) : "", i.time, kids.find((k) => k.id === i.childId)?.name || ""].filter(Boolean).join(", ") +
