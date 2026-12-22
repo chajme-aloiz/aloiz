@@ -12,6 +12,7 @@ import { receiptsOn } from "@/lib/receipts";
 import { modulesOpen } from "@/lib/open-modules";
 import { fingerprint, open, seal, secretConfigured } from "@/lib/secret-box";
 import { sendToUser } from "@/lib/push";
+import type { FoundExpense } from "@/lib/extract";
 import { dictText } from "@/lib/i18n-dict";
 import { normLang } from "@/lib/i18n-server";
 import { paidPlan, needLojzik, newMeter, measure, spendLojzik } from "@/lib/lojzik";
@@ -506,3 +507,21 @@ export async function releaseExpenses(db: SupabaseClient, userId: string) {
   return true;
 }
 export const validIds = (x: unknown): x is string[] => Array.isArray(x) && x.length > 0 && x.length <= 20 && x.every((s) => typeof s === "string" && s.length <= 140 && s.split(":").every((p) => ID.test(p)));
+
+/** Vlastní kategorie rodiny pro čtení zprávy (lib/ingest.ts) */
+export const ownCats = async (db: SupabaseClient, userId: string) => loadCats(db, await familyOf(db, userId));
+/** Uloží výdaje a příjmy, které člověk napsal do Přidat, do poznámky u sdílení nebo do chatu. Stejné jako ručně přidaný pohyb.
+ *  Kategorie, kterou si rodina u názvu zapamatovala, má přednost před odhadem AI. Vrací počet a měsíc posledního pohybu. */
+export async function saveFound(db: SupabaseClient, user: User, list: FoundExpense[]) {
+  const family = await familyOf(db, user.id), { rules, cats } = await loadBook(db, family);
+  // Bez napsané měny platí ta z posledního pohybu
+  const last = list.some((x) => !x.currency) ? await db.from("expenses").select("id,data").or(visible(family, user.id)).in("src", ["manual", "csv"]).order("updated_at", { ascending: false }).limit(1).maybeSingle() : null;
+  const usual = cur(last?.data ? read(last.data)?.cur : "");
+  for (const x of list) {
+    const amount = x.income ? x.amount : -x.amount, own = cats.some((c) => c.id === x.cat) || EX_ALL.includes(x.cat);
+    const fits = own && isIncome(x.cat) === x.income && x.cat !== "move";
+    const known = Object.hasOwn(rules, shopKey(x.name)) ? sortMove(x.name, amount, rules) : "";
+    await saveMove(db, user, SaveIn.parse({ day: x.day, amount, cur: x.currency || usual, name: x.name, cat: known || (fits ? x.cat : x.income ? "income" : "other"), kid: x.kid }));
+  }
+  return { n: list.length, month: list.map((x) => x.day).sort().at(-1)!.slice(0, 7) };
+}

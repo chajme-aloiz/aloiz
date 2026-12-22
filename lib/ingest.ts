@@ -1,10 +1,12 @@
 // Společná cesta pro zprávy, které přijdou mimo aplikaci (přeposlaný e-mail, WhatsApp):
 // přečíst přes AI, uložit zdroj, jisté položky uložit rovnou, zbytek nechat ke kontrole.
 import { isOfficialHoliday } from "./holidays.js";
-import { extractItems, isCertain, type Found, type FoundCar, type FoundReceipt, type FoundSub, type ImageInput, type Kid, type KnownCar, type PdfInput } from "@/lib/extract";
+import { extractItems, isCertain, type Found, type FoundCar, type FoundChron, type FoundExpense, type FoundReceipt, type FoundSub, type ImageInput, type Kid, type KnownCar, type Mod, type PdfInput } from "@/lib/extract";
 import { receiptsFor, saveReceipts } from "@/lib/receipts";
 import { subsFor, saveSubs } from "@/lib/subs-server";
 import { carFor, familyCars, saveCarEntries } from "@/lib/cars";
+import { chronicleFor, saveChronEntries } from "@/lib/chronicle-server";
+import { expensesFor, hasConsent, ownCats, saveFound } from "@/lib/expenses-server";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
 import { accessFor, namesOf, inScope, privateToOtherUser, scopeOf } from "@/lib/family";
@@ -15,7 +17,7 @@ import { selfIdOf } from "@/lib/self-name";
 import { needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
 import { assignToLink } from "@/lib/link-who.js";
 import { ownPersonal } from "@/lib/mail-who.js";
-import { announceNew } from "@/lib/news";
+import { announceNew, broadcastNews } from "@/lib/news";
 import { checkSize } from "@/lib/msg-limits";
 import { sealKeys, sealSource } from "@/lib/source-seal";
 
@@ -37,7 +39,13 @@ export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; s
   /** Uložená předplatná (tarif Zlatá klasika a vyšší, lib/subs-server.ts) */
   subs?: FoundSub[];
   /** Uložené záznamy do servisní knihy auta (modul Auto, lib/cars.ts) */
-  cars?: number };
+  cars?: number;
+  /** Zápisy do Kroniky, o které si rodič řekl (day = den, "" = víc dnů) */
+  chron?: { n: number; day: string };
+  /** Napsané výdaje a příjmy uložené do Výdajů */
+  expenses?: { n: number; month: string };
+  /** Proč se do Kroniky nebo Výdajů nezapsalo: klíče textů aplikace (tarif, souhlas, chyba) */
+  blocked?: string[] };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -76,8 +84,9 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
     || r.review.some((i) => i.action === "new" && approvalTypes.includes(i.type));
   const needsCheck = !!r.needsCheck || (!!rc && !autoTypes.includes("receipt"))
     || (!!sb && !autoTypes.includes("sub")) || (!!car && !autoTypes.includes("car"));
+  const kr = r.chron?.n || 0, ex = r.expenses?.n || 0;
   const itemIds = [...r.direct, ...r.updated].map((i) => i.id).filter(Boolean);
-  const moduleUrl = rc ? "/?uctenky=1" : sb ? "/?predplatne=1" : car ? "/?auto=1" : "/";
+  const moduleUrl = rc ? "/?uctenky=1" : sb ? "/?predplatne=1" : car ? "/?auto=1" : r.chron ? "/?kronika=" + (r.chron.day || "1") : r.expenses ? "/?vydaje=" + r.expenses.month : "/";
   const notificationUrl = needsApproval
     ? "/?kontrola=1"
     : n === 1 && itemIds.length === 1 ? "/?polozka=" + encodeURIComponent(itemIds[0])
@@ -89,6 +98,8 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
         familyId: scope.col === "family_id" ? String(scope.val) : undefined });
     } catch (e) { console.error("announce failed", e instanceof Error ? e.message : e); }
   }
+  // Osobní deník nesmí prozradit ani signál, proto o Kronice a Výdajích ví jen ten, kdo je zapsal
+  if (kr || ex) await broadcastNews([profile.id], { n: 0, ...(kr ? { kr } : {}), ...(ex ? { ex } : {}) });
   return { ...r, needsCheck, notificationUrl };
 }
 
@@ -169,7 +180,18 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   let carFound: FoundCar[] = [];
   const carList: KnownCar[] | null = !school0 && await carFor(db, profile) ? await familyCars(db, profile.id) : null;
   const car = carList ? { cars: carList, on: (r: FoundCar[]) => { carFound = r; } } : undefined;
-  const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, onReceipts, onSubs, car }))
+  // Kronika a Výdaje: jen z toho, co člověk napsal sám (sdílení, Přidat, chat), ne ze škol a přeposlaných e-mailů.
+  // Když je účet v tarifu nemá, AI jen pozná, že o ně zpráva žádá, a aplikace řekne proč se nezapsalo.
+  let chronFound: FoundChron[] = [], spent: FoundExpense[] = [];
+  const own = !school0 && input.kind !== "email", offered: Mod[] = [], blocked: string[] = [];
+  const [books, exp] = own ? await Promise.all([chronicleFor(db, profile, lang), expensesFor(db, profile)]) : [null, null];
+  const consent = !!exp?.add && await hasConsent(db, profile.id);
+  if (books === "plan") offered.push("chron");
+  if (exp && !consent) offered.push("expenses");
+  const chron = books && books !== "plan" ? { books: books.books, on: (r: FoundChron[]) => { chronFound = r; } } : undefined;
+  const expenses = consent ? { cats: await ownCats(db, profile.id), on: (r: FoundExpense[]) => { spent = r; } } : undefined;
+  const offer = offered.length ? { mods: offered, on: (m: Mod[]) => { for (const x of m) blocked.push(x === "chron" ? "kr.plan" : exp?.add ? "ex.needOk" : "ex.plan"); } } : undefined;
+  const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, onReceipts, onSubs, car, chron, expenses, offer }))
     .filter((i) => (i.action && i.action !== "new") || !isOfficialHoliday(i));
   // Školní systémy (Bakaláři, EduPage, Škola OnLine, Twigsee) se stahují samy, Lojzík se u nich strhne, jen když AI najde něco nového (níže)
   const school = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
@@ -177,7 +199,21 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   // Propojený účet (Bakaláři, EduPage, Škola OnLine, Twigsee): pro koho rozhodla AI; kde nikoho neurčila, doplníme člena z propojení.
   if (owner) for (const i of items) ownPersonal(i, owner, kids, input.text || "");
   if (linked) for (const i of items) { assignToLink(i, linked, kids); (i as Found & { linked?: boolean }).linked = true; }
-  const empty = { items, direct: [], review: [], same: [], updated: [], kids };
+  // Útrata, kterou už nese účtenka, předplatné nebo záznam auta, by se ve Výdajích počítala dvakrát
+  spent = spent.filter((x) => ![...found.map((r) => r.total), ...foundSubs.map((s) => s.amount), ...carFound.map((c) => c.price)].includes(x.amount));
+  let savedChron: IngestResult["chron"], savedSpent: IngestResult["expenses"], failed: unknown;
+  if (chronFound.length && books && books !== "plan") {
+    try { savedChron = await saveChronEntries(db, profile.id, chronFound, books, input.images || []); }
+    catch (e) { failed = e; blocked.push("kr.saveFail"); console.error(e instanceof Error ? e.message : e); }
+  }
+  if (spent.length) {
+    try { savedSpent = await saveFound(db, profile, spent); }
+    catch (e) { failed = e; blocked.push("ex.saveFail"); console.error(e instanceof Error ? e.message : e); }
+  }
+  const mine = { chron: savedChron, expenses: savedSpent, ...(blocked.length ? { blocked } : {}) };
+  // Nic jiného ve zprávě není a uložení selhalo: ať to jde zkusit znovu
+  if (failed && !savedChron && !savedSpent && !items.length && !found.length && !foundSubs.length && !carFound.length) throw failed;
+  const empty = { ...mine, items, direct: [], review: [], same: [], updated: [], kids };
   if (!items.length && !found.length && !foundSubs.length && !carFound.length) return empty;
 
   // Co už v kalendáři je, se neuloží znovu. Uložené položce jen doplníme odkaz na zdroj, když ho nemá.
@@ -276,7 +312,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     }
     const needsCheck = certainDirect.length < stored.length || updated.length > 0
       || rest.some((i) => i.action === "cancel" && byId.has(i.matchId));
-    return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, needsCheck };
+    return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, ...mine, needsCheck };
   }
 
   // Kde není poznat, pro koho to je, patří záznam tomu, kdo ho zadal („Já“)
@@ -305,7 +341,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
       if (r.error) throw new Error("approval inbox insert failed: " + r.error.message);
     }
   }
-  return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars };
+  return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, ...mine };
 }
 
 /** Značka ke kontrole: druh[@datum][:text] (stejně jako v aplikaci, lib/aloiz-app.js parseReview). */

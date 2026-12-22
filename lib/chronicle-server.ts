@@ -1,6 +1,14 @@
 // Kronika na serveru (22. 12. 2026): kdo modul má, export dat a zrušení účtu. Tabulky a úložiště supabase/kronika.sql.
 // Zápisy a fotky čte a ukládá aplikace přímo, kdo co vidí hlídá databáze (RLS).
+import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { FoundChron, ImageInput, KnownBook } from "@/lib/extract";
+import { dictText } from "@/lib/i18n-dict";
+import type { Lang } from "@/lib/i18n-server";
+import { isAdmin } from "@/lib/link-health";
+import { paidPlan } from "@/lib/lojzik";
+import { modulesOpen } from "@/lib/open-modules";
+import { isReviewer } from "@/lib/review";
 
 /** Od kterého tarifu je Kronika (2 = Zlatá klasika: osobní + rodinná, 1 fotka u zápisu; 3 = Jedu bomby: kolik chce, 5 fotek) */
 export const CHRONICLE_TIER = 2;
@@ -90,4 +98,69 @@ export async function releaseChronicles(db: SupabaseClient, userId: string): Pro
     if (error) { console.error("chronicle files delete failed", error.message); return false; }
   }
   return true;
+}
+
+/** Kroniky, do kterých smí účet psát ze zprávy (sdílení, Přidat, WhatsApp), a kolik fotek k zápisu.
+ *  "plan" = Kronika není v tarifu, null = modul chybí. Stejná pravidla jako v aplikaci (krWritable): bez Jedu bomby
+ *  jen výchozí kroniky a ty, které založil někdo jiný. */
+export async function chronicleFor(db: SupabaseClient, user: { id: string; email?: string | null }, lang: Lang): Promise<{ books: KnownBook[]; photos: number } | "plan" | null> {
+  const tier = isAdmin(user.email) || isReviewer(user.email) ? MORE_TIER : Math.max((await paidPlan(db, user.id)).plan?.tier || 0, modulesOpen() ? CHRONICLE_TIER : 0);
+  const first = await visibleChronicles(db, user.id);
+  if (!first.list) { if (!missing(first.error)) console.error("chronicles load failed", first.error?.message); return null; }
+  if (tier < CHRONICLE_TIER) return "plan";
+  let list = first.list;
+  // Výchozí Naše rodina a Můj deník, když Kroniku ještě nikdo neotevřel (jako rpc chronicle_defaults). Rodinu doplní databáze.
+  const need: Record<string, unknown>[] = [
+    ...(list.some((c) => c.kind === "diary" && c.user_id === user.id) ? [] : [{ user_id: user.id, kind: "diary" }]),
+    ...(list.some((c) => c.kind === "family") ? [] : [{ user_id: user.id, kind: "family", shared: true, everyone: true }]),
+  ];
+  for (const row of need) {
+    const r = await db.from("chronicles").insert(row);
+    if (r.error && r.error.code !== "23505") console.error("chronicle defaults failed", r.error.message);
+  }
+  if (need.length) list = (await visibleChronicles(db, user.id)).list || list;
+  const rank = (c: Chronicle) => (c.kind === "family" ? 0 : c.kind === "diary" ? 1 : 2);
+  const books = list.filter((c) => tier >= MORE_TIER || c.kind || c.user_id !== user.id).sort((a, b) => rank(a) - rank(b))
+    .map((c) => ({ id: c.id, name: c.name || dictText(lang, c.shared ? "kr.family" : "kr.diary"), personal: !c.shared }));
+  return books.length ? { books, photos: tier >= MORE_TIER ? 5 : 1 } : null;
+}
+
+/** Uloží zápisy, o které si rodič řekl. Fotky zmenší jako aplikace (1600 px a náhled 720 px). Fotky nad limit tarifu
+ *  jsou další zápisy téhož dne, stejně jako při importu. Chyba = nic z rozepsaného zápisu nezůstane a vyhodí se.
+ *  Když AI kroniku nepoznala, platí osobní deník: tam zápis nikdo jiný neuvidí a dá se přesunout. */
+export async function saveChronEntries(db: SupabaseClient, userId: string, list: FoundChron[], to: { books: KnownBook[]; photos: number }, images: ImageInput[]) {
+  const store = db.storage.from("chronicle"), sent: string[] = [], rows: Record<string, unknown>[] = [];
+  try {
+    for (const c of list) {
+      const pics = c.photos.map((n) => images[n - 1]).filter(Boolean);
+      for (let k = 0; k === 0 || k < pics.length; k += to.photos) {
+        const id = randomUUID(), photos: Photo[] = [];
+        for (const im of pics.slice(k, k + to.photos)) {
+          const name = userId + "/" + id + "/" + randomUUID(), paths = { path: name + ".jpg", thumb: name + "-s.jpg" };
+          const { full, small } = await shrink(Buffer.from(im.data, "base64"));
+          for (const [path, data] of [[paths.path, full], [paths.thumb, small]] as const) {
+            const r = await store.upload(path, data, { contentType: "image/jpeg", cacheControl: "31536000" });
+            if (r.error) throw r.error;
+            sent.push(path);
+          }
+          photos.push(paths);
+        }
+        rows.push({ id, user_id: userId, chronicle_id: c.bookId || (to.books.find((b) => b.personal) || to.books[0]).id, day: c.day, title: k ? "" : c.title, body: k ? "" : c.text, place: c.place, people: c.people, photos });
+      }
+    }
+    const r = await db.from("chronicle_entries").insert(rows);
+    if (r.error) throw r.error;
+  } catch (e) {
+    if (sent.length) await store.remove(sent).catch(() => {});
+    throw new Error("chronicle save failed: " + (e as Error).message);
+  }
+  const days = [...new Set(list.map((c) => c.day))];
+  return { n: list.length, day: days.length === 1 ? days[0] : "" };
+}
+
+async function shrink(data: Buffer) {
+  const sharp = (await import("sharp")).default;
+  const make = (size: number, quality: number) => sharp(data).rotate().resize(size, size, { fit: "inside", withoutEnlargement: true }).flatten({ background: "#fff" }).jpeg({ quality }).toBuffer();
+  const [full, small] = await Promise.all([make(1600, 80), make(720, 72)]);
+  return { full, small };
 }
