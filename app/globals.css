@@ -1332,3 +1332,18 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .testmod .modic svg{width:20px;height:20px}
 .testmod .modtx{gap:2px}
 .testmod .modtx b{font-size:16px}
+
+/* Nákupní seznam (22. 12.): odškrtávání věcí z jednoho nákupu */
+.buybtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+.buybtns .btn{height:auto;min-height:44px;padding:4px 8px;border-radius:22px;line-height:1.2}
+.buybtns svg{width:18px;height:18px;flex:none}
+.buycard{margin-top:14px}
+.buycard .packadd{align-items:center;margin:0 0 6px}
+.buycard .buyedit ~ .packadd{margin:12px 0 0}
+.buycard .packadd input,.buyedit input{min-width:0;flex:1}
+.buycard .packadd .iconbtn,.buyedit .iconbtn{flex:none}
+.buycard .packrow .pt{overflow-wrap:anywhere}
+.buyedit{display:flex;align-items:center;gap:6px}
+.buyedit .ico-trash{color:var(--muted)}
+.buybox{display:flex;flex:none;padding:8px;margin:-8px}
+.packrow > svg{flex:none;color:var(--muted)}
