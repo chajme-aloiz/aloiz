@@ -5,6 +5,7 @@ import { quota, quotaJson } from "@/lib/lojzik";
 import { receiptsOn } from "@/lib/receipts";
 import { SUBS_TIER } from "@/lib/subs-server";
 import { CAR_TIER, hasCars } from "@/lib/cars";
+import { CHRONICLE_TIER, chronicleFlags } from "@/lib/chronicle-server";
 import { isAdmin } from "@/lib/link-health";
 import { isReviewer } from "@/lib/review";
 import { modulesOpenUntil } from "@/lib/open-modules";
@@ -39,6 +40,8 @@ export async function GET(req: Request) {
     ...(open || receiptsOn(user.email) || (q.plan?.tier || 0) >= SUBS_TIER ? { subs: true, subsAdd: true } : await hasSubs(db, user.id) ? { subs: true } : {}),
     // Auto: od Zlaté klasiky; uložená auta zůstanou ke čtení i po konci tarifu
     ...(open || isAdmin(user.email) || (q.plan && q.plan.tier >= CAR_TIER) || carEmail(user.email) || await hasCars(db, user.id) ? { car: true } : {}),
+    // Kronika: od Zlaté klasiky, po konci tarifu jen ke čtení (lib/chronicle-server.ts)
+    ...await chronicleFlags(db, user.id, isAdmin(user.email) || isReviewer(user.email) ? 3 : Math.max(q.plan?.tier || 0, open ? CHRONICLE_TIER : 0)),
     // Nákup tarifů: jen když je placení nastavené (GOOGLE_PLAY_SERVICE_ACCOUNT); tag = kód účtu pro Google Play
     ...(playConfigured() && !user.is_anonymous ? { shop: true, tag: accountTag(user.id) } : {}) };
   if (!new URL(req.url).searchParams.get("history")) return Response.json(base);
