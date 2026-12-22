@@ -39,7 +39,7 @@ def twaManifest = [
     // - short_name: Shorter string used if |name| is too long.
     // - url: Absolute path of the URL to launch the app with (e.g '/create').
     // - icon: Name of the resource in the drawable folder to use as an icon.
-    shortcuts: [[name:'Přidat', short_name:'Přidat', url:'/?go=add', icon:'shortcut_0'],[name:'Hledat', short_name:'Hledat', url:'/?go=search', icon:'shortcut_1'],[name:'Agenda', short_name:'Agenda', url:'/?go=agenda', icon:'shortcut_2'],[name:'Koupit', short_name:'Koupit', url:'/?go=shop', icon:'shortcut_3']],
+    shortcuts: [[name:'Přidat', short_name:'Přidat', url:'/?go=add', icon:'shortcut_0'],[name:'Hledat', short_name:'Hledat', url:'/?go=search', icon:'shortcut_1'],[name:'Agenda', short_name:'Agenda', url:'/?go=agenda', icon:'shortcut_2'],[name:'Nákup', short_name:'Nákup', url:'/?go=shop', icon:'shortcut_3']],
     // The duration of fade out animation in milliseconds to be played when removing splash screen.
     splashScreenFadeOutDuration: 300,
     generatorApp: 'bubblewrap-cli', // Application that generated the Android Project
