@@ -1,4 +1,4 @@
-{{$l := "cs"}}{{with .Data}}{{with .aloiz_lang}}{{$l = .}}{{end}}{{end}}
+{{$l := "en"}}{{with .Data}}{{with .aloiz_lang}}{{$l = .}}{{end}}{{end}}
 {{$d := "ltr"}}{{$h := "Ahoj, tady Aloiz"}}{{$p := "Klepni na tlačítko a otevřu ti aplikaci."}}{{$b := "Otevřít Aloize"}}{{$n := "Odkaz funguje jen jednou a po čase vyprší. Pokud o něj nežádáš, e-mail prostě smaž."}}
 {{if eq $l "en"}}{{$h = "Hi, it’s Aloiz"}}{{$p = "Tap the button and I’ll open the app for you."}}{{$b = "Open Aloiz"}}{{$n = "The link works only once and expires after a while. If you didn’t ask for it, just delete this email."}}
 {{else if eq $l "sk"}}{{$h = "Ahoj, tu Aloiz"}}{{$p = "Ťukni na tlačidlo a otvorím ti aplikáciu."}}{{$b = "Otvoriť Aloiza"}}{{$n = "Odkaz funguje len raz a po čase vyprší. Ak oň nežiadaš, e-mail jednoducho zmaž."}}
