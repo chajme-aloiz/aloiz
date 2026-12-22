@@ -111,3 +111,24 @@ test("výběr pohybů podle otázky", () => {
   const q = {from: "2026-09-01", to: "2026-12-31", type: "out", cat: "", kid: "", shop: ""}, sum = x => pick(list, {...q, ...x}).reduce((n, y) => n + y.amount, 0);
   assert.deepEqual([sum({}), sum({kid: "k"}), sum({shop: "Lidl"}), sum({cat: "clothes"}), sum({type: "in"}), sum({type: "left"})], [-120, -70, -50, -70, 900, 780]);
 });
+test("mBank: úvod výpisu, vlastní převody, adresa ve jménu, úroky", () => {
+  const text = `mBank S.A., organizační složka
+#Měna účtu:;
+CZK;
+#Přehled obratů na účtu za zvolené obdobi;#Počet operací;#Částka;
+Debetní položky;2;1 500,00 CZK;
+
+;;;;;;#Počáteční zůstatek:;9 000,00 CZK;
+
+#Datum zaúčtování transakce;#Datum uskutečnění transakce;#Popis transakce;#Zpráva pro příjemce;#Plátce/Příjemce;#Číslo účtu plátce/příjemce;#KS;#VS;#SS;#Částka transakce;#Účetní zůstatek po transakci;
+03-11-2026;03-11-2026;VLASTNÍ PŘEVOD;"PLATBA";"EVA VZOROVÁ DLOUHÁ 12/3                    110 00 PRAHA ";'111-222/6210';;;;-1 000,00;8 000,00;
+04-11-2026;04-11-2026;ODCHOZÍ PLATBA;"TAJNÁ ZPRÁVA";"EVA VZOROVÁ DLOUHÁ 12/3                    110 00 PRAHA ";'111-333/0800';;;;-500,00;7 500,00;
+30-11-2026;01-12-2026;PŘIPSÁNÍ ÚROKŮ;"";"  ";'';;;;196,74;7 696,74;
+30-11-2026;01-12-2026;DAŇ Z PŘIPSÁNÍ ÚROKU;"";"  ";'';;;;-29,51;7 667,23;
+
+;;;;;;#Konečný zůstatek:;7 667,23 CZK;`;
+  const res = readStatement(text);
+  assert.equal(res.skipped, 0);
+  assert.deepEqual(res.rows.map(x => [x.day, x.amount, x.name, x.kind, x.ai]), [["2026-11-03", -1000, "Eva Vzorová", "move", false], ["2026-11-04", -500, "Eva Vzorová", "", false],
+    ["2026-11-30", 196.74, "Připsání úroků", "", false], ["2026-11-30", -29.51, "Daň z připsání úroku", "tax", false]]);
+});
