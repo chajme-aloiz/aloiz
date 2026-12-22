@@ -7,6 +7,7 @@ import { SUBS_TIER } from "@/lib/subs-server";
 import { CAR_TIER, hasCars } from "@/lib/cars";
 import { isAdmin } from "@/lib/link-health";
 import { isReviewer } from "@/lib/review";
+import { modulesOpenUntil } from "@/lib/open-modules";
 import { accountTag, playConfigured } from "@/lib/play";
 
 /** Má rodina uložené účtenky? Po skončení tarifu zůstanou ke čtení. */
@@ -31,12 +32,13 @@ export async function GET(req: Request) {
   if (!user) return Response.json({ error: "login" }, { status: 401 });
   const db = adminClient();
   const q = await quota(db, user);
+  const open = modulesOpenUntil(); // testovací období: všechny moduly pro každého
   // admin: true jen pro správce (ADMIN_EMAILS), aplikace pak v menu ukáže odkaz na /admin
-  const base = { ...quotaJson(q), ...(isAdmin(user.email) ? { admin: true } : {}), ...(receiptsOn(user.email) || q.plan || await hasReceipts(db, user.id) ? { receipts: true } : {}),
+  const base = { ...quotaJson(q), ...(open ? { openUntil: open } : {}), ...(isAdmin(user.email) ? { admin: true } : {}), ...(open || receiptsOn(user.email) || q.plan || await hasReceipts(db, user.id) ? { receipts: true } : {}),
     // Předplatné: Zlatá klasika a vyšší (subsAdd = smí přidávat), po skončení tarifu jen ke čtení
-    ...(receiptsOn(user.email) || (q.plan?.tier || 0) >= SUBS_TIER ? { subs: true, subsAdd: true } : await hasSubs(db, user.id) ? { subs: true } : {}),
+    ...(open || receiptsOn(user.email) || (q.plan?.tier || 0) >= SUBS_TIER ? { subs: true, subsAdd: true } : await hasSubs(db, user.id) ? { subs: true } : {}),
     // Auto: od Zlaté klasiky; uložená auta zůstanou ke čtení i po konci tarifu
-    ...(isAdmin(user.email) || (q.plan && q.plan.tier >= CAR_TIER) || carEmail(user.email) || await hasCars(db, user.id) ? { car: true } : {}),
+    ...(open || isAdmin(user.email) || (q.plan && q.plan.tier >= CAR_TIER) || carEmail(user.email) || await hasCars(db, user.id) ? { car: true } : {}),
     // Nákup tarifů: jen když je placení nastavené (GOOGLE_PLAY_SERVICE_ACCOUNT); tag = kód účtu pro Google Play
     ...(playConfigured() && !user.is_anonymous ? { shop: true, tag: accountTag(user.id) } : {}) };
   if (!new URL(req.url).searchParams.get("history")) return Response.json(base);

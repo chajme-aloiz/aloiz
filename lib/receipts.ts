@@ -10,6 +10,7 @@ import { sameTitle } from "@/lib/dup.js";
 import { isAdmin } from "@/lib/link-health";
 import { isReviewer } from "@/lib/review";
 import { paidPlan } from "@/lib/lojzik";
+import { modulesOpen } from "@/lib/open-modules";
 import { RC, numDate, money, type Lang } from "@/lib/i18n-server";
 
 /** Zákonná záruka pro spotřebitele v ČR, když doklad neuvádí delší */
@@ -28,7 +29,7 @@ export function receiptsOn(email?: string | null) {
 /** Smí účet přidávat účtenky? Správci, RECEIPTS_EMAILS a každý s placeným tarifem (vlastním, nebo rodinným
  *  od někoho z rodiny). Po skončení tarifu už uložené účtenky zůstanou ke čtení, nové se nečtou. */
 export async function receiptsFor(db: SupabaseClient, user: { id: string; email?: string | null }) {
-  if (receiptsOn(user.email)) return true;
+  if (modulesOpen() || receiptsOn(user.email)) return true;
   return !!(await paidPlan(db, user.id)).plan;
 }
 

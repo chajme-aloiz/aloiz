@@ -2,7 +2,7 @@
 // a krátký popis palubní desky (podle něj AI příště pozná auto i z fotky poslané odjinud). Lojzík se nestrhne (uživatel 17. 12.:
 // „občas připomenout vyfotit tachometr“, ať to nikoho nestojí). Od tarifu Zlatá klasika (lib/cars.ts).
 import Anthropic from "@anthropic-ai/sdk";
-import { adminClient, userFromRequest } from "@/lib/supabase-server";
+import { adminClient, isAnon, userFromRequest } from "@/lib/supabase-server";
 import { carFor } from "@/lib/cars";
 import { freeModel } from "@/lib/lojzik";
 
@@ -13,6 +13,11 @@ export async function POST(req: Request) {
   if (!user) return Response.json({ error: "login" }, { status: 401 });
   const db = adminClient();
   if (!(await carFor(db, user))) return Response.json({ error: "forbidden" }, { status: 403 });
+  // Zkouška bez registrace (jen v testovacím období, lib/open-modules.ts): čtení je zdarma, proto nejvýš 5 na účet
+  if (isAnon(user)) {
+    const n = await db.from("car_log").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("kind", "km");
+    if (n.error || (n.count || 0) >= 5) return Response.json({ error: "register" }, { status: 403 });
+  }
   let body: { carId?: string; image?: { data?: string; media_type?: string }; eventDate?: string };
   try { body = await req.json(); } catch { return Response.json({ error: "bad_input" }, { status: 400 }); }
   const type = TYPES.find((x) => x === body.image?.media_type);

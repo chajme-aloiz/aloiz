@@ -15,6 +15,7 @@ import * as st from "@/lib/strava";
 import * as ic from "@/lib/icanteen";
 import * as wk from "@/lib/webkredit";
 import { kindOf, noteHealth } from "@/lib/link-health";
+import { modulesOpen } from "@/lib/open-modules";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -65,8 +66,8 @@ const pub = (l: Link) => ({ id: l.id, system: sysOf(l), childId: l.child_id, can
 async function gate(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return { res: Response.json({ error: "login" }, { status: 401 }) };
-  // Zkouška bez registrace: obědy jen ukázat (prázdné), propojit až po registraci
-  if (isAnon(user)) return { res: req.method === "GET" ? Response.json({ configured: true, links: [] }) : registerOnly() };
+  // Zkouška bez registrace: obědy jen ukázat (prázdné), propojit až po registraci (v testovacím období jde i bez ní)
+  if (isAnon(user) && !modulesOpen()) return { res: req.method === "GET" ? Response.json({ configured: true, links: [] }) : registerOnly() };
   if (!secretConfigured()) return { res: Response.json({ configured: false, links: [] }) };
   const acc = await accessFor(adminClient(), user.id);
   if (!acc.full) return { res: Response.json({ configured: true, links: [], ro: true }) };

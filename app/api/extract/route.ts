@@ -1,8 +1,13 @@
 // POST /api/extract: aplikace pošle text, fotky nebo PDF, vrátí nalezené položky ke kontrole.
-import { extractItems, ExtractError, type ImageInput, type Kid, type KnownEvent, type PdfInput } from "@/lib/extract";
+import { extractItems, ExtractError, type FoundCar, type FoundReceipt, type FoundSub, type ImageInput, type Kid, type KnownCar, type KnownEvent, type PdfInput } from "@/lib/extract";
 import { adminClient, emailAllowed, isAnon, userFromRequest } from "@/lib/supabase-server";
 import { NoLojzikError, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
 import { normLang } from "@/lib/i18n-server";
+import { modulesOpen } from "@/lib/open-modules";
+import { saveSource, type SourceFile } from "@/lib/ingest";
+import { saveReceipts } from "@/lib/receipts";
+import { saveSubs } from "@/lib/subs-server";
+import { familyCars, saveCarEntries } from "@/lib/cars";
 import { TooLongError, checkSize } from "@/lib/msg-limits";
 import { TrialError, checkHuman, ipHash, releaseTrial, reserveTrial, trialLimits } from "@/lib/trial";
 
@@ -47,11 +52,20 @@ export async function POST(req: Request) {
     const model = await needLojzik(db, user);
     if (trial) { await checkHuman(req, body.human); await reserveTrial(db, user.id, ipHash(req)); reserved = true; }
     const meter = newMeter();
+    // Zkouška v testovacím období (lib/open-modules.ts): čtou se i Účtenky, Předplatné a Auto.
+    // Registrovaným je čte a ukládá lib/ingest.ts, zkouška tudy nechodí, proto se ukládají tady.
+    const mods = trial && modulesOpen();
+    const found: Modules = { receipts: [], subs: [], car: [] };
+    const cars = mods ? await familyCars(db, user.id) : null;
     const items = await extractItems({ kids, text: String(body.text || ""), note: String(body.note || ""), images, pdfs, events, lang: normLang(body.lang), model, meter,
-      trial: trial ? { maxTokens: L.maxTokens } : undefined });
+      trial: trial ? { maxTokens: L.maxTokens } : undefined,
+      onReceipts: mods ? (r) => { found.receipts = r; } : undefined,
+      onSubs: mods ? (s) => { found.subs = s; } : undefined,
+      car: cars ? { cars, on: (c) => { found.car = c; } } : undefined });
     const kind = ["foto", "pdf", "text", "hlas"].includes(String(body.kind)) ? String(body.kind) : images.length ? "foto" : pdfs.length ? "pdf" : "text";
     const usage = await spendLojzik(db, user.id, { kind, label: String(body.label || "") + (body.text ? ": " + String(body.text).slice(0, 120) : body.note ? ": " + String(body.note).slice(0, 120) : ""), meter });
-    return Response.json({ items, usage });
+    const saved = mods ? await saveModules(db, user.id, found, cars || [], usage, { kind, label: String(body.label || ""), text: String(body.text || ""), note: String(body.note || ""), images, pdfs, lang: normLang(body.lang) }) : {};
+    return Response.json({ items, usage, ...saved });
   } catch (e) {
     // Zkouška: moc velká zpráva (poznáno ještě před čtením) se nepočítá, jde to zkusit znovu s menší.
     // Když AI už četla (i neúspěšně), pokus propadá, ať se limit nedá obcházet chybnými soubory.
@@ -64,4 +78,34 @@ export async function POST(req: Request) {
     const status = code === "rate_limited" ? 429 : code === "bad_input" ? 400 : code === "refused" ? 422 : 500;
     return Response.json({ error: code }, { status });
   }
+}
+
+type Modules = { receipts: FoundReceipt[]; subs: FoundSub[]; car: FoundCar[] };
+
+/** Uloží účtenky, předplatné a záznamy auta nalezené při zkoušce bez registrace. Chyba nezkazí přečtené události a úkoly. */
+async function saveModules(db: ReturnType<typeof adminClient>, userId: string, found: Modules, cars: KnownCar[], usage: string | null,
+  src: { kind: string; label: string; text: string; note: string; images: ImageInput[]; pdfs: PdfInput[]; lang: ReturnType<typeof normLang> }) {
+  if (!found.receipts.length && !found.subs.length && !found.car.length) return {};
+  const out: { sourceId?: string; rc?: number; sb?: number; car?: number } = {};
+  try {
+    const files: SourceFile[] = [
+      ...src.pdfs.map((p) => ({ data: Buffer.from(p.data, "base64"), type: "application/pdf", name: "dokument.pdf" })),
+      ...src.images.map((i) => ({ data: Buffer.from(i.data, "base64"), type: i.media_type, name: "fotka.jpg" })),
+    ];
+    const sourceId = await saveSource(db, userId, src.kind, src.label.slice(0, 140), src.text, src.note, files, found.receipts.length > 0 || found.subs.length > 0);
+    if (sourceId) {
+      out.sourceId = sourceId;
+      if (usage) await db.from("ai_usage").update({ source_id: sourceId }).eq("id", usage);
+    }
+    // Připomínky (konec záruky, výpověď) patří prvnímu členovi, tedy tomu, kdo Aloize zkouší
+    const kid = await db.from("children").select("id").eq("user_id", userId).order("created_at").limit(1).maybeSingle();
+    const owner = (kid.data?.id as string | undefined) || "";
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
+    if (found.receipts.length) out.rc = (await saveReceipts(db, userId, found.receipts, sourceId, owner, today, src.lang)).saved.length;
+    if (found.subs.length) out.sb = (await saveSubs(db, userId, found.subs, sourceId, owner, today, src.lang)).length;
+    if (found.car.length) out.car = await saveCarEntries(db, userId, found.car, cars, sourceId);
+  } catch (e) {
+    console.error("trial modules failed", e instanceof Error ? e.message : e);
+  }
+  return out;
 }
