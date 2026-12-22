@@ -203,3 +203,24 @@ test("výpis v PDF z Raiffeisenbank", () => {
   assert.ok(!/TAJN|tajn|516872|1111/i.test(JSON.stringify(res)));
   assert.equal(readPdfStatement(RB("9.70")).error, "pdf");
 });
+// Vymyšlený výpis s rozvržením Air Bank: dvě patra hlavičky, dva údaje na řádku se zůstatkem, poplatek za částkou
+const AB = (close, fee = "0,00") => {
+  const at = (x, y, s, r) => ({x: r ? r - s.length * 4 : x, y, w: s.length * 4, s});
+  const move = (y, amount, rows, f = "0,00") => [at(0, y, amount, 520), at(0, y, f, 563), ...rows.flatMap(([x, ...lines]) => lines.map((s, k) => at(x, y - 12 * k, s)))];
+  return [[at(371, 691, "Eva Vzorová"), at(258, 501, "Měna:"), at(289, 501, "EUR"), at(60, 449, "Počáteční zůstatek:"), at(0, 449, "100,00", 224), at(258, 449, "Připsáno na účet:"), at(0, 449, "20 000,00", 394),
+    at(60, 431, "Konečný zůstatek:"), at(0, 431, close, 224), at(258, 431, "Odepsáno z účtu:"), at(0, 431, "655,00", 394),
+    at(60, 394, "Zaúčtování"), at(106, 394, "Typ"), at(184, 394, "Název"), at(60, 384, "Provedení"), at(106, 384, "Kód transakce"), at(184, 384, "Číslo účtu / debetní karty"), at(323, 384, "Detaily"), at(0, 384, "Částka EUR", 523), at(0, 384, "Poplatky", 564),
+    ...move(370, "10 000,00", [[61, "28.10.2026", "28.10.2026"], [109, "Příchozí SEPA", "úhrada", "172613088832"], [187, "FIRMA VZOR", "s.r.o.", "SK7656000000001111111111 /", "KOMASK2XXXX"], [325, "PRIMA BANKA", "OFFICE / SVK", "SHA", "TAJNÁ ZPRÁVA"]]),
+    ...move(310, "-255,00", [[61, "29.10.2026", "28.10.2026"], [109, "Odchozí", "úhrada", "172613088833"], [187, "Eva Vzorová", "1111111111 / 0800"], [325, "TAJNÁ ZPRÁVA"]], fee),
+    ...move(260, "-400,00", [[61, "30.10.2026", "29.10.2026"], [109, "Platba kartou", "174952712752"], [187, "Eva Vzorová", "516844******0000"], [325, "Revolut**0000* 1 SIR JOHN", "QUAY, Dublin, D02 R296,", "D"]]),
+    at(60, 200, "Vklad na tomto účtu podléhá ochraně")]];
+};
+test("výpis v PDF z Air Bank, poplatek zvlášť", () => {
+  const want = [["2026-10-28", 10000, "EUR", "Firma Vzor s.r.o.", ""], ["2026-10-29", -255, "EUR", "Eva Vzorová", "move"], ["2026-10-30", -400, "EUR", "Revolut", ""]], got = r => r.rows?.map(x => [x.day, x.amount, x.cur, x.name, x.kind]);
+  const res = readPdfStatement(AB("9 445,00"));
+  assert.deepEqual(got(res).map(x => [...x.slice(0, 3), x[3].toLowerCase(), x[4]]), want.map(x => [...x.slice(0, 3), x[3].toLowerCase(), x[4]]));
+  assert.ok(!/TAJN|tajn|1111|KOMA|516844/i.test(JSON.stringify(res)));
+  const fee = readPdfStatement(AB("9 435,00", "10,00"));
+  assert.deepEqual(fee.rows?.map(x => [x.amount, x.kind]), [[10000, ""], [-255, "move"], [-10, "fee"], [-400, ""]]);
+  assert.equal(readPdfStatement(AB("1,00", "10,00")).error, "pdf");
+});
