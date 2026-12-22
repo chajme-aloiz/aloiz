@@ -1475,3 +1475,48 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .krcard b{display:block;font-size:13px;font-weight:600;color:var(--rasp)}
 .krcard > span > span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .krcard > svg{width:16px;height:16px;color:var(--muted);flex:none}
+
+/* ===== Výdaje (22. 12.) ===== */
+.ex .monthnav{margin-top:14px}
+.ex .monthnav button:disabled{opacity:.3}
+.extabs{margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.extabs::-webkit-scrollbar{display:none}
+.extabs .seg button{white-space:nowrap;padding:0 11px}
+.extabs .revdot{margin-inline-end:5px}
+.extiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.extiles > div{background:var(--card);border-radius:18px;padding:12px 14px;min-width:0}
+.extiles .wide{grid-column:1/-1}
+.extiles small{color:var(--muted);font-size:14px}
+.extiles b{display:block;font-size:21px;font-weight:600;overflow-wrap:anywhere}
+.extiles .wide b{font-size:32px;font-weight:300;letter-spacing:-.03em}
+.exhead.subhead{margin:26px 0 4px}
+.exrow{display:flex;width:100%;gap:14px;align-items:center;min-height:52px;padding:10px 0;border:none;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-size:16px;text-align:start}
+.exmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.exmain small{font-size:13px;color:var(--muted)}
+.exnum{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;flex:none}
+.extiles .exnum{font-weight:inherit;white-space:normal}
+.exnum.in{color:#1E7A46}
+.exnum.off{color:var(--muted);font-weight:500}
+[data-theme="dark"] .exnum.in{color:#6FCF97}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) .exnum.in{color:#6FCF97}}
+.sbhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sbhead .muted{font-weight:500;letter-spacing:0;text-transform:none;font-size:14px}
+.exbar{display:block;height:6px;margin-top:4px;border-radius:3px;background:var(--soft);overflow:hidden}
+.exbar i{display:block;height:100%;border-radius:3px;background:var(--rasp)}
+.exday{margin-top:20px;font-size:14px;font-weight:600;color:var(--muted)}
+.exlock{display:inline-flex;vertical-align:-2px;margin-inline-end:6px;color:var(--rasp)}
+.exlock svg{width:15px;height:15px}
+.exbig{margin-top:6px;font-size:30px}
+.exbig .exnum{font-weight:300;letter-spacing:-.03em}
+.exask{margin-top:18px}
+.exask p{margin:0 0 10px;line-height:1.45}
+.exask ul{margin:0 0 16px;padding-inline-start:20px;font-size:15px;line-height:1.45;color:var(--muted)}
+.exask li{margin-bottom:8px}
+.exask .note{margin:12px 0 0}
+.exp{margin:8px 0 16px;font-size:16px;line-height:1.45}
+.exalso{margin-top:16px}
+.exalso .exrow:last-of-type{border-bottom:none}
+.exq{margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
+.exq label small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
+.exbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.exask .note a{color:inherit}

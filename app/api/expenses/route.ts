@@ -1,0 +1,62 @@
+// Výdaje: GET /api/expenses?month=RRRR-MM vrátí pohyby měsíce; POST {op} ukládá, maže, nahrává výpis (lib/expenses-server.ts).
+// Přímo z aplikace se k tabulkám nedá dostat, data v nich jsou zašifrovaná.
+import { adminClient, userFromRequest } from "@/lib/supabase-server";
+import { NoLojzikError } from "@/lib/lojzik";
+import { ImportIn, NamesIn, SaveIn, deleteMoves, expensesFor, giveConsent, hasConsent, importMoves, monthOf, saveMove, sortNames, splitMove, validIds, wipeExpenses } from "@/lib/expenses-server";
+
+export const maxDuration = 60;
+const err = (error: string, status: number) => Response.json({ error }, { status });
+
+export async function GET(req: Request) {
+  const user = await userFromRequest(req);
+  if (!user) return err("login", 401);
+  const db = adminClient();
+  const access = await expensesFor(db, user);
+  if (!access.on) return err("forbidden", 403);
+  const month = new URL(req.url).searchParams.get("month") || "";
+  if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)) return err("bad_input", 400);
+  try {
+    if (!(await hasConsent(db, user.id))) return Response.json({ consent: false, list: [], rules: {} });
+    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
+    return Response.json({ consent: true, ...(await monthOf(db, user, month, today, access.add)) }, { headers: { "Cache-Control": "no-store" } });
+  } catch (e) { console.error((e as Error).message); return err("failed", 500); }
+}
+
+export async function POST(req: Request) {
+  const user = await userFromRequest(req);
+  if (!user) return err("login", 401);
+  const db = adminClient();
+  const access = await expensesFor(db, user);
+  if (!access.on) return err("forbidden", 403);
+  const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+  if (!body) return err("bad_input", 400);
+  try {
+    if (body.op === "consent") { await giveConsent(db, user.id); return Response.json({ ok: true }); }
+    if (body.op === "wipe") { await wipeExpenses(db, user.id); return Response.json({ ok: true }); }
+    if (!(await hasConsent(db, user.id))) return err("consent", 403);
+    if (body.op !== "delete" && !access.add) return err("forbidden", 403);
+    if (body.op === "save") {
+      const e = SaveIn.safeParse(body.e);
+      if (!e.success) return err("bad_input", 400);
+      const id = await saveMove(db, user, e.data);
+      return id ? Response.json({ ok: true, id }) : err("gone", 404);
+    }
+    if (body.op === "delete") { if (!validIds(body.ids)) return err("bad_input", 400); await deleteMoves(db, user, body.ids); return Response.json({ ok: true }); }
+    if (body.op === "split") { if (!validIds([body.id])) return err("bad_input", 400); await splitMove(db, user, String(body.id)); return Response.json({ ok: true }); }
+    if (body.op === "sort") {
+      const n = NamesIn.safeParse(body);
+      if (!n.success) return err("bad_input", 400);
+      return Response.json({ cats: await sortNames(db, user, n.data.names, body.priv !== true) });
+    }
+    if (body.op === "import") {
+      const i = ImportIn.safeParse(body);
+      if (!i.success) return err("bad_input", 400);
+      return Response.json(await importMoves(db, user, i.data));
+    }
+    return err("bad_input", 400);
+  } catch (e) {
+    if (e instanceof NoLojzikError) return err("no_lojzik", 402);
+    console.error((e as Error).message);
+    return err("failed", 500);
+  }
+}

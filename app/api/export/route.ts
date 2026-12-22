@@ -3,6 +3,7 @@
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
 import { kidsAsSeenBy, inScope, privateToOtherUser, scopeOf } from "@/lib/family";
 import { exportChronicles } from "@/lib/chronicle-server";
+import { exportExpenses } from "@/lib/expenses-server";
 import { normLang } from "@/lib/i18n-server";
 
 const DAYS = 7; // jak dlouho platí odkazy na stažení fotek a PDF
@@ -57,6 +58,8 @@ export async function GET(req: Request) {
 
   const chronicles = await exportChronicles(db, user.id, DAYS * 86400);
   if (!chronicles) return Response.json({ error: "failed" }, { status: 500 });
+  const expenses = await exportExpenses(db, user.id);
+  if (!expenses) return Response.json({ error: "failed" }, { status: 500 });
 
   const data = {
     app: "Aloiz",
@@ -80,6 +83,7 @@ export async function GET(req: Request) {
     })),
     sources: outSources,
     chronicles: chronicles.map((c) => ({ ...c, photo_links_valid_until: until })),
+    expenses,
     waiting_for_review: inbox.data || [],
     ask_history: askHistory.data || [],
     school_links: schools.error ? [] : (schools.data || []).map((x) => ({ system: x.system, school: x.school_name, school_url: x.school_url, username: x.username, student: x.student_name, member_id: x.child_id, last_sync: x.last_sync, linked: x.created_at })),

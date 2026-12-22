@@ -91,7 +91,7 @@ const ReceiptSchema = z.object({
 const SubSchema = z.object({
   name: z.string(),
   domain: z.string(),
-  category: z.enum(["media", "phone", "energy", "insurance", "sport", "software", "other"]),
+  category: z.enum(["media", "software", "sport", "sub", "phone", "energy", "rent", "insurance", "loan", "other"]),
   amount: z.number(),
   currency: z.string(),
   period: z.enum(["month", "quarter", "half", "year", "week", ""]),
@@ -275,13 +275,13 @@ Nevymýšlej nic, co ve zprávě není.${rules}`;
 
 const SUB_RULES = `
 Předplatné a smlouvy (pole subs):
-- Když zpráva ukazuje pravidelnou platbu za službu (předplatné streamování, hudby nebo aplikace, telefon a internet, elektřina a plyn, pojištění, posilovna, členství, nájem služby, software), přidej ji jako jednu položku do subs. Pozná se z faktury nebo vyúčtování za období, potvrzení předplatného, upomínky, smlouvy, e-mailu „vaše předplatné se obnoví“. Jinak je subs prázdné. Jednorázový nákup zboží předplatné není.
+- Když zpráva ukazuje pravidelnou platbu za službu (předplatné streamování, hudby nebo aplikace, telefon a internet, elektřina a plyn, pojištění, posilovna, členství, nájem, splátka půjčky, software), přidej ji jako jednu položku do subs. Pozná se z faktury nebo vyúčtování za období, potvrzení předplatného, upomínky, smlouvy, e-mailu „vaše předplatné se obnoví“. Jinak je subs prázdné. Jednorázový nákup zboží předplatné není.
 - Platba za předplatné nebo službu patří jen do subs, ne do receipts (receipts jsou nákupy zboží).
 - Když se platí přes Google Play, App Store nebo PayPal, jde o předplatné té skutečné služby: name je ta služba a tarif (např. "Spotify Premium Duo"), domain její web ("spotify.com"), ne Google.
 - Pravidelná platba sama nevytváří položku v items. Úkol v items vytvoř jen tehdy, když je potřeba něco zaplatit převodem (kind "pay") nebo jinak zařídit.
 - name: krátký název služby, jak se běžně říká (např. "Netflix", "Spotify", "O2 mobil", "ČEZ elektřina", "Pojištění auta Kooperativa", "Posilovna Form Factory"), bez s.r.o. a čísla smlouvy.
 - domain: webová adresa poskytovatele (jen doména, např. "netflix.com", "o2.cz", "cez.cz"), když ji znáš, jinak "".
-- category: media (streamování, hudba, noviny, hry), phone (mobil, internet, TV), energy (elektřina, plyn, voda, teplo), insurance (pojištění), sport (posilovna, kluby, kroužky dospělých), software (aplikace, cloud, programy), other (ostatní).
+- category: media (streamování, hudba, noviny, hry), phone (mobil, internet, TV), energy (elektřina, plyn, voda, teplo), insurance (pojištění), sport (posilovna, kluby, kroužky dospělých), software (aplikace, cloud, programy), sub (jiné předplatné, např. krabičky), rent (nájem, fond oprav, SVJ), loan (hypotéka, splátky), other (jiná pravidelná platba).
 - amount: kolik se platí za jedno období jako číslo (u faktury částka za období, ne přeplatek nebo nedoplatek), jinak 0. currency kód měny ("CZK", "EUR"…).
 - period: jak často se platí: "month", "quarter", "half" (pololetí), "year", "week", když se nedá poznat "".
 - nextPay: datum příští platby nebo obnovení (YYYY-MM-DD), když je ve zprávě; když je jen datum této platby nebo vystavení a období, dopočítej příští; jinak "".

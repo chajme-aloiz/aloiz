@@ -1,0 +1,97 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat } from "../lib/expenses.js";
+import { guessSub } from "../lib/subs.js";
+import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson } from "../lib/bank-csv.js";
+
+test("známé obchody a název pro porovnání", () => {
+  assert.equal(shopKey("ALBERT 0123, s.r.o."), "albert");
+  assert.equal(shopKey("Košík.cz"), "kosik cz");
+  for (const [n, c] of [["ALBERT 0123", "food"], ["Lékárna Dr. Max", "health"], ["H&M", "clothes"], ["Benzina 45", "car"], ["Premiéra", ""], ["Molitan", ""], ["Studio Preclík", ""], ["ČEZ Prodej, a.s.", "bills"], ["O2 Czech Republic", "bills"], ["Netflix.com", "subs"], ["IKEA Brno", "home"], ["McDonald's Brno", "fun"]]) assert.equal(knownShop(n), c, n);
+});
+test("oprava rodiny má přednost, příjem a vrácené peníze", () => {
+  assert.equal(sortMove("Albert", -10, {albert: {c: "fun"}}), "fun");
+  assert.equal(sortMove("Albert", -10, {albert: {c: "fun", ai: true}}), "food");
+  assert.equal(sortMove("Alza", 500), "other");
+  assert.equal(sortMove("Firma", 500), "income");
+  assert.equal(sortMove("Firma", -500, {firma: {c: "income"}}), "");
+  assert.equal(sortMove("constructor", -5), "");
+  assert.deepEqual(sums([{amount: 1000, cur: "CZK", cat: "income"}, {amount: -300.1, cur: "CZK", cat: "food"}, {amount: 100, cur: "CZK", cat: "food"}, {amount: -5000, cur: "CZK", cat: "move"}]),
+    {CZK: {in: 1000, out: 200.1, by: {food: 200.1}}});
+});
+const mv = (id, src, day, amount, x = {}) => ({id, src, day, amount, cur: "CZK", name: x.name || id, cat: "other", kid: "", ...x});
+test("nic dvakrát: účtenka a platba kartou", () => {
+  const m = mergeMoves([mv("a", "rc", "2026-12-01", -500, {cat: "clothes"}), mv("b", "csv", "2026-12-03", -500)]);
+  assert.equal(m.length, 1); assert.equal(m[0].id, "b"); assert.equal(m[0].cat, "clothes"); assert.equal(m[0].also[0].id, "a");
+  assert.equal(mergeMoves([mv("a", "rc", "2026-12-01", -500), mv("b", "csv", "2026-12-20", -500)]).length, 2);
+  assert.equal(mergeMoves([mv("a", "rc", "2026-12-01", -500, {split: true}), mv("b", "csv", "2026-12-01", -500)]).length, 2);
+  // dvě stejné platby, jedna účtenka
+  assert.equal(mergeMoves([mv("a", "rc", "2026-12-01", -500), mv("b", "csv", "2026-12-01", -500), mv("c", "csv", "2026-12-02", -500)]).length, 2);
+});
+test("servis z Účtenek i z Auta je jednou, dvě stejné účtenky dvakrát", () => {
+  assert.equal(mergeMoves([mv("a", "rc", "2026-12-01", -500, {source: "s"}), mv("b", "car", "2026-11-01", -500, {source: "s"}), mv("c", "csv", "2026-12-02", -500)]).length, 1);
+  assert.equal(mergeMoves([mv("a", "rc", "2026-12-01", -50), mv("b", "rc", "2026-12-01", -50)]).length, 2);
+});
+test("hotovost se s kartou spojí jen podle názvu", () => {
+  assert.equal(mergeMoves([mv("a", "manual", "2026-12-01", -100, {name: "Trhy"}), mv("b", "csv", "2026-12-01", -100, {name: "Kino"})]).length, 2);
+  assert.equal(mergeMoves([mv("a", "manual", "2026-12-01", -100, {name: "Kino"}), mv("b", "csv", "2026-12-02", -100, {name: "Kino Lucerna"})]).length, 1);
+  assert.equal(mergeMoves([mv("a", "manual", "2026-12-10", 42000, {name: "Výplata"}), mv("b", "csv", "2026-12-10", 42000, {name: "Firma"})]).length, 1);
+});
+test("platby předplatného", () => {
+  const days = (s, a, b) => subPayments(s, a, b).map(x => x.day);
+  assert.deepEqual(days({next_pay: "2027-01-31", period: "month"}, "2026-11-01", "2026-12-31"), ["2026-11-30", "2026-12-31"]);
+  assert.deepEqual(days({next_pay: "2026-10-05", period: "month"}, "2026-11-10", "2027-01-05"), ["2026-12-05", "2027-01-05"]);
+  assert.deepEqual(days({next_pay: "2027-06-01", period: "year"}, "2026-11-01", "2026-12-22"), []);
+  assert.deepEqual(days({next_pay: "2026-12-15", period: "month"}, "2026-12-15", "2026-12-15"), ["2026-12-15"]);
+  assert.deepEqual(days({next_pay: null, period: "month"}, "2026-01-01", "2026-12-15"), []);
+});
+test("částky a data", () => {
+  for (const [s, n] of [["1 234,50", 1234.5], ["-1.234,50", -1234.5], ["1,234.50 Kč", 1234.5], ["−99", -99], ["+5,00", 5], ["1.234.567", 1234567], ["1.500", 1500], ["2,500", 2500], ["1,50", 1.5], ["12.5", 12.5], ["-1\u00a0000,00", -1000], ["", null], ["x", null]]) assert.equal(csvAmount(s), n, s);
+  for (const [s, d] of [["1.2.2026", "2026-02-01"], ["01/02/26", "2026-02-01"], ["2026-12-05 10:11:12", "2026-12-05"], ["20261205", "2026-12-05"], ["31.2.2026", ""], ["Celkem", ""]]) assert.equal(csvDate(s), d, s);
+});
+test("názvy a lidé", () => {
+  assert.equal(cleanName("Nákup: ALBERT 0123, PRAHA, CZ, dne 1.12.2026", true), "Albert");
+  assert.equal(cleanName("Částka: 500 CZK 01.12.2026, Místo: KVK SPORT 0231 BRNO", true), "Kvk Sport Brno");
+  assert.equal(cleanName("SumUp *Kavarna Roh", true), "Kavarna Roh");
+  assert.equal(cleanName("Jan Novák CZ6508000000192000145399"), "Jan Novák");
+  assert.ok(looksPerson("NOVÁKOVÁ JANA") && looksPerson("Petr Svoboda") && looksPerson("Dvořáková") && !looksPerson("KVK SPORT"));
+});
+// Vzorky jsou vymyšlené podle známých hlaviček, ne skutečné výpisy
+test("výpis ve stylu Fio (s úvodem)", () => {
+  const r = readStatement(`\ufeff"accountId";"1234567"\n"Měna";"CZK"\n\n"ID pohybu";"Datum";"Objem";"Měna";"Protiúčet";"Název protiúčtu";"Kód banky";"VS";"Uživatelská identifikace";"Zpráva pro příjemce";"Typ"
+"1";"01.12.2026";"-249,90";"CZK";"";"";"";"";"Nákup: KVK SPORT 0231, BRNO, CZ, dne 30.11.2026";"Nákup: KVK SPORT 0231, BRNO";"Platba kartou"
+"2";"10.12.2026";"42300,00";"CZK";"111";"FIRMA ABC s.r.o.";"0100";"";"";"mzda 11/2026";"Příjem převodem uvnitř banky"
+"3";"11.12.2026";"-1500,00";"CZK";"222";"Novák Petr";"0800";"";"tajná zpráva";"tajná zpráva";"Platba převodem uvnitř banky"
+"4";"12.12.2026";"-5000,00";"CZK";"333";"";"2010";"";"";"";"Převod mezi vlastními účty"`);
+  assert.deepEqual(r.rows.map(x => [x.day, x.amount, x.name, x.kind, x.ai]), [
+    ["2026-12-01", -249.9, "Kvk Sport", "", true], ["2026-12-10", 42300, "FIRMA ABC s.r.o.", "", true],
+    ["2026-12-11", -1500, "Novák Petr", "", false], ["2026-12-12", -5000, "", "move", false]]);
+  assert.ok(!JSON.stringify(r).includes("tajná") && !JSON.stringify(r).includes("222"));
+});
+test("výpis ve stylu ČSOB, mBank, Air Bank a Revolut", () => {
+  let r = readStatement(`číslo účtu;datum zaúčtování;částka;měna;zůstatek;číslo účtu protistrany;název účtu protistrany;označení operace;poznámka
+123/0300;02.12.2026;-1249,50;CZK;55000,10;;;Transakce platební kartou;Částka: 1249,50 CZK 01.12.2026, Místo: ALBERT 0123 PRAHA
+123/0300;03.12.2026;-2000;CZK;53000;99/0100;Jana Malá;Odchozí úhrada;za byt`);
+  assert.deepEqual(r.rows.map(x => [x.amount, x.name, x.ai]), [[-1249.5, "Albert Praha", false], [-2000, "Jana Malá", false]]);
+  r = readStatement(`#Datum uskutečnění transakce;#Datum zaúčtování transakce;#Popis transakce;#Zpráva pro příjemce;#Plátce/Příjemce;#Číslo účtu plátce/příjemce;#KS;#VS;#SS;#Částka transakce;#Účetní zůstatek po transakci;
+01-12-2026;02-12-2026;PLATBA KARTOU;;"RESTAURACE U LIPY";'';;;;-890,00;1 000,00;`);
+  assert.deepEqual(r.rows.map(x => [x.day, x.amount, x.cur, x.name]), [["2026-12-01", -890, "CZK", "Restaurace U Lipy"]]);
+  r = readStatement(`"Datum provedení";"Směr úhrady";"Typ úhrady";"Měna účtu";"Částka v měně účtu";"Poplatek v měně účtu";"Původní částka úhrady";"Název protistrany";"Číslo účtu protistrany";"Zpráva pro příjemce";"Obchodní místo"
+"05/12/2026";"Odchozí";"Platba kartou";"CZK";"-99,00";"0";"-99,00";"";"";"";"Kino Lucerna, Praha"
+"06/12/2026";"Odchozí";"Výběr hotovosti z bankomatu";"CZK";"-1000,00";"0";"-1000,00";"";"";"";"Bankomat ČS"`);
+  assert.deepEqual(r.rows.map(x => [x.amount, x.name, x.kind]), [[-99, "Kino Lucerna", ""], [-1000, "", "cash"]]);
+  r = readStatement(`Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance
+CARD_PAYMENT,Current,2026-12-01 10:00:00,2026-12-02 10:00:00,Some Shop,-12.50,0.00,EUR,COMPLETED,100.00
+CARD_PAYMENT,Current,2026-12-01 10:00:00,,Other,-1.00,0.00,EUR,REVERTED,100.00`);
+  assert.deepEqual(r.rows.map(x => [x.day, x.amount, x.cur, x.name, x.ai]), [["2026-12-01", -12.5, "EUR", "Some Shop", true]]);
+});
+test("Windows-1250 a cizí soubor", () => {
+  assert.equal(decodeCsv(Uint8Array.from([0xc8, 0xe1, 0x73, 0x74, 0x6b, 0x61]).buffer), "Částka");
+  assert.equal(readStatement("ahoj\nsvete").error, "format");
+  assert.equal(readStatement("Datum;Částka;Název\nx;y;z").error, "empty");
+});
+test("předplatné a pravidelné platby zvlášť", () => {
+  assert.deepEqual(["media", "software", "sport", "sub"].map(subCat), Array(4).fill("subs"));
+  assert.deepEqual(["phone", "energy", "rent", "insurance", "loan", "other", ""].map(subCat), Array(7).fill("bills"));
+  for (const [n, c] of [["Netflix", "media"], ["ČEZ elektřina", "energy"], ["O2 mobil", "phone"], ["Pojištění domu", "insurance"], ["Hypotéka", "loan"], ["Premium box", ""]]) assert.equal(guessSub(n), c, n);
+});
