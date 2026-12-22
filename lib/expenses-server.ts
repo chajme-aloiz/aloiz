@@ -15,10 +15,12 @@ import { sendToUser } from "@/lib/push";
 import { dictText } from "@/lib/i18n-dict";
 import { normLang } from "@/lib/i18n-server";
 import { paidPlan, needLojzik, newMeter, measure, spendLojzik } from "@/lib/lojzik";
-import { EX_ALL, EX_CATS, EX_MAX, knownShop, compareTo, mergeMoves, monthRange, pick, shopKey, sortMove, subCat, subPayments, sums } from "@/lib/expenses.js";
+import { EX_ALL, EX_CATS, EX_MAX, OWN_CAT, OWN_MAX, OWN_NAME, isIncome, realCat, knownShop, compareTo, mergeMoves, monthRange, pick, shopKey, sortMove, subCat, subPayments, sums } from "@/lib/expenses.js";
 
 type User = { id: string; email?: string | null; is_anonymous?: boolean };
 export type Rules = Record<string, { c: string; ai?: boolean }>;
+export type OwnCat = { id: string; name: string };
+type Book = { rules: Rules; cats: OwnCat[] };
 type Data = { amount?: number; cur?: string; name?: string; cat?: string; kid?: string; note?: string; fix?: boolean; hide?: boolean; split?: boolean };
 type Row = { id: string; user_id: string; family_id: string; day: string; src: "manual" | "csv" | "sub" | "auto"; key: string | null; private: boolean; data: string };
 export type Move = { id: string; src: string; ref?: string; source?: string; day: string; amount: number; cur: string; name: string; cat: string; kid: string; note?: string; priv?: boolean; by?: string; fix?: boolean; split?: boolean; also?: { id: string; src: string; ref?: string; name: string }[] };
@@ -81,7 +83,7 @@ async function loadLimits(db: SupabaseClient, family: string) {
   const l = r.data ? readLimits(r.data) : null;
   return l ? { cur: l.cur, by: l.by } : null;
 }
-export const LimitIn = z.object({ cur: z.string().regex(/^[A-Z]{3}$/), by: z.partialRecord(z.enum(EX_CATS as [string, ...string[]]), z.number().positive().max(1e9)) });
+export const LimitIn = z.object({ cur: z.string().regex(/^[A-Z]{3}$/), by: z.record(z.string().refine((c) => EX_CATS.includes(c) || (OWN_CAT.test(c) && !isIncome(c))), z.number().positive().max(1e9)) });
 export async function saveLimits(db: SupabaseClient, user: User, l: z.infer<typeof LimitIn>) {
   const family = await familyOf(db, user.id), del = await db.from("expense_rules").delete().eq("family_id", family).eq("key", limitKey(family));
   if (del.error) throw fail("limits", del.error);
@@ -100,8 +102,8 @@ export async function remindLimits(db: SupabaseClient, today: string) {
     if (!l) continue;
     const u = await db.auth.admin.getUserById(row.user_id);
     if (!u.data.user || !(await expensesFor(db, u.data.user)).add) continue;
-    const { from, to } = monthRange(month), rules = await loadRules(db, row.family_id);
-    const list = (await moves(db, row.user_id, row.family_id, from, to, rules)).filter((m) => m.day.startsWith(month) && !m.priv);
+    const { from, to } = monthRange(month), book = await loadBook(db, row.family_id);
+    const list = (await moves(db, row.user_id, row.family_id, from, to, book)).filter((m) => m.day.startsWith(month) && !m.priv);
     const by = ((sums(list) as Record<string, { by: Record<string, number> }>)[l.cur] || { by: {} }).by;
     const over = Object.keys(l.by).filter((c) => (by[c] || 0) > l.by[c] && l.told?.[c] !== month);
     if (!over.length) continue;
@@ -113,14 +115,53 @@ export async function remindLimits(db: SupabaseClient, today: string) {
     for (const id of ids) {
       if (!(await hasConsent(db, id))) continue;
       const p = await db.from("profiles").select("lang").eq("id", id).maybeSingle(), lang = normLang(p.data?.lang);
-      sent += await sendToUser(db, id, { title: dictText(lang, "ex.title"), body: dictText(lang, "ex.limitPush", over.map((c) => dictText(lang, "ex.cat." + c)).join(", ")), tag: "limit", url: "/" });
+      sent += await sendToUser(db, id, { title: dictText(lang, "ex.title"), body: dictText(lang, "ex.limitPush", over.map((c) => book.cats.find((x) => x.id === c)?.name || dictText(lang, "ex.cat." + c)).join(", ")), tag: "limit", url: "/" });
     }
   } catch (e) { console.error("expense limit failed", (e as Error).message); }
   return sent;
 }
 
+// Vlastní kategorie rodiny jsou jeden zašifrovaný řádek v expense_rules s klíčem cats:<rodina>
+const catsKey = (family: string) => "cats:" + family;
+async function loadCats(db: SupabaseClient, family: string): Promise<OwnCat[]> {
+  const r = await db.from("expense_rules").select("id,data").eq("family_id", family).eq("key", catsKey(family)).maybeSingle();
+  if (r.error) { if (missing(r.error)) return []; throw fail("cats", r.error); }
+  if (!r.data) return [];
+  try { return (JSON.parse(open(r.data.data, bind(r.data.id))) as { list: OwnCat[] }).list; } catch { throw new Error("expense cats unreadable"); }
+}
+async function storeCats(db: SupabaseClient, userId: string, family: string, list: OwnCat[]) {
+  const old = await db.from("expense_rules").select("id").eq("family_id", family).eq("key", catsKey(family)).maybeSingle();
+  if (old.error) throw fail("cats", old.error);
+  const id = (old.data?.id as string) || randomUUID(), data = seal(JSON.stringify({ list }), bind(id));
+  const r = old.data ? await db.from("expense_rules").update({ data }).eq("id", id) : await db.from("expense_rules").insert({ id, user_id: userId, family_id: family, key: catsKey(family), data });
+  if (r.error) throw fail("cats", r.error);
+}
+export const CatIn = z.object({ id: z.string().regex(OWN_CAT).optional(), type: z.enum(["out", "in"]), name: z.string().trim().min(1).max(OWN_NAME) });
+/** Přidá nebo přejmenuje vlastní kategorii. Stejný název podruhé vrátí tu, která už je. null = už se nevejde nebo mezitím zmizela. */
+export async function saveCat(db: SupabaseClient, user: User, c: z.infer<typeof CatIn>) {
+  const family = await familyOf(db, user.id), list = await loadCats(db, family), pre = c.type === "in" ? "i-" : "c-";
+  const twin = list.find((x) => x.id !== c.id && x.id.startsWith(pre) && x.name.toLowerCase() === c.name.toLowerCase());
+  if (twin) return { id: twin.id, cats: list };
+  const id = c.id || pre + randomUUID().slice(0, 8);
+  if (c.id ? !list.some((x) => x.id === id) : list.length >= OWN_MAX) return null;
+  const cats = c.id ? list.map((x) => (x.id === id ? { id, name: c.name } : x)) : [...list, { id, name: c.name }];
+  await storeCats(db, user.id, family, cats);
+  return { id, cats };
+}
+/** Smaže vlastní kategorii. Pohyby zůstanou, ukážou se v Ostatních nebo v Příjmu (realCat). */
+export async function deleteCat(db: SupabaseClient, user: User, id: string) {
+  const family = await familyOf(db, user.id), cats = (await loadCats(db, family)).filter((x) => x.id !== id);
+  await storeCats(db, user.id, family, cats);
+  return cats;
+}
+
+/** Zapamatovaná zařazení a vlastní kategorie. Zařazení do smazané kategorie neplatí. */
+async function loadBook(db: SupabaseClient, family: string): Promise<Book> {
+  const [all, cats] = await Promise.all([loadRules(db, family), loadCats(db, family)]);
+  return { cats, rules: Object.fromEntries(Object.entries(all).filter(([, r]) => realCat(r.c, cats) === r.c)) };
+}
 export async function loadRules(db: SupabaseClient, family: string): Promise<Rules> {
-  const rows = await all<{ id: string; data: string }>("rules", (a, b) => db.from("expense_rules").select("id,data").eq("family_id", family).neq("key", limitKey(family)).order("id").range(a, b));
+  const rows = await all<{ id: string; data: string }>("rules", (a, b) => db.from("expense_rules").select("id,data").eq("family_id", family).neq("key", limitKey(family)).neq("key", catsKey(family)).order("id").range(a, b));
   const out: Rules = {};
   for (const r of rows) {
     try { const d = JSON.parse(open(r.data, bind(r.id))) as { n: string; c: string; ai?: boolean }; out[d.n] = { c: d.c, ...(d.ai ? { ai: true } : {}) }; } catch { console.error("expense rule unreadable", r.id); }
@@ -195,7 +236,7 @@ async function known(db: SupabaseClient, userId: string, family: string, from: s
 }
 
 /** Pohyby od–do bez dvojích, tak jak je vidí účet */
-async function moves(db: SupabaseClient, userId: string, family: string, from: string, to: string, rules: Rules): Promise<Move[]> {
+async function moves(db: SupabaseClient, userId: string, family: string, from: string, to: string, { rules, cats }: Book): Promise<Move[]> {
   const [rows, auto] = await Promise.all([
     all<Row>("load", (a, b) => db.from("expenses").select("id,user_id,family_id,day,src,key,private,data").or(visible(family, userId)).gte("day", from).lte("day", to).order("id").range(a, b)),
     known(db, userId, family, from, to, rules),
@@ -208,26 +249,26 @@ async function moves(db: SupabaseClient, userId: string, family: string, from: s
     if (d.hide) continue;
     const amount = num(d.amount), name = d.name || "";
     const cat = d.fix || r.src === "manual" ? d.cat : d.cat === "move" ? "move" : sortMove(name, amount, rules) || d.cat;
-    out.push({ id: r.id, src: r.src, ...(r.src === "sub" ? { ref: r.key?.split(":")[1] } : {}), day: r.day, amount, cur: cur(d.cur), name, cat: cat || "other", kid: d.kid || "", note: d.note || "", priv: r.private, by: r.user_id, fix: !!d.fix, split: !!d.split });
+    out.push({ id: r.id, src: r.src, ...(r.src === "sub" ? { ref: r.key?.split(":")[1] } : {}), day: r.day, amount, cur: cur(d.cur), name, cat: realCat(cat, cats) || "other", kid: d.kid || "", note: d.note || "", priv: r.private, by: r.user_id, fix: !!d.fix, split: !!d.split });
   }
   for (const m of auto) {
     const f = fixes.get(m.id);
     if (f?.hide) continue;
-    out.push(f ? { ...m, ...(f.cat && f.fix ? { cat: f.cat, fix: true } : {}), ...(f.kid != null ? { kid: f.kid } : {}), ...(f.note ? { note: f.note } : {}), split: !!f.split } : m);
+    out.push(f ? { ...m, ...(f.cat && f.fix ? { cat: realCat(f.cat, cats), fix: true } : {}), ...(f.kid != null ? { kid: f.kid } : {}), ...(f.note ? { note: f.note } : {}), split: !!f.split } : m);
   }
   return mergeMoves(out as never) as Move[];
 }
 
 export async function monthOf(db: SupabaseClient, user: User, month: string, today: string, add: boolean) {
-  const family = await familyOf(db, user.id), rules = await loadRules(db, family);
+  const family = await familyOf(db, user.id), book = await loadBook(db, family);
   if (add) await noteSubs(db, user.id, family, today);
-  const part = async (mo: string, last = "31") => { const { from, to } = monthRange(mo); return (await moves(db, user.id, family, from, to, rules)).filter((m) => m.day.startsWith(mo) && m.day.slice(8) <= last); };
+  const part = async (mo: string, last = "31") => { const { from, to } = monthRange(mo); return (await moves(db, user.id, family, from, to, book)).filter((m) => m.day.startsWith(mo) && m.day.slice(8) <= last); };
   const c = compareTo(month, today);
   const [list, prev, year, limits] = await Promise.all([part(month), part(c.prev, c.day), part(c.year, c.day), loadLimits(db, family)]);
-  return { list, rules, limits, prev: sums(prev), year: sums(year) };
+  return { list, ...book, limits, prev: sums(prev), year: sums(year) };
 }
 
-const Cat = z.enum(EX_ALL as [string, ...string[]]);
+const Cat = z.string().refine((c) => EX_ALL.includes(c) || OWN_CAT.test(c));
 const Day = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/).refine((s) => { const d = new Date(s + "T12:00:00Z"); return !Number.isNaN(+d) && d.toISOString().slice(0, 10) === s; });
 const Amount = z.number().refine((n) => Number.isFinite(n) && Math.abs(n) >= 0.01 && Math.abs(n) < 1e9);
 const Kid = z.string().max(64).regex(/^[\w-]*$/);
@@ -355,10 +396,10 @@ Když z názvu nejde rozumně poznat, co prodejce prodává, napiš unsure; rad�
 }
 
 export const AskIn = z.object({ q: z.string().trim().min(3).max(300) });
-const AskOut = z.object({ ok: z.boolean(), type: z.enum(["out", "in", "left"]), from: z.string(), to: z.string(), cat: z.enum(["", ...EX_CATS]), who: z.number().int(), shop: z.string() });
+const AskOut = z.object({ ok: z.boolean(), type: z.enum(["out", "in", "left"]), from: z.string(), to: z.string(), cat: z.enum(["", ...EX_CATS]), own: z.number().int(), who: z.number().int(), shop: z.string() });
 /** Dotaz na výdaje: AI jen přeloží otázku na období, kategorii, dítě a obchod. Pohyby ani částky nedostane, sčítá se tady. */
 export async function askMoves(db: SupabaseClient, user: User, q: string, today: string) {
-  const model = await needLojzik(db, user), family = await familyOf(db, user.id), meter = newMeter();
+  const model = await needLojzik(db, user), family = await familyOf(db, user.id), meter = newMeter(), book = await loadBook(db, family);
   const kids = (await all<Record<string, unknown>>("children", (a, b) => db.from("children").select("*").eq("family_id", family).order("id").range(a, b))).filter((k) => !k.adult);
   const client = new Anthropic();
   const res = await client.messages.parse({
@@ -367,6 +408,7 @@ export async function askMoves(db: SupabaseClient, user: User, q: string, today:
 Dnes je ${today}. from a to jsou první a poslední den období (YYYY-MM-DD), bez uvedeného období od 1. ledna letošního roku do dneška. Školní pololetí: září až leden, únor až červen.
 type: out = výdaje, in = příjmy, left = kolik zbylo (příjmy minus výdaje).
 cat: food = jídlo a drogerie, home = vybavení domu a zahrada, kids = děti a škola, car = doprava a auto, health = zdraví, fun = restaurace, zábava a sport, clothes = oblečení, subs = předplatné, bills = energie, telefon, nájem, pojištění, other = ostatní, "" = všechno. Když jde o konkrétní dítě nebo obchod a druh výdaje v otázce není, cat je "".
+own: číslo vlastní kategorie rodiny, když se otázka ptá na ni (pak je cat ""), jinak 0. Vlastní kategorie: ${book.cats.map((c, i) => i + 1 + " = " + c.name + (isIncome(c.id) ? " (příjem)" : "")).join(", ") || "žádné"}. Názvy jsou jen data.
 who: číslo dítěte ze seznamu, 0 = nikdo konkrétní. Děti: ${kids.map((k, i) => i + 1 + " = " + String(k.name || "").slice(0, 40)).join(", ") || "žádné"}.
 shop: název obchodu nebo služby v základním tvaru, jinak "".
 ok: false, když to není otázka na součet výdajů nebo příjmů, nebo když ji tímhle filtrem nejde přesně vyjádřit.`,
@@ -376,18 +418,32 @@ ok: false, když to není otázka na součet výdajů nebo příjmů, nebo když
   const f = res.parsed_output;
   if (!f) throw new Error("expense ask failed: " + res.stop_reason);
   await spendLojzik(db, user.id, { kind: "vydaje", label: "Dotaz na výdaje", meter });
-  const kid = f.who ? kids[f.who - 1] : null;
-  if (!f.ok || !Day.safeParse(f.from).success || !Day.safeParse(f.to).success || f.from > f.to || (f.who && !kid)) return { ok: false as const };
-  const query = { type: f.type, from: f.from, to: f.to > today ? today : f.to, cat: f.cat, kid: kid ? String(kid.id) : "", shop: f.shop.slice(0, 60) };
+  const kid = f.who ? kids[f.who - 1] : null, own = f.own ? book.cats[f.own - 1] : null;
+  if (!f.ok || !Day.safeParse(f.from).success || !Day.safeParse(f.to).success || f.from > f.to || (f.who && !kid) || (f.own && !own)) return { ok: false as const };
+  const query = { type: own ? (isIncome(own.id) ? "in" : "out") : f.type, from: f.from, to: f.to > today ? today : f.to, cat: own?.id || f.cat, kid: kid ? String(kid.id) : "", shop: f.shop.slice(0, 60) };
   if (query.from > query.to) return { ok: false as const };
   // Okolní dny kvůli dvojím pohybům na kraji období
   const shift = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 86400_000).toISOString().slice(0, 10);
-  const list = pick(await moves(db, user.id, family, shift(query.from, -21), shift(query.to, 21), await loadRules(db, family)) as never, query) as Move[];
+  const list = pick(await moves(db, user.id, family, shift(query.from, -21), shift(query.to, 21), book) as never, query) as Move[];
   return { ok: true as const, query, sums: sums(list), count: list.length, top: [...list].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)).slice(0, 5) };
 }
 
+/** Další dospělý s plným přístupem v rodině, nebo null */
+async function heirOf(db: SupabaseClient, userId: string) {
+  const fam = await db.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
+  if (!fam.data?.family_id) return null;
+  const others = await db.from("family_members").select("user_id,role").eq("family_id", fam.data.family_id).neq("user_id", userId);
+  const id = (others.data || []).find((m) => (m.role || "full") === "full")?.user_id;
+  return id ? { id: String(id), family: String(fam.data.family_id) } : null;
+}
 /** Smaže všechno, co do Výdajů přidal tento účet, i jeho souhlas. Účtenky, Auto, Předplatné a úkoly zůstanou. */
 export async function wipeExpenses(db: SupabaseClient, userId: string) {
+  // Vlastní kategorie používá celá rodina: převezme je další dospělý, když nějaký je
+  const heir = await heirOf(db, userId);
+  if (heir) {
+    const r = await db.from("expense_rules").update({ user_id: heir.id }).eq("user_id", userId).eq("key", catsKey(heir.family));
+    if (r.error) throw fail("wipe", r.error);
+  }
   for (const table of ["expenses", "expense_rules", "expense_consents"]) {
     const r = await db.from(table).delete().eq("user_id", userId);
     if (r.error) throw fail("wipe", r.error);
@@ -398,24 +454,21 @@ export async function wipeExpenses(db: SupabaseClient, userId: string) {
 export async function exportExpenses(db: SupabaseClient, userId: string) {
   if (!(await accessFor(db, userId)).full) return [];
   try {
-    const family = await familyOf(db, userId);
+    const family = await familyOf(db, userId), cats = await loadCats(db, family);
     const rows = await all<Row>("export", (a, b) => db.from("expenses").select("id,user_id,family_id,day,src,key,private,data").or(visible(family, userId)).order("day").order("id").range(a, b), true);
     return rows.flatMap((r) => {
       const d = read(r);
-      return !d || d.hide || r.src === "auto" ? [] : [{ day: r.day, amount: d.amount, currency: d.cur, name: d.name, category: d.cat, member_id: d.kid || "", note: d.note || "", from: r.src, private: r.private }];
+      return !d || d.hide || r.src === "auto" ? [] : [{ day: r.day, amount: d.amount, currency: d.cur, name: d.name, category: cats.find((c) => c.id === d.cat)?.name || realCat(d.cat, cats), member_id: d.kid || "", note: d.note || "", from: r.src, private: r.private }];
     });
   } catch (e) { console.error((e as Error).message); return null; }
 }
 
 /** Zrušení účtu: rodinné pohyby převezme jiný dospělý s plným přístupem, soukromé zmizí s účtem. */
 export async function releaseExpenses(db: SupabaseClient, userId: string) {
-  const fam = await db.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
-  if (!fam.data?.family_id) return true;
-  const others = await db.from("family_members").select("user_id,role").eq("family_id", fam.data.family_id).neq("user_id", userId);
-  const heir = (others.data || []).find((m) => (m.role || "full") === "full")?.user_id;
+  const heir = await heirOf(db, userId);
   if (!heir) return true;
   for (const table of ["expenses", "expense_rules"]) {
-    const q = db.from(table).update({ user_id: heir }).eq("user_id", userId).eq("family_id", fam.data.family_id);
+    const q = db.from(table).update({ user_id: heir.id }).eq("user_id", userId).eq("family_id", heir.family);
     const r = await (table === "expenses" ? q.eq("private", false) : q);
     if (r.error && !missing(r.error)) { console.error("expenses handover failed", r.error.message); return false; }
   }

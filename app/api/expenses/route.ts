@@ -2,7 +2,7 @@
 // Přímo z aplikace se k tabulkám nedá dostat, data v nich jsou zašifrovaná.
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
 import { NoLojzikError } from "@/lib/lojzik";
-import { AskIn, ImportIn, LimitIn, NamesIn, SaveIn, askMoves, deleteMoves, expensesFor, giveConsent, hasConsent, importMoves, monthOf, saveLimits, saveMove, sortNames, splitMove, validIds, wipeExpenses } from "@/lib/expenses-server";
+import { AskIn, CatIn, ImportIn, LimitIn, NamesIn, SaveIn, askMoves, deleteCat, deleteMoves, expensesFor, giveConsent, hasConsent, importMoves, monthOf, saveCat, saveLimits, saveMove, sortNames, splitMove, validIds, wipeExpenses } from "@/lib/expenses-server";
 
 export const maxDuration = 60;
 const err = (error: string, status: number) => Response.json({ error }, { status });
@@ -48,6 +48,13 @@ export async function POST(req: Request) {
       if (!n.success) return err("bad_input", 400);
       return Response.json({ cats: await sortNames(db, user, n.data.names, body.priv !== true) });
     }
+    if (body.op === "cat") {
+      const c = CatIn.safeParse(body);
+      if (!c.success) return err("bad_input", 400);
+      const out = await saveCat(db, user, c.data);
+      return out ? Response.json(out) : err("full", 409);
+    }
+    if (body.op === "catdel") { if (!validIds([body.id])) return err("bad_input", 400); return Response.json({ cats: await deleteCat(db, user, String(body.id)) }); }
     if (body.op === "limits") { const l = LimitIn.safeParse(body); if (!l.success) return err("bad_input", 400); await saveLimits(db, user, l.data); return Response.json({ ok: true }); }
     if (body.op === "ask") {
       const q = AskIn.safeParse(body);
