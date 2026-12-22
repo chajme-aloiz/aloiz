@@ -636,7 +636,8 @@ const FAQ: FaqCat[] = [
      "- **Aile+**: aylık 199 CZK veya yıllık 1.990 CZK, ayda 500 Lojzík (tüm aile için, günde en fazla 20 Lojzík adil kullanım korumasıyla)",
      "**Tanıtım kampanyası:** **30.06.2027**’ye kadar abone olan herkes ilk ayı fiyatın dörtte birine öder: Standart 12 CZK, Aile 22 CZK, Aile+ 50 CZK. Aylık abonelik için, her yeni abone için bir kez geçerlidir. İkinci aydan itibaren normal fiyatı ödersin.",
      "Fiyatlara KDV dahildir. Yıllık ödeme = 2 ay ücretsiz. Plandaki Lojzík’ler her ay yenilenir ve kullanılmayanlar ay sonunda sona erer. Aile+’da adil kullanım koruması kimsenin yapay zekâyı kötüye kullanmamasını sağlar: aile bir günde en fazla 20 Lojzík kullanabilir, ertesi gün yine 20, ta ki aylık 500 Lojzík bitene kadar. Normal aile kullanımında buna takılmazsın.",
-     "**Her ücretli planla gelen bonus: Fişler ve garanti takibi.** Fişin fotoğrafını çek ya da ilet; Aloiz onu kaydeder, harcamalarını toplar ve garanti bitmeden bir ay önce sana hatırlatır. Bir fişi okumak bir Lojzík’tir. Aile ve Aile+ planlarında Fişler tüm ailede vardır. Plan sona erdiğinde kayıtlı fişlerini okumaya devam edersin, yalnızca Aloiz yenilerini artık okumaz."
+     "**Her ücretli planla gelen bonus: Fişler ve garanti takibi.** Fişin fotoğrafını çek ya da ilet; Aloiz onu kaydeder, harcamalarını toplar ve garanti bitmeden bir ay önce sana hatırlatır. Bir fişi okumak bir Lojzík’tir. Aile ve Aile+ planlarında Fişler tüm ailede vardır. Plan sona erdiğinde kayıtlı fişlerini okumaya devam edersin, yalnızca Aloiz yenilerini artık okumaz.",
+     "**Aile planından itibaren Giderler’in tamamı.** Ne kadar girdiğini, ne kadar çıktığını ve neye gittiğini tek yerde görürsün. Aboneliklerin (Netflix) ve düzenli ödemelerin (enerji, telefon) ayrı toplamları vardır. Giderler fişlerden ve ödenen görevlerden gelir; kalanını elle eklersin ya da CSV banka ekstresi yüklersin."
     ]
    },
    {

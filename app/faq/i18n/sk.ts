@@ -636,7 +636,8 @@ const FAQ: FaqCat[] = [
      "- **Jedu bomby**: 199 Kč mesačne alebo 1 990 Kč ročne, 500 Lojzíkov mesačne (pre celú rodinu, s poistkou férového používania najviac 20 Lojzíkov denne)",
      "**Zavádzacia akcia:** kto si predplatné objedná do **30. 6. 2027**, má prvý mesiac za štvrtinu ceny: Pohodinda 12 Kč, Zlatá klasika 22 Kč, Jedu bomby 50 Kč. Platí pre mesačné predplatné, raz pre každého nového predplatiteľa. Od druhého mesiaca platíš bežnú cenu.",
      "Ceny sú vrátane DPH. Ročná platba = 2 mesiace zadarmo. Lojzíci z tarifu sa obnovujú každý mesiac a nevyužití na konci mesiaca prepadajú. Pri Jedu bomby stráži poistka férového používania, aby AI nikto nezneužíval: za jeden deň môže rodina použiť najviac 20 Lojzíkov, ďalší deň je to zase 20, kým nevyčerpáte 500 Lojzíkov za mesiac. Pri bežnom rodinnom používaní na ňu nenarazíš.",
-     "**Bonus ku každému platenému tarifu: Účtenky a stráženie záruk.** Odfoť alebo prepošli účtenku a Aloiz ju uloží, spočíta útratu a mesiac pred koncom záruky ti pripomenie, že končí. Prečítanie účtenky stojí jedného Lojzíka. Pri Zlatej klasike a Jedu bomby má Účtenky celá rodina. Keď tarif skončí, uložené účtenky si ďalej prečítaš, len nové už Aloiz nečíta."
+     "**Bonus ku každému platenému tarifu: Účtenky a stráženie záruk.** Odfoť alebo prepošli účtenku a Aloiz ju uloží, spočíta útratu a mesiac pred koncom záruky ti pripomenie, že končí. Prečítanie účtenky stojí jedného Lojzíka. Pri Zlatej klasike a Jedu bomby má Účtenky celá rodina. Keď tarif skončí, uložené účtenky si ďalej prečítaš, len nové už Aloiz nečíta.",
+     "**Od Zlatej klasiky celé Výdavky.** Na jednom mieste vidíš, koľko do rodiny prišlo, koľko odišlo a za čo. Predplatné (Netflix) a pravidelné platby (energie, telefón) majú každé svoj súčet. Výdavky sa berú z bločkov a zaplatených úloh, zvyšok pripíšeš ručne alebo nahráš výpis z banky v CSV."
     ]
    },
    {
