@@ -771,8 +771,8 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .lojdots{display:flex;flex-wrap:wrap;gap:6px}
 .lojdots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--brand);background:var(--brand)}
 .lojdots i.on{background:transparent;border-color:var(--line)}
-.lojbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
-.lojbar i{display:block;height:100%;background:var(--brand);border-radius:5px}
+.lojprog{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.lojprog i{display:block;height:100%;background:var(--brand);border-radius:5px}
 .lojkv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:12px;font-size:15px}
 .lojkv span{color:var(--muted,#777)}
 .lojkv b{font-weight:600;text-align:right}
@@ -881,7 +881,7 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .top.mid .whodd{align-self:center;min-width:0}
 .top.mid .chip.who{max-width:min(46vw,220px);white-space:nowrap}
 .top.mid .chip.who > :not(svg):not(.dot){overflow:hidden;text-overflow:ellipsis}
-.top.mid .whomenu{left:50%;translate:-50% 0;transform-origin:top center}
+.top.mid .whomenu{left:50%;right:auto;translate:-50% 0;transform-origin:top center}
 .top.mid .mainmenu{left:auto;right:0;translate:none;transform-origin:top right}
 [dir=rtl] .top.mid .mainmenu{right:auto;left:0;transform-origin:top left}
 button.calday{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:0;background:none;border:0;text-align:start;cursor:pointer;color:var(--muted);font:inherit;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;min-height:28px}

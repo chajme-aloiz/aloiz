@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseShop, buildShop, isShopList, boughtSet, boughtPay, addToShop, splitItems, shortShop } from "../lib/shop.js";
+import {shopName,  parseShop, buildShop, isShopList, boughtSet, boughtPay, addToShop, splitItems, shortShop } from "../lib/shop.js";
 
 const items = s => parseShop(s)?.items;
 const round = s => { const p = parseShop(s); return buildShop(p, p.items); };
@@ -40,4 +40,12 @@ test("krátký název: první tři věci a tři tečky", () => {
   assert.equal(shortShop({type: "ukol", title: "Milch, Brot, Eier, Butter kaufen"}), "Milch, Brot, Eier… kaufen");
   assert.equal(shortShop({type: "ukol", title: "Koupit Rozmaryn, bazalka"}), "Koupit Rozmaryn, bazalka");
   assert.equal(shortShop({type: "udalost", title: "Výlet, hrad, zámek, zoo"}), "Výlet, hrad, zámek, zoo");
+});
+test("název v Nákupu: dvojtečka za slovesem zmizí", () => {
+  assert.equal(shopName("Koupit: mléko"), "Mléko");
+  assert.equal(shopName("Koupit si : boty"), "Boty");
+  assert.equal(shopName("Nákup - chleba"), "Chleba");
+  assert.equal(shopName("Koupit sirup"), "Sirup");
+  assert.equal(shopName("Koupit si plavky"), "Plavky");
+  assert.equal(shopName("Buy: milk"), "Milk");
 });
