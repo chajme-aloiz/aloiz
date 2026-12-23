@@ -433,6 +433,24 @@ export async function splitMove(db: SupabaseClient, user: User, id: string) {
 }
 
 /** Uloží pohyby z výpisu. Co už v rodině je (stejný výpis podruhé, překrývající se období), přeskočí. */
+/** Znovu nahraný výpis: platby, které zůstaly v Ostatních a teď je Aloiz poznal, se zařadí. Co zařadil člověk, se nemění. Vrací jejich počet. */
+async function sortAgain(db: SupabaseClient, userId: string, family: string, list: z.infer<typeof ImportIn>["rows"], keys: string[]) {
+  const cats = new Map(list.flatMap((m, i) => (m.amount < 0 && m.cat && m.cat !== "other" && m.cat !== "move" ? [[keys[i], m.cat] as const] : [])));
+  const want = [...cats.keys()], now = new Date().toISOString();
+  let n = 0;
+  for (let k = 0; k < want.length; k += 100) {
+    const r = await db.from("expenses").select("*").eq("family_id", family).eq("src", "csv").or(visible(family, userId)).in("key", want.slice(k, k + 100));
+    if (r.error) throw fail("import", r.error);
+    const upd = (r.data as Row[]).flatMap((row) => { const d = read(row); return d && !d.fix && !d.hide && d.cat === "other" ? [{ row, d }] : []; });
+    for (let i = 0; i < upd.length; i += 20) {
+      const done = await Promise.all(upd.slice(i, i + 20).map(({ row, d }) => db.from("expenses").update({ data: seal(JSON.stringify({ ...d, cat: cats.get(row.key!), ask: undefined }), bind(row.id)), updated_at: now }).eq("id", row.id)));
+      const bad = done.find((x) => x.error);
+      if (bad?.error) throw fail("import", bad.error);
+    }
+    n += upd.length;
+  }
+  return n;
+}
 export async function importMoves(db: SupabaseClient, user: User, input: z.infer<typeof ImportIn>) {
   const family = await familyOf(db, user.id), nth = new Map<string, number>();
   // Do sdílené paměti jen rodinné výpisy; soukromý by prozradil, kde člověk platí
@@ -454,7 +472,7 @@ export async function importMoves(db: SupabaseClient, user: User, input: z.infer
     if (r.error) throw fail("import", r.error);
     added += r.data.length;
   }
-  return { added, known: rows.length - added, ask: added ? ask.size : 0 };
+  return { added, known: rows.length - added, ask: added ? ask.size : 0, sorted: added < rows.length ? await sortAgain(db, user.id, family, input.rows, rows.map((r) => r.key)) : 0 };
 }
 /** Výpis s neznámými obchody: AI je zařadí a pohyby se uloží. Když AI selže, uloží se bez ní (noAi), aby o ně člověk nepřišel. */
 export async function importSorted(db: SupabaseClient, user: User, input: z.infer<typeof ImportIn>) {

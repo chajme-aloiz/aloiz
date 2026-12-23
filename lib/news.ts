@@ -14,7 +14,7 @@ export async function broadcastNews(userIds: string[], payload: { n: number; url
   /** Zápisy do Kroniky, pohyby do Výdajů a proč se tam něco nezapsalo (klíče textů aplikace) */
   kr?: number; ex?: number; blocked?: string[];
   /** Výpis z banky dočtený na pozadí: jen počty */
-  st?: { added: number; known: number; ask: number; noAi: boolean } | { fail: true } }) {
+  st?: { added: number; known: number; ask: number; sorted?: number; noAi: boolean } | { fail: true } }) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key || !userIds.length) return;
   try {
