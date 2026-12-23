@@ -9,6 +9,7 @@ import { AI_LANG, type Lang } from "./i18n-server";
 import { kidsAsSeenBy, inScope, privateToOtherUser, scopeOf } from "./family";
 import { addDays, expand, localNow, type Item } from "./notify";
 import { ruleCs } from "./repeat.js";
+import { advPlan } from "./subs.js";
 
 let client: Anthropic | null = null;
 const anthropic = () => (client ||= new Anthropic());
@@ -155,7 +156,7 @@ async function modulesContext(db: SupabaseClient, scope: { col: string; val: str
   const subLines = rows(subs).map((s) => [
     cut(s.name) || "služba", s.category ? "druh " + s.category : "",
     s.amount != null ? money(s.amount, s.currency) + (s.period ? " za " + s.period : "") : "",
-    s.next_pay ? "příští platba " + s.next_pay : "", s.contract_until ? "smlouva do " + s.contract_until : "",
+    advPlan(s).length ? "zálohy: " + advPlan(s).map((a: { day: string; amount: number }) => a.day + " " + money(a.amount, s.currency)).join(", ") : s.next_pay ? "příští platba " + s.next_pay : "", s.contract_until ? "smlouva do " + s.contract_until : "",
     s.notice_days ? "výpovědní lhůta " + s.notice_days + " dní" : "", s.auto_renew === false ? "neprodlužuje se samo" : "",
     s.note ? "pozn.: " + cut(s.note, 150) : "",
   ].filter(Boolean).join(" | "));

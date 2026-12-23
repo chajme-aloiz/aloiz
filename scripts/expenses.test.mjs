@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, askGroups, compareTo, pick, realCat } from "../lib/expenses.js";
+import { payDays, mergePlan, subTask, sameSub } from "../lib/subs.js";
 import { guessSub } from "../lib/subs.js";
 import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson } from "../lib/bank-csv.js";
 import { readPdfStatement } from "../lib/bank-pdf.js";
@@ -9,7 +10,7 @@ import { isMasked, makePlan, mask, outline, readKnown, readWithPlan } from "../l
 test("známé obchody a název pro porovnání", () => {
   assert.equal(shopKey("ALBERT 0123, s.r.o."), "albert");
   assert.equal(shopKey("Košík.cz"), "kosik cz");
-  for (const [n, c] of [["ALBERT 0123", "food"], ["Lékárna Dr. Max", "health"], ["H&M", "clothes"], ["Benzina 45", "car"], ["Premiéra", ""], ["Molitan", ""], ["Studio Preclík", ""], ["ČEZ Prodej, a.s.", "bills"], ["O2 Czech Republic", "bills"], ["Netflix.com", "subs"], ["IKEA Brno", "home"], ["McDonald's Brno", "eat"], ["Hospoda U Lípy", "eat"], ["Cinema City", "fun"]]) assert.equal(knownShop(n), c, n);
+  for (const [n, c] of [["ALBERT 0123", "food"], ["Lékárna Dr. Max", "health"], ["H&M", "clothes"], ["Benzina 45", "car"], ["Premiéra", ""], ["Molitan", ""], ["Studio Preclík", ""], ["ČEZ Prodej, a.s.", "adv"], ["O2 Czech Republic", "bills"], ["Netflix.com", "subs"], ["IKEA Brno", "home"], ["McDonald's Brno", "eat"], ["Hospoda U Lípy", "eat"], ["Cinema City", "fun"]]) assert.equal(knownShop(n), c, n);
 });
 test("oprava rodiny má přednost, příjem a vrácené peníze", () => {
   assert.equal(sortMove("Albert", -10, {albert: {c: "fun"}}), "fun");
@@ -95,7 +96,7 @@ test("Windows-1250 a cizí soubor", () => {
 });
 test("předplatné a pravidelné platby zvlášť", () => {
   assert.deepEqual(["media", "software", "sport", "sub"].map(subCat), Array(4).fill("subs"));
-  assert.deepEqual(["phone", "energy", "rent", "insurance", "loan", "other", ""].map(subCat), Array(7).fill("bills"));
+  assert.deepEqual(["phone", "rent", "insurance", "loan", "other", ""].map(subCat), Array(6).fill("bills"));
   for (const [n, c] of [["Netflix", "media"], ["ČEZ elektřina", "energy"], ["O2 mobil", "phone"], ["Pojištění domu", "insurance"], ["Hypotéka", "loan"], ["Premium box", ""]]) assert.equal(guessSub(n), c, n);
 });
 test("co čeká: úkoly s platbou a pravidelné platby, tatáž jen jednou", () => {
@@ -333,4 +334,34 @@ test("spojená platba ukáže, co se koupilo", () => {
   const [n] = mergeMoves([mv("a", "manual", "2026-12-08", -49, {name: "Allegro", note: "Kabel"}), mv("b", "csv", "2026-12-10", -49, {name: "Allegro"})]);
   assert.equal(n.note, "Kabel");
   assert.equal(mergeMoves([mv("a", "manual", "2026-12-08", -49, {name: "Allegro", note: "Kabel"}), mv("b", "csv", "2026-12-10", -49, {name: "Allegro", note: "Moje"})])[0].note, "Moje");
+});
+
+// Zálohy z faktury: dvě po půl roce, první se platí dohromady s nedoplatkem (smyšlená faktura)
+const energy = {id: "s1", name: "PRE elektřina", category: "energy", amount: 6510, currency: "CZK", period: "half", next_pay: "2026-10-19", remind: true, source_id: "z1",
+  advances: [{day: "2027-04-03", amount: 6510}, {day: "2026-10-19", amount: 6510}, {day: "", amount: 5}]};
+test("zálohy: přesně podle rozpisu, nic se nedopočítává", () => {
+  assert.deepEqual(payDays(energy, "2026-10-02", "2028-01-01").map(p => p.day), ["2026-10-19", "2027-04-03"]);
+  assert.deepEqual(payDays({...energy, advances: [], period: "month"}, "2026-10-20", "2027-01-31").map(p => p.day), ["2026-11-19", "2026-12-19", "2027-01-19"]);
+  assert.deepEqual(subPayments(energy, "2026-10-01", "2027-05-01"), []); // samy se do výdajů nezapisují
+});
+test("zálohy: nová faktura nahradí budoucí termíny, proběhlé zůstanou", () => {
+  assert.deepEqual(mergePlan(energy.advances, [{day: "2027-03-15", amount: 5000}]).map(p => p.day + ":" + p.amount), ["2026-10-19:6510", "2027-03-15:5000"]);
+  assert.equal(mergePlan(energy.advances, []).length, 2);
+});
+test("připomínka zálohy nezdvojí úkol z faktury a po zaplacení jde na další", () => {
+  assert.deepEqual(subTask(energy, "2026-10-02"), {date: "2026-10-19", repeat: "", deadline: "2026-10-19", amount: 6510});
+  assert.equal(subTask(energy, "2026-10-02", ["2026-10-14"]).date, "2027-04-03");
+  assert.equal(subTask(energy, "2027-04-04"), null);
+  assert.equal(subTask({...energy, advances: [], contract_until: "2027-06-30"}, "2026-10-02").amount, undefined); // konec smlouvy jako dřív
+});
+test("co mě čeká: záloha s nedoplatkem jen jednou", () => {
+  const bill = {id: "u1", kind: "pay", title: "Doplatek", date: "2026-10-19", sourceId: "z1", pay: {amount: 7640, currency: "CZK"}};
+  assert.deepEqual(ahead([bill], [energy], "2026-10-02", "2026-11-01").map(x => x.src + x.amount), ["task7640"]);
+  assert.deepEqual(ahead([{...bill, done: true}], [energy], "2026-10-02", "2026-11-01"), []);
+  assert.deepEqual(ahead([], [energy], "2026-10-02", "2026-11-01").map(x => x.src + x.amount), ["sub6510"]);
+});
+test("energie patří do záloh, elektřina a plyn od jednoho dodavatele jsou dvě platby", () => {
+  assert.equal(knownShop("PRE"), "adv"); assert.equal(knownShop("Bytové družstvo Lípa"), "bills"); assert.equal(subCat("energy"), "adv"); assert.equal(subCat("phone"), "bills");
+  assert.equal(sameSub({name: "PRE elektřina", logo: "pre.cz"}, {name: "PRE plyn", logo: "pre.cz"}), false);
+  assert.equal(sameSub({name: "PRE elektřina", logo: "pre.cz"}, {name: "Elektřina PRE", logo: "pre.cz"}), true);
 });

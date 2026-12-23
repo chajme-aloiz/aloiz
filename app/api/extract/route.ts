@@ -64,7 +64,7 @@ export async function POST(req: Request) {
       car: cars ? { cars, on: (c) => { found.car = c; } } : undefined });
     const kind = ["foto", "pdf", "text", "hlas"].includes(String(body.kind)) ? String(body.kind) : images.length ? "foto" : pdfs.length ? "pdf" : "text";
     const usage = await spendLojzik(db, user.id, { kind, label: String(body.label || "") + (body.text ? ": " + String(body.text).slice(0, 120) : body.note ? ": " + String(body.note).slice(0, 120) : ""), meter });
-    const saved = mods ? await saveModules(db, user.id, found, cars || [], usage, { kind, label: String(body.label || ""), text: String(body.text || ""), note: String(body.note || ""), images, pdfs, lang: normLang(body.lang) }) : {};
+    const saved = mods ? await saveModules(db, user.id, found, cars || [], usage, { kind, label: String(body.label || ""), text: String(body.text || ""), note: String(body.note || ""), images, pdfs, payDue: items.filter((i) => i.kind === "pay" && i.date).map((i) => i.date), lang: normLang(body.lang) }) : {};
     return Response.json({ items, usage, ...saved });
   } catch (e) {
     // Zkouška: moc velká zpráva (poznáno ještě před čtením) se nepočítá, jde to zkusit znovu s menší.
@@ -84,7 +84,7 @@ type Modules = { receipts: FoundReceipt[]; subs: FoundSub[]; car: FoundCar[] };
 
 /** Uloží účtenky, předplatné a záznamy auta nalezené při zkoušce bez registrace. Chyba nezkazí přečtené události a úkoly. */
 async function saveModules(db: ReturnType<typeof adminClient>, userId: string, found: Modules, cars: KnownCar[], usage: string | null,
-  src: { kind: string; label: string; text: string; note: string; images: ImageInput[]; pdfs: PdfInput[]; lang: ReturnType<typeof normLang> }) {
+  src: { kind: string; label: string; text: string; note: string; images: ImageInput[]; pdfs: PdfInput[]; payDue: string[]; lang: ReturnType<typeof normLang> }) {
   if (!found.receipts.length && !found.subs.length && !found.car.length) return {};
   const out: { sourceId?: string; rc?: number; sb?: number; car?: number } = {};
   try {
@@ -102,7 +102,7 @@ async function saveModules(db: ReturnType<typeof adminClient>, userId: string, f
     const owner = (kid.data?.id as string | undefined) || "";
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
     if (found.receipts.length) out.rc = (await saveReceipts(db, userId, found.receipts, sourceId, owner, today, src.lang)).saved.length;
-    if (found.subs.length) out.sb = (await saveSubs(db, userId, found.subs, sourceId, owner, today, src.lang)).length;
+    if (found.subs.length) out.sb = (await saveSubs(db, userId, found.subs, sourceId, owner, today, src.lang, "dot", src.payDue)).length;
     if (found.car.length) out.car = await saveCarEntries(db, userId, found.car, cars, sourceId);
   } catch (e) {
     console.error("trial modules failed", e instanceof Error ? e.message : e);
