@@ -326,3 +326,11 @@ test("na co se zeptat po výpisu: nejvýš pět obchodů, nejdřív ty nejdraž�
   const g = askGroups(list);
   assert.equal(g.length, 5); assert.deepEqual([g[0].name, g[0].n, g[0].sum, g[0].ids], ["Alfa 1", 2, -400, ["a", "b"]]);
 });
+
+test("spojená platba ukáže, co se koupilo", () => {
+  const [m] = mergeMoves([mv("a", "rc", "2026-12-08", -495, {name: "Allegro", what: "Sluchátka"}), mv("b", "csv", "2026-12-10", -495, {name: "Allegro"})]);
+  assert.equal(m.id, "b"); assert.equal(m.what, "Sluchátka");
+  const [n] = mergeMoves([mv("a", "manual", "2026-12-08", -49, {name: "Allegro", note: "Kabel"}), mv("b", "csv", "2026-12-10", -49, {name: "Allegro"})]);
+  assert.equal(n.note, "Kabel");
+  assert.equal(mergeMoves([mv("a", "manual", "2026-12-08", -49, {name: "Allegro", note: "Kabel"}), mv("b", "csv", "2026-12-10", -49, {name: "Allegro", note: "Moje"})])[0].note, "Moje");
+});

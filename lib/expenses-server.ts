@@ -25,7 +25,7 @@ export type OwnCat = { id: string; name: string };
 type Book = { rules: Rules; cats: OwnCat[] };
 type Data = { amount?: number; cur?: string; name?: string; cat?: string; kid?: string; note?: string; fix?: boolean; hide?: boolean; split?: boolean; cash?: boolean; ask?: boolean };
 type Row = { id: string; user_id: string; family_id: string; day: string; src: "manual" | "csv" | "sub" | "auto"; key: string | null; private: boolean; data: string };
-export type Move = { id: string; src: string; ref?: string; source?: string; day: string; amount: number; cur: string; name: string; cat: string; kid: string; note?: string; priv?: boolean; by?: string; fix?: boolean; split?: boolean; cash?: boolean; ask?: boolean; also?: { id: string; src: string; ref?: string; name: string }[] };
+export type Move = { id: string; src: string; ref?: string; source?: string; day: string; amount: number; cur: string; name: string; cat: string; kid: string; note?: string; what?: string; priv?: boolean; by?: string; fix?: boolean; split?: boolean; cash?: boolean; ask?: boolean; also?: { id: string; src: string; ref?: string; name: string }[] };
 
 /** Od kterého tarifu jsou Výdaje (2 = Zlatá klasika). Pro všechny otevřené od 22. 12. (rozhodnutí uživatele). */
 export const EXPENSES_TIER = 2;
@@ -217,8 +217,8 @@ async function known(db: SupabaseClient, userId: string, family: string, from: s
   for (const r of receipts) {
     const amount = -num(r.total);
     if (!amount || r.approval_required) continue;
-    const name = String(r.shop || r.product || "");
-    out.push({ id: "rc:" + r.id, src: "rc", ref: String(r.id), source: String(r.source_id || ""), day: String(r.bought), amount, cur: cur(r.currency), name, cat: sortMove(name, amount, rules) || knownShop(String(r.product || "")) || "other", kid: "" });
+    const name = String(r.shop || r.product || ""), what = r.shop ? String(r.product || "") : "";
+    out.push({ id: "rc:" + r.id, src: "rc", ref: String(r.id), source: String(r.source_id || ""), day: String(r.bought), amount, cur: cur(r.currency), name, cat: sortMove(name, amount, rules) || knownShop(String(r.product || "")) || "other", kid: "", ...(what ? { what } : {}) });
   }
   for (const r of cars) {
     const amount = -num(r.price);
