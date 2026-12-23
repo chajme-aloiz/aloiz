@@ -616,6 +616,8 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 /* Bez signálu */
 .offbar{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:var(--soft);color:var(--muted);font-size:13px;line-height:1.35}
 .offbar svg{flex:none}
+.offbar span{flex:1;min-width:0}
+.offbar .btn{flex:none;width:auto;margin:0}
 
 /* Kroky v Nastavení */
 .steps{margin:12px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.5}
