@@ -1,8 +1,11 @@
+// Výpis s neznámými obchody se třídí na pozadí (op import s names): apku jde mezitím zavřít, výsledek přijde signálem (st).
 // Výdaje: GET /api/expenses?month=RRRR-MM vrátí pohyby měsíce; POST {op} ukládá, maže, nahrává výpis (lib/expenses-server.ts).
 // Přímo z aplikace se k tabulkám nedá dostat, data v nich jsou zašifrovaná.
+import { after } from "next/server";
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
-import { NoLojzikError } from "@/lib/lojzik";
-import { AskIn, CatIn, ImportIn, LayoutIn, LimitIn, NamesIn, SaveIn, askMoves, deleteCat, deleteMoves, expensesFor, findLayout, giveConsent, hasConsent, importMoves, monthOf, saveCat, saveLimits, saveMove, sortNames, splitMove, validIds, wipeExpenses } from "@/lib/expenses-server";
+import { broadcastNews } from "@/lib/news";
+import { NoLojzikError, needLojzik } from "@/lib/lojzik";
+import { AnswerIn, AskIn, CatIn, ImportIn, LayoutIn, LimitIn, NamesIn, SaveIn, answerMoves, askMoves, deleteCat, deleteMoves, expensesFor, findLayout, giveConsent, hasConsent, importMoves, importSorted, monthOf, saveCat, saveLimits, saveMove, sortNames, splitMove, validIds, wipeExpenses } from "@/lib/expenses-server";
 
 export const maxDuration = 60;
 const err = (error: string, status: number) => Response.json({ error }, { status });
@@ -69,7 +72,20 @@ export async function POST(req: Request) {
     if (body.op === "import") {
       const i = ImportIn.safeParse(body);
       if (!i.success) return err("bad_input", 400);
-      return Response.json(await importMoves(db, user, i.data));
+      if (!i.data.names.length) return Response.json(await importMoves(db, user, i.data));
+      await needLojzik(db, user); // bez Lojzíka to řekne hned, nic se neuloží
+      after(async () => {
+        let out: { added: number; known: number; ask: number; noAi: boolean } | null = null;
+        try { out = await importSorted(db, user, i.data); } catch (e) { console.error("statement failed", (e as Error).message); }
+        await broadcastNews([user.id], { n: 0, st: out || { fail: true } });
+      });
+      return Response.json({ ok: true, later: true }, { status: 202 });
+    }
+    if (body.op === "answer") {
+      const a = AnswerIn.safeParse(body);
+      if (!a.success) return err("bad_input", 400);
+      await answerMoves(db, user, a.data);
+      return Response.json({ ok: true });
     }
     return err("bad_input", 400);
   } catch (e) {
