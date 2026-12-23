@@ -10,6 +10,7 @@
 //   tabulka purchases placené tarify z Google Play (lib/plans.js, lib/play.ts); rodinný tarif = společná zásoba rodiny
 //                     bonus = jednorázoví Lojzíci navíc (dárek, dokoupení), nepropadají, berou se až po měsíčních
 // Dokud není spuštěné supabase/lojzici.sql, nic se nepočítá ani neomezuje.
+import { createHash, createHmac, timingSafeEqual } from "crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { TIERS, tierOf } from "@/lib/plans.js";
 import { subActive } from "@/lib/play";
@@ -168,7 +169,7 @@ export function measure(m: Meter | undefined, model: string, usage?: Usage | nul
 }
 
 /** Zapíše použití AI (jeden Lojzík). Vrací id záznamu, nebo null. */
-export async function spendLojzik(db: SupabaseClient, userId: string, what: { kind: string; label: string; sourceId?: string | null; meter?: Meter }) {
+export async function spendLojzik(db: SupabaseClient, userId: string, what: { kind: string; label: string; sourceId?: string | null; meter?: Meter; noBonus?: boolean }) {
   const row = { user_id: userId, kind: what.kind.slice(0, 20), label: what.kind === "dotaz" ? "Dotaz" : what.label.replace(/\s+/g, " ").trim().slice(0, 200), source_id: what.sourceId || null };
   const m = what.meter || {};
   const models = Object.keys(m);
@@ -179,8 +180,23 @@ export async function spendLojzik(db: SupabaseClient, userId: string, what: { ki
   // Sloupce pro tokeny ještě nejsou (SQL nespuštěné): uložit bez nich
   if (r.error && full !== row && (r.error.code === "42703" || r.error.code === "PGRST204")) r = await db.from("ai_usage").insert(row).select("id").single();
   if (r.error) { if (r.error.code !== "42P01") console.error("ai_usage insert failed", r.error.message); return null; }
-  await useBonus(db, userId, r.data.id as string);
+  if (!what.noBonus) await useBonus(db, userId, r.data.id as string);
   return r.data.id as string;
+}
+
+// Čtení, které nic nenašlo, se smí dočíst bez dalšího Lojzíka, když člověk vybere, kam zpráva patří („Kam s tím?“).
+// Podpis brání tomu, aby si aplikace takto vracela i jiná čtení.
+const againSign = (userId: string, id: string) => createHmac("sha256", process.env.SCHOOL_SECRET || "").update("again:" + userId + ":" + id).digest("base64url");
+export const againToken = (userId: string, id: string) => ((process.env.SCHOOL_SECRET || "").length >= 24 ? id + "." + againSign(userId, id) : "");
+
+/** Vrátí Lojzíka za první čtení (jen jednou a do hodiny) a jeho spotřebu připíše do měřáku nového čtení. */
+export async function freeAgain(db: SupabaseClient, userId: string, token: string, meter: Meter) {
+  const [id, sign] = token.split(".");
+  if (!againToken(userId, id) || !sign || !timingSafeEqual(createHash("sha256").update(sign).digest(), createHash("sha256").update(againSign(userId, id)).digest())) return false;
+  const r = await db.from("ai_usage").delete().eq("id", id).eq("user_id", userId).gte("created_at", new Date(Date.now() - 3600000).toISOString()).select("*");
+  if (r.error || !r.data?.length) return false;
+  for (const [m, u] of Object.entries((r.data[0].tokens || {}) as Meter)) meter[m] = { in: Number(u.in) || 0, out: Number(u.out) || 0 };
+  return true;
 }
 
 /** Když měsíční Lojzíci už došli, ubere jednoho jednorázového (bonus). Bez sloupce bonus nic nedělá. */
