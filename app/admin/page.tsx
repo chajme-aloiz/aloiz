@@ -2,7 +2,8 @@
 // /admin: stránka pro správce Aloize (ADMIN_EMAILS): Lojzíci podle e-mailu a semafor připojení
 // (jak fungují neoficiální připojení: zelená / oranžová / červená).
 // Data jsou jen z běžných stažení (lib/link-health.ts), stránka nic nestahuje.
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { openPick } from "@/lib/pick-menu";
 import { browserClient } from "@/lib/supabase-browser";
 import type { SystemHealth } from "@/lib/link-health";
 
@@ -17,6 +18,18 @@ const ago = (iso: string | null) => {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
   return m < 60 ? "před " + Math.max(m, 1) + " min" : m < 48 * 60 ? "před " + Math.round(m / 60) + " h" : "před " + Math.round(m / 1440) + " dny";
 };
+
+/** Výběr s nabídkou apky místo systémové roletky */
+function Pick({ value, rows, onPick, label, style }: { value: string; rows: { value: string; label: string }[]; onPick: (v: string) => void; label: string; style: CSSProperties }) {
+  return (
+    <button type="button" role="combobox" aria-haspopup="listbox" aria-expanded={false} aria-label={label}
+      onClick={(e) => openPick(e.currentTarget, rows, value, onPick)}
+      style={{ ...style, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, textAlign: "start", cursor: "pointer" }}>
+      <span>{rows.find((r) => r.value === value)?.label}</span>
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
+  );
+}
 
 export default function Semafor() {
   const [rep, setRep] = useState<Report | null>(null);
@@ -500,10 +513,8 @@ function CenaObdobi() {
             </div>
           )}
         </div>
-        <select value={model} onChange={(e) => setModel(e.target.value)} style={input}>
-          <option value="">Všechny modely</option>
-          {(models.length ? models : ["haiku-5-5", "sonnet-5-5"]).map((m) => <option key={m} value={m}>{m}</option>)}
-        </select>
+        <Pick value={model} onPick={setModel} style={input} label="Model"
+          rows={[{ value: "", label: "Všechny modely" }, ...(models.length ? models : ["haiku-5-5", "sonnet-5-5"]).map((m) => ({ value: m, label: m }))]} />
         {busy && <span style={{ fontSize: 13, color: "var(--muted)" }}>Počítám…</span>}
       </div>
       {msg && <p style={{ margin: "8px 0 0", fontSize: 14 }}>{msg}</p>}
@@ -779,10 +790,9 @@ function Kalkulacka() {
             <span style={{ color: "var(--muted)" }}>Celkem</span><b>{kc(fixed)}</b>
           </div>
 
-          <select value={pick} onChange={(e) => setPick(+e.target.value)} aria-label="Tarif"
-            style={{ display: "block", width: "100%", margin: "16px 0 8px", font: "inherit", fontSize: 16, padding: "8px 12px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit" }}>
-            {["Pohodinda", "Zlatá klasika", "Jedu bomby", "Mix 50 / 35 / 15 %"].map((l, i) => <option key={l} value={i}>{l}</option>)}
-          </select>
+          <Pick value={String(pick)} onPick={(v) => setPick(+v)} label="Tarif"
+            rows={["Pohodinda", "Zlatá klasika", "Jedu bomby", "Mix 50 / 35 / 15 %"].map((l, i) => ({ value: String(i), label: l }))}
+            style={{ width: "100%", margin: "16px 0 8px", font: "inherit", fontSize: 16, padding: "8px 12px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit" }} />
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", margin: "0 0 8px", fontSize: 14 }}>
             <span style={{ color: "var(--muted)" }}>Konverze:</span>
             {[0.03, 0.05, 0.07, 0.1].map((c) => (
