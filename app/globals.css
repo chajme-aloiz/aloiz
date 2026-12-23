@@ -1559,8 +1559,9 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .extabs .revdot{margin-inline-end:5px}
 .extiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .extiles > div,.extiles > button{background:var(--card);border:1.5px solid transparent;border-radius:18px;padding:12px 14px;min-width:0;color:var(--ink);font:inherit;text-align:start}
-.extiles > button[aria-pressed="true"]{border-color:var(--rasp)}
-.extiles > button[aria-pressed="true"] small{color:var(--rasp)}
+/* Výdaje jsou ve všech schématech červené, nikdy ne v barvě schématu (zelená = příjem) */
+.extiles > button[aria-pressed="true"]{border-color:var(--alert)}
+.extiles > button[aria-pressed="true"] small{color:var(--alert)}
 .extiles > button.in[aria-pressed="true"]{border-color:var(--money-in)}
 .extiles > button.in[aria-pressed="true"] small{color:var(--money-in)}
 .extiles .wide{grid-column:1/-1;padding-block:9px;text-align:center}
@@ -1582,7 +1583,7 @@ p.exwhat{margin:4px 0 0}
 .sbhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .sbhead .muted{font-weight:500;letter-spacing:0;text-transform:none;font-size:14px}
 .exbar{display:block;height:6px;margin-top:4px;border-radius:3px;background:var(--soft);overflow:hidden}
-.exbar i{display:block;height:100%;border-radius:3px;background:var(--rasp)}
+.exbar i{display:block;height:100%;border-radius:3px;background:var(--alert)}
 .exbar.in i{background:var(--money-in)}
 .exday{margin-top:20px;font-size:14px;font-weight:700;color:var(--rasp)}
 .exlock{display:inline-flex;vertical-align:-2px;margin-inline-end:6px;color:var(--rasp)}
