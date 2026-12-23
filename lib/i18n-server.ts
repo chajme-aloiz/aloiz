@@ -1,16 +1,16 @@
 // Texty, které vznikají na serveru: upozornění, kalendář k odběru, přeposlané e-maily, pokyn pro AI.
-export const LANG_CODES = ["cs", "en", "sk", "pl", "de", "es", "fr", "it", "pt", "tr", "ar", "hi"] as const;
+export const LANG_CODES = ["cs", "en", "sk", "pl", "de", "es", "fr", "it", "pt", "tr", "ar", "hi", "id"] as const;
 export type Lang = (typeof LANG_CODES)[number];
 // Čínština (zh) byla zrušena 8. 12. 2026: kdo ji měl, dostane angličtinu
 export const normLang = (s: unknown): Lang => (LANG_CODES as readonly string[]).includes(String(s)) ? (s as Lang) : s === "zh" ? "en" : "cs";
 /** Jazyky psané zprava doleva */
 export const isRtl = (l: Lang) => l === "ar";
 
-const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-BR", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN" };
+const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-BR", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN", id: "id-ID" };
 /** Název jazyka pro pokyn AI */
 export const AI_LANG: Record<Lang, string> = {
   cs: "čeština", en: "English", sk: "slovenčina", pl: "polski", de: "Deutsch", es: "español", fr: "français",
-  it: "italiano", pt: "português do Brasil", tr: "Türkçe", ar: "العربية (Modern Standard Arabic)", hi: "हिन्दी (Hindi, Devanagari script)",
+  it: "italiano", pt: "português do Brasil", tr: "Türkçe", ar: "العربية (Modern Standard Arabic)", hi: "हिन्दी (Hindi, Devanagari script)", id: "Bahasa Indonesia (informal, kamu)",
 };
 
 type Unit = "day" | "week";
@@ -256,6 +256,24 @@ export const S: Record<Lang, Pack> = {
     shareFail: "इसे पढ़ नहीं पाया, फिर से कोशिश करें।", shareNoLojzik: "आपके Lojzík ख़त्म हो गए, इसे नहीं पढ़ सकता।",
     newFound: (n) => "मुझे " + n + " चीज़ें मिलीं, जो चाहिए उन्हें मंज़ूर करें।",
   },
+  id: {
+    bring: "Bawa: ", todayL: "Hari ini: ", prepTomorrow: "Siapkan untuk besok: ", tomorrowL: "Besok: ", prep: "Siapkan: ",
+    morning: "Hari ini ada", evening: "Besok ada", task: "Tugas: ",
+    evH: "ACARA", taskH: "TUGAS", tmrH: "BESOK",
+    now: "Sekarang", inMin: (n) => n + " menit lagi",
+    inHours: (h, m) => m ? h + " jam " + m + " menit lagi" : h === 1 ? "Satu jam lagi" : h + " jam lagi",
+    inUnits: (n, u) => u === "week" ? (n === 1 ? "Seminggu lagi" : n + " minggu lagi") : (n === 1 ? "Besok" : n + " hari lagi"),
+    today: "Hari ini", tomorrow: "Besok",
+    testTitle: "Aloiz: notifikasi percobaan", testBody: "Seperti inilah ringkasan pagimu nanti:\n", testEmpty: "Berhasil. Belum ada rencana untuk hari ini dan besok.",
+    subject: "Subjek: ", email: "email: ", noSubject: "tanpa subjek", untitled: "Tanpa judul",
+    assignTask: (who) => who + " memberimu tugas", assignEvent: (who) => who + " menambahkanmu ke acara", someone: "Seseorang di keluargamu",
+    handleYou: (who) => who + " memintamu mengurus ini", handleTook: (who) => who + " akan mengurusnya",
+    pending: (ev) => "Besok " + ev + ", masih ada yang belum beres", week: "Minggumu", more: (n) => "+" + n + " lagi",
+    newSaved: (n) => "Aku menyimpan " + n + " hal, coba dilihat.",
+    shareAdded: (n) => "Aku menambahkan " + n + " item", shareSame: "Ini sudah tersimpan di Aloiz.", shareNone: "Aku tidak menemukan apa pun di dalamnya.",
+    shareFail: "Aku gagal membacanya, coba lagi.", shareNoLojzik: "Lojzík-mu sudah habis, yang ini tidak bisa kubaca.",
+    newFound: (n) => "Aku menemukan " + n + " hal. Lihat dan setujui yang kamu mau.",
+  },
 };
 
 /** „Pondělí 3. 12.“, „Monday 3 Dec“ … pro datum YYYY-MM-DD */
@@ -274,6 +292,7 @@ export const RC: Record<Lang, RcPack> = {
   tr: { saved: (n) => n > 1 ? n + " fişi kaydettim" : "Fişi kaydettim", head: (n) => n > 1 ? "Fişler kaydedildi:" : "Fiş kaydedildi:", task: (w) => "Garanti bitiyor: " + w, until: (d) => d + " tarihine kadar garanti", purchase: "alışveriş" },
   ar: { saved: (n) => n > 1 ? "حفظتُ " + arPl(n, "إيصالًا واحدًا", "إيصالين", "إيصالات", "إيصالًا") : "حفظتُ الإيصال", head: (n) => n > 1 ? "الإيصالات المحفوظة:" : "الإيصال المحفوظ:", task: (w) => "ينتهي الضمان: " + w, until: (d) => "الضمان حتى " + d, purchase: "مشتريات" },
   hi: { saved: (n) => n > 1 ? "मैंने " + n + " रसीदें सेव कीं" : "मैंने रसीद सेव की", head: (n) => n > 1 ? "रसीदें सेव हुईं:" : "रसीद सेव हुई:", task: (w) => "वारंटी खत्म हो रही है: " + w, until: (d) => d + " तक वारंटी", purchase: "खरीदारी" },
+  id: { saved: (n) => n > 1 ? "Aku menyimpan " + n + " struk" : "Aku menyimpan struknya", head: () => "Struk tersimpan:", task: (w) => "Garansi habis: " + w, until: (d) => "garansi sampai " + d, purchase: "pembelian" },
 };
 /** Datum (YYYY-MM-DD) číslem podle jazyka, např. 15. 12. 2026 / 15/12/2026 */
 export function numDate(date: string, lang: Lang) {
@@ -465,6 +484,18 @@ export const WA: Record<Lang, WaPack> = {
     heard: "मैंने सुना:", voiceEmpty: "वॉइस मैसेज समझ नहीं आया। कृपया फिर से कोशिश करें, या लिखकर भेजें।", voiceSource: "WhatsApp, वॉइस मैसेज",
     updated: "कैलेंडर में बदला गया:", same: "यह पहले से आपके कैलेंडर में है, इसलिए दोबारा नहीं जोड़ा:", cancelled: "रद्द करें:", noLojzik: "आपके Lojzík खत्म हो गए हैं, इसलिए इस महीने मैं AI से संदेश नहीं पढ़ पाऊँगा। अगले महीने की शुरुआत में ये फिर मिलेंगे। तब तक आप ऐप में खुद जोड़ सकते हैं।",
   },
+  id: {
+    saved: "Tersimpan:", review: "Menunggu diperiksa di aplikasi:", nothing: "Aku tidak menemukan apa pun untuk disimpan. Kirim gambar, dokumen, teks, atau pesan suara, atau tanyakan sesuatu, misalnya “Kapan Naya olahraga lagi?”",
+    unknown: "Halo, ini Aloiz. Aku belum mengenal nomor ini. Hubungkan di aplikasi: Setelan > WhatsApp.",
+    linked: "Beres, WhatsApp sudah terhubung ke Aloiz. Kirimi aku gambar, dokumen, teks, atau pesan suara, dan aku akan mengubahnya menjadi acara dan tugas. Kamu juga bisa bertanya, misalnya “Minggu ini aku harus bayar apa?”",
+    badCode: "Aku tidak mengenal kode ini atau kodenya sudah kedaluwarsa. Di Aloiz, buka Setelan > WhatsApp lalu ketuk Hubungkan WhatsApp lagi.",
+    voice: "Aku belum bisa mendengarkan pesan suara. Tuliskan saja, boleh juga dengan mendikte lewat mikrofon di keyboard.",
+    unsupported: "Aku tidak bisa membaca ini. Kirim gambar, dokumen, teks, atau pesan suara.",
+    tooBig: "File-nya terlalu besar. Kirim foto atau PDF yang lebih kecil.",
+    error: "Ada yang salah, coba lagi sebentar lagi.", source: "WhatsApp",
+    heard: "Yang kudengar:", voiceEmpty: "Aku tidak menangkap isi pesan suaranya. Coba lagi, atau tuliskan saja.", voiceSource: "WhatsApp, pesan suara",
+    updated: "Diperbarui di kalender:", same: "Sudah ada di kalendermu, jadi tidak kutambahkan lagi:", cancelled: "Dibatalkan:", noLojzik: "Lojzík-mu sudah habis, jadi bulan ini aku tidak bisa lagi membaca pesan dengan AI. Awal bulan depan akan ada lagi. Sementara itu, kamu bisa mencatat secara manual di aplikasi.",
+  },
 };
 
 /** Odpovědi Aloize v Messengeru: stejné jako ve WhatsAppu, jen texty o připojení a zdroji */
@@ -541,6 +572,12 @@ const MS: Record<Lang, MsTexts> = {
     linked: "हो गया, Messenger Aloiz से जुड़ गया है। मुझे कोई संदेश, तस्वीर, दस्तावेज़ या वॉइस मैसेज फ़ॉरवर्ड करें, मैं उससे कार्यक्रम और काम बना दूँगा। आप मुझसे पूछ भी सकते हैं, जैसे “इस हफ़्ते मुझे क्या भुगतान करना है?”",
     badCode: "मैं यह कोड नहीं जानता या इसकी अवधि खत्म हो गई है। Aloiz में सेटिंग्स > WhatsApp और Messenger खोलें और मुझे नया कोड भेजें।",
     source: "Messenger", voiceSource: "Messenger, वॉइस मैसेज",
+  },
+  id: {
+    unknown: "Halo, ini Aloiz. Aku belum mengenal akun Messenger ini. Hubungkan di aplikasi: Setelan > WhatsApp dan Messenger, lalu kirimi aku kode yang kamu lihat di sana.",
+    linked: "Beres, Messenger sudah terhubung ke Aloiz. Teruskan pesan, gambar, dokumen, atau pesan suara kepadaku, dan aku akan mengubahnya menjadi acara dan tugas. Kamu juga bisa bertanya, misalnya “Minggu ini aku harus bayar apa?”",
+    badCode: "Aku tidak mengenal kode ini atau kodenya sudah kedaluwarsa. Di Aloiz, buka Setelan > WhatsApp dan Messenger lalu kirimi aku kode baru.",
+    source: "Messenger", voiceSource: "Messenger, pesan suara",
   },
 };
 export function msPack(lang: Lang): WaPack {
@@ -621,6 +658,12 @@ const TG: Record<Lang, MsTexts> = {
     badCode: "मैं यह कोड नहीं जानता या इसकी अवधि खत्म हो गई है। Aloiz में सेटिंग्स खोलें और फिर से Telegram जोड़ें पर टैप करें।",
     source: "Telegram", voiceSource: "Telegram, वॉइस मैसेज",
   },
+  id: {
+    unknown: "Halo, ini Aloiz. Aku belum mengenal akun Telegram ini. Hubungkan di aplikasi Aloiz: Setelan > Hubungkan Telegram.",
+    linked: "Beres, Telegram sudah terhubung ke Aloiz. Teruskan pesan, gambar, dokumen, atau pesan suara kepadaku, dan aku akan mengubahnya menjadi acara dan tugas. Kamu juga bisa bertanya, misalnya “Minggu ini aku harus bayar apa?”",
+    badCode: "Aku tidak mengenal kode ini atau kodenya sudah kedaluwarsa. Di Aloiz, buka Setelan lalu ketuk Hubungkan Telegram lagi.",
+    source: "Telegram", voiceSource: "Telegram, pesan suara",
+  },
 };
 export function tgPack(lang: Lang): WaPack {
   return { ...WA[lang], ...TG[lang] };
@@ -628,6 +671,6 @@ export function tgPack(lang: Lang): WaPack {
 
 /** Jazyk pro neznámé číslo podle předvolby, jinak angličtina */
 export function langFromPhone(phone: string): Lang {
-  const p: [string, Lang][] = [["420", "cs"], ["421", "sk"], ["48", "pl"], ["49", "de"], ["43", "de"], ["34", "es"], ["33", "fr"], ["39", "it"], ["351", "pt"], ["55", "pt"], ["90", "tr"], ["966", "ar"], ["971", "ar"], ["20", "ar"], ["212", "ar"], ["91", "hi"]];
+  const p: [string, Lang][] = [["420", "cs"], ["421", "sk"], ["48", "pl"], ["49", "de"], ["43", "de"], ["34", "es"], ["33", "fr"], ["39", "it"], ["351", "pt"], ["55", "pt"], ["90", "tr"], ["966", "ar"], ["971", "ar"], ["20", "ar"], ["212", "ar"], ["91", "hi"], ["62", "id"]];
   return p.find(([pre]) => phone.startsWith(pre))?.[1] || "en";
 }

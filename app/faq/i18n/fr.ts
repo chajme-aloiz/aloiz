@@ -41,7 +41,7 @@ const FAQ: FaqCat[] = [
      "- **Vacances scolaires et jours fériés** selon le district de ton enfant (Tchéquie et Slovaquie).",
      "- **Demande à Aloiz** : « Quand Ema a-t-elle à nouveau piscine ? », « Qu’est-ce que je dois payer cette semaine ? » (aussi à la voix ou via WhatsApp).",
      "- Fonctionne **même sans réseau** (affiche le dernier état, envoie les changements plus tard).",
-     "- Parle 12 langues."
+     "- Parle 13 langues."
     ]
    },
    {

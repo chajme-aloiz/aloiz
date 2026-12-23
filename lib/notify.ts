@@ -75,7 +75,7 @@ export function expand(items: Item[], from: string, to: string, span = false) {
 const open = (it: Item) => it.type === "udalost" || !it.done;
 const byTime = (a: Item, b: Item) => (a.due_time || "99").localeCompare(b.due_time || "99");
 
-const LOCALE: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-BR", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN" };
+const LOCALE: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-BR", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN", id: "id-ID" };
 /** Částka u platby, např. „ (350 Kč)“ */
 function amountOf(it: Item, lang: Lang) {
   const m = it.kind === "pay" && it.pay ? money(it.pay.amount, it.pay.currency, LOCALE[lang]) : "";
