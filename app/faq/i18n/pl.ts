@@ -229,6 +229,22 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kronika",
+    "q": "Czym jest Kronika?",
+    "a": [
+     "To rodzinny lub osobisty dziennik dzień po dniu. Przy dniu zapisujesz zdjęcie i kilka słów, do których można później wracać. Znajdziesz ją w menu ≡ > **Moduły**.",
+     "Osobisty dziennik widzisz tylko ty, rodzinny widzą osoby, które wybierzesz. Możesz wczytać wpisy z aplikacji Day One i pobrać całą Kronikę.",
+     "Od planu Rodzina masz jeden osobisty i jeden rodzinny dziennik oraz jedno zdjęcie przy wpisie. W planie Rodzina+ masz tyle dzienników, ile chcesz, i do 5 zdjęć przy wpisie."
+    ]
+   },
+   {
+    "id": "auto",
+    "q": "Co potrafi moduł Samochód?",
+    "a": [
+     "Pamięta serwis, przegląd, olej i opony, pilnuje terminów i liczy, ile kosztuje cię samochód. Wystarczy zrobić zdjęcie rachunku z warsztatu lub protokołu z przeglądu albo wpisać wszystko ręcznie. Znajdziesz go w menu ≡ > **Moduły**. Należy do planów od Rodziny wzwyż."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Jak zobaczyć tylko rzeczy jednego dziecka?",
     "a": [
@@ -601,7 +617,15 @@ const FAQ: FaqCat[] = [
     "id": "zdarma",
     "q": "Czy Aloiz jest za darmo?",
     "a": [
-     "Tak. Za darmo jest wszystko: kalendarz, zadania, listy, rodzina i udostępnianie, powiadomienia, łączenie szkół, stołówek, e-maila, WhatsAppa i kalendarza, ręczne wpisywanie. Ograniczone jest tylko korzystanie ze sztucznej inteligencji (Lojzíki)."
+     "Tak. Za darmo są: kalendarz, zadania, listy, rodzina i udostępnianie, powiadomienia, łączenie szkół, stołówek, e-maila, WhatsAppa i kalendarza, ręczne wpisywanie. Ograniczone jest tylko korzystanie ze sztucznej inteligencji (Lojzíki).",
+     "Do płatnych planów należą moduły **Paragony** (każdy plan) oraz **Wydatki, Subskrypcje, Samochód i Kronika** (od planu Rodzina)."
+    ]
+   },
+   {
+    "id": "testovaci-obdobi",
+    "q": "Dlaczego mam teraz wszystkie moduły za darmo?",
+    "a": [
+     "Teraz testujemy Aloiza, dlatego **do 5.01.2027** każdy ma za darmo wszystkie moduły, także płatne. Potem obowiązują plany. To, co zapiszesz, możesz dalej czytać także bez płacenia. Liczba Lojzíków się przez to nie zmienia."
     ]
    },
    {

@@ -229,6 +229,22 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kronika",
+    "q": "O que é o Diário?",
+    "a": [
+     "Um diário da família ou pessoal, dia a dia. Em cada dia você guarda uma foto e algumas palavras para rever depois. Ele fica no menu ≡ > **Módulos**.",
+     "Seu diário pessoal só você vê; o da família é visto pelas pessoas que você escolher. Você pode importar anotações do app Day One e baixar o Diário inteiro.",
+     "A partir do plano Família você tem um diário pessoal e um da família, com uma foto por anotação. No plano Família+ você tem quantos diários quiser e até 5 fotos por anotação."
+    ]
+   },
+   {
+    "id": "auto",
+    "q": "O que o módulo Carro faz?",
+    "a": [
+     "Ele lembra da revisão, da inspeção, do óleo e dos pneus, fica de olho nas datas e calcula quanto o carro custa para você. Basta fotografar a nota da oficina ou o laudo da inspeção, ou anotar tudo à mão. Ele fica no menu ≡ > **Módulos**. Está incluído a partir do plano Família."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Como vejo só as coisas de uma criança?",
     "a": [
@@ -601,7 +617,15 @@ const FAQ: FaqCat[] = [
     "id": "zdarma",
     "q": "O Aloiz é grátis?",
     "a": [
-     "Sim. Tudo é grátis: calendário, tarefas, listas, família e compartilhamento, notificações, conexão com escolas, cantinas, e-mail, WhatsApp e calendário, cadastro manual. Só o uso da inteligência artificial (Lojzíks) é limitado."
+     "Sim. São grátis: calendário, tarefas, listas, família e compartilhamento, notificações, conexão com escolas, cantinas, e-mail, WhatsApp e calendário, cadastro manual. Só o uso da inteligência artificial (Lojzíks) é limitado.",
+     "Os planos pagos incluem os módulos **Notas fiscais** (todos os planos) e **Gastos, Assinaturas, Carro e Diário** (a partir do plano Família)."
+    ]
+   },
+   {
+    "id": "testovaci-obdobi",
+    "q": "Por que agora tenho todos os módulos de graça?",
+    "a": [
+     "Estamos testando o Aloiz, por isso **até 05/01/2027** todo mundo tem todos os módulos de graça, inclusive os pagos. Depois valem os planos. O que você salvar continua disponível para leitura mesmo sem pagar. O número de Lojzíks não muda."
     ]
    },
    {

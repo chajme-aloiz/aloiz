@@ -229,6 +229,22 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kronika",
+    "q": "Nhật ký là gì?",
+    "a": [
+     "Nhật ký gia đình hoặc cá nhân theo từng ngày. Mỗi ngày bạn lưu một tấm ảnh và vài dòng để sau này xem lại. Bạn tìm thấy trong menu ≡ > **Mô-đun**.",
+     "Nhật ký cá nhân chỉ mình bạn thấy, nhật ký gia đình thì những người bạn chọn thấy được. Bạn có thể nhập các mục từ ứng dụng Day One và tải về toàn bộ Nhật ký.",
+     "Từ gói Gia đình bạn có một nhật ký cá nhân và một nhật ký gia đình, mỗi mục một ảnh. Với gói Gia đình+ bạn có bao nhiêu nhật ký tùy thích và tối đa 5 ảnh mỗi mục."
+    ]
+   },
+   {
+    "id": "auto",
+    "q": "Mô-đun Ô tô làm được gì?",
+    "a": [
+     "Nó ghi nhớ việc bảo dưỡng, đăng kiểm, dầu và lốp, theo dõi các mốc thời gian và cộng xem ô tô tốn của bạn bao nhiêu. Chỉ cần chụp hóa đơn sửa xe hoặc biên bản đăng kiểm, hoặc tự nhập tất cả. Bạn tìm thấy trong menu ≡ > **Mô-đun**. Có từ gói Gia đình."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Làm sao để chỉ xem việc của một bé?",
     "a": [
@@ -601,7 +617,15 @@ const FAQ: FaqCat[] = [
     "id": "zdarma",
     "q": "Aloiz có miễn phí không?",
     "a": [
-     "Có. Mọi thứ đều miễn phí: lịch, việc cần làm, danh sách, gia đình và chia sẻ, thông báo, kết nối trường học, căng tin, email, WhatsApp và lịch, nhập tay. Chỉ việc dùng trí tuệ nhân tạo (Lojzík) là có giới hạn."
+     "Có. Những thứ miễn phí: lịch, việc cần làm, danh sách, gia đình và chia sẻ, thông báo, kết nối trường học, căng tin, email, WhatsApp và lịch, nhập tay. Chỉ việc dùng trí tuệ nhân tạo (Lojzík) là có giới hạn.",
+     "Các gói trả phí gồm mô-đun **Hóa đơn** (mọi gói) và **Chi tiêu, Gói đăng ký, Ô tô và Nhật ký** (từ gói Gia đình)."
+    ]
+   },
+   {
+    "id": "testovaci-obdobi",
+    "q": "Vì sao bây giờ mọi mô-đun đều miễn phí?",
+    "a": [
+     "Hiện chúng mình đang thử nghiệm Aloiz, nên **đến ngày 5/1/2027** ai cũng được dùng miễn phí mọi mô-đun, kể cả mô-đun trả phí. Sau đó áp dụng theo gói. Những gì bạn đã lưu vẫn đọc được dù không trả phí. Số Lojzík không thay đổi."
     ]
    },
    {

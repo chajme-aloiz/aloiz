@@ -229,6 +229,22 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kronika",
+    "q": "¿Qué es el Diario?",
+    "a": [
+     "Un diario familiar o personal, día a día. Guarda una foto y unas palabras de cada día para volver a ellas más adelante. Lo encuentras en el menú ≡ > **Módulos**.",
+     "Tu diario personal solo lo ves tú; el familiar lo ven las personas que elijas. Puedes importar entradas de la app Day One y volver a descargar todo el Diario.",
+     "Desde el plan Familia tienes un diario personal y uno familiar, con una foto por entrada. En el plan Familia+ tienes todos los diarios que quieras y hasta 5 fotos por entrada."
+    ]
+   },
+   {
+    "id": "auto",
+    "q": "¿Qué hace el módulo Coche?",
+    "a": [
+     "Recuerda el taller, la inspección técnica, el aceite y los neumáticos, vigila las fechas y calcula cuánto te cuesta el coche. Basta con hacer una foto de la factura del taller o del informe de la inspección, o apuntarlo todo a mano. Lo encuentras en el menú ≡ > **Módulos**. Está incluido desde el plan Familia."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "¿Cómo veo solo las cosas de un hijo?",
     "a": [
@@ -601,7 +617,15 @@ const FAQ: FaqCat[] = [
     "id": "zdarma",
     "q": "¿Aloiz es gratis?",
     "a": [
-     "Sí. Todo es gratis: calendario, tareas, listas, familia y compartir, avisos, conexión de colegios, comedores, correo, WhatsApp y calendario, y la introducción manual. Solo está limitado el uso de la inteligencia artificial (Lojzíks)."
+     "Sí. Son gratis: calendario, tareas, listas, familia y compartir, avisos, conexión de colegios, comedores, correo, WhatsApp y calendario, y la introducción manual. Solo está limitado el uso de la inteligencia artificial (Lojzíks).",
+     "Los planes de pago incluyen los módulos **Tickets** (todos los planes) y **Gastos, Suscripciones, Coche y Diario** (desde el plan Familia)."
+    ]
+   },
+   {
+    "id": "testovaci-obdobi",
+    "q": "¿Por qué ahora tengo gratis todos los módulos?",
+    "a": [
+     "Estamos probando Aloiz, por eso **hasta el 05/01/2027** todos tienen gratis todos los módulos, también los de pago. Después se aplican los planes. Lo que guardes podrás seguir leyéndolo sin pagar. El número de Lojzíks no cambia."
     ]
    },
    {

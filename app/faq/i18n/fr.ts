@@ -229,6 +229,22 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kronika",
+    "q": "Qu’est-ce que le Journal ?",
+    "a": [
+     "Un journal familial ou personnel, jour par jour. Pour chaque jour, tu gardes une photo et quelques mots, pour y revenir plus tard. Tu le trouves dans le menu ≡ > **Modules**.",
+     "Ton journal personnel n’est visible que par toi ; le journal familial est visible par les personnes que tu choisis. Tu peux importer des notes de l’application Day One et télécharger tout le Journal.",
+     "À partir de la formule Famille, tu as un journal personnel et un journal familial, avec une photo par note. Avec la formule Famille+, tu as autant de journaux que tu veux et jusqu’à 5 photos par note."
+    ]
+   },
+   {
+    "id": "auto",
+    "q": "Que fait le module Voiture ?",
+    "a": [
+     "Il retient l’entretien, le contrôle technique, l’huile et les pneus, surveille les échéances et calcule ce que te coûte ta voiture. Il suffit de photographier la facture du garage ou le procès-verbal du contrôle technique, ou de tout saisir à la main. Tu le trouves dans le menu ≡ > **Modules**. Il est inclus à partir de la formule Famille."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Comment voir seulement les affaires d’un enfant ?",
     "a": [
@@ -601,7 +617,15 @@ const FAQ: FaqCat[] = [
     "id": "zdarma",
     "q": "Aloiz est-il gratuit ?",
     "a": [
-     "Oui. Tout est gratuit : calendrier, tâches, listes, famille et partage, notifications, connexion des écoles, cantines, e-mail, WhatsApp et calendrier, saisie manuelle. Seule l’utilisation de l’intelligence artificielle (Lojzíks) est limitée."
+     "Oui. Sont gratuits : calendrier, tâches, listes, famille et partage, notifications, connexion des écoles, cantines, e-mail, WhatsApp et calendrier, saisie manuelle. Seule l’utilisation de l’intelligence artificielle (Lojzíks) est limitée.",
+     "Les formules payantes comprennent les modules **Tickets de caisse** (toutes les formules) et **Dépenses, Abonnements, Voiture et Journal** (à partir de la formule Famille)."
+    ]
+   },
+   {
+    "id": "testovaci-obdobi",
+    "q": "Pourquoi tous les modules sont-ils gratuits en ce moment ?",
+    "a": [
+     "Nous testons Aloiz en ce moment : **jusqu’au 05/01/2027**, tout le monde a donc tous les modules gratuitement, même les payants. Ensuite, les formules s’appliquent. Ce que tu enregistres reste lisible même sans payer. Le nombre de Lojzíks ne change pas."
     ]
    },
    {

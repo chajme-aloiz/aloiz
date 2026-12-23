@@ -232,6 +232,22 @@ export const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kronika",
+    "q": "Co je Kronika?",
+    "a": [
+     "Rodinný nebo osobní deník po dnech. Ke dni si uložíš fotku a pár slov, ke kterým se dá později vracet. Najdeš ji v menu ≡ > **Moduly**.",
+     "Osobní deník vidíš jen ty, rodinný ti, které k němu vybereš. Zápisy z aplikace Day One si můžeš načíst a celou Kroniku zase stáhnout.",
+     "Od Zlaté klasiky máš jeden osobní a jeden rodinný deník a u zápisu jednu fotku. V tarifu Jedu bomby je deníků, kolik chceš, a u zápisu až 5 fotek."
+    ]
+   },
+   {
+    "id": "auto",
+    "q": "Co umí modul Auto?",
+    "a": [
+     "Zapamatuje si servis, STK, olej i pneumatiky, pohlídá termíny a spočítá, kolik tě auto stojí. Stačí vyfotit účet ze servisu nebo protokol z STK, nebo všechno zapsat ručně. Najdeš ho v menu ≡ > **Moduly**. Patří k tarifům od Zlaté klasiky."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Jak vidím jen věci jednoho dítěte?",
     "a": [
@@ -604,7 +620,15 @@ export const FAQ: FaqCat[] = [
     "id": "zdarma",
     "q": "Je Aloiz zdarma?",
     "a": [
-     "Ano. Zdarma je všechno: kalendář, úkoly, seznamy, rodina a sdílení, upozornění, připojení škol, jídelen, e-mailu, WhatsAppu a kalendáře, ruční zadávání. Omezené je jen používání umělé inteligence (Lojzíci)."
+     "Ano. Zdarma je kalendář, úkoly, seznamy, rodina a sdílení, upozornění, připojení škol, jídelen, e-mailu, WhatsAppu a kalendáře, ruční zadávání. Omezené je jen používání umělé inteligence (Lojzíci).",
+     "Do placených tarifů patří moduly **Účtenky** (každý tarif) a **Výdaje, Předplatné, Auto a Kronika** (od Zlaté klasiky)."
+    ]
+   },
+   {
+    "id": "testovaci-obdobi",
+    "q": "Proč mám teď všechny moduly zdarma?",
+    "a": [
+     "Aloize teď testujeme, a proto má každý **do 5. 1. 2027** zdarma všechny moduly, i placené. Potom platí tarify. Co si uložíš, ti zůstane ke čtení i bez placení. Počet Lojzíků se tím nemění."
     ]
    },
    {
