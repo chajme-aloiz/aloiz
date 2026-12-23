@@ -8,7 +8,7 @@ import { saveSource, type SourceFile } from "@/lib/ingest";
 import { saveReceipts } from "@/lib/receipts";
 import { saveSubs } from "@/lib/subs-server";
 import { familyCars, saveCarEntries } from "@/lib/cars";
-import { TooLongError, checkSize } from "@/lib/msg-limits";
+import { TooLongError, checkSize, tooLongResponse } from "@/lib/msg-limits";
 import { TrialError, checkHuman, ipHash, releaseTrial, reserveTrial, trialLimits } from "@/lib/trial";
 
 export const maxDuration = 60;
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   }
   // Limit velikosti pro všechny (lib/msg-limits.ts): moc dlouhé se nečte a Lojzík se nestrhne
   try { checkSize({ text: String(body.text || ""), note: String(body.note || ""), images, pdfs }); }
-  catch (e) { if (e instanceof TooLongError) return Response.json({ error: "too_long" }, { status: 413 }); throw e; }
+  catch (e) { if (e instanceof TooLongError) return tooLongResponse(e); throw e; }
   const db = adminClient();
   let reserved = false;
   try {
