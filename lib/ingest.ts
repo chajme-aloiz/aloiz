@@ -40,7 +40,7 @@ export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; s
   subs?: FoundSub[];
   /** Uložené záznamy do servisní knihy auta (modul Auto, lib/cars.ts) */
   cars?: number;
-  /** Zápisy do Kroniky, o které si rodič řekl (day = den, "" = víc dnů) */
+  /** Zápisy do Kroniky, o které si rodič řekl nebo které AI poznala jako vzpomínku (day = den, "" = víc dnů) */
   chron?: { n: number; day: string };
   /** Napsané výdaje a příjmy uložené do Výdajů */
   expenses?: { n: number; month: string };
