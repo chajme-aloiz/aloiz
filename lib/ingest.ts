@@ -1,7 +1,7 @@
 // Společná cesta pro zprávy, které přijdou mimo aplikaci (přeposlaný e-mail, WhatsApp):
 // přečíst přes AI, uložit zdroj, jisté položky uložit rovnou, zbytek nechat ke kontrole.
 import { isOfficialHoliday } from "./holidays.js";
-import { extractItems, isCertain, type Found, type FoundCar, type FoundChron, type FoundExpense, type FoundReceipt, type FoundSub, type ImageInput, type Kid, type KnownCar, type Mod, type PdfInput } from "@/lib/extract";
+import { extractItems, isCertain, type Found, type FoundCar, type FoundChron, type FoundExpense, type FoundReceipt, type FoundSub, type ImageInput, type Kid, type KnownCar, type Mod, type PdfInput, type Target } from "@/lib/extract";
 import { receiptsFor, saveReceipts } from "@/lib/receipts";
 import { subsFor, saveSubs } from "@/lib/subs-server";
 import { carFor, familyCars, saveCarEntries } from "@/lib/cars";
@@ -14,7 +14,7 @@ import { findDup } from "@/lib/dup.js";
 import { planChange } from "@/lib/change.js";
 import { isRepeat } from "@/lib/repeat.js";
 import { selfIdOf } from "@/lib/self-name";
-import { needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
+import { freeAgain, freeModel, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
 import { assignToLink } from "@/lib/link-who.js";
 import { ownPersonal } from "@/lib/mail-who.js";
 import { announceNew, broadcastNews } from "@/lib/news";
@@ -44,6 +44,8 @@ export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; s
   chron?: { n: number; day: string };
   /** Napsané výdaje a příjmy uložené do Výdajů */
   expenses?: { n: number; month: string };
+  /** Zápis o přečtení (ai_usage), když se nic nenašlo */
+  usage?: string;
   /** Proč se do Kroniky nebo Výdajů nezapsalo: klíče textů aplikace (tarif, souhlas, chyba) */
   blocked?: string[] };
 
@@ -67,6 +69,10 @@ type IngestInput = {
   childId?: string;
   /** Přeposlaný e-mail: komu byl původně poslán (adresy z hlavičky přeposlané zprávy). Osobní věci patří jemu, jinak tomu, kdo ho přeposlal. */
   recipients?: string[];
+  /** Kam zprávu zapsat, když to člověk vybral sám (Přidat, „Kam s tím?“); jinam se nic nezapíše */
+  target?: Target;
+  /** „Kam s tím?“ po čtení, které nic nenašlo: jeho Lojzík platí i pro toto čtení (lib/lojzik.ts, freeAgain) */
+  again?: string;
 };
 
 export async function ingest(db: Db, profile: Profile, input: IngestInput): Promise<IngestResult> {
@@ -112,8 +118,9 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   // Moc dlouhá zpráva se nečte a Lojzík se nestrhne (vyhodí TooLongError, lib/msg-limits.ts). Školní systémy se neomezují.
   if (!["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind)) checkSize(input);
   // Došli Lojzíci: AI nepoužijeme (vyhodí NoLojzikError)
-  const model = await needLojzik(db, profile);
   const meter = newMeter();
+  const paid = input.again && input.target ? await freeAgain(db, profile.id, input.again, meter) : false;
+  const model = await needLojzik(db, profile).catch((e) => { if (paid) return freeModel(); throw e; });
   const [{ data: kidRows }, names, self, grown] = await Promise.all([
     inScope(db.from("children").select("*"), scope, "id"),
     namesOf(db, profile.id),
@@ -191,11 +198,20 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const chron = books && books !== "plan" ? { books: books.books, on: (r: FoundChron[]) => { chronFound = r; } } : undefined;
   const expenses = consent ? { cats: await ownCats(db, profile.id), on: (r: FoundExpense[]) => { spent = r; } } : undefined;
   const offer = offered.length ? { mods: offered, on: (m: Mod[]) => { for (const x of m) blocked.push(x === "chron" ? "kr.plan" : exp?.add ? "ex.needOk" : "ex.plan"); } } : undefined;
-  const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, onReceipts, onSubs, car, chron, expenses, offer }))
+  const target = own ? input.target : undefined;
+  // Vybraný modul účet nemá nebo ještě nedal souhlas: nic se nečte ani nestrhne, aplikace řekne proč
+  const cannot = target === "chron" && !chron ? (books === "plan" ? "kr.plan" : "kr.saveFail")
+    : target === "expenses" && !consent ? (exp?.add ? "ex.needOk" : "ex.plan") : "";
+  if (cannot) return { items: [], direct: [], review: [], same: [], updated: [], kids, blocked: [cannot] };
+  const files = !!input.images?.length || !!input.pdfs?.length;
+  // Účtenka nebo faktura poslaná do Výdajů patří mezi účtenky a předplatné, Výdaje je počítají odtamtud
+  const mods = !target ? { onReceipts, onSubs, car, chron, expenses, offer }
+    : target === "chron" ? { chron } : target === "car" ? { car } : target === "expenses" ? { expenses, ...(files ? { onReceipts, onSubs } : {}) } : {};
+  const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, target, ...mods }))
     .filter((i) => (i.action && i.action !== "new") || !isOfficialHoliday(i));
   // Školní systémy (Bakaláři, EduPage, Škola OnLine, Twigsee) se stahují samy, Lojzík se u nich strhne, jen když AI najde něco nového (níže)
   const school = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
-  let usage = school ? null : await spendLojzik(db, profile.id, { kind: input.kind, label: input.label, meter });
+  let usage = school ? null : await spendLojzik(db, profile.id, { kind: input.kind, label: input.label, meter, noBonus: paid });
   // Propojený účet (Bakaláři, EduPage, Škola OnLine, Twigsee): pro koho rozhodla AI; kde nikoho neurčila, doplníme člena z propojení.
   if (owner) for (const i of items) ownPersonal(i, owner, kids, input.text || "");
   if (linked) for (const i of items) { assignToLink(i, linked, kids); (i as Found & { linked?: boolean }).linked = true; }
@@ -213,7 +229,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const mine = { chron: savedChron, expenses: savedSpent, ...(blocked.length ? { blocked } : {}) };
   // Nic jiného ve zprávě není a uložení selhalo: ať to jde zkusit znovu
   if (failed && !savedChron && !savedSpent && !items.length && !found.length && !foundSubs.length && !carFound.length) throw failed;
-  const empty = { ...mine, items, direct: [], review: [], same: [], updated: [], kids };
+  const empty = { ...mine, items, direct: [], review: [], same: [], updated: [], kids, ...(usage ? { usage } : {}) };
   if (!items.length && !found.length && !foundSubs.length && !carFound.length) return empty;
 
   // Co už v kalendáři je, se neuloží znovu. Uložené položce jen doplníme odkaz na zdroj, když ho nemá.
