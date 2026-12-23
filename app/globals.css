@@ -1167,7 +1167,7 @@ html.today-sticky-on .bgbar{inset-block-start:calc(max(24px,env(safe-area-inset-
 .picklist{margin-top:10px;overflow-y:auto;min-height:0;flex:1 1 auto}
 .pickdlg .dlgbtns{margin-top:12px}
 /* Rychlé menu po podržení prstu (12. 12.): bez výběru textu a systémové nabídky na řádku */
-.row,.row *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.row,.row *,.krrow,.krrow *,.krentry,.krentry *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .row :focus:not(:focus-visible){outline:none}
 /* Prst po podržení zůstává na displeji nad otevřeným menu: v menu nic neoznačovat */
 .quickdlg,.quickdlg *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -1201,7 +1201,7 @@ html.today-sticky-on .bgbar{inset-block-start:calc(max(24px,env(safe-area-inset-
 .sopt span{width:52px;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;color:var(--rasp);background:color-mix(in srgb,var(--rasp) 10%,transparent)}
 .sopt:active span{background:color-mix(in srgb,var(--rasp) 18%,transparent)}
 /* Podržený řádek: jemné růžové podsvícení, dokud je menu otevřené */
-.swipedelete.held{background-color:color-mix(in srgb,var(--rasp) 8%,transparent)}
+.swipedelete.held,.krrow.held,.krentry.held{background-color:color-mix(in srgb,var(--rasp) 8%,transparent)}
 /* Tlačítka v rychlém menu a v okně Přidat úkol: vzhled jako Vyfotit / Nahrát, text uprostřed (12. 12.) */
 .qtile{min-height:56px;width:100%;border:none;border-radius:18px;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:10px;
   background:var(--tile,#FFFFFF);color:var(--tile-ink,var(--rasp-btn));box-shadow:inset 0 0 0 1px var(--rasp-btn);font:inherit;font-size:16px;font-weight:500;cursor:pointer}
