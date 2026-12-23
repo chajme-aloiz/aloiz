@@ -1505,6 +1505,13 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .extabs{display:flex;margin-top:12px;overflow-x:auto;scrollbar-width:none}
 .extabs::-webkit-scrollbar{display:none}
 .extabs .seg{margin-inline:auto}
+.advrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 40px;gap:10px;align-items:center}
+.advedit{display:grid;gap:8px;justify-items:start;margin:4px 0 12px}
+.advedit .advrow{width:100%}
+.advform .advno,.advform.haveplan .advflat{display:none}
+.extabs.many .seg button{padding:0 7px;font-size:13px}
+.advold{color:var(--muted)}
+.advold b{font-weight:500}
 .extabs .seg button{white-space:nowrap;padding:0 11px}
 .extabs .revdot{margin-inline-end:5px}
 .extiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}

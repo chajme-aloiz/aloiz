@@ -7,6 +7,7 @@ import { AI_LANG, type Lang } from "./i18n-server";
 import { parseAmount } from "./pay.js";
 import { cleanEnd } from "./span.js";
 import { isRepeat, ruleCs } from "./repeat.js";
+import { advPlan } from "./subs.js";
 
 export type Kid = { id: string; name: string; cls?: string; school?: string; nicks?: string; self?: boolean; adult?: boolean };
 export type ImageInput = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
@@ -91,7 +92,7 @@ const ReceiptSchema = z.object({
 const SubSchema = z.object({
   name: z.string(),
   domain: z.string(),
-  category: z.enum(["media", "software", "sport", "sub", "phone", "energy", "rent", "insurance", "loan", "other"]),
+  category: z.enum(["media", "software", "sport", "sub", "phone", "energy", "advance", "rent", "insurance", "loan", "other"]),
   amount: z.number(),
   currency: z.string(),
   period: z.enum(["month", "quarter", "half", "year", "week", ""]),
@@ -100,10 +101,14 @@ const SubSchema = z.object({
   noticeDays: z.number(),
   autoRenew: z.boolean(),
   cancelUrl: z.string(),
+  advances: z.array(z.object({ day: z.string(), amount: z.number() })),
+  autoPay: z.boolean(),
 });
 export type FoundSub = {
   name: string; domain: string; category: string; amount: number | null; currency: string; period: string;
   nextPay: string; contractUntil: string; noticeDays: number | null; autoRenew: boolean; cancelUrl: string;
+  /** Rozpis budoucích záloh z faktury */
+  advances: { day: string; amount: number }[]; autoPay: boolean;
 };
 // Modul Auto (od tarifu Zlatá klasika, lib/cars.ts): záznamy do servisní knihy auta
 const CarSchema = z.object({
@@ -275,7 +280,8 @@ Pravidla:
 - Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.${mods.includes("receipts") ? RECEIPT_RULES : ""}${mods.includes("subs") ? SUB_RULES : ""}${cars ? carRules(cars) : ""}${mods.includes("chron") ? CHRON_RULES : ""}${mods.includes("expenses") ? EXPENSE_RULES : ""}${mods.length ? moreRule(mods) : ""}`;
 }
 
-const moreRule = (mods: Mod[]) => `
+const moreRule = (mods: Mod[]) => `${mods.includes("subs") ? `
+Z faktury s rozpisem budoucích záloh (energie, voda, služby) vytvoř v items nejvýš jeden úkol "pay" na to, co se má zaplatit teď. Na další zálohy úkoly nedělej, rozpis patří do subs.` : ""}
 Pole more: tato pole v této odpovědi NEVYPLŇUJEŠ, vyplní se v dalším kroku: ${mods.join(", ")}. Do more jen napiš názvy těch z nich, které by podle pravidel výše měly obsah (např. ["${mods[0]}"]), jinak [].${mods.includes("receipts") && mods.includes("car") ? ' Nákup dílu nebo věci do auta s dokladem patří do obou: ["receipts", "car"].' : ""}`;
 
 /** Pokyny pro druhý krok: čte se jen jeden modul */
@@ -312,7 +318,7 @@ const EXPENSE_FIELDS = `
 - income: true u příjmu (výplata, vrácené peníze, prodej), jinak false. amount: částka jako kladné číslo. currency: kód měny ("CZK", "EUR"…); když měna není uvedená, "".
 - name: za co nebo kde, krátce, slovy rodiče a s velkým písmenem (např. "Kafe", "Boty", "Lidl"), bez částky a dne.
 - day: den útraty (YYYY-MM-DD); když ho rodič neříká, dnešní datum.
-- cat: vlastní kategorie rodiny (její id), když sedí, jinak u výdaje jedna z: food (potraviny), house (drogerie, čisticí prostředky a potřeby do domácnosti), home (nábytek, vybavení domu, zahrada), kids (děti, škola, hračky), car (auto, palivo, doprava), health (lékárna a zdraví), eat (restaurace, kavárny, rozvoz jídla), fun (zábava, kultura, sport, cestování), clothes (oblečení a boty), subs (předplatné), bills (energie, nájem, telefon, pojištění, splátky), other (něco jiného). U příjmu jedna z: i-work (práce, výplata), i-business (podnikání, faktury, prodej), i-gift (dar), income (jiný příjem).
+- cat: vlastní kategorie rodiny (její id), když sedí, jinak u výdaje jedna z: food (potraviny), house (drogerie, čisticí prostředky a potřeby do domácnosti), home (nábytek, vybavení domu, zahrada), kids (děti, škola, hračky), car (auto, palivo, doprava), health (lékárna a zdraví), eat (restaurace, kavárny, rozvoz jídla), fun (zábava, kultura, sport, cestování), clothes (oblečení a boty), subs (předplatné), adv (energie a zálohy na ně: elektřina, plyn, voda, teplo), bills (nájem, telefon, pojištění, splátky), other (něco jiného). U příjmu jedna z: i-work (práce, výplata), i-business (podnikání, faktury, prodej), i-gift (dar), income (jiný příjem).
 - kid: id dítěte (dospely false), když je útrata jen pro něj, jinak "".`;
 
 const SUB_RULES = `
@@ -323,14 +329,18 @@ Předplatné a smlouvy (pole subs):
 - Pravidelná platba sama nevytváří položku v items. Úkol v items vytvoř jen tehdy, když je potřeba něco zaplatit převodem (kind "pay") nebo jinak zařídit.
 - name: krátký název služby, jak se běžně říká (např. "Netflix", "Spotify", "O2 mobil", "ČEZ elektřina", "Pojištění auta Kooperativa", "Posilovna Form Factory"), bez s.r.o. a čísla smlouvy.
 - domain: webová adresa poskytovatele (jen doména, např. "netflix.com", "o2.cz", "cez.cz"), když ji znáš, jinak "".
-- category: media (streamování, hudba, noviny, hry), phone (mobil, internet, TV), energy (elektřina, plyn, voda, teplo), insurance (pojištění), sport (posilovna, kluby, kroužky dospělých), software (aplikace, cloud, programy), sub (jiné předplatné, např. krabičky), rent (nájem, fond oprav, SVJ), loan (hypotéka, splátky), other (jiná pravidelná platba).
-- amount: kolik se platí za jedno období jako číslo (u faktury částka za období, ne přeplatek nebo nedoplatek), jinak 0. currency kód měny ("CZK", "EUR"…).
+- category: media (streamování, hudba, noviny, hry), phone (mobil, internet, TV), energy (elektřina, plyn, voda, teplo), advance (zálohy na jinou službu, např. služby k bytu), insurance (pojištění), sport (posilovna, kluby, kroužky dospělých), software (aplikace, cloud, programy), sub (jiné předplatné, např. krabičky), rent (nájem, fond oprav, SVJ), loan (hypotéka, splátky), other (jiná pravidelná platba).
+- amount: kolik se platí za jedno období jako číslo (u faktury částka za období, ne přeplatek nebo nedoplatek; u energií a jiných záloh výše jedné zálohy), jinak 0. currency kód měny ("CZK", "EUR"…).
 - period: jak často se platí: "month", "quarter", "half" (pololetí), "year", "week", když se nedá poznat "".
 - nextPay: datum příští platby nebo obnovení (YYYY-MM-DD), když je ve zprávě; když je jen datum této platby nebo vystavení a období, dopočítej příští; jinak "".
 - contractUntil: do kdy platí smlouva nebo závazek (smlouva na dobu určitou, konec fixace ceny, konec pojistného období), když je ve zprávě (YYYY-MM-DD), jinak "". Ne datum příští platby.
 - noticeDays: výpovědní lhůta ve dnech, když je ve zprávě uvedená (např. "1 měsíc" = 30, "6 týdnů" = 42, "nejpozději 6 týdnů před koncem pojistného období" = 42), jinak 0.
 - autoRenew: true, když se předplatné nebo smlouva samo prodlužuje (to je u předplatného obvyklé), false jen když zpráva výslovně říká, že skončí samo.
-- cancelUrl: celý odkaz na stránku, kde jde předplatné spravovat nebo zrušit, jen když je přímo ve zprávě, jinak "".`;
+- cancelUrl: celý odkaz na stránku, kde jde předplatné spravovat nebo zrušit, jen když je přímo ve zprávě, jinak "".
+- advances: rozpis záloh, které se teprve budou platit. U vyúčtování energií, vody, tepla a služeb ho VŽDY hledej v celém dokumentu, každý dodavatel ho má jinde a jinak nazvaný (např. "Zálohy předepsané pro další období", "Předpis záloh", "Rozpis záloh", "Platební kalendář", "Nová výše zálohy", "Abschlagsplan", "Advance payments"). Každý termín = jedna položka: day datum splatnosti (YYYY-MM-DD), amount výše té jedné zálohy s DPH. Nejvýš 36, seřazené.
+- Do advances nepatří zálohy už zaplacené a odečtené ve vyúčtování, nedoplatek, přeplatek, součet záloh ani částka "k úhradě celkem", když v sobě má i nedoplatek: vždy jen samotná záloha. Když dokument říká výši zálohy a den splatnosti bez výpisu termínů (např. "měsíční záloha 1 500 Kč, splatná vždy k 15. dni"), je advances prázdné a vyplň amount, period a nextPay. Když o zálohách nic není, je advances prázdné a nic nedopočítávej.
+- Když jsou v advances termíny, je nextPay nejbližší z nich ode dneška, amount jeho částka a period odpovídá rozestupu termínů (dva termíny po půl roce = "half").
+- autoPay: true, když dokument říká, že se zálohy strhnou samy (inkaso, SIPO, souhlas s inkasem), jinak false.`;
 
 const carRules = (cars: KnownCar[]) => `
 Auto (pole car):
@@ -495,6 +505,7 @@ export async function extractItems(input: {
     nextPay: isDate(x.nextPay) ? x.nextPay! : "", contractUntil: isDate(x.contractUntil) ? x.contractUntil! : "",
     noticeDays: typeof x.noticeDays === "number" && x.noticeDays > 0 ? Math.min(Math.round(x.noticeDays), 730) : null,
     autoRenew: x.autoRenew, cancelUrl: /^https:\/\/[^\s]+$/.test(x.cancelUrl.trim()) ? x.cancelUrl.trim().slice(0, 300) : "",
+    advances: advPlan(x).map((a) => ({ day: a.day, amount: Math.round(a.amount * 100) / 100 })), autoPay: x.autoPay,
   })));
   if (car) {
     const ids = new Set(car.cars.map((c) => c.id));

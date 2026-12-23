@@ -241,7 +241,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   if (foundSubs.length) {
     const owner = kids.some((k) => k.id === self) ? self : kids[0]?.id || "";
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
-    const saved = await saveSubs(db, profile.id, foundSubs, sourceId, owner, today, lang, captureMode("sub"));
+    const saved = await saveSubs(db, profile.id, foundSubs, sourceId, owner, today, lang, captureMode("sub"), items.filter((i) => i.kind === "pay" && i.date).map((i) => i.date));
     if (saved.length) subs = saved;
   }
   let cars: number | undefined;
