@@ -1502,8 +1502,9 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 /* ===== Výdaje (22. 12.) ===== */
 .ex .monthnav{margin-top:14px}
 .ex .monthnav button:disabled{opacity:.3}
-.extabs{margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.extabs{display:flex;margin-top:12px;overflow-x:auto;scrollbar-width:none}
 .extabs::-webkit-scrollbar{display:none}
+.extabs .seg{margin-inline:auto}
 .extabs .seg button{white-space:nowrap;padding:0 11px}
 .extabs .revdot{margin-inline-end:5px}
 .extiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
