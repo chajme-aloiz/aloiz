@@ -61,3 +61,10 @@ test("profile-default reminders remain independent of the explicit reminder owne
   const profile = { ...settings, event_lead: 60 };
   assert.equal(dueNotes(new Date("2025-01-15T11:00:00.000Z"), profile, [event], [], 20, "another-member").length, 1);
 });
+
+test("all-day reminder on the day fires at the chosen time", () => {
+  const own = { ...item, due_time: "", remind: "-870" }; // 14:30 v ten den
+  const at = (iso) => dueNotes(new Date(iso), settings, [own], [], 20, "reminder-setter").length;
+  assert.equal(at(own.due_date + "T13:25:00.000Z"), 0);
+  assert.equal(at(own.due_date + "T13:31:00.000Z"), 1);
+});

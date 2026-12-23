@@ -343,6 +343,20 @@ select.langsel{width:auto;flex:none;min-height:40px;padding-block:6px;padding-in
 .optbtn.empty > span{color:var(--muted)}
 .optbtn select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;border:0;margin:0;cursor:pointer}
 .optbtn.optadd{border-style:dashed}
+/* Upozornění: tlačítko s nabídkou apky, vpravo křížek na odebrání */
+button.optbtn,.optmain{width:100%;font:inherit;font-size:16px;color:var(--ink);text-align:start}
+.optbtn.split{padding:0;gap:0}
+.optmain{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px;padding:0;padding-inline-start:14px;border:none;background:transparent;cursor:pointer}
+.optmain > span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.optx{flex:none;display:flex;align-items:center;justify-content:center;width:46px;height:44px;border:none;background:transparent;cursor:pointer}
+.optx svg{width:16px;height:16px}
+.optrem .selmenu,.fields .selmenu,.exq .selmenu{width:100%;max-height:min(46vh,360px);scroll-margin-bottom:120px}
+.optrem .selmenu .whoitem,.fields .selmenu .whoitem,.exq .selmenu .whoitem{min-height:36px}
+.leadcustom .whosel{flex:none}
+.leadat{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.leadcustom .selbtn{min-height:40px;gap:8px}
+.leadcustom .selmenu{width:auto;min-width:130px}
+.leadcustom input[type=time]{width:auto;flex:none;min-height:40px;padding:6px 10px}
 .optrem{display:flex;flex-direction:column;gap:8px}
 .optin{position:relative;display:block}
 .optin svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
