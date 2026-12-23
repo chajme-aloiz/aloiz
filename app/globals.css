@@ -1572,3 +1572,22 @@ p.exwhat{margin:4px 0 0}
 .excmp{margin-top:14px}
 .exans{margin-top:18px}
 .exans .exrow:last-child{border-bottom:none}
+/* Nová položka: řada ikon s druhem záznamu (uživatel 23. 12.) */
+.kindstrip{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;max-width:calc(var(--n) * 76px);margin:18px 0 0}
+.kindtile{border:0;background:none;padding:0;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;font-weight:500}
+.kindic{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;transition:background .15s}
+.kindlab{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kindtile[aria-pressed="true"]{color:var(--rasp);font-weight:600}
+.kindtile[aria-pressed="true"] .kindic{background:var(--rasp-btn);border-color:var(--rasp-btn);color:var(--on-rasp)}
+.kindlab.long{font-size:10.5px;letter-spacing:-.03em}
+.kindmore{min-width:0}
+.edithead:has(+ .kindstrip){min-height:48px}
+.kindttl{margin:0 0 6px;font-size:17px;font-weight:600}
+.newcard > .fields:only-child > .full:only-child > .fl{margin-top:0}
+.kindmore .selmenu{inset-inline:auto 0;width:min(290px,calc(100vw - 32px))}
+.kindmore .selmenu .whoitem{min-height:52px;text-align:start}
+.kindmore .whoitem small{display:block;font-size:13px;font-weight:400;color:var(--muted);white-space:normal}
+.kindmore .selmenu .whoitem[aria-checked="true"]{background:var(--soft)}
+.newcard{margin-top:16px}
+.newcard > .kr > :first-child,.newcard > .ex > .seg:first-child{margin-top:0!important}
+.newcard .exask{margin:0;padding:0;border:0;background:none;box-shadow:none}
