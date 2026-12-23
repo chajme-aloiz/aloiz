@@ -102,8 +102,9 @@ export async function releaseChronicles(db: SupabaseClient, userId: string): Pro
 
 /** Kroniky, do kterých smí účet psát ze zprávy (sdílení, Přidat, WhatsApp), a kolik fotek k zápisu.
  *  "plan" = Kronika není v tarifu, null = modul chybí. Stejná pravidla jako v aplikaci (krWritable): bez Jedu bomby
- *  jen výchozí kroniky a ty, které založil někdo jiný. */
-export async function chronicleFor(db: SupabaseClient, user: { id: string; email?: string | null }, lang: Lang): Promise<{ books: KnownBook[]; photos: number } | "plan" | null> {
+ *  jen výchozí kroniky a ty, které založil někdo jiný. primary = Výchozí kronika z nabídky Kroniky (user_metadata.aloiz_book),
+ *  bez volby nebo když už do ní psát nesmí osobní deník: tam zápis nikdo jiný neuvidí. */
+export async function chronicleFor(db: SupabaseClient, user: { id: string; email?: string | null }, lang: Lang): Promise<{ books: KnownBook[]; photos: number; primary: string } | "plan" | null> {
   const tier = isAdmin(user.email) || isReviewer(user.email) ? MORE_TIER : Math.max((await paidPlan(db, user.id)).plan?.tier || 0, modulesOpen() ? CHRONICLE_TIER : 0);
   const first = await visibleChronicles(db, user.id);
   if (!first.list) { if (!missing(first.error)) console.error("chronicles load failed", first.error?.message); return null; }
@@ -122,13 +123,18 @@ export async function chronicleFor(db: SupabaseClient, user: { id: string; email
   const rank = (c: Chronicle) => (c.kind === "family" ? 0 : c.kind === "diary" ? 1 : 2);
   const books = list.filter((c) => tier >= MORE_TIER || c.kind || c.user_id !== user.id).sort((a, b) => rank(a) - rank(b))
     .map((c) => ({ id: c.id, name: c.name || dictText(lang, c.shared ? "kr.family" : "kr.diary"), personal: !c.shared }));
-  return books.length ? { books, photos: tier >= MORE_TIER ? 5 : 1 } : null;
+  if (!books.length) return null;
+  const u = await db.auth.admin.getUserById(user.id);
+  if (u.error) console.error("chronicle primary failed", u.error.message);
+  const chosen = String(u.data?.user?.user_metadata?.aloiz_book || "");
+  const primary = (books.find((b) => b.id === chosen) || books.find((b) => b.personal) || books[0]).id;
+  return { books, photos: tier >= MORE_TIER ? 5 : 1, primary };
 }
 
-/** Uloží zápisy, o které si rodič řekl. Fotky zmenší jako aplikace (1600 px a náhled 720 px). Fotky nad limit tarifu
+/** Uloží zápisy, které AI ve zprávě poznala. Fotky zmenší jako aplikace (1600 px a náhled 720 px). Fotky nad limit tarifu
  *  jsou další zápisy téhož dne, stejně jako při importu. Chyba = nic z rozepsaného zápisu nezůstane a vyhodí se.
- *  Když AI kroniku nepoznala, platí osobní deník: tam zápis nikdo jiný neuvidí a dá se přesunout. */
-export async function saveChronEntries(db: SupabaseClient, userId: string, list: FoundChron[], to: { books: KnownBook[]; photos: number }, images: ImageInput[]) {
+ *  Když rodič neřekl, do které kroniky zápis patří, platí výchozí (to.primary). */
+export async function saveChronEntries(db: SupabaseClient, userId: string, list: FoundChron[], to: { photos: number; primary: string }, images: ImageInput[]) {
   const store = db.storage.from("chronicle"), sent: string[] = [], rows: Record<string, unknown>[] = [];
   try {
     for (const c of list) {
@@ -145,7 +151,7 @@ export async function saveChronEntries(db: SupabaseClient, userId: string, list:
           }
           photos.push(paths);
         }
-        rows.push({ id, user_id: userId, chronicle_id: c.bookId || (to.books.find((b) => b.personal) || to.books[0]).id, day: c.day, title: k ? "" : c.title, body: k ? "" : c.text, place: c.place, people: c.people, photos });
+        rows.push({ id, user_id: userId, chronicle_id: c.bookId || to.primary, day: c.day, title: k ? "" : c.title, body: k ? "" : c.text, place: c.place, people: c.people, photos });
       }
     }
     const r = await db.from("chronicle_entries").insert(rows);

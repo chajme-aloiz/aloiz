@@ -13,7 +13,7 @@ export type PrivacyText = {
 
 export const PRIVACY: Record<Lang, PrivacyText> = {
   cs: {
-    title: "Ochrana soukromí", back: "← Zpět do Aloize", valid: "Platí od 22. prosince 2026.",
+    title: "Ochrana soukromí", back: "← Zpět do Aloize", valid: "Platí od 23. prosince 2026.",
     intro: "Aloiz pomáhá rodičům mít přehled o událostech a úkolech ve škole, na kroužcích a při dalších aktivitách. Tady najdeš, jaká data Aloiz ukládá, k čemu je používá a kdo je může vidět.",
     dataH: "Jaká data ukládáme",
     data: [
@@ -47,7 +47,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Kontakt",
   },
   en: {
-    title: "Privacy", back: "← Back to Aloiz", valid: "Effective from 22 December 2026.",
+    title: "Privacy", back: "← Back to Aloiz", valid: "Effective from 23 December 2026.",
     intro: "Aloiz helps parents keep track of events and tasks at school, clubs and other activities. Here you can find out what data Aloiz stores, what it uses it for and who can see it.",
     dataH: "What data we store",
     data: [
@@ -81,7 +81,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Contact",
   },
   sk: {
-    title: "Ochrana súkromia", back: "← Späť do Aloiza", valid: "Platí od 22. decembra 2026.",
+    title: "Ochrana súkromia", back: "← Späť do Aloiza", valid: "Platí od 23. decembra 2026.",
     intro: "Aloiz pomáha rodičom mať prehľad o udalostiach a úlohách v škole, na krúžkoch a pri ďalších aktivitách. Tu nájdeš, aké dáta Aloiz ukladá, na čo ich používa a kto ich môže vidieť.",
     dataH: "Aké dáta ukladáme",
     data: [
@@ -115,7 +115,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Kontakt",
   },
   pl: {
-    title: "Prywatność", back: "← Wróć do Aloiza", valid: "Obowiązuje od 22 grudnia 2026 r.",
+    title: "Prywatność", back: "← Wróć do Aloiza", valid: "Obowiązuje od 23 grudnia 2026 r.",
     intro: "Aloiz pomaga rodzicom mieć przegląd wydarzeń i zadań w szkole, na zajęciach dodatkowych i podczas innych aktywności. Tutaj dowiesz się, jakie dane Aloiz przechowuje, do czego ich używa i kto może je zobaczyć.",
     dataH: "Jakie dane przechowujemy",
     data: [
@@ -149,7 +149,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Kontakt",
   },
   de: {
-    title: "Datenschutz", back: "← Zurück zu Aloiz", valid: "Gültig ab 22. Dezember 2026.",
+    title: "Datenschutz", back: "← Zurück zu Aloiz", valid: "Gültig ab 23. Dezember 2026.",
     intro: "Aloiz hilft Eltern, den Überblick über Termine und Aufgaben in der Schule, bei Kursen und anderen Aktivitäten zu behalten. Hier erfährst du, welche Daten Aloiz speichert, wofür sie genutzt werden und wer sie sehen kann.",
     dataH: "Welche Daten wir speichern",
     data: [
@@ -183,7 +183,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Kontakt",
   },
   es: {
-    title: "Privacidad", back: "← Volver a Aloiz", valid: "Vigente desde el 22 de diciembre de 2026.",
+    title: "Privacidad", back: "← Volver a Aloiz", valid: "Vigente desde el 23 de diciembre de 2026.",
     intro: "Aloiz ayuda a madres y padres a tener controlados los eventos y las tareas del colegio, las extraescolares y otras actividades. Aquí puedes ver qué datos guarda Aloiz, para qué los usa y quién puede verlos.",
     dataH: "Qué datos guardamos",
     data: [
@@ -217,7 +217,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Contacto",
   },
   fr: {
-    title: "Confidentialité", back: "← Retour à Aloiz", valid: "En vigueur à partir du 22 décembre 2026.",
+    title: "Confidentialité", back: "← Retour à Aloiz", valid: "En vigueur à partir du 23 décembre 2026.",
     intro: "Aloiz aide les parents à suivre les événements et les tâches de l’école, des activités extrascolaires et des loisirs. Tu trouveras ici quelles données Aloiz enregistre, à quoi elles servent et qui peut les voir.",
     dataH: "Quelles données nous enregistrons",
     data: [
@@ -251,7 +251,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Contact",
   },
   it: {
-    title: "Privacy", back: "← Torna ad Aloiz", valid: "In vigore dal 22 dicembre 2026.",
+    title: "Privacy", back: "← Torna ad Aloiz", valid: "In vigore dal 23 dicembre 2026.",
     intro: "Aloiz aiuta i genitori a tenere sotto controllo eventi e attività a scuola, nei corsi e nelle altre attività. Qui trovi quali dati salva Aloiz, a cosa servono e chi può vederli.",
     dataH: "Quali dati salviamo",
     data: [
@@ -285,7 +285,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Contatti",
   },
   pt: {
-    title: "Privacidade", back: "← Voltar ao Aloiz", valid: "Válida a partir de 22 de dezembro de 2026.",
+    title: "Privacidade", back: "← Voltar ao Aloiz", valid: "Válida a partir de 23 de dezembro de 2026.",
     intro: "O Aloiz ajuda pais a acompanhar eventos e tarefas da escola, dos cursos e de outras atividades. Aqui você descobre quais dados o Aloiz guarda, para que os usa e quem pode vê-los.",
     dataH: "Quais dados guardamos",
     data: [
@@ -319,7 +319,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "Contato",
   },
   tr: {
-    title: "Gizlilik", back: "← Aloiz’e dön", valid: "22 Aralık 2026’dan itibaren geçerlidir.",
+    title: "Gizlilik", back: "← Aloiz’e dön", valid: "23 Aralık 2026’dan itibaren geçerlidir.",
     intro: "Aloiz, ebeveynlerin okuldaki, kurslardaki ve diğer etkinliklerdeki etkinlikleri ve görevleri takip etmesine yardımcı olur. Burada Aloiz’in hangi verileri kaydettiğini, bunları ne için kullandığını ve kimlerin görebileceğini bulabilirsin.",
     dataH: "Hangi verileri kaydediyoruz",
     data: [
@@ -353,7 +353,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "İletişim",
   },
   ar: {
-    title: "الخصوصية", back: "→ العودة إلى Aloiz", valid: "سارية اعتبارًا من 22 ديسمبر 2026.",
+    title: "الخصوصية", back: "→ العودة إلى Aloiz", valid: "سارية اعتبارًا من 23 ديسمبر 2026.",
     intro: "يساعد Aloiz الوالدين على متابعة الأحداث والمهام في المدرسة والأنشطة والنوادي. هنا تجد ما هي البيانات التي يحفظها Aloiz، ولماذا يستخدمها، ومن يمكنه رؤيتها.",
     dataH: "ما البيانات التي نحفظها",
     data: [
@@ -387,7 +387,7 @@ export const PRIVACY: Record<Lang, PrivacyText> = {
     contactH: "التواصل",
   },
   hi: {
-    title: "गोपनीयता", back: "← Aloiz पर वापस", valid: "22 दिसंबर 2026 से लागू।",
+    title: "गोपनीयता", back: "← Aloiz पर वापस", valid: "23 दिसंबर 2026 से लागू।",
     intro: "Aloiz माता-पिता को स्कूल, क्लब और दूसरी गतिविधियों के कार्यक्रमों और कामों का हिसाब रखने में मदद करता है। यहाँ बताया गया है कि Aloiz कौन-सा डेटा रखता है, किसलिए इस्तेमाल करता है और उसे कौन देख सकता है।",
     dataH: "हम कौन-सा डेटा रखते हैं",
     data: [

@@ -1488,6 +1488,8 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .krmember.all{font-weight:600;border-bottom:1px solid var(--line)}
 .krmember > span:not(.dot){flex:1;min-width:0}
 .krmember small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.krprim{margin:12px 0;text-align:start}
+.krprim .krmember > svg{width:18px;height:18px;flex:none}
 .krmember input{width:22px;height:22px;margin:0;accent-color:var(--rasp-btn);flex:none}
 .month button{position:relative}
 .krribbon{position:absolute;top:0;inset-inline-end:5px;width:10px;height:13px;background:var(--rasp-btn);clip-path:polygon(0 0,100% 0,100% 100%,50% 69%,0 100%)}
