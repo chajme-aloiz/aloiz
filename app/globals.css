@@ -1510,6 +1510,7 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .exlock svg{width:15px;height:15px}
 .exbig{margin-top:6px;font-size:30px}
 .exbig .exnum{font-weight:300;letter-spacing:-.03em}
+.exaskrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
 .exask{margin-top:18px}
 .exask p{margin:0 0 10px;line-height:1.45}
 .exask ul{margin:0 0 16px;padding-inline-start:20px;font-size:15px;line-height:1.45;color:var(--muted)}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, compareTo, pick, realCat } from "../lib/expenses.js";
+import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, askGroups, compareTo, pick, realCat } from "../lib/expenses.js";
 import { guessSub } from "../lib/subs.js";
 import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson } from "../lib/bank-csv.js";
 import { readPdfStatement } from "../lib/bank-pdf.js";
@@ -9,7 +9,7 @@ import { isMasked, makePlan, mask, outline, readKnown, readWithPlan } from "../l
 test("známé obchody a název pro porovnání", () => {
   assert.equal(shopKey("ALBERT 0123, s.r.o."), "albert");
   assert.equal(shopKey("Košík.cz"), "kosik cz");
-  for (const [n, c] of [["ALBERT 0123", "food"], ["Lékárna Dr. Max", "health"], ["H&M", "clothes"], ["Benzina 45", "car"], ["Premiéra", ""], ["Molitan", ""], ["Studio Preclík", ""], ["ČEZ Prodej, a.s.", "bills"], ["O2 Czech Republic", "bills"], ["Netflix.com", "subs"], ["IKEA Brno", "home"], ["McDonald's Brno", "fun"]]) assert.equal(knownShop(n), c, n);
+  for (const [n, c] of [["ALBERT 0123", "food"], ["Lékárna Dr. Max", "health"], ["H&M", "clothes"], ["Benzina 45", "car"], ["Premiéra", ""], ["Molitan", ""], ["Studio Preclík", ""], ["ČEZ Prodej, a.s.", "bills"], ["O2 Czech Republic", "bills"], ["Netflix.com", "subs"], ["IKEA Brno", "home"], ["McDonald's Brno", "eat"], ["Hospoda U Lípy", "eat"], ["Cinema City", "fun"]]) assert.equal(knownShop(n), c, n);
 });
 test("oprava rodiny má přednost, příjem a vrácené peníze", () => {
   assert.equal(sortMove("Albert", -10, {albert: {c: "fun"}}), "fun");
@@ -320,4 +320,9 @@ test("výpis v PDF z České spořitelny", () => {
     assert.ok(!/TAJN|0000|Praha/.test(JSON.stringify(res)));
   }
   assert.equal(readPdfStatement(SP("11 196.60")).error, "pdf");
+});
+test("na co se zeptat po výpisu: nejvýš pět obchodů, nejdřív ty nejdražší", () => {
+  const list = [mv("a", "csv", "2026-12-01", -100, {name: "Alfa 1"}), mv("b", "csv", "2026-12-02", -300, {name: "Alfa 2"}), mv("c", "csv", "2026-12-02", -50, {name: ""}), ...[1, 2, 3, 4, 5].map(k => mv("x" + k, "csv", "2026-12-03", -k, {name: "Obchod " + "abcde"[k - 1]}))];
+  const g = askGroups(list);
+  assert.equal(g.length, 5); assert.deepEqual([g[0].name, g[0].n, g[0].sum, g[0].ids], ["Alfa 1", 2, -400, ["a", "b"]]);
 });
