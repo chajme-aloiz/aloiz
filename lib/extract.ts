@@ -312,7 +312,7 @@ const EXPENSE_FIELDS = `
 - income: true u příjmu (výplata, vrácené peníze, prodej), jinak false. amount: částka jako kladné číslo. currency: kód měny ("CZK", "EUR"…); když měna není uvedená, "".
 - name: za co nebo kde, krátce, slovy rodiče a s velkým písmenem (např. "Kafe", "Boty", "Lidl"), bez částky a dne.
 - day: den útraty (YYYY-MM-DD); když ho rodič neříká, dnešní datum.
-- cat: vlastní kategorie rodiny (její id), když sedí, jinak u výdaje jedna z: food (potraviny), house (drogerie, čisticí prostředky a potřeby do domácnosti), home (nábytek, vybavení domu, zahrada), kids (děti, škola, hračky), car (auto, palivo, doprava), health (lékárna a zdraví), eat (restaurace, kavárny, rozvoz jídla), fun (zábava, kultura, sport, cestování), clothes (oblečení a boty), subs (předplatné), bills (energie, nájem, telefon, pojištění, splátky), other (něco jiného). U příjmu "income".
+- cat: vlastní kategorie rodiny (její id), když sedí, jinak u výdaje jedna z: food (potraviny), house (drogerie, čisticí prostředky a potřeby do domácnosti), home (nábytek, vybavení domu, zahrada), kids (děti, škola, hračky), car (auto, palivo, doprava), health (lékárna a zdraví), eat (restaurace, kavárny, rozvoz jídla), fun (zábava, kultura, sport, cestování), clothes (oblečení a boty), subs (předplatné), bills (energie, nájem, telefon, pojištění, splátky), other (něco jiného). U příjmu jedna z: i-work (práce, výplata), i-business (podnikání, faktury, prodej), i-gift (dar), income (jiný příjem).
 - kid: id dítěte (dospely false), když je útrata jen pro něj, jinak "".`;
 
 const SUB_RULES = `
