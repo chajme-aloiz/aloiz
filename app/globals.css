@@ -1503,10 +1503,10 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .extiles > button[aria-pressed="true"] small{color:var(--rasp)}
 .extiles > button.in[aria-pressed="true"]{border-color:var(--money-in)}
 .extiles > button.in[aria-pressed="true"] small{color:var(--money-in)}
-.extiles .wide{grid-column:1/-1}
+.extiles .wide{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px;padding-block:9px}
 .extiles small{color:var(--muted);font-size:14px}
 .extiles b{display:block;font-size:21px;font-weight:600;overflow-wrap:anywhere}
-.extiles .wide b{font-size:32px;font-weight:300;letter-spacing:-.03em}
+.extiles .wide b{font-size:27px;font-weight:300;letter-spacing:-.03em}
 .extiles .plus{color:var(--money-in)}
 .extiles .minus{color:var(--money-out)}
 .exhead.subhead{margin:26px 0 4px}
