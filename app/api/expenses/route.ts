@@ -72,6 +72,7 @@ export async function POST(req: Request) {
     if (body.op === "import") {
       const i = ImportIn.safeParse(body);
       if (!i.success) return err("bad_input", 400);
+      if (i.data.rows.length > access.max.moves) return err("too_big", 413);
       if (!i.data.names.length) return Response.json(await importMoves(db, user, i.data));
       await needLojzik(db, user); // bez Lojzíka to řekne hned, nic se neuloží
       after(async () => {
