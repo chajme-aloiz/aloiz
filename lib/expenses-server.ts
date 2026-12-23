@@ -292,18 +292,19 @@ async function yearBefore(db: SupabaseClient, userId: string, family: string, fr
   return last.map((r) => String((r.data as { day: string }[] | null)?.[0]?.day || "").slice(0, 4)).sort().pop() || "";
 }
 /** Roční přehled: součty podle kategorií od 1. ledna do konce roku (letos do dneška), main = měna s nejvíc pohyby, before = starší rok s daty */
-export async function yearOf(db: SupabaseClient, user: User, year: string, today: string, add: boolean) {
+export async function yearOf(db: SupabaseClient, user: User, year: string, today: string, add: boolean, cat = "") {
   const family = await familyOf(db, user.id), book = await loadBook(db, family), from = year + "-01-01", end = year + "-12-31", to = end < today ? end : today;
   if (add) await noteSubs(db, user.id, family, today);
   // Okolní dny kvůli dvojím pohybům na kraji období
   const [around, before] = await Promise.all([moves(db, user.id, family, shiftDay(from, -21), shiftDay(to, 21), book), yearBefore(db, user.id, family, from)]);
   const list = around.filter((m) => m.day >= from && m.day <= to);
+  if (cat) return { from, to, list: list.filter((m) => m.cat === cat) }; // po klepnutí na kategorii její pohyby
   const n: Record<string, number> = {};
   for (const m of list) n[m.cur] = (n[m.cur] || 0) + 1;
   return { from, to, before, sums: sums(list), main: Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "" };
 }
 
-const Cat = z.string().refine((c) => EX_ALL.includes(c) || OWN_CAT.test(c));
+export const Cat = z.string().refine((c) => EX_ALL.includes(c) || OWN_CAT.test(c));
 const Day = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/).refine((s) => { const d = new Date(s + "T12:00:00Z"); return !Number.isNaN(+d) && d.toISOString().slice(0, 10) === s; });
 const Amount = z.number().refine((n) => Number.isFinite(n) && Math.abs(n) >= 0.01 && Math.abs(n) < 1e9);
 const Kid = z.string().max(64).regex(/^[\w-]*$/);
