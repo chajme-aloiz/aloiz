@@ -229,6 +229,22 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kronika",
+    "q": "Cos’è il Diario?",
+    "a": [
+     "Un diario di famiglia o personale, giorno per giorno. Per ogni giorno salvi una foto e due parole, da rileggere più avanti. Lo trovi nel menu ≡ > **Moduli**.",
+     "Il diario personale lo vedi solo tu, quello di famiglia lo vedono le persone che scegli. Puoi importare le note dall’app Day One e scaricare tutto il Diario.",
+     "Dal piano Famiglia hai un diario personale e uno di famiglia, con una foto per nota. Nel piano Famiglia+ hai tutti i diari che vuoi e fino a 5 foto per nota."
+    ]
+   },
+   {
+    "id": "auto",
+    "q": "Cosa fa il modulo Auto?",
+    "a": [
+     "Ricorda tagliandi, revisione, olio e gomme, tiene d’occhio le scadenze e calcola quanto ti costa l’auto. Basta fotografare la fattura dell’officina o il referto della revisione, oppure scrivere tutto a mano. Lo trovi nel menu ≡ > **Moduli**. È incluso dal piano Famiglia."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Come vedo solo le cose di un figlio?",
     "a": [
@@ -601,7 +617,15 @@ const FAQ: FaqCat[] = [
     "id": "zdarma",
     "q": "Aloiz è gratis?",
     "a": [
-     "Sì. È tutto gratis: calendario, attività, elenchi, famiglia e condivisione, notifiche, collegamento di scuole, mense, email, WhatsApp e calendario, inserimento manuale. È limitato solo l’uso dell’intelligenza artificiale (Lojzík)."
+     "Sì. Sono gratis: calendario, attività, elenchi, famiglia e condivisione, notifiche, collegamento di scuole, mense, email, WhatsApp e calendario, inserimento manuale. È limitato solo l’uso dell’intelligenza artificiale (Lojzík).",
+     "I piani a pagamento comprendono i moduli **Scontrini** (ogni piano) e **Spese, Abbonamenti, Auto e Diario** (dal piano Famiglia)."
+    ]
+   },
+   {
+    "id": "testovaci-obdobi",
+    "q": "Perché ora ho gratis tutti i moduli?",
+    "a": [
+     "In questo momento stiamo testando Aloiz, quindi **fino al 05/01/2027** tutti hanno gratis tutti i moduli, anche quelli a pagamento. Poi valgono i piani. Quello che salvi resta leggibile anche senza pagare. Il numero di Lojzík non cambia."
     ]
    },
    {

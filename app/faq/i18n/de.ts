@@ -229,6 +229,22 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kronika",
+    "q": "Was ist die Chronik?",
+    "a": [
+     "Ein Familien- oder persönliches Tagebuch, Tag für Tag. Zu einem Tag speicherst du ein Foto und ein paar Worte, um später zurückzublicken. Du findest sie im Menü ≡ > **Module**.",
+     "Dein persönliches Tagebuch siehst nur du, das Familientagebuch sehen die, die du auswählst. Einträge aus der App Day One kannst du importieren und die ganze Chronik wieder herunterladen.",
+     "Ab dem Tarif Familie hast du ein persönliches und ein Familientagebuch und ein Foto pro Eintrag. Im Tarif Familie+ gibt es so viele Tagebücher, wie du willst, und bis zu 5 Fotos pro Eintrag."
+    ]
+   },
+   {
+    "id": "auto",
+    "q": "Was kann das Modul Auto?",
+    "a": [
+     "Es merkt sich Werkstatt, Hauptuntersuchung, Öl und Reifen, behält die Termine im Blick und rechnet aus, was dich dein Auto kostet. Fotografiere einfach die Werkstattrechnung oder den Prüfbericht oder trage alles von Hand ein. Du findest es im Menü ≡ > **Module**. Es gehört zu den Tarifen ab Familie."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Wie sehe ich nur die Sachen eines Kindes?",
     "a": [
@@ -601,7 +617,15 @@ const FAQ: FaqCat[] = [
     "id": "zdarma",
     "q": "Ist Aloiz kostenlos?",
     "a": [
-     "Ja. Kostenlos ist alles: Kalender, Aufgaben, Listen, Familie und Teilen, Benachrichtigungen, das Verbinden von Schulen, Kantinen, E-Mail, WhatsApp und Kalender, manuelle Eingabe. Begrenzt ist nur die Nutzung der künstlichen Intelligenz (Lojzíks)."
+     "Ja. Kostenlos sind Kalender, Aufgaben, Listen, Familie und Teilen, Benachrichtigungen, das Verbinden von Schulen, Kantinen, E-Mail, WhatsApp und Kalender, manuelle Eingabe. Begrenzt ist nur die Nutzung der künstlichen Intelligenz (Lojzíks).",
+     "Zu den kostenpflichtigen Tarifen gehören die Module **Kassenbons** (jeder Tarif) sowie **Ausgaben, Abos, Auto und Chronik** (ab dem Tarif Familie)."
+    ]
+   },
+   {
+    "id": "testovaci-obdobi",
+    "q": "Warum sind gerade alle Module kostenlos?",
+    "a": [
+     "Wir testen Aloiz gerade, deshalb hat jeder **bis zum 05.01.2027** alle Module kostenlos, auch die kostenpflichtigen. Danach gelten die Tarife. Was du speicherst, kannst du auch ohne Bezahlung weiter lesen. Die Zahl der Lojzíks ändert sich dadurch nicht."
     ]
    },
    {

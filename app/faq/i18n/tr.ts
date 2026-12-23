@@ -229,6 +229,22 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kronika",
+    "q": "Günlük nedir?",
+    "a": [
+     "Gün gün tutulan aile günlüğü ya da kişisel günlük. Güne bir fotoğraf ve birkaç kelime eklersin, sonra dönüp bakabilirsin. ≡ menüsü > **Modüller** altında bulursun.",
+     "Kişisel günlüğünü yalnızca sen görürsün, aile günlüğünü ise seçtiğin kişiler görür. Day One uygulamasındaki kayıtları içe aktarabilir ve tüm Günlük’ü indirebilirsin.",
+     "Aile planından itibaren bir kişisel ve bir aile günlüğün, her kayıtta bir fotoğrafın olur. Aile+ planında istediğin kadar günlük ve kayıt başına 5 fotoğrafa kadar ekleyebilirsin."
+    ]
+   },
+   {
+    "id": "auto",
+    "q": "Araba modülü ne yapar?",
+    "a": [
+     "Servisi, muayeneyi, yağı ve lastikleri hatırlar, tarihleri takip eder ve arabanın sana kaça mal olduğunu hesaplar. Servis faturasının veya muayene raporunun fotoğrafını çekmen ya da her şeyi elle yazman yeterli. ≡ menüsü > **Modüller** altında bulursun. Aile planından itibaren dahildir."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Yalnızca bir çocuğun şeylerini nasıl görürüm?",
     "a": [
@@ -601,7 +617,15 @@ const FAQ: FaqCat[] = [
     "id": "zdarma",
     "q": "Aloiz ücretsiz mi?",
     "a": [
-     "Evet. Her şey ücretsiz: takvim, görevler, listeler, aile ve paylaşım, bildirimler, okulların, yemekhanelerin, e-postanın, WhatsApp’ın ve takvimin bağlanması, elle giriş. Yalnızca yapay zekâ kullanımı (Lojzík’ler) sınırlıdır."
+     "Evet. Ücretsiz olanlar: takvim, görevler, listeler, aile ve paylaşım, bildirimler, okulların, yemekhanelerin, e-postanın, WhatsApp’ın ve takvimin bağlanması, elle giriş. Yalnızca yapay zekâ kullanımı (Lojzík’ler) sınırlıdır.",
+     "Ücretli planlara şu modüller dahildir: **Fişler** (her plan) ve **Giderler, Abonelikler, Araba ve Günlük** (Aile planından itibaren)."
+    ]
+   },
+   {
+    "id": "testovaci-obdobi",
+    "q": "Neden şu anda tüm modüller bana ücretsiz?",
+    "a": [
+     "Şu anda Aloiz’i test ediyoruz, bu yüzden **05.01.2027 tarihine kadar** ücretli olanlar dahil tüm modüller herkese ücretsiz. Sonra planlar geçerli olur. Kaydettiklerini ödeme yapmadan da okumaya devam edebilirsin. Lojzík sayısı bununla değişmez."
     ]
    },
    {

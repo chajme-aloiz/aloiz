@@ -229,6 +229,22 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kronika",
+    "q": "Apa itu Jurnal?",
+    "a": [
+     "Buku harian keluarga atau pribadi, hari demi hari. Simpan foto dan beberapa kata untuk satu hari supaya bisa kamu kenang lagi nanti. Ada di menu ≡ > **Modul**.",
+     "Buku harian pribadi hanya bisa kamu lihat sendiri, sedangkan yang keluarga dilihat oleh orang yang kamu pilih. Kamu bisa mengimpor catatan dari aplikasi Day One dan mengunduh seluruh Jurnal.",
+     "Mulai paket Keluarga kamu punya satu buku harian pribadi dan satu keluarga, dengan satu foto per catatan. Di paket Keluarga+ buku hariannya sebanyak yang kamu mau dan sampai 5 foto per catatan."
+    ]
+   },
+   {
+    "id": "auto",
+    "q": "Apa yang bisa dilakukan modul Mobil?",
+    "a": [
+     "Modul ini mengingat servis, inspeksi, oli, dan ban, menjaga tanggalnya, dan menghitung berapa biaya mobilmu. Cukup foto nota bengkel atau laporan inspeksi, atau catat semuanya secara manual. Ada di menu ≡ > **Modul**. Termasuk mulai paket Keluarga."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Bagaimana cara melihat hal-hal milik satu anak saja?",
     "a": [
@@ -601,7 +617,15 @@ const FAQ: FaqCat[] = [
     "id": "zdarma",
     "q": "Apakah Aloiz gratis?",
     "a": [
-     "Ya. Semuanya gratis: kalender, tugas, daftar, keluarga dan berbagi, notifikasi, menghubungkan sekolah, kantin, email, WhatsApp, dan kalender, serta pengisian manual. Yang dibatasi hanya pemakaian kecerdasan buatan (Lojzík)."
+     "Ya. Yang gratis: kalender, tugas, daftar, keluarga dan berbagi, notifikasi, menghubungkan sekolah, kantin, email, WhatsApp, dan kalender, serta pengisian manual. Yang dibatasi hanya pemakaian kecerdasan buatan (Lojzík).",
+     "Paket berbayar mencakup modul **Struk** (semua paket) serta **Keuangan, Langganan, Mobil, dan Jurnal** (mulai paket Keluarga)."
+    ]
+   },
+   {
+    "id": "testovaci-obdobi",
+    "q": "Kenapa sekarang semua modul gratis?",
+    "a": [
+     "Saat ini kami sedang menguji Aloiz, jadi **sampai 5 Januari 2027** semua orang mendapat semua modul gratis, termasuk yang berbayar. Setelah itu berlaku paket. Yang sudah kamu simpan tetap bisa dibaca meski tidak membayar. Jumlah Lojzík tidak berubah."
     ]
    },
    {

@@ -1385,6 +1385,13 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .modcards{display:flex;flex-direction:column;gap:12px;margin-top:16px}
 .modcard{display:flex;align-items:center;gap:14px;width:100%;padding:18px 16px;border:1px solid var(--line);background:var(--card);border-radius:20px;font:inherit;color:var(--ink);text-align:start;cursor:pointer;transition:background .15s}
 .modcard:active{background:var(--soft)}
+/* Pořadí modulů: šest teček na kraji karty, za ně se karta přetáhne (uživatel 23. 12.) */
+.modrow{position:relative}
+.modrow:has(.modgrip) .modcard{padding-inline-end:52px}
+.modgrip{position:absolute;inset-block:0;inset-inline-end:0;width:52px;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.modrow.drag{z-index:2}
+.modrow.drag .modcard{box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.modrow.drag .modgrip{cursor:grabbing;color:var(--rasp)}
 .modic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--soft);color:var(--rasp)}
 .modic svg{width:24px;height:24px}
 .modtx{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}

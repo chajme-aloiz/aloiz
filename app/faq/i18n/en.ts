@@ -229,6 +229,22 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kronika",
+    "q": "What is the Journal?",
+    "a": [
+     "A family or personal diary, day by day. Save a photo and a few words for a day so you can come back to it later. You’ll find it in the menu ≡ > **Modules**.",
+     "Only you can see your personal diary; the family one is seen by the people you choose. You can import entries from the Day One app and download the whole Journal again.",
+     "From the Family plan up you have one personal and one family diary, with one photo per entry. The Family+ plan gives you as many diaries as you like and up to 5 photos per entry."
+    ]
+   },
+   {
+    "id": "auto",
+    "q": "What can the Car module do?",
+    "a": [
+     "It remembers servicing, inspections, oil and tyres, watches the dates and adds up what your car costs you. Just take a photo of a garage bill or an inspection report, or enter everything by hand. You’ll find it in the menu ≡ > **Modules**. It’s included from the Family plan up."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "How do I see only one child’s things?",
     "a": [
@@ -601,7 +617,15 @@ const FAQ: FaqCat[] = [
     "id": "zdarma",
     "q": "Is Aloiz free?",
     "a": [
-     "Yes. Everything is free: calendar, tasks, lists, family and sharing, notifications, connecting schools, canteens, email, WhatsApp and calendar, manual entry. Only the use of artificial intelligence (Lojzíks) is limited."
+     "Yes. These are free: calendar, tasks, lists, family and sharing, notifications, connecting schools, canteens, email, WhatsApp and calendar, manual entry. Only the use of artificial intelligence (Lojzíks) is limited.",
+     "Paid plans include the modules **Receipts** (every plan) and **Expenses, Subscriptions, Car and Journal** (from the Family plan up)."
+    ]
+   },
+   {
+    "id": "testovaci-obdobi",
+    "q": "Why are all modules free for me now?",
+    "a": [
+     "We’re testing Aloiz at the moment, so everyone has all modules for free **until 5 January 2027**, including the paid ones. After that the plans apply. What you save stays readable even without paying. The number of Lojzíks doesn’t change."
     ]
    },
    {

@@ -229,6 +229,22 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kronika",
+    "q": "Čo je Kronika?",
+    "a": [
+     "Rodinný alebo osobný denník po dňoch. Ku dňu si uložíš fotku a pár slov, ku ktorým sa dá neskôr vracať. Nájdeš ju v menu ≡ > **Moduly**.",
+     "Osobný denník vidíš len ty, rodinný tí, ktorých k nemu vyberieš. Zápisy z aplikácie Day One si môžeš načítať a celú Kroniku zase stiahnuť.",
+     "Od Zlatej klasiky máš jeden osobný a jeden rodinný denník a pri zápise jednu fotku. V tarife Jedu bomby je denníkov, koľko chceš, a pri zápise až 5 fotiek."
+    ]
+   },
+   {
+    "id": "auto",
+    "q": "Čo vie modul Auto?",
+    "a": [
+     "Zapamätá si servis, STK, olej aj pneumatiky, postráži termíny a spočíta, koľko ťa auto stojí. Stačí odfotiť účet zo servisu alebo protokol z STK, alebo všetko zapísať ručne. Nájdeš ho v menu ≡ > **Moduly**. Patrí k tarifom od Zlatej klasiky."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Ako vidím len veci jedného dieťaťa?",
     "a": [
@@ -601,7 +617,15 @@ const FAQ: FaqCat[] = [
     "id": "zdarma",
     "q": "Je Aloiz zadarmo?",
     "a": [
-     "Áno. Zadarmo je všetko: kalendár, úlohy, zoznamy, rodina a zdieľanie, upozornenia, pripojenie škôl, jedální, e-mailu, WhatsAppu a kalendára, ručné zadávanie. Obmedzené je len používanie umelej inteligencie (Lojzíci)."
+     "Áno. Zadarmo je kalendár, úlohy, zoznamy, rodina a zdieľanie, upozornenia, pripojenie škôl, jedální, e-mailu, WhatsAppu a kalendára, ručné zadávanie. Obmedzené je len používanie umelej inteligencie (Lojzíci).",
+     "Do platených tarifov patria moduly **Bločky** (každý tarif) a **Výdavky, Predplatné, Auto a Kronika** (od Zlatej klasiky)."
+    ]
+   },
+   {
+    "id": "testovaci-obdobi",
+    "q": "Prečo mám teraz všetky moduly zadarmo?",
+    "a": [
+     "Aloiza teraz testujeme, a preto má každý **do 5. 1. 2027** zadarmo všetky moduly, aj platené. Potom platia tarify. Čo si uložíš, ti zostane na čítanie aj bez platenia. Počet Lojzíkov sa tým nemení."
     ]
    },
    {
