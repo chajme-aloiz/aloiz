@@ -4,8 +4,8 @@
 import { after } from "next/server";
 import { adminClient, emailAllowed, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
 import { ingest, type Profile, type SourceFile } from "@/lib/ingest";
-import type { ImageInput, PdfInput } from "@/lib/extract";
-import { NoLojzikError } from "@/lib/lojzik";
+import { isTarget, type ImageInput, type PdfInput } from "@/lib/extract";
+import { againToken, NoLojzikError } from "@/lib/lojzik";
 import { TooLongError, checkSize, tooLongResponse } from "@/lib/msg-limits";
 import { broadcastNews } from "@/lib/news";
 import { pushConfigured, sendToUser } from "@/lib/push";
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   if (!emailAllowed(user.email)) return Response.json({ error: "not_allowed" }, { status: 403 });
 
   // bg = fotka, text nebo hlasovka z obrazovky Přidat (čtení na pozadí, apka mezitím jde používat)
-  let body: { note?: string; label?: string; images?: ImageInput[]; pdfs?: (PdfInput & { name?: string })[]; bg?: boolean; shared?: boolean; text?: string; kind?: string };
+  let body: { note?: string; label?: string; images?: ImageInput[]; pdfs?: (PdfInput & { name?: string })[]; bg?: boolean; shared?: boolean; text?: string; kind?: string; target?: string; again?: string };
   try { body = await req.json(); } catch { return Response.json({ error: "bad_input" }, { status: 400 }); }
   const images = (body.images || []).filter((i) => IMAGE_TYPES.has(i.media_type) && typeof i.data === "string").slice(0, 10);
   const pdfs = (body.pdfs || []).filter((p) => typeof p.data === "string").slice(0, 5);
@@ -31,6 +31,9 @@ export async function POST(req: Request) {
   const text = bg ? String(body.text || "").slice(0, 20000) : "";
   if (!images.length && !pdfs.length && !text.trim()) return Response.json({ error: "bad_input" }, { status: 400 });
 
+  // Kam to zapsat, když to člověk vybral sám (řada ikon v Přidat, okno „Kam s tím?“)
+  const target = isTarget(body.target) ? body.target : undefined;
+  const again = String(body.again || "").slice(0, 200);
   const note = String(body.note || "").slice(0, 2000);
   // Limit velikosti (lib/msg-limits.ts): moc dlouhé aplikace ohlásí hned, nic se nečte ani nestrhne
   try { checkSize({ text, note, images, pdfs }); }
@@ -47,10 +50,10 @@ export async function POST(req: Request) {
   ];
 
   after(async () => {
-    let n = 0, rc = 0, sb = 0, car = 0, kr = 0, ex = 0, blocked: string[] = [], duplicate = false, notificationUrl = "/", result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
+    let n = 0, rc = 0, sb = 0, car = 0, kr = 0, ex = 0, blocked: string[] = [], u = "", duplicate = false, notificationUrl = "/", result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
     try {
       const kind = pdfs.length ? "pdf" : images.length ? "foto" : body.kind === "hlas" ? "hlas" : "text";
-      const r = await ingest(db, profile as Profile, { text, note, images, pdfs: pdfs.map((p) => ({ data: p.data })), files, label, kind });
+      const r = await ingest(db, profile as Profile, { text, note, images, pdfs: pdfs.map((p) => ({ data: p.data })), files, label, kind, target, again });
       n = r.direct.length + r.updated.length + r.review.length;
       rc = r.receipts?.length || 0;
       duplicate = !!r.receiptDuplicates?.length;
@@ -61,12 +64,13 @@ export async function POST(req: Request) {
       blocked = r.blocked || [];
       notificationUrl = r.notificationUrl || "/";
       result = n || rc || sb || car || kr || ex ? "added" : (r.receiptDuplicates?.length || r.same.length) ? "same" : "none";
+      if (result === "none" && !target && !blocked.length && r.usage) u = againToken(profile.id, r.usage);
     } catch (e) {
       result = e instanceof NoLojzikError ? "noLojzik" : "fail";
       console.error("share failed", e instanceof Error ? e.message : e);
     }
     // Otevřená aplikace ukáže výsledek; uložené záznamy se neoznamují push notifikací.
-    await broadcastNews([profile.id], { n, share: result, url: notificationUrl, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(kr ? { kr } : {}), ...(ex ? { ex } : {}), ...(blocked.length ? { blocked } : {}), ...(duplicate ? { duplicate: true } : {}), ...(bg ? { bg: 1 } : {}) });
+    await broadcastNews([profile.id], { n, share: result, url: notificationUrl, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(kr ? { kr } : {}), ...(ex ? { ex } : {}), ...(blocked.length ? { blocked } : {}), ...(u ? { u } : {}), ...(duplicate ? { duplicate: true } : {}), ...(bg ? { bg: 1 } : {}) });
     // Po sdílení se aplikace zavře: když se nic neuložilo, jinak by se to rodič nedozvěděl (public/sw.js to v otevřené aplikaci neukáže)
     if (body.shared === true && (["none", "fail", "noLojzik"].includes(result) || blocked.length) && pushConfigured()) {
       const lang = normLang(profile.lang), L = S[lang];

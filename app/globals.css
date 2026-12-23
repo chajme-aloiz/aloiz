@@ -1144,6 +1144,18 @@ html.today-sticky-on .bgbar{inset-block-start:calc(max(24px,env(safe-area-inset-
 .quickdlg,.quickdlg *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .quickttl{margin:0 0 4px;font-size:17px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .quickdlg .dlgbtns{margin-top:14px}
+/* Kam zpráva patří: řada kulatých ikon v Přidat a v okně Kam s tím? (23. 12.) */
+.kam{display:flex;justify-content:space-around;gap:4px;margin-top:14px}
+.kamb{flex:1 1 0;min-width:0;border:none;background:none;padding:0;font:inherit;font-size:12.5px;line-height:1.25;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.kamb i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.kamb i svg{width:20px;height:20px}
+.kamb span{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+.kamb[aria-pressed="true"]{color:var(--rasp);font-weight:600}
+.kamb[aria-pressed="true"] i{background:var(--rasp);border-color:var(--rasp);color:#fff}
+.kamb:disabled{opacity:.5}
+.kamdlg .thumbs{justify-content:center}
+.kamsaid{margin-top:12px;font-weight:500;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.kamdlg .kam{margin-top:20px}
 .quickdlg .btn svg{width:18px;height:18px}
 /* Rychlé menu jako seznam (12. 12.): menší řádky s ikonou vlevo */
 .qlist{display:flex;flex-direction:column;text-align:start;border-top:1px solid var(--line)}

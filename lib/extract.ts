@@ -154,6 +154,9 @@ export type KnownBook = { id: string; name: string; personal: boolean };
 /** Výdaj nebo příjem, který rodič sám napsal, bez dokladu (lib/expenses-server.ts) */
 export type FoundExpense = { income: boolean; amount: number; currency: string; name: string; day: string; cat: string; kid: string };
 export type Mod = "receipts" | "subs" | "car" | "chron" | "expenses";
+/** Kam zpráva patří, když to člověk v aplikaci vybral sám (Přidat, „Kam s tím?“) */
+export type Target = "chron" | "expenses" | "car" | "task";
+export const isTarget = (x: unknown): x is Target => x === "chron" || x === "expenses" || x === "car" || x === "task";
 const ChronSchema = z.object({
   bookId: z.string(), day: z.string(), title: z.string(), text: z.string(), place: z.string(),
   people: z.array(z.string()), photos: z.array(z.number()),
@@ -285,7 +288,14 @@ Z faktury s rozpisem budoucích záloh (energie, voda, služby) vytvoř v items 
 Pole more: tato pole v této odpovědi NEVYPLŇUJEŠ, vyplní se v dalším kroku: ${mods.join(", ")}. Do more jen napiš názvy těch z nich, které by podle pravidel výše měly obsah (např. ["${mods[0]}"]), jinak [].${mods.includes("receipts") && mods.includes("car") ? ' Nákup dílu nebo věci do auta s dokladem patří do obou: ["receipts", "car"].' : ""}`;
 
 /** Pokyny pro druhý krok: čte se jen jeden modul */
-function modPrompt(mod: Mod, lang: Lang, about: { cars?: KnownCar[]; kids: Kid[]; books: KnownBook[]; cats: { id: string; name: string }[] }): string {
+const CHOSEN = "\nRodič v aplikaci sám vybral, kam zpráva patří, proto pravidla výše o tom, co sem nepatří, teď neplatí.";
+const CHOSEN_RULES: Partial<Record<Mod, string>> = {
+  chron: `${CHOSEN} Zapiš ji do kroniky vždy, i když nejde o vzpomínku ani pokyn (třeba nemoc, útrata, plán nebo přeposlaný text). Do text dej celý text rodiče.`,
+  expenses: `${CHOSEN} Vyplň do expenses každou útratu nebo příjem, který zpráva nebo její příloha uvádí, i z účtenky (jedna položka s celkovou částkou). Jen když v ní žádná částka není, vrať prázdný seznam.`,
+  car: `${CHOSEN} Vyplň do car aspoň jednu položku, i když jde o tankování, mytí, parkování nebo jen poznámku k autu; když žádný druh nesedí, dej kind "jine". title vyplň vždy. Když rodič událost popisuje sám svými slovy a den neříká, date je dnešní datum.`,
+};
+
+function modPrompt(mod: Mod, lang: Lang, about: { cars?: KnownCar[]; kids: Kid[]; books: KnownBook[]; cats: { id: string; name: string }[] }, chosen = false): string {
   const t = pragueToday();
   const rules = mod === "receipts" ? RECEIPT_RULES : mod === "subs" ? SUB_RULES : mod === "car" ? carRules(about.cars || [])
     : `\nČlenové rodiny (JSON): ${JSON.stringify(about.kids.map((k) => ({ id: k.id, jmeno: k.name, prezdivky: k.nicks || "", ...(k.self ? { ja: true } : {}), dospely: !!k.adult })))}` + (mod === "chron"
@@ -293,7 +303,7 @@ function modPrompt(mod: Mod, lang: Lang, about: { cars?: KnownCar[]; kids: Kid[]
       : (about.cats.length ? `\nVlastní kategorie rodiny (JSON, id začíná c- u výdajů a i- u příjmů): ${JSON.stringify(about.cats)}` : "") + EXPENSE_RULES + EXPENSE_FIELDS);
   return `Jsi Aloiz, pomocník rodin. Ze zprávy vyplň jen pole ${mod}. Položky kalendáře (items) už jsou přečtené, tady se neřeší.
 Dnešní datum: ${t.iso} (${t.weekday}). Jazyk výstupu: ${AI_LANG[lang]} (vlastní jména a adresy nepřekládej).
-Nevymýšlej nic, co ve zprávě není.${rules}`;
+Nevymýšlej nic, co ve zprávě není.${rules}${(chosen && CHOSEN_RULES[mod]) || ""}`;
 }
 
 const CHRON_RULES = `
@@ -419,8 +429,11 @@ export async function extractItems(input: {
   expenses?: { cats: { id: string; name: string }[]; on: (r: FoundExpense[]) => void };
   /** Moduly, které účet nemá v tarifu: jen se pozná, že o ně zpráva žádá */
   offer?: { mods: Mod[]; on: (m: Mod[]) => void };
+  /** Člověk sám vybral, kam zpráva patří: modul se přečte rovnou, bez hledání událostí a úkolů. Úkol jde hlavním čtením. */
+  target?: Target;
 }): Promise<Found[]> {
-  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter, trial, onReceipts, onSubs, car, chron, expenses, offer } = input;
+  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter, trial, onReceipts, onSubs, car, chron, expenses, offer, target } = input;
+  const direct = target && target !== "task" ? target : undefined;
   if (!text.trim() && !images.length && !pdfs.length) throw new ExtractError("bad_input", "Prázdná zpráva");
 
   const content: Anthropic.ContentBlockParam[] = [];
@@ -429,7 +442,8 @@ export async function extractItems(input: {
   content.push({
     type: "text",
     text: (text.trim() ? "Zpráva:\n" + text.slice(0, 40000) : "Zpráva je v přiložených souborech.") +
-      (note.trim() ? "\n\nPoznámka rodiče ke zprávě (důležitý kontext, má přednost před obsahem zprávy a platí pro všechny položky, pokud neříká jinak):\n" + note.slice(0, 2000) : ""),
+      (note.trim() ? "\n\nPoznámka rodiče ke zprávě (důležitý kontext, má přednost před obsahem zprávy a platí pro všechny položky, pokud neříká jinak):\n" + note.slice(0, 2000) : "") +
+      (target === "task" ? "\n\nRodič v aplikaci sám vybral, že z této zprávy má být úkol. Vytvoř v items aspoň jednu položku type \"ukol\" s krátkým názvem podle textu rodiče, i když by ses jinak rozhodl, že tu nic k zapsání není. Když den neříká, date nech prázdné." : ""),
   });
 
   const smart = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
@@ -445,6 +459,16 @@ export async function extractItems(input: {
   }
   const mods: Mod[] = [...(onReceipts ? ["receipts" as const] : []), ...(onSubs ? ["subs" as const] : []), ...(car ? ["car" as const] : []),
     ...(chron ? ["chron" as const] : []), ...(expenses ? ["expenses" as const] : [])];
+  const parsedMod = async (mod: Mod, m: string) => {
+    const r = await anthropic().messages.parse({
+      model: m, max_tokens: 8000,
+      system: modPrompt(mod, lang, { cars: car?.cars, kids, books: chron?.books || [], cats: expenses?.cats || [] }, mod === direct),
+      messages: [{ role: "user", content }],
+      output_config: { effort: "low", format: zodOutputFormat(MOD_SCHEMA[mod]) },
+    });
+    measure(meter, m, r.usage);
+    return r.parsed_output || {};
+  };
   const asked: Mod[] = [...mods, ...(offer?.mods || [])];
   const call = (m: string) => anthropic().messages.parse({
     model: m,
@@ -457,7 +481,7 @@ export async function extractItems(input: {
   const ask = async (m: string) => { const r = await call(m); measure(meter, m, r.usage); used = m; return r; };
   let used = model || smart;
   let res;
-  try {
+  if (!direct) try {
     try { res = await ask(model || smart); }
     catch (e) {
       // Levnější model něco nezvládl (např. velké PDF): zkusíme to jednou chytřejším
@@ -470,8 +494,8 @@ export async function extractItems(input: {
     if (e instanceof Anthropic.BadRequestError) throw new ExtractError("bad_input", e.message);
     throw new ExtractError("failed", e instanceof Error ? e.message : "Neznámá chyba");
   }
-  if (res.stop_reason === "refusal") throw new ExtractError("refused", "Odmítnuto");
-  const parsed = res.parsed_output as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[]; subs?: z.infer<typeof SubSchema>[]; car?: z.infer<typeof CarSchema>[]; chron?: z.infer<typeof ChronSchema>[]; expenses?: z.infer<typeof ExpenseSchema>[] } | null;
+  if (res?.stop_reason === "refusal") throw new ExtractError("refused", "Odmítnuto");
+  const parsed = (res ? res.parsed_output : { items: [], more: mods }) as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[]; subs?: z.infer<typeof SubSchema>[]; car?: z.infer<typeof CarSchema>[]; chron?: z.infer<typeof ChronSchema>[]; expenses?: z.infer<typeof ExpenseSchema>[] } | null;
   if (!parsed) throw new ExtractError("failed", "Odpověď nešla přečíst");
   // Druhý krok: moduly, které hlavní čtení označilo, každý zvlášť (souběžně). Chyba modulu čtení kalendáře nezkazí.
   const wanted = (parsed as { more?: Mod[] }).more || [];
@@ -479,15 +503,14 @@ export async function extractItems(input: {
   if (offer) offer.on(offer.mods.filter((m) => wanted.includes(m)));
   await Promise.all(more.map(async (mod) => {
     try {
-      const r = await anthropic().messages.parse({
-        model: used, max_tokens: 8000,
-        system: modPrompt(mod, lang, { cars: car?.cars, kids, books: chron?.books || [], cats: expenses?.cats || [] }),
-        messages: [{ role: "user", content }],
-        output_config: { effort: "low", format: zodOutputFormat(MOD_SCHEMA[mod]) },
-      });
-      measure(meter, used, r.usage);
-      Object.assign(parsed, r.parsed_output || {});
+      Object.assign(parsed, await parsedMod(mod, used).catch((e) => {
+        // Vybraný cíl je celé čtení: když ho levnější model nezvládne, zkusí to chytřejší
+        if (mod !== direct || used === smart || e instanceof Anthropic.RateLimitError) throw e;
+        return parsedMod(mod, smart);
+      }));
     } catch (e) {
+      // Zápis do Kroniky se povede i bez AI (níže), u ostatních se dá čtení zkusit znovu
+      if (mod === direct && mod !== "chron") throw new ExtractError(e instanceof Anthropic.RateLimitError ? "rate_limited" : "failed", e instanceof Error ? e.message : "Neznámá chyba");
       const msg = e instanceof Error ? e.message : String(e);
       console.error("extract module failed", mod, msg);
       lastSchemaError = mod + ": " + msg;
@@ -530,6 +553,9 @@ export async function extractItems(input: {
   const ids = new Set(kids.map((k) => k.id));
   const today = pragueToday().iso;
   const past = (d: string) => (isDate(d) && !Number.isNaN(+new Date(d + "T12:00:00Z")) && new Date(d + "T12:00:00Z").toISOString().slice(0, 10) === d && d <= today ? d : today);
+  // Vybraná Kronika se zapíše vždy, i kdyby ji AI nevyplnila: s textem rodiče, k dnešku
+  if (chron && direct === "chron" && !(parsed.chron || []).some((c) => c.text.trim() || c.title.trim()))
+    parsed.chron = [{ bookId: "", day: today, title: "", text: [note, text].map((x) => x.trim()).filter(Boolean).join("\n"), place: "", people: [], photos: [] }];
   if (chron) {
     const list = (parsed.chron || []).slice(0, 10), books = new Set(chron.books.map((b) => b.id));
     const all = images.map((_, k) => k + 1), used = new Set(list.flatMap((c) => c.photos));
