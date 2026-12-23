@@ -16,7 +16,7 @@ export const msgLimits = () => ({
 // Hláška při překročení: klíč aiErr.too_long (lib/i18n), i v e-mailu a v chatech.
 
 export class TooLongError extends Error {
-  constructor(public why: string) { super("too_long: " + why); }
+  constructor(public why: string, public pages = 0, public max = 0) { super("too_long: " + why); }
 }
 
 /** Kolik stran má PDF (base64). Vrátí 0, když to nejde zjistit (pak platí jen limit velikosti). */
@@ -48,6 +48,12 @@ export function pdfPages(b64: string): number {
   return (raw.match(/\/Type\s*\/Page(?![a-zA-Z])/g) || []).length;
 }
 
+/** Odpověď aplikaci: důvod jen do logu, u PDF i počet stran, ať to aplikace řekne přesně. */
+export function tooLongResponse(e: TooLongError) {
+  console.warn(e.message);
+  return Response.json({ error: "too_long", ...(e.pages ? { pages: e.pages, max: e.max } : {}) }, { status: 413 });
+}
+
 /** Vyhodí TooLongError, když je zpráva na čtení moc velká. */
 export function checkSize(input: { text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[] }) {
   const L = msgLimits();
@@ -58,5 +64,5 @@ export function checkSize(input: { text?: string; note?: string; images?: ImageI
   const bytes = pdfs.reduce((n, p) => n + Math.floor((p.data || "").length * 0.75), 0);
   if (bytes > L.maxPdfBytes) throw new TooLongError("pdf bytes " + bytes);
   const pages = pdfs.reduce((n, p) => n + pdfPages(p.data || ""), 0);
-  if (pages > L.maxPdfPages) throw new TooLongError("pdf pages " + pages);
+  if (pages > L.maxPdfPages) throw new TooLongError("pdf pages " + pages, pages, L.maxPdfPages);
 }

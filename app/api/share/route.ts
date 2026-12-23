@@ -6,7 +6,7 @@ import { adminClient, emailAllowed, userFromRequest, isAnon, registerOnly } from
 import { ingest, type Profile, type SourceFile } from "@/lib/ingest";
 import type { ImageInput, PdfInput } from "@/lib/extract";
 import { NoLojzikError } from "@/lib/lojzik";
-import { TooLongError, checkSize } from "@/lib/msg-limits";
+import { TooLongError, checkSize, tooLongResponse } from "@/lib/msg-limits";
 import { broadcastNews } from "@/lib/news";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { S, normLang } from "@/lib/i18n-server";
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   const note = String(body.note || "").slice(0, 2000);
   // Limit velikosti (lib/msg-limits.ts): moc dlouhé aplikace ohlásí hned, nic se nečte ani nestrhne
   try { checkSize({ text, note, images, pdfs }); }
-  catch (e) { if (e instanceof TooLongError) return Response.json({ error: "too_long" }, { status: 413 }); throw e; }
+  catch (e) { if (e instanceof TooLongError) return tooLongResponse(e); throw e; }
 
   const db = adminClient();
   const { data: profile } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
