@@ -1519,6 +1519,7 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .sbhead .muted{font-weight:500;letter-spacing:0;text-transform:none;font-size:14px}
 .exbar{display:block;height:6px;margin-top:4px;border-radius:3px;background:var(--soft);overflow:hidden}
 .exbar i{display:block;height:100%;border-radius:3px;background:var(--rasp)}
+.exbar.in i{background:var(--money-in)}
 .exday{margin-top:20px;font-size:14px;font-weight:700;color:var(--rasp)}
 .exlock{display:inline-flex;vertical-align:-2px;margin-inline-end:6px;color:var(--rasp)}
 .exlock svg{width:15px;height:15px}
