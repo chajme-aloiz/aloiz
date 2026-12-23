@@ -240,6 +240,9 @@ html,body{margin:0;min-height:100%}
 button.langsel{width:auto;flex:none;min-height:40px;padding-block:6px;padding-inline:12px 26px;border:1px solid var(--line);border-radius:20px;font-size:14px;color:var(--muted);
   background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236B6A66' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center}
 :lang(ar) h1,:lang(hi) h1{letter-spacing:0}
+/* Vietnamština: Urbanist nemá všechna písmena, celé rozhraní má jedno písmo; víc místa nad písmeny s dvojitou diakritikou */
+html:lang(vi),main:lang(vi){--font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-family:var(--font)}
+:lang(vi) :is(h1,h2,.h){letter-spacing:-.01em;word-spacing:.08em;line-height:1.25}
 .login h1{font-size:40px;line-height:1.05;margin-top:36px}
 .login input[type=email]{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);padding:10px 0;font-size:17px;min-height:44px;border-radius:0}
 .teaser{display:flex;align-items:center;gap:16px;width:100%;margin-top:28px;padding-block:12px;padding-inline:12px 18px;border:none;border-radius:22px;background:var(--card);color:var(--ink);text-align:start;cursor:pointer;

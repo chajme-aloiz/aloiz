@@ -2,7 +2,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Lang } from "@/lib/i18n-server";
 
-export const ME: Record<Lang, string> = { cs: "Já", sk: "Ja", en: "Me", de: "Ich", es: "Yo", fr: "Moi", pl: "Ja", it: "Io", pt: "Eu", tr: "Ben", ar: "أنا", hi: "मैं", id: "Aku" };
+export const ME: Record<Lang, string> = { cs: "Já", sk: "Ja", en: "Me", de: "Ich", es: "Yo", fr: "Moi", pl: "Ja", it: "Io", pt: "Eu", tr: "Ben", ar: "أنا", hi: "मैं", id: "Aku", vi: "Tôi" };
 
 export async function selfIdOf(db: SupabaseClient, userId: string): Promise<string> {
   try {
