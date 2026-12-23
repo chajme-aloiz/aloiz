@@ -1,11 +1,11 @@
 // Výpis s neznámými obchody se třídí na pozadí (op import s names): apku jde mezitím zavřít, výsledek přijde signálem (st).
-// Výdaje: GET /api/expenses?month=RRRR-MM vrátí pohyby měsíce; POST {op} ukládá, maže, nahrává výpis (lib/expenses-server.ts).
+// Výdaje: GET /api/expenses?month=RRRR-MM vrátí pohyby měsíce, ?year=RRRR součty roku (letos do dneška); POST {op} ukládá, maže, nahrává výpis (lib/expenses-server.ts).
 // Přímo z aplikace se k tabulkám nedá dostat, data v nich jsou zašifrovaná.
 import { after } from "next/server";
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
 import { broadcastNews } from "@/lib/news";
 import { NoLojzikError, needLojzik } from "@/lib/lojzik";
-import { AnswerIn, AskIn, CatIn, ImportIn, LayoutIn, LimitIn, NamesIn, SaveIn, answerMoves, askMoves, deleteCat, deleteMoves, expensesFor, findLayout, giveConsent, hasConsent, importMoves, importSorted, monthOf, saveCat, saveLimits, saveMove, sortNames, splitMove, validIds, wipeExpenses } from "@/lib/expenses-server";
+import { AnswerIn, AskIn, CatIn, ImportIn, LayoutIn, LimitIn, NamesIn, SaveIn, answerMoves, askMoves, deleteCat, deleteMoves, expensesFor, findLayout, giveConsent, hasConsent, importMoves, importSorted, monthOf, saveCat, saveLimits, saveMove, sortNames, splitMove, validIds, wipeExpenses, yearOf } from "@/lib/expenses-server";
 
 export const maxDuration = 60;
 const err = (error: string, status: number) => Response.json({ error }, { status });
@@ -16,11 +16,12 @@ export async function GET(req: Request) {
   const db = adminClient();
   const access = await expensesFor(db, user);
   if (!access.on) return err("forbidden", 403);
-  const month = new URL(req.url).searchParams.get("month") || "";
-  if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)) return err("bad_input", 400);
+  const params = new URL(req.url).searchParams, month = params.get("month") || "", year = params.get("year") || "";
+  if (year ? !/^20\d{2}$/.test(year) : !/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)) return err("bad_input", 400);
   try {
     if (!(await hasConsent(db, user.id))) return Response.json({ consent: false, list: [], rules: {} });
     const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
+    if (year) return Response.json(await yearOf(db, user, year, today, access.add), { headers: { "Cache-Control": "no-store" } });
     return Response.json({ consent: true, ...(await monthOf(db, user, month, today, access.add)) }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) { console.error((e as Error).message); return err("failed", 500); }
 }

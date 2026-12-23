@@ -280,6 +280,29 @@ export async function monthOf(db: SupabaseClient, user: User, month: string, tod
   return { list, ...book, limits, prev: sums(prev) };
 }
 
+const shiftDay = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 86400_000).toISOString().slice(0, 10);
+/** Poslední starší rok, ve kterém rodina něco má ("" = žádný) */
+async function yearBefore(db: SupabaseClient, userId: string, family: string, from: string) {
+  const last = await Promise.all([
+    db.from("expenses").select("day").or(visible(family, userId)).neq("src", "auto").lt("day", from).order("day", { ascending: false }).limit(1),
+    db.from("receipts").select("day:bought").eq("family_id", family).lt("bought", from).gt("bought", "2000-01-01").order("bought", { ascending: false }).limit(1),
+    db.from("car_log").select("day").eq("family_id", family).gt("price", 0).lt("day", from).gt("day", "2000-01-01").order("day", { ascending: false }).limit(1),
+  ]);
+  for (const r of last) if (r.error && !missing(r.error)) throw fail("years", r.error);
+  return last.map((r) => String((r.data as { day: string }[] | null)?.[0]?.day || "").slice(0, 4)).sort().pop() || "";
+}
+/** Roční přehled: součty podle kategorií od 1. ledna do konce roku (letos do dneška), main = měna s nejvíc pohyby, before = starší rok s daty */
+export async function yearOf(db: SupabaseClient, user: User, year: string, today: string, add: boolean) {
+  const family = await familyOf(db, user.id), book = await loadBook(db, family), from = year + "-01-01", end = year + "-12-31", to = end < today ? end : today;
+  if (add) await noteSubs(db, user.id, family, today);
+  // Okolní dny kvůli dvojím pohybům na kraji období
+  const [around, before] = await Promise.all([moves(db, user.id, family, shiftDay(from, -21), shiftDay(to, 21), book), yearBefore(db, user.id, family, from)]);
+  const list = around.filter((m) => m.day >= from && m.day <= to);
+  const n: Record<string, number> = {};
+  for (const m of list) n[m.cur] = (n[m.cur] || 0) + 1;
+  return { from, to, before, sums: sums(list), main: Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "" };
+}
+
 const Cat = z.string().refine((c) => EX_ALL.includes(c) || OWN_CAT.test(c));
 const Day = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/).refine((s) => { const d = new Date(s + "T12:00:00Z"); return !Number.isNaN(+d) && d.toISOString().slice(0, 10) === s; });
 const Amount = z.number().refine((n) => Number.isFinite(n) && Math.abs(n) >= 0.01 && Math.abs(n) < 1e9);
@@ -502,8 +525,7 @@ ok: false, když to není otázka na součet výdajů nebo příjmů, nebo když
   const query = { type: own ? (isIncome(own.id) ? "in" : "out") : isIncome(f.cat) ? "in" : f.type, from: f.from, to: f.to > today ? today : f.to, cat: own?.id || f.cat, kid: kid ? String(kid.id) : "", shop: f.shop.slice(0, 60) };
   if (query.from > query.to) return { ok: false as const };
   // Okolní dny kvůli dvojím pohybům na kraji období
-  const shift = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 86400_000).toISOString().slice(0, 10);
-  const list = pick(await moves(db, user.id, family, shift(query.from, -21), shift(query.to, 21), book) as never, query) as Move[];
+  const list = pick(await moves(db, user.id, family, shiftDay(query.from, -21), shiftDay(query.to, 21), book) as never, query) as Move[];
   return { ok: true as const, query, sums: sums(list), count: list.length, top: [...list].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)).slice(0, 5) };
 }
 
