@@ -45,7 +45,7 @@ export async function GET(req: Request) {
     // Kronika: od Zlaté klasiky, po konci tarifu jen ke čtení (lib/chronicle-server.ts)
     ...await chronicleFlags(db, user.id, isAdmin(user.email) || isReviewer(user.email) ? 3 : Math.max(q.plan?.tier || 0, open ? CHRONICLE_TIER : 0)),
     // Výdaje: Zlatá klasika a vyšší (expensesAdd = smí zapisovat), po skončení tarifu jen ke čtení
-    ...(exp.on ? { expenses: true, expensesAdd: exp.add } : {}),
+    ...(exp.on ? { expenses: true, expensesAdd: exp.add, expensesMax: exp.max } : {}),
     // Nákup tarifů: jen když je placení nastavené (GOOGLE_PLAY_SERVICE_ACCOUNT); tag = kód účtu pro Google Play
     ...(playConfigured() && !user.is_anonymous ? { shop: true, tag: accountTag(user.id) } : {}) };
   if (!new URL(req.url).searchParams.get("history")) return Response.json(base);
