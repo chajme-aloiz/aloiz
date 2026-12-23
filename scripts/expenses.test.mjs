@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, askGroups, isUnsorted, asideOf, compareTo, pick, realCat } from "../lib/expenses.js";
+import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, askGroups, isUnsorted, asideOf, compareTo, pick, realCat, nowCat, nowLimits } from "../lib/expenses.js";
 import { payDays, mergePlan, subTask, sameSub } from "../lib/subs.js";
 import { guessSub } from "../lib/subs.js";
 import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson } from "../lib/bank-csv.js";
@@ -10,7 +10,7 @@ import { isMasked, makePlan, mask, outline, readKnown, readWithPlan } from "../l
 test("známé obchody a název pro porovnání", () => {
   assert.equal(shopKey("ALBERT 0123, s.r.o."), "albert");
   assert.equal(shopKey("Košík.cz"), "kosik cz");
-  for (const [n, c] of [["ALBERT 0123", "food"], ["Lékárna Dr. Max", "health"], ["H&M", "clothes"], ["Benzina 45", "car"], ["Premiéra", ""], ["Molitan", ""], ["Studio Preclík", ""], ["ČEZ Prodej, a.s.", "adv"], ["O2 Czech Republic", "bills"], ["Netflix.com", "subs"], ["IKEA Brno", "home"], ["McDonald's Brno", "eat"], ["Hospoda U Lípy", "eat"], ["Cinema City", "fun"]]) assert.equal(knownShop(n), c, n);
+  for (const [n, c] of [["ALBERT 0123", "food"], ["Lékárna Dr. Max", "health"], ["H&M", "clothes"], ["Benzina 45", "car"], ["Premiéra", ""], ["Molitan", ""], ["Studio Preclík", ""], ["ČEZ Prodej, a.s.", "adv"], ["O2 Czech Republic", "bills"], ["Netflix.com", "subs"], ["IKEA Brno", "house"], ["McDonald's Brno", "eat"], ["Hospoda U Lípy", "eat"], ["Cinema City", "fun"]]) assert.equal(knownShop(n), c, n);
 });
 test("oprava rodiny má přednost, příjem a vrácené peníze", () => {
   assert.equal(sortMove("Albert", -10, {albert: {c: "fun"}}), "fun");
@@ -381,4 +381,10 @@ test("nezařazené: nepočítané, vrácené peníze a výdaje bez kategorie", (
   assert.equal(asideOf({name:"Plat", cat:"i-work", amount:800}), "");
   assert.equal(asideOf({name:"Krám", cat:"other", amount:-8}), "none");
   assert.equal(asideOf({name:"Albert", cat:"food", amount:-8}), "");
+});
+
+test("zrušená kategorie Vybavení domu patří do Domácnosti i s limitem", () => {
+  assert.deepEqual(["home", "house", "food", "c-00000001"].map(nowCat), ["house", "house", "food", "c-00000001"]);
+  assert.deepEqual(nowLimits({home: 500, house: 1000, food: 200}), {house: 1500, food: 200});
+  assert.deepEqual(nowLimits({home: 500}), {house: 500});
 });
