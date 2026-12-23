@@ -21,7 +21,7 @@ import { normLang } from "@/lib/i18n-server";
 import { paidPlan, needLojzik, newMeter, measure, spendLojzik } from "@/lib/lojzik";
 import { isMasked, outlineText } from "@/lib/bank-plan.js";
 import { SUB_SOURCE } from "@/lib/subs.js";
-import { EX_ALL, EX_CATS, EX_INS, EX_MAX, OWN_CAT, OWN_MAX, OWN_NAME, askGroups, isIncome, realCat, knownShop, compareTo, mergeMoves, monthRange, pick, shopKey, sortMove, subCat, subPayments, sums } from "@/lib/expenses.js";
+import { EX_ALL, EX_CATS, EX_INS, EX_MAX, OWN_CAT, OWN_MAX, OWN_NAME, askGroups, isIncome, asideOf, realCat, knownShop, compareTo, mergeMoves, monthRange, pick, shopKey, sortMove, subCat, subPayments, sums } from "@/lib/expenses.js";
 
 type User = { id: string; email?: string | null; is_anonymous?: boolean };
 export type Rules = Record<string, { c: string; ai?: boolean }>;
@@ -261,12 +261,12 @@ async function moves(db: SupabaseClient, userId: string, family: string, from: s
     if (d.hide) continue;
     const amount = num(d.amount), name = d.name || "";
     const found = d.fix || r.src === "manual" || d.cat === "move" ? "" : sortMove(name, amount, rules), cat = found || d.cat;
-    out.push({ id: r.id, src: r.src, ...(r.src === "sub" ? { ref: r.key?.split(":")[1] } : {}), day: r.day, amount, cur: cur(d.cur), name, cat: realCat(cat, cats) || "other", kid: d.kid || "", note: d.note || "", priv: r.private, ...(d.cash ? { cash: true } : {}), ...(d.ask && !d.fix && !found ? { ask: true } : {}), by: r.user_id, fix: !!d.fix, split: !!d.split });
+    out.push({ id: r.id, src: r.src, ...(r.src === "sub" ? { ref: r.key?.split(":")[1] } : {}), day: r.day, amount, cur: cur(d.cur), name, cat: realCat(cat, cats) || "other", kid: d.kid || "", note: d.note || "", priv: r.private, ...(d.cash ? { cash: true } : {}), ...(d.ask && !d.fix && !found ? { ask: true } : {}), by: r.user_id, fix: !!d.fix && realCat(d.cat, cats) === d.cat, split: !!d.split });
   }
   for (const m of auto) {
     const f = fixes.get(m.id);
     if (f?.hide) continue;
-    out.push(f ? { ...m, ...(f.cat && f.fix ? { cat: realCat(f.cat, cats), fix: true } : {}), ...(f.kid != null ? { kid: f.kid } : {}), ...(f.note ? { note: f.note } : {}), split: !!f.split } : m);
+    out.push(f ? { ...m, ...(f.cat && f.fix ? { cat: realCat(f.cat, cats), fix: realCat(f.cat, cats) === f.cat } : {}), ...(f.kid != null ? { kid: f.kid } : {}), ...(f.note ? { note: f.note } : {}), split: !!f.split } : m);
   }
   return mergeMoves(out as never) as Move[];
 }
@@ -281,6 +281,12 @@ export async function monthOf(db: SupabaseClient, user: User, month: string, tod
 }
 
 const shiftDay = (d: string, n: number) => new Date(Date.parse(d + "T12:00:00Z") + n * 86400_000).toISOString().slice(0, 10);
+/** Nezařazené pohyby za posledních 12 měsíců: nepočítané, vrácené peníze a výdaje bez kategorie (g) */
+export async function unsortedOf(db: SupabaseClient, user: User, today: string) {
+  const family = await familyOf(db, user.id), book = await loadBook(db, family), from = shiftDay(today, -365);
+  const list = await moves(db, user.id, family, shiftDay(from, -21), shiftDay(today, 21), book);
+  return { from, to: today, list: list.filter((m) => m.day >= from && m.day <= today).map((m) => ({ ...m, g: asideOf(m, book.rules) as string })).filter((m) => m.g) };
+}
 /** Poslední starší rok, ve kterém rodina něco má ("" = žádný) */
 async function yearBefore(db: SupabaseClient, userId: string, family: string, from: string) {
   const last = await Promise.all([
