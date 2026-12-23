@@ -218,7 +218,7 @@ const FAQ: FaqCat[] = [
      "- **Kalender** – ringkasan bulanan. Ketuk sebuah hari untuk melihat isinya dan menambahkan catatan.",
      "- **Tugas** – semua tugas yang belum selesai: pada hari tertentu, dengan tenggat (“Ada tenggat”), dan **Tanpa tanggal**. Pilih anggota keluarga di bagian atas.",
      "- **Belanja** – daftar belanja, ada di menu ≡ > **Modul**. Tugas seperti “Beli baju renang” terkumpul sendiri di sini, dan kamu bisa menambahkan barang lain secara manual.",
-     "- **Siap-siap untuk besok / Yang perlu diselesaikan** – apa yang perlu dikemas atau disiapkan untuk besok. Centang yang sudah beres.",
+     "- **Siap-siap untuk besok / Perlu dibereskan** – apa yang perlu dikemas atau disiapkan untuk besok. Centang yang sudah beres.",
      "- **Selesai** – tugas yang sudah selesai.",
      "- **Perlu diperiksa** – catatan dengan titik yang belum kamu periksa.",
      "- **Kartu anggota keluarga** – apa yang menantinya minggu ini dan 3 minggu ke depan, beserta tugasnya. Ringkasannya bisa disalin dan dikirim ke orang tua yang satu lagi.",
