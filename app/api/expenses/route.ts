@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
 import { broadcastNews } from "@/lib/news";
 import { NoLojzikError, needLojzik } from "@/lib/lojzik";
-import { AnswerIn, AskIn, Cat, CatIn, ImportIn, LayoutIn, LimitIn, NamesIn, SaveIn, answerMoves, askMoves, deleteCat, deleteMoves, expensesFor, findLayout, giveConsent, hasConsent, importMoves, importSorted, monthOf, saveCat, saveLimits, saveMove, sortNames, splitMove, validIds, wipeExpenses, unsortedOf, yearOf } from "@/lib/expenses-server";
+import { AnswerIn, AskIn, Cat, CatDelIn, CatIdIn, CatIn, ImportIn, LayoutIn, LimitIn, NamesIn, SaveIn, answerMoves, askMoves, countCat, deleteCat, deleteMoves, expensesFor, findLayout, giveConsent, hasConsent, importMoves, importSorted, monthOf, restoreCat, saveCat, saveLimits, saveMove, sortNames, splitMove, validIds, wipeExpenses, unsortedOf, yearOf } from "@/lib/expenses-server";
 
 export const maxDuration = 60;
 const err = (error: string, status: number) => Response.json({ error }, { status });
@@ -65,7 +65,19 @@ export async function POST(req: Request) {
       const out = await saveCat(db, user, c.data);
       return out ? Response.json(out) : err("full", 409);
     }
-    if (body.op === "catdel") { if (!validIds([body.id])) return err("bad_input", 400); return Response.json({ cats: await deleteCat(db, user, String(body.id)) }); }
+    if (body.op === "catdel") {
+      const c = CatDelIn.safeParse(body);
+      if (!c.success) return err("bad_input", 400);
+      const out = await deleteCat(db, user, c.data);
+      return out ? Response.json(out) : err("gone", 409);
+    }
+    if (body.op === "catback" || body.op === "catcount") {
+      const c = CatIdIn.safeParse(body);
+      if (!c.success) return err("bad_input", 400);
+      if (body.op === "catcount") return Response.json({ n: await countCat(db, user, c.data.id) });
+      const out = await restoreCat(db, user, c.data.id);
+      return out ? Response.json(out) : err("full", 409);
+    }
     if (body.op === "limits") { const l = LimitIn.safeParse(body); if (!l.success) return err("bad_input", 400); await saveLimits(db, user, l.data); return Response.json({ ok: true }); }
     if (body.op === "ask") {
       const q = AskIn.safeParse(body);

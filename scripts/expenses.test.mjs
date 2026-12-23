@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, askGroups, isUnsorted, asideOf, compareTo, pick, realCat, nowCat, nowLimits } from "../lib/expenses.js";
+import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, askGroups, isUnsorted, asideOf, compareTo, pick, realCat, liveCat, lostCat, nowCat, nowLimits } from "../lib/expenses.js";
 import { payDays, mergePlan, subTask, sameSub } from "../lib/subs.js";
 import { guessSub } from "../lib/subs.js";
 import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson } from "../lib/bank-csv.js";
@@ -387,4 +387,13 @@ test("zrušená kategorie Vybavení domu patří do Domácnosti i s limitem", ()
   assert.deepEqual(["home", "house", "food", "c-00000001"].map(nowCat), ["house", "house", "food", "c-00000001"]);
   assert.deepEqual(nowLimits({home: 500, house: 1000, food: 200}), {house: 1500, food: 200});
   assert.deepEqual(nowLimits({home: 500}), {house: 500});
+});
+
+test("smazaná kategorie: pohyby jdou tam, kam je člověk přesunul, i přes víc mazání", () => {
+  const cats = [{id:"c-00000001", name:"Pes"}], gone = {fun:"eat", eat:"c-00000001", car:"other", "c-00000002":"food", "i-gift":"income"};
+  assert.deepEqual(["fun", "eat", "car", "c-00000002", "c-00000003", "i-gift", "home", "food", "move", ""].map(c => liveCat(c, {cats, gone})),
+    ["c-00000001", "c-00000001", "other", "food", "other", "income", "house", "food", "move", ""]);
+  assert.equal(liveCat("a", {gone:{a:"b", b:"a"}}), "other"); // poškozená data se nezacyklí
+  // Kdo spadl do Ostatních jen smazáním, je nezařazený
+  assert.deepEqual(["car", "c-00000003", "i-gift", "fun", "other", "", "food"].map(c => lostCat(c, {cats, gone})), [true, true, true, false, false, false, false]);
 });
