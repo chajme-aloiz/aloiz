@@ -41,7 +41,7 @@ const FAQ: FaqCat[] = [
      "- Çocuğunun ilçesine göre **okul tatilleri ve resmî tatiller** (Çekya ve Slovakya).",
      "- **Aloiz’e sor**: «Ema’nın bir sonraki yüzme dersi ne zaman?», «Bu hafta ne ödemem gerekiyor?» (sesle veya WhatsApp üzerinden de).",
      "- **Şebeke olmadan da** çalışır (son durumu gösterir, değişiklikleri sonra gönderir).",
-     "- 12 dil bilir."
+     "- 13 dil bilir."
     ]
    },
    {

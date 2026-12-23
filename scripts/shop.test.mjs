@@ -11,6 +11,7 @@ test("nákup se rozdělí na věci a složí zpátky s čárkami", () => {
   assert.equal(round("Nákup na oslavu: chleba, sýr, džus, brčka"), "Nákup na oslavu: chleba, sýr, džus, brčka");
   assert.equal(round("Milch, Brot, Eier, Butter kaufen"), "Milch, Brot, Eier, Butter kaufen");
   assert.equal(round("Buy milk, bread, butter and eggs"), "Buy milk, bread, butter, eggs");
+  assert.equal(round("Beli susu, roti, mentega dan telur"), "Beli susu, roti, mentega, telur");
 });
 test("čárka v čísle a v závorce nedělí", () => {
   assert.deepEqual(items("Koupit 1,5 l mléka, zeleninu (mrkev, celer), sůl"), ["1,5 l mléka", "zeleninu (mrkev, celer)", "sůl"]);
@@ -48,4 +49,5 @@ test("název v Nákupu: dvojtečka za slovesem zmizí", () => {
   assert.equal(shopName("Koupit sirup"), "Sirup");
   assert.equal(shopName("Koupit si plavky"), "Plavky");
   assert.equal(shopName("Buy: milk"), "Milk");
+  assert.equal(shopName("Beli baju renang"), "Baju renang");
 });

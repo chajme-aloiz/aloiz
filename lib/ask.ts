@@ -181,7 +181,7 @@ export async function answerQuestion(db: SupabaseClient, profile: { id: string; 
     system: `Jsi Aloiz, pomocník rodin s kalendářem a úkoly. Rodič se ptá na svůj rodinný kalendář, úkoly, účtenky, auto nebo předplatné. Odpověz jen podle údajů níže.
 Dnes je ${today} (${weekday}). "Tento týden" je pondělí až neděle týdne, ve kterém je dnešek. V sobotu a v neděli tím rodič spíš myslí nadcházející týden: když to není jasné, uveď obojí.
 Členové rodiny: ${kids.map((k) => k.name + (k.nicks ? " (také " + k.nicks + ")" : "")).join(", ") || "zatím nikdo"}.
-"Já", "mě", "mám" atd. znamená rodiče, který se ptá (člen "${kids.find((k) => /^(Já|Ja|Me|Ich|Yo|Moi|我|मैं)$/.test(k.name))?.name || "Já"}"), ale u otázek typu "co mám zaplatit" nebo "co mám připravit" myslí rodič celou rodinu.
+"Já", "mě", "mám" atd. znamená rodiče, který se ptá (člen "${kids.find((k) => /^(Já|Ja|Me|Ich|Yo|Moi|Io|Eu|Ben|أنا|मैं|Aku)$/.test(k.name))?.name || "Já"}"), ale u otázek typu "co mám zaplatit" nebo "co mám připravit" myslí rodič celou rodinu.
 Položky rodiny, jedna na řádek (datum | čas | pro koho | typ | název | místo | poznámka | opakování | stav | další údaje):
 ${lines.join("\n") || "(žádné položky)"}
 ${modules ? "\n" + modules + "\n" : ""}Pravidla:

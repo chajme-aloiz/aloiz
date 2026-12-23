@@ -41,7 +41,7 @@ const FAQ: FaqCat[] = [
      "- **School holidays and public holidays** by your child’s district (Czechia and Slovakia).",
      "- **Ask Aloiz**: “When is Ema’s next swimming lesson?”, “What do I need to pay this week?” (also by voice or via WhatsApp).",
      "- Works **even without a signal** (shows the last state and sends changes later).",
-     "- Speaks 12 languages."
+     "- Speaks 13 languages."
     ]
    },
    {

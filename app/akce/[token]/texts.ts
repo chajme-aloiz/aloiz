@@ -55,4 +55,8 @@ export const SHARE: Record<Lang, ShareTexts> = {
     addCal: "कैलेंडर में जोड़ें", google: "Google कैलेंडर", ics: "iPhone, Outlook", live: "कार्यक्रम बदलने पर यहाँ हमेशा नया संस्करण दिखेगा।",
     gone: "यह कार्यक्रम अब साझा नहीं है", goneText: "लिंक बंद कर दिया गया या कार्यक्रम हटा दिया गया। भेजने वाले से पूछें।",
     made: "Aloiz से साझा किया गया, जहाँ परिवार बच्चों के स्कूल की सारी बातें एक जगह रखता है।", tryIt: "Aloiz आज़माएँ" },
+  id: { eyebrow: "Acara yang dibagikan", allDay: "Sepanjang hari", weekly: "Setiap minggu", rep: { daily: "Setiap hari", biweekly: "Setiap 2 minggu", monthly: "Setiap bulan", monthwd: "Setiap bulan", yearly: "Setiap tahun" }, until: (d) => "sampai " + d, place: "Di mana", bring: "Yang perlu dibawa dan dibereskan", note: "Catatan",
+    addCal: "Tambahkan ke kalender", google: "Google Kalender", ics: "iPhone, Outlook", live: "Kalau acaranya berubah, di sini kamu selalu melihat versi terbaru.",
+    gone: "Acara ini sudah tidak dibagikan", goneText: "Tautannya dimatikan atau acaranya dihapus. Tanyakan kepada orang yang mengirimkannya.",
+    made: "Dibagikan dari Aloiz, tempat keluarga menyimpan urusan sekolah anak-anak di satu tempat.", tryIt: "Coba Aloiz" },
 };

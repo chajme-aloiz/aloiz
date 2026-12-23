@@ -41,7 +41,7 @@ const FAQ: FaqCat[] = [
      "- **Férias escolares e feriados** conforme o distrito da criança (Tchéquia e Eslováquia).",
      "- **Pergunte ao Aloiz**: “Quando é a próxima natação da Ana?”, “O que preciso pagar esta semana?” (também por voz ou pelo WhatsApp).",
      "- Funciona **mesmo sem sinal** (mostra o último estado e envia as mudanças depois).",
-     "- Fala 12 idiomas."
+     "- Fala 13 idiomas."
     ]
    },
    {
