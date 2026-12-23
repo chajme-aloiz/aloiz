@@ -1637,3 +1637,9 @@ p.exwhat{margin:4px 0 0}
 /* Ve schématech je akcent v noci světlý, plochy s textem proto berou barvu tlačítek */
 :root[data-scheme] .planpromo,:root[data-scheme] .kpseg button[aria-pressed="true"],:root[data-scheme] .kamb[aria-pressed="true"] i{background:var(--rasp-btn);color:var(--on-rasp)}
 .subhead.over{color:var(--alert)}
+/* Rodina: méně časté údaje člena pod Další */
+.famcard .fold{margin-top:10px;border:none}
+.famcard .fold summary{padding:10px 0 4px}
+.famcard .fold summary b{font-size:14px;color:var(--muted)}
+.famcard .foldbody{padding:0 0 4px}
+.famcard .foldbody .fields{margin-top:8px}
