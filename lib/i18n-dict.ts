@@ -14,9 +14,10 @@ import tr from "@/lib/i18n/tr.js";
 import ar from "@/lib/i18n/ar.js";
 import hi from "@/lib/i18n/hi.js";
 import id from "@/lib/i18n/id.js";
+import vi from "@/lib/i18n/vi.js";
 
 type Text = string | ((...args: (string | number)[]) => string);
-const DICTS = { cs, en, sk, pl, de, es, fr, it, pt, tr, ar, hi, id } as unknown as Record<Lang, Record<string, Text>>;
+const DICTS = { cs, en, sk, pl, de, es, fr, it, pt, tr, ar, hi, id, vi } as unknown as Record<Lang, Record<string, Text>>;
 
 /** Text podle klíče v daném jazyce, bez překladu česky. */
 export function dictText(lang: Lang, key: string, ...args: (string | number)[]): string {

@@ -59,4 +59,8 @@ export const SHARE: Record<Lang, ShareTexts> = {
     addCal: "Tambahkan ke kalender", google: "Google Kalender", ics: "iPhone, Outlook", live: "Kalau acaranya berubah, di sini kamu selalu melihat versi terbaru.",
     gone: "Acara ini sudah tidak dibagikan", goneText: "Tautannya dimatikan atau acaranya dihapus. Tanyakan kepada orang yang mengirimkannya.",
     made: "Dibagikan dari Aloiz, tempat keluarga menyimpan urusan sekolah anak-anak di satu tempat.", tryIt: "Coba Aloiz" },
+  vi: { eyebrow: "Sự kiện được chia sẻ", allDay: "Cả ngày", weekly: "Hằng tuần", rep: { daily: "Hằng ngày", biweekly: "2 tuần một lần", monthly: "Hằng tháng", monthwd: "Hằng tháng", yearly: "Hằng năm" }, until: (d) => "đến " + d, place: "Ở đâu", bring: "Cần mang theo và cần lo", note: "Ghi chú",
+    addCal: "Thêm vào lịch", google: "Google Lịch", ics: "iPhone, Outlook", live: "Khi sự kiện thay đổi, bạn luôn thấy bản mới nhất ở đây.",
+    gone: "Sự kiện này không còn được chia sẻ", goneText: "Liên kết đã bị tắt hoặc sự kiện đã bị xóa. Bạn hỏi lại người đã gửi nhé.",
+    made: "Được chia sẻ từ Aloiz, nơi gia đình giữ mọi việc ở trường của các con tại cùng một nơi.", tryIt: "Dùng thử Aloiz" },
 };

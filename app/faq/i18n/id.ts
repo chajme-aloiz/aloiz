@@ -41,7 +41,7 @@ const FAQ: FaqCat[] = [
      "- **Libur sekolah dan hari libur nasional** sesuai distrik anak (Ceko dan Slowakia).",
      "- **Tanya Aloiz**: “Kapan Naya les renang lagi?”, “Minggu ini aku harus bayar apa?” (juga lewat suara atau WhatsApp).",
      "- Berfungsi **juga tanpa sinyal** (menampilkan kondisi terakhir dan mengirim perubahan nanti).",
-     "- Menguasai 13 bahasa."
+     "- Menguasai 14 bahasa."
     ]
    },
    {

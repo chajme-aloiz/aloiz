@@ -41,7 +41,7 @@ const FAQ: FaqCat[] = [
      "- **Prázdniny a štátne sviatky** podľa okresu tvojho dieťaťa.",
      "- **Opýtaj sa Aloiza**: „Kedy má Ema najbližšie plávanie?“, „Čo mám tento týždeň zaplatiť?“ (aj hlasom alebo cez WhatsApp).",
      "- Funguje **aj bez signálu** (ukáže posledný stav, zmeny odošle neskôr).",
-     "- Vie 13 jazykov."
+     "- Vie 14 jazykov."
     ]
    },
    {

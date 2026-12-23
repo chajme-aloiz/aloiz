@@ -3,6 +3,7 @@ import { pageLang } from "@/lib/page-lang";
 import { isRtl } from "@/lib/i18n-server";
 import FaqList from "./faq-list";
 import { FAQS, FAQ_UI } from "./faq-lang";
+import { LangFont } from "@/lib/lang-font";
 
 // Časté otázky: veřejná stránka (bez přihlášení) v jazyce z aplikace / prohlížeče
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,6 +17,7 @@ export default async function Faq() {
   const contact = (process.env.CONTACT_EMAIL || "support@aloiz.eu").trim();
   return (
     <main className="faq" lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"}>
+      <LangFont lang={lang} />
       <p><a href="/" className="faqback">{ui.back}</a></p>
       <h1 className="h faqh1">{ui.title}</h1>
       <p className="lead">{ui.lead}</p>
