@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, askGroups, isUnsorted, asideOf, compareTo, pick, realCat, liveCat, lostCat, nowCat, nowLimits } from "../lib/expenses.js";
 import { payDays, mergePlan, subTask, sameSub } from "../lib/subs.js";
 import { guessSub } from "../lib/subs.js";
-import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson } from "../lib/bank-csv.js";
+import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson, hintCat } from "../lib/bank-csv.js";
 import { readPdfStatement } from "../lib/bank-pdf.js";
 import { isMasked, makePlan, mask, outline, readKnown, readWithPlan } from "../lib/bank-plan.js";
 
@@ -396,4 +396,14 @@ test("smazaná kategorie: pohyby jdou tam, kam je člověk přesunul, i přes v�
   assert.equal(liveCat("a", {gone:{a:"b", b:"a"}}), "other"); // poškozená data se nezacyklí
   // Kdo spadl do Ostatních jen smazáním, je nezařazený
   assert.deepEqual(["car", "c-00000003", "i-gift", "fun", "other", "", "food"].map(c => lostCat(c, {cats, gone})), [true, true, true, false, false, false, false]);
+});
+
+test("zpráva pro příjemce napoví kategorii, z výpisu zbude jen ta", () => {
+  const cats = {"HLIDANI": "kids", "Úhrada faktury 123 ANGLIČTINA": "kids", "Terapie": "health", "obědy září": "kids", "Oběd": "eat", "nájem 11/2026": "bills", "Deskova hra Luna": "fun", "KNIHA": "fun",
+    "PLATBA": "", "školení BOZP": "", "Táborská 12": "", "kniha a obědy": "", "": ""};
+  for (const [text, cat] of Object.entries(cats)) assert.equal(hintCat(text), cat, text);
+  const csv = "Datum;Typ;Název protistrany;Zpráva pro příjemce;Částka\n01.12.2026;Odchozí platba;Jana Nováková;HLIDANI PATEK;-700\n02.12.2026;Příchozí platba;Jana Nováková;hlidani;700\n03.12.2026;Platba kartou;Krám;obedy;-90";
+  const {rows} = readStatement(csv);
+  assert.deepEqual(rows.map(r => r.hint), ["kids", undefined, undefined]);
+  assert.ok(!JSON.stringify(rows).includes("PATEK"));
 });
