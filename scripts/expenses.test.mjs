@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, askGroups, compareTo, pick, realCat } from "../lib/expenses.js";
+import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, askGroups, isUnsorted, asideOf, compareTo, pick, realCat } from "../lib/expenses.js";
 import { payDays, mergePlan, subTask, sameSub } from "../lib/subs.js";
 import { guessSub } from "../lib/subs.js";
 import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson } from "../lib/bank-csv.js";
@@ -364,4 +364,21 @@ test("energie patří do záloh, elektřina a plyn od jednoho dodavatele jsou dv
   assert.equal(knownShop("PRE"), "adv"); assert.equal(knownShop("Bytové družstvo Lípa"), "bills"); assert.equal(subCat("energy"), "adv"); assert.equal(subCat("phone"), "bills");
   assert.equal(sameSub({name: "PRE elektřina", logo: "pre.cz"}, {name: "PRE plyn", logo: "pre.cz"}), false);
   assert.equal(sameSub({name: "PRE elektřina", logo: "pre.cz"}, {name: "Elektřina PRE", logo: "pre.cz"}), true);
+});
+
+test("nezařazený je jen výdaj, který do Ostatních nedal člověk", () => {
+  const m = {name:"Neznámý krám", cat:"other"}, k = shopKey(m.name);
+  assert.equal(isUnsorted(m), true);
+  assert.equal(isUnsorted(m, {[k]: {c:"other", ai:true}}), true);
+  assert.equal(isUnsorted(m, {[k]: {c:"other"}}), false);
+  assert.equal(isUnsorted({...m, fix:true}), false);
+  assert.equal(isUnsorted({...m, cat:"food"}), false);
+});
+
+test("nezařazené: nepočítané, vrácené peníze a výdaje bez kategorie", () => {
+  assert.equal(asideOf({name:"Převod", cat:"move", amount:500}), "move");
+  assert.equal(asideOf({name:"Zalando", cat:"clothes", amount:800}), "back");
+  assert.equal(asideOf({name:"Plat", cat:"i-work", amount:800}), "");
+  assert.equal(asideOf({name:"Krám", cat:"other", amount:-8}), "none");
+  assert.equal(asideOf({name:"Albert", cat:"food", amount:-8}), "");
 });
