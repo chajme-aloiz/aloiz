@@ -178,7 +178,7 @@ test("výpis v PDF dá totéž co CSV, nesedící zůstatek se odmítne", () => 
 });
 test("vlastní kategorie: příjem i výdaj, smazaná spadne do Ostatních", () => {
   const own = [{id: "c-00000001", name: "Pes"}, {id: "i-00000001", name: "Výplata"}];
-  assert.deepEqual(["c-00000001", "i-00000001", "c-00000009", "i-00000009", "food", ""].map(c => realCat(c, own)), ["c-00000001", "i-00000001", "other", "income", "food", ""]);
+  assert.deepEqual(["c-00000001", "i-00000001", "c-00000009", "i-00000009", "food", "", "i-work"].map(c => realCat(c, own)), ["c-00000001", "i-00000001", "other", "income", "food", "", "i-work"]);
   assert.equal(sortMove("Firma", -5, {firma: {c: "i-00000001"}}), "");
   assert.equal(sortMove("Firma", 5, {firma: {c: "i-00000001"}}), "i-00000001");
   const list = [{day: "2026-12-01", amount: 900, cur: "CZK", cat: "i-00000001", name: "Firma"}, {day: "2026-12-01", amount: -50, cur: "CZK", cat: "c-00000001", name: "Granule"}];
