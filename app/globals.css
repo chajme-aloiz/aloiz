@@ -298,7 +298,7 @@ html:lang(vi),main:lang(vi){--font:'Plus Jakarta Sans',system-ui,-apple-system,'
 .opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--rasp-btn);flex:none}
 .opt b{display:block;font-weight:500}
 .opt small{font-size:13px;color:var(--muted)}
-.edithead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.edithead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
 .edithead .btn{margin-inline-start:auto;flex-shrink:0}
 .srcline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
 .srcline .donerow{justify-content:flex-start;gap:12px;min-height:44px}
@@ -316,6 +316,10 @@ html:lang(vi),main:lang(vi){--font:'Plus Jakarta Sans',system-ui,-apple-system,'
 .holkid{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
 .holkid label{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px}
 .holkid .holname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Dlouhé jméno: přepínač jde na další řádek, místo aby přetekl */
+.holkid:has(.kpseg){flex-wrap:wrap}
+.holkid:has(.kpseg) label{max-width:100%}
+.holkid .kpseg{margin-inline-start:auto}
 .holkid button.langsel{max-width:62%;min-height:34px;padding-block:4px;padding-inline:12px 26px;font-size:14px;color:var(--ink)}
 .nopt .pickbtn:not(.langsel){flex:none;border:none;min-height:40px}
 .switch{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .2s}
@@ -324,11 +328,11 @@ html:lang(vi),main:lang(vi){--font:'Plus Jakarta Sans',system-ui,-apple-system,'
 .switch:checked::after{background:var(--on-rasp)}
 .switch:checked::after{transform:translateX(18px)}
 .switch:disabled{opacity:.4;cursor:default}
-.edithead-actions{display:flex;align-items:flex-start;gap:8px;margin-inline-start:auto}
+.edithead-actions{display:flex;align-items:flex-start;gap:6px;margin-inline-start:auto}
 .edithead-actions>.btn{flex:none}
 .edithead-actions .btn{margin-inline-start:0}
 .private-action{position:relative;display:flex;flex-direction:column;align-items:center;flex:none}
-.private-toggle{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:20px;background:var(--soft);color:var(--muted);cursor:pointer}
+.private-toggle{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;height:40px;padding-inline:10px 12px;font-size:14px;white-space:nowrap;border:1px solid var(--line);border-radius:20px;background:var(--soft);color:var(--muted);cursor:pointer}
 .private-toggle.active{background:var(--rasp-btn);border-color:var(--rasp-btn);color:var(--on-rasp)}
 .private-toggle input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .private-toggle:has(input:focus-visible){outline:2px solid var(--rasp);outline-offset:2px}
@@ -790,14 +794,12 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .themeseg button svg{width:17px;height:17px}
 .themeseg button[aria-pressed="true"]{color:var(--rasp)}
 .seg.small button{height:28px;padding:0 12px;font-size:13px}
-.capture-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.capture-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .capture-row:last-of-type{border-bottom:none}
-.capture-name{display:flex;flex-direction:column;min-width:0}
+.capture-name{display:flex;flex-direction:column;flex:1 1 84px;min-width:0}
 .capture-name b{font-weight:500}
 .capture-name small{font-size:13px;color:var(--muted)}
-.capture-options{flex:none}
-.capture-options button{padding:0 9px}
-@media(max-width:520px){.capture-row{align-items:flex-start;flex-direction:column;gap:8px}.capture-options{max-width:100%;overflow-x:auto}}
+.capture-row button.langsel{max-width:100%;margin-inline-start:auto;color:var(--ink)}
 /* Tarify: přepínač Měsíčně | Ročně uprostřed (uživatel 17. 12.) */
 .seg.planseg{display:flex;width:fit-content;margin-inline:auto}
 .taskstabs{display:flex;width:fit-content;margin:14px auto 10px}
@@ -1114,6 +1116,10 @@ html.today-sticky-on .todayview .datehead .dateright{opacity:0;pointer-events:no
 [dir=rtl] .datehead .whomenu,[dir=rtl] .navwho .whomenu,[dir=rtl] .mainmenu{transform-origin:top left}
 /* Časté otázky (/faq): veřejná stránka, rozbalovací otázky */
 .faq{max-width:640px;margin:0 auto;padding-block:32px 80px;line-height:1.55}
+.notfound{max-width:420px;margin:0 auto;padding-block:22vh 80px;text-align:center}
+.notfound .h{margin:28px 0 10px}
+.notfound .logo{display:block;margin-inline:auto}
+.notfound .btn{display:inline-flex;margin-top:24px}
 .faq a{color:inherit}
 .faqback{text-decoration:none;color:var(--muted)!important;font-size:15px}
 .faqh1{margin-top:16px}
