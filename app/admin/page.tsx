@@ -34,6 +34,8 @@ function Pick({ value, rows, onPick, label, style }: { value: string; rows: { va
 export default function Semafor() {
   const [rep, setRep] = useState<Report | null>(null);
   const [err, setErr] = useState("");
+  // Oddíly správy se ukážou až správci: kdo není přihlášený, neuvidí ani jejich názvy
+  const [admin, setAdmin] = useState(false);
   const load = async () => {
     setErr("");
     const { data } = await browserClient().auth.getSession();
@@ -41,12 +43,21 @@ export default function Semafor() {
     if (!token) { setErr("Nejdřív se přihlas v Aloizovi."); return; }
     const r = await fetch("/api/admin/health", { headers: { Authorization: "Bearer " + token } }).catch(() => null);
     if (!r) { setErr("Nepodařilo se načíst. Zkus to znovu."); return; }
+    if (r.status === 401) { setErr("Nejdřív se přihlas v Aloizovi."); return; }
     if (r.status === 403) { setErr("Tahle část je jen pro správce Aloize."); return; }
+    setAdmin(true);
     if (!r.ok) { setErr("Nepodařilo se načíst. Zkus to znovu."); return; }
     setRep(await r.json());
   };
   useEffect(() => { load(); }, []);
 
+  if (!admin) return (
+    <main style={{ maxWidth: 640, margin: "0 auto", padding: "28px 18px 80px" }}>
+      <p style={{ margin: 0 }}><a href="/" style={{ color: "inherit" }}>← Aloiz</a></p>
+      <p role="status" style={{ margin: "20px 0 0" }}>{err || "Načítám…"}</p>
+      {err.startsWith("Nepodařilo") && <button type="button" className="btn small" style={{ marginTop: 16 }} onClick={load}>Zkusit znovu</button>}
+    </main>
+  );
   return (
     <main style={{ maxWidth: 640, margin: "0 auto", padding: "28px 18px 80px" }}>
       <p style={{ margin: 0 }}><a href="/" style={{ color: "inherit" }}>← Aloiz</a></p>
