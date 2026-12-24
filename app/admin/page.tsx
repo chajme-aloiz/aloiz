@@ -245,6 +245,20 @@ function Pocitadlo() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [selected, setSelected] = useState<{ activity: ActivityStat; period: string; od: string; doo: string } | null>(null);
+  // Otevřené okno má vlastní krok v historii: systémové Zpět zavře jen okno a správce zůstane na /admin
+  const openDetail = (activity: ActivityStat) => {
+    if (!history.state?.adminDetail) history.pushState({ adminDetail: 1 }, "");
+    setSelected({ activity, period: key, od, doo });
+  };
+  const closeDetail = () => {
+    setSelected(null);
+    if (history.state?.adminDetail) history.back();
+  };
+  useEffect(() => {
+    const onPop = () => setSelected(null);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   const go = async () => {
     const range = activityRange(key, od, doo);
     if (!range) { setRes(null); return setMsg("Zkontroluj data: Od musí být před Do."); }
@@ -288,7 +302,7 @@ function Pocitadlo() {
           {row("Z toho nově založené účty", res.fresh)}
           <h3 style={{ fontSize: 14, margin: "14px 0 4px" }}>Aktivity podle typu</h3>
           {res.activities?.map((activity) => (
-            <button key={activity.key} type="button" onClick={() => setSelected({ activity, period: key, od, doo })}
+            <button key={activity.key} type="button" onClick={() => openDetail(activity)}
               style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, width: "100%", padding: "8px 0", border: 0, borderTop: "1px solid var(--line)", background: "transparent", color: "inherit", textAlign: "left", font: "inherit", cursor: "pointer" }}>
               <span>{activity.label}</span><b>{activity.count === null ? "–" : activity.count.toLocaleString("cs-CZ")}　›</b>
             </button>
@@ -303,7 +317,7 @@ function Pocitadlo() {
           )}
         </div>
       )}
-      {selected && <ActivityDetail key={selected.activity.key + selected.period + selected.od + selected.doo} {...selected} onClose={() => setSelected(null)} />}
+      {selected && <ActivityDetail key={selected.activity.key + selected.period + selected.od + selected.doo} {...selected} onClose={closeDetail} />}
     </div>
   );
 }
