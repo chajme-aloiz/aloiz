@@ -496,7 +496,7 @@ const FAQ: FaqCat[] = [
      "- **Le soir** (19 h) : ce qui t’attend demain et quoi emballer.",
      "- **La veille d’un événement** (18 h) : ce qui n’est pas encore réglé.",
      "- **Le dimanche** (18 h) : un aperçu de toute la semaine.",
-     "- **Rappels** pour chaque élément.",
+     "- **Rappels** pour chaque élément. Tu peux les reporter et marquer tout de suite une tâche comme faite.",
      "- **Nouveaux éléments** venant de l’e-mail, de WhatsApp et de l’école.",
      "Chacune s’active ou se désactive dans Réglages > Notifications."
     ]

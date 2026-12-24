@@ -110,12 +110,29 @@ async function notify(d) {
     // Na Androidu bez velké ikonky vpravo (nadpis se vejde na řádek); vlevo zůstává jednobarevná badge
     ...(/Android/i.test(self.navigator.userAgent) ? {} : { icon: "/icon-512.png" }),
     badge: "/badge.png",
-    data: { url: d.url || "/" },
+    // Hotovo a Odložit. iPhone tlačítka neumí, tam nabídku otevře klepnutí na upozornění.
+    ...(d.act ? { actions: [...(d.act.done ? [{ action: "done", title: d.act.done }] : []), { action: "snooze", title: d.act.snooze }] } : {}),
+    data: { url: d.url || "/", push: d.act ? d : undefined },
   });
+}
+
+// Hotovo přímo v upozornění: odškrtne úkol bez otevření aplikace
+async function markDone(d) {
+  try {
+    const r = await fetch("/api/push/act", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ done: d.act.token }) });
+    if (!r.ok) throw new Error("http " + r.status);
+  } catch (err) {
+    // Bez signálu nebo chyba: upozornění vrátit, ať úkol nezapadne
+    const fail = d.act.fail || "";
+    return notify({ ...d, body: fail && !d.body.endsWith(fail) ? d.body + "\n" + fail : d.body });
+  }
+  for (const c of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) c.postMessage({ type: "aloiz-refresh" });
 }
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
+  if (e.action === "done") { e.waitUntil(markDone(e.notification.data.push)); return; }
+  // Odložit i klepnutí na upozornění otevře aplikaci na adrese url
   const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin).href;
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

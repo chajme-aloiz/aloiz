@@ -17,7 +17,21 @@ export type Settings = {
   event_lead?: number; tz?: string; lang?: string | null;
   pending_on?: boolean; pending_time?: string; weekly_on?: boolean; weekly_time?: string;
 };
-export type Note = { key: string; title: string; body: string; tag: string; url?: string };
+/** Čeho se upozornění týká, ať jde odložit nebo rovnou odškrtnout: i = připomínka záznamu, p = nevyřízené den před akcí. */
+export type NoteAct = { kind: "i" | "p"; item: string; occ: string; task: boolean };
+export type Note = { key: string; title: string; body: string; tag: string; url?: string; act?: NoteAct };
+
+/** Odkaz z upozornění: otevře v aplikaci okno Kdy ti to mám připomenout? */
+const actUrl = (a: NoteAct) => "/?odlozit=" + encodeURIComponent(a.item) + "&den=" + a.occ + (a.kind === "p" ? "&hlidani=1" : "");
+const withAct = (n: Note, act: NoteAct): Note => ({ ...n, act, url: actUrl(act) });
+
+/** Odložené upozornění je řádek v notify_log, jehož sent_at je čas, kdy se má poslat. Nové odložení přepíše předchozí. */
+export const SNOOZE = "snooze:";
+export const snoozeKey = (kind: "i" | "p", item: string, occ: string) => `${SNOOZE}${kind}:${item}:${occ}`;
+export function parseSnooze(key: string) {
+  const m = /^snooze:([ip]):([\w-]{1,80}):(\d{4}-\d{2}-\d{2})$/.exec(key);
+  return m ? { kind: m[1] as "i" | "p", item: m[2], occ: m[3] } : null;
+}
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -177,12 +191,12 @@ export function pendingNotes(items: Item[], kidList: Kid[], day: string, lang: L
       && (!t.due_date || t.due_date <= tm));
     if (!todo.length) continue;
     const kid = whoOf(ev, kids);
-    notes.push({
+    notes.push(withAct({
       key: `pending:${ev.id}:${ev.occ}`,
       title: (kid ? kid + ": " : "") + L.pending(ev.title),
       body: [dayCode(tm, lang), ...todo.map((t) => "· " + t.title + amountOf(t, lang))].join("\n"),
       tag: "pending-" + ev.id + "-" + ev.occ,
-    });
+    }, { kind: "p", item: ev.id, occ: ev.occ, task: false }));
   }
   return notes;
 }
@@ -240,6 +254,43 @@ function dayText(date: string, today: string, lang: Lang) {
   return L.inUnits(n, "day");
 }
 
+/** Připomínka jednoho záznamu. */
+function itemNote(it: Item & { occ: string }, key: string, body: string, kids: Map<string, string>, lang: Lang): Note {
+  const kid = whoOf(it, kids);
+  return withAct({
+    key, body,
+    title: (kid ? kid + ": " : "") + typePrefix(it.type, lang) + it.title + amountOf(it, lang),
+    tag: "item-" + it.id + "-" + it.occ,
+  }, { kind: "i", item: it.id, occ: it.occ, task: it.type !== "udalost" });
+}
+
+/**
+ * Odložené upozornění, na které právě přišel čas. Text se skládá znovu z aktuálního záznamu.
+ * Null, když už není co připomínat (smazáno, mezitím hotovo).
+ */
+export function snoozedNote(key: string, now: Date, s: Settings, items: Item[], kidList: Kid[]): Note | null {
+  const p = parseSnooze(key);
+  if (!p) return null;
+  const tz = s.tz || "Europe/Prague", lang = normLang(s.lang);
+  const local = localNow(now, tz);
+  if (p.kind === "p") return pendingNotes(items, kidList, local.date, lang).find((n) => n.act?.item === p.item && n.act.occ === p.occ) || null;
+  const src = items.find((i) => i.id === p.item);
+  if (!src) return null;
+  // Jednorázový záznam mohl mezitím dostat jiné datum, u opakovaného platí odložený termín
+  const it = isRepeat(src.repeat_rule) ? expand([src], p.occ, p.occ)[0] : { ...src, occ: src.due_date || p.occ };
+  if (!it || !open(it)) return null;
+  const parts: string[] = [];
+  if (it.due_date) {
+    parts.push(dayCode(it.due_date, lang));
+    if (it.due_time) parts.push(it.due_time);
+    // Blízký začátek v minutách a hodinách, vzdálenější po dnech; po termínu už jen datum a čas
+    const min = it.due_time ? Math.round((zonedMs(it.due_date, it.due_time, tz) - now.getTime()) / 60000) : NaN;
+    if (min >= 0 && min < 720) parts.push(leadText(min, lang));
+    else if (it.due_date > local.date || (it.due_date === local.date && !it.due_time)) parts.push(dayText(it.due_date, local.date, lang));
+  }
+  return itemNote(it, key, parts.join(" · ") || S[lang].today, names(kidList), lang);
+}
+
 /**
  * Co se má poslat právě teď. Volá se každých pár minut; okno `windowMin` pokryje zpoždění plánovače.
  * Klíče se ukládají do notify_log, takže se nic nepošle dvakrát.
@@ -284,15 +335,8 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
     for (const lead of leadsFor(it, s)) {
       const fire = zonedMs(it.due_date, it.due_time || "00:00", tz) - lead * 60000;
       if (fire > t || t - fire >= windowMin * 60000) continue;
-      const kid = whoOf(it, kids);
       const when = dayCode(it.due_date, lang) + " · " + (it.due_time ? it.due_time + " · " + leadText(lead, lang) : dayText(it.due_date, local.date, lang));
-      const prefix = typePrefix(it.type, lang);
-      notes.push({
-        key: `item:${it.id}:${it.occ}:${lead}`,
-        title: (kid ? kid + ": " : "") + prefix + it.title + amountOf(it, lang),
-        body: when,
-        tag: "item-" + it.id + "-" + it.occ,
-      });
+      notes.push(itemNote(it, `item:${it.id}:${it.occ}:${lead}`, when, kids, lang));
     }
   }
   return notes;

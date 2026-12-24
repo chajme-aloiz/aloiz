@@ -499,7 +499,7 @@ export const FAQ: FaqCat[] = [
      "- **Večer** (19:00): co tě čeká zítra a co zabalit.",
      "- **Den před akcí** (18:00): co k ní ještě není vyřízené.",
      "- **V neděli** (18:00): přehled celého týdne.",
-     "- **Připomínky** u jednotlivých záznamů.",
+     "- **Připomínky** u jednotlivých záznamů. Každou jde odložit na později a úkol rovnou označit jako hotový.",
      "Každé jde zapnout nebo vypnout v Nastavení > Upozornění.",
      "Na **nové záznamy** upozornění nechodí. Kolik jich Aloiz přidal, ukáže okno přímo v aplikaci."
     ]

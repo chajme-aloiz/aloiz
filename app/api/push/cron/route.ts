@@ -13,7 +13,9 @@ import { accessOf, familiesOf, kidsAsSeenBy, privateToOtherUser, seesMember, sha
 import { normLang } from "@/lib/i18n-server";
 import { remindLimits } from "@/lib/expenses-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
-import { addDays, dueNotes, localNow, type Item, type Kid, type Settings } from "@/lib/notify";
+import { addDays, dueNotes, localNow, snoozedNote, SNOOZE, type Item, type Kid, type Note, type Settings } from "@/lib/notify";
+import { dictText } from "@/lib/i18n-dict";
+import { doneTicket } from "@/lib/push-act";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -86,6 +88,10 @@ export async function GET(req: Request) {
   const kidOf = (k: K, key: string) => owner(k) === key || !!shared.get(key)?.includes(k.id);
   const itemOf = (i: I, key: string) => owner(i) === key || [i.child_id, ...(i.also_ids || [])].some((id) => !!id && !!shared.get(key)?.includes(id));
   const now = new Date();
+  // Odložená upozornění, na která přišel čas. Smazáním si je tento běh zabere, další už je nepošle.
+  const { data: woken, error: wokenErr } = await db.from("notify_log").delete()
+    .like("key", SNOOZE + "%").lte("sent_at", now.toISOString()).select("user_id,key");
+  if (wokenErr) console.error("snoozed failed", wokenErr.message);
   let sent = 0;
   for (const p of profiles || []) {
     const s = p as Settings & { id: string };
@@ -95,9 +101,22 @@ export async function GET(req: Request) {
     const mine = kids.filter((k) => kidOf(k, key));
     const userItems = items.filter((i) => itemOf(i, key) && !privateToOtherUser(i, p.id) && seesMember(acc, i.child_id, i.also_ids));
     let notes = dueNotes(now, s, userItems, mine, 20, p.id);
-    if (!notes.length) continue;
+    const mineWoken = (woken || []).filter((w) => w.user_id === p.id);
+    if (!notes.length && !mineWoken.length) continue;
     // Až když je co poslat, zjistíme, jak členy rodiny vidí tento rodič („Já“, vlastní pojmenování)
-    notes = dueNotes(now, s, userItems, await kidsAsSeenBy(db, p.id, mine, normLang((p as { lang?: string }).lang)), 20, p.id);
+    const lang = normLang((p as { lang?: string }).lang);
+    const seen = await kidsAsSeenBy(db, p.id, mine, lang);
+    // Tlačítka Hotovo (jen úkol a jen kdo smí měnit záznamy) a Odložit
+    const push = (n: Note) => sendToUser(db, p.id, { title: n.title, body: n.body, tag: n.tag, url: n.url,
+      ...(n.act ? { act: { snooze: dictText(lang, "snz.btn"),
+        ...(n.act.task && acc?.full !== false ? { done: dictText(lang, "done"), token: doneTicket(p.id, n.act.item, n.act.occ), fail: dictText(lang, "snz.actFail") } : {}) } } : {}),
+    }, byUser.get(p.id));
+    for (const w of mineWoken) {
+      const n = snoozedNote(w.key, now, s, userItems, seen);
+      if (n) sent += await push(n);
+    }
+    notes = dueNotes(now, s, userItems, seen, 20, p.id);
+    if (!notes.length) continue;
     // Zapsat do deníku; vrátí jen ty, které tam ještě nebyly
     const { data: fresh } = await db.from("notify_log")
       .upsert(notes.map((n) => ({ user_id: p.id, key: n.key })), { onConflict: "user_id,key", ignoreDuplicates: true })
@@ -105,7 +124,7 @@ export async function GET(req: Request) {
     const freshKeys = new Set((fresh || []).map((r) => r.key));
     for (const n of notes) {
       if (!freshKeys.has(n.key) || !n.body) continue; // prázdný souhrn se neposílá
-      sent += await sendToUser(db, p.id, { title: n.title, body: n.body, tag: n.tag, url: n.url }, byUser.get(p.id));
+      sent += await push(n);
     }
   }
   // Úklid deníku staršího dvou týdnů
