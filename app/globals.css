@@ -1332,6 +1332,13 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .carwatch:last-child{border-bottom:none}
 .carwatch span{flex:1}
 .carwatch b{font-weight:600;text-align:end}
+/* Hlídač termínů: doklad s majitelem, vpravo platnost a do kdy zažádat */
+.docrow small{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:13px;font-weight:400;color:var(--muted)}
+.docrow b small{justify-content:flex-end}
+.docrow small .dot{width:8px;height:8px}
+.docrow.bad b,.docrow.bad b small{color:var(--alert)}
+.docchips{margin-top:16px;margin-bottom:16px}
+.docphoto{width:100%;margin-top:16px}
 .car-date-field{position:relative;margin-top:12px}
 .car-date-field>label{position:absolute;z-index:1;top:8px;inset-inline-start:13px;font-size:12px;line-height:1.2;color:var(--muted)}
 .car-date-field>input{width:100%;min-height:54px;padding:23px 12px 7px}
@@ -1667,6 +1674,7 @@ p.exwhat{margin:4px 0 0}
 .kindmore .selmenu{inset-inline:auto 0;width:min(290px,calc(100vw - 32px))}
 .kindmore .selmenu .whoitem{min-height:52px;text-align:start}
 .kindmore .whoitem small{display:block;font-size:13px;font-weight:400;color:var(--muted);white-space:normal}
+.kindmore .whoitem svg :is(rect,circle){stroke:var(--rasp)}
 .kindmore .selmenu .whoitem[aria-checked="true"]{background:var(--soft)}
 .newcard{margin-top:16px}
 .newcard > .kr > :first-child,.newcard > .ex > .seg:first-child{margin-top:0!important}
