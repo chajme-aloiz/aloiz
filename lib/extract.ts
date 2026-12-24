@@ -10,7 +10,8 @@ import { isRepeat, ruleCs } from "./repeat.js";
 import { advPlan } from "./subs.js";
 
 export type Kid = { id: string; name: string; cls?: string; school?: string; nicks?: string; self?: boolean; adult?: boolean };
-export type ImageInput = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
+/** day = kdy fotka vznikla (lib/photo-day.js), pro den zápisu do Kroniky; AI se neposílá */
+export type ImageInput = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string; day?: string };
 export type PdfInput = { data: string };
 /** Už uložená položka rodiny: k události může patřit nový úkol (např. besídka), a zpráva ji může měnit, rušit nebo opakovat. */
 export type KnownEvent = {
@@ -317,7 +318,7 @@ Zápis do kroniky (pole chron):
 const CHRON_FIELDS = `
 - Obvykle jedna položka za celou zprávu. Víc jen tehdy, když rodič chce víc zápisů (různé dny, různé kroniky nebo každou fotku zvlášť).
 - bookId: id kroniky podle toho, co rodič napsal: podle názvu; "rodinná", "naše", "společná" = společná (osobni false); "můj deník", "osobní", "soukromé" nebo česky jen "deník" = osobní (osobni true). Když rodič neřekl, do které to patří (nenapsal nic, nebo jen obecně "do kroniky", "journal", "Chronik", "diario"), nebo taková mezi kronikami není, "" (aplikace použije výchozí). Nehádej ji podle obsahu.
-- day: den, ke kterému zápis patří (YYYY-MM-DD); když ho rodič neříká, dnešní datum. Nikdy v budoucnosti.
+- day: den, ke kterému zápis patří (YYYY-MM-DD); "dnes", "včera", "v sobotu" a podobně spočítej od dnešního data. Když rodič den neříká, "" (aplikace ho doplní podle fotky). Nehádej ho z fotky. Nikdy v budoucnosti.
 - text: popis tak, jak ho rodič napsal, v jeho jazyce a jeho slovy, bez pokynu pro tebe ("přidej do kroniky", "k dnešku", "s popisem"). Jen oprav překlepy a doplň diakritiku, velké písmeno a tečku. Nic nepřidávej, nepopisuj fotku a nevymýšlej. Když rodič žádný popis nedal, "".
 - title: jen když rodič výslovně určí název nebo nadpis, jinak "". place: místo, jen když ho rodič uvede, jinak "".
 - people: id členů rodiny, o kterých popis je nebo kteří u toho byli (i podle přezdívek a skloňovaných jmen), jinak [].
@@ -553,17 +554,20 @@ export async function extractItems(input: {
   const ids = new Set(kids.map((k) => k.id));
   const today = pragueToday().iso;
   const past = (d: string) => (isDate(d) && !Number.isNaN(+new Date(d + "T12:00:00Z")) && new Date(d + "T12:00:00Z").toISOString().slice(0, 10) === d && d <= today ? d : today);
-  // Vybraná Kronika se zapíše vždy, i kdyby ji AI nevyplnila: s textem rodiče, k dnešku
+  // Vybraná Kronika se zapíše vždy, i kdyby ji AI nevyplnila: s textem rodiče, ke dni fotky nebo k dnešku
   if (chron && direct === "chron" && !(parsed.chron || []).some((c) => c.text.trim() || c.title.trim()))
-    parsed.chron = [{ bookId: "", day: today, title: "", text: [note, text].map((x) => x.trim()).filter(Boolean).join("\n"), place: "", people: [], photos: [] }];
+    parsed.chron = [{ bookId: "", day: "", title: "", text: [note, text].map((x) => x.trim()).filter(Boolean).join("\n"), place: "", people: [], photos: [] }];
   if (chron) {
     const list = (parsed.chron || []).slice(0, 10), books = new Set(chron.books.map((b) => b.id));
     const all = images.map((_, k) => k + 1), used = new Set(list.flatMap((c) => c.photos));
+    // Fotka, kterou AI k žádnému zápisu nedala, patří k prvnímu, ať se neztratí
+    const photosOf = (c: FoundChron, k: number) => (list.length === 1 ? all : all.filter((n) => c.photos.includes(n) || (k === 0 && !used.has(n))));
+    // Den, který rodič neřekl, je den první fotky, která ho má; jinak dnešek
+    const dayOf = (c: FoundChron, k: number) => past(c.day.trim() || photosOf(c, k).map((n) => images[n - 1].day || "").find(Boolean) || "");
     chron.on(list.map((c, k) => ({
-      bookId: books.has(c.bookId) ? c.bookId : "", day: past(c.day), title: c.title.trim().slice(0, 200), text: c.text.trim().slice(0, 20000), place: c.place.trim().slice(0, 200),
+      bookId: books.has(c.bookId) ? c.bookId : "", day: dayOf(c, k), title: c.title.trim().slice(0, 200), text: c.text.trim().slice(0, 20000), place: c.place.trim().slice(0, 200),
       people: [...new Set(c.people)].filter((x) => ids.has(x)), 
-      // Fotka, kterou AI k žádnému zápisu nedala, patří k prvnímu, ať se neztratí
-      photos: list.length === 1 ? all : all.filter((n) => c.photos.includes(n) || (k === 0 && !used.has(n))),
+      photos: photosOf(c, k),
     })).filter((c) => c.text || c.title || c.photos.length));
   }
   if (expenses) {
