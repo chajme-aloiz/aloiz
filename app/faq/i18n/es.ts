@@ -496,7 +496,7 @@ const FAQ: FaqCat[] = [
      "- **Por la tarde-noche** (19:00): qué te espera mañana y qué preparar.",
      "- **El día antes de un evento** (18:00): qué falta por hacer para él.",
      "- **El domingo** (18:00): resumen de toda la semana.",
-     "- **Recordatorios** de cada elemento.",
+     "- **Recordatorios** de cada elemento. Puedes posponerlos y marcar una tarea como hecha al momento.",
      "- **Elementos nuevos** del correo, WhatsApp y el colegio.",
      "Cada uno se puede activar o desactivar en Ajustes > Avisos."
     ]

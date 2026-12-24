@@ -496,7 +496,7 @@ const FAQ: FaqCat[] = [
      "- **Malam** (19:00): apa yang menantimu besok dan apa yang perlu disiapkan.",
      "- **Sehari sebelum acara** (18:00): apa yang belum beres untuk acara itu.",
      "- **Hari Minggu** (18:00): ringkasan seluruh minggu.",
-     "- **Pengingat** untuk masing-masing catatan.",
+     "- **Pengingat** untuk masing-masing catatan. Kamu bisa menundanya dan langsung menandai tugas sebagai selesai.",
      "- **Catatan baru** dari email, WhatsApp, dan sekolah.",
      "Masing-masing bisa dinyalakan atau dimatikan di Setelan > Notifikasi."
     ]

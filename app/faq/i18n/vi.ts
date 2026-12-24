@@ -496,7 +496,7 @@ const FAQ: FaqCat[] = [
      "- **Buổi tối** (19:00): ngày mai có gì và cần chuẩn bị gì.",
      "- **Một ngày trước sự kiện** (18:00): còn việc gì chưa xong cho sự kiện đó.",
      "- **Chủ nhật** (18:00): tổng quan cho cả tuần.",
-     "- **Nhắc nhở** cho từng mục.",
+     "- **Nhắc nhở** cho từng mục. Bạn có thể hoãn lại và đánh dấu việc cần làm là đã xong ngay.",
      "- **Mục mới** từ email, WhatsApp và trường.",
      "Bạn bật hoặc tắt từng loại trong Cài đặt > Thông báo."
     ]

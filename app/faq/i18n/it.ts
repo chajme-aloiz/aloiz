@@ -496,7 +496,7 @@ const FAQ: FaqCat[] = [
      "- **La sera** (19:00): cosa ti aspetta domani e cosa preparare.",
      "- **Il giorno prima di un evento** (18:00): cosa non è ancora sistemato.",
      "- **La domenica** (18:00): panoramica di tutta la settimana.",
-     "- **Promemoria** per le singole voci.",
+     "- **Promemoria** per le singole voci. Puoi posticiparli e segnare subito un’attività come fatta.",
      "- **Nuove voci** da email, WhatsApp e scuola.",
      "Ognuna si attiva o disattiva in Impostazioni > Notifiche."
     ]

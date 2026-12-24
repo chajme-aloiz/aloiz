@@ -496,7 +496,7 @@ const FAQ: FaqCat[] = [
      "- **Abends** (19:00): was dich morgen erwartet und was du einpacken musst.",
      "- **Am Tag vor einem Termin** (18:00): was dafür noch nicht erledigt ist.",
      "- **Sonntags** (18:00): Übersicht über die ganze Woche.",
-     "- **Erinnerungen** bei einzelnen Einträgen.",
+     "- **Erinnerungen** bei einzelnen Einträgen. Du kannst jede auf später verschieben und eine Aufgabe gleich als erledigt markieren.",
      "- **Neue Einträge** aus E-Mail, WhatsApp und Schule.",
      "Jede lässt sich unter Einstellungen > Benachrichtigungen ein- oder ausschalten."
     ]
