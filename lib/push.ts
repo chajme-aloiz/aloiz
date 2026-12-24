@@ -14,7 +14,9 @@ function setup() {
   ready = true;
 }
 
-export type PushMessage = { title: string; body: string; tag?: string; url?: string };
+/** Tlačítka v upozornění: Odložit (otevře aplikaci) a u úkolu Hotovo (odškrtne rovnou, ověří se podpisem token). */
+export type PushActions = { snooze: string; done?: string; token?: string; fail?: string };
+export type PushMessage = { title: string; body: string; tag?: string; url?: string; act?: PushActions };
 type Sub = { endpoint: string; p256dh: string; auth: string };
 
 /** Pošle zprávu na všechna zařízení rodiče. Neplatná zařízení smaže. Vrací počet doručených. */
@@ -31,7 +33,7 @@ export async function sendToUserDetailed(db: SupabaseClient, userId: string, msg
   const list = subs ?? ((await db.from("push_subs").select("endpoint,p256dh,auth").eq("user_id", userId)).data as Sub[] | null) ?? [];
   let ok = 0;
   const results: PushResult[] = [];
-  const payload = JSON.stringify({ title: msg.title, body: msg.body, tag: msg.tag || "", url: msg.url || "/" });
+  const payload = JSON.stringify({ title: msg.title, body: msg.body, tag: msg.tag || "", url: msg.url || "/", ...(msg.act ? { act: msg.act } : {}) });
   await Promise.all(list.map(async (s) => {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 6 * 3600, urgency: "high" });

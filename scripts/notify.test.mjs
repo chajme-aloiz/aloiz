@@ -13,7 +13,7 @@ registerHooks({
   },
 });
 
-const { dueNotes } = await import("../lib/notify.ts");
+const { dueNotes, snoozedNote, snoozeKey, parseSnooze } = await import("../lib/notify.ts");
 
 const now = new Date("2025-01-15T12:00:00.000Z");
 const settings = {
@@ -67,4 +67,53 @@ test("all-day reminder on the day fires at the chosen time", () => {
   const at = (iso) => dueNotes(new Date(iso), settings, [own], [], 20, "reminder-setter").length;
   assert.equal(at(own.due_date + "T13:25:00.000Z"), 0);
   assert.equal(at(own.due_date + "T13:31:00.000Z"), 1);
+});
+
+const snz = (over = {}, at = "2025-01-15T18:00:00.000Z", kind = "i") =>
+  snoozedNote(snoozeKey(kind, item.id, "2025-01-15"), new Date(at), settings, [{ ...item, ...over }], []);
+
+test("item reminder links to the snooze dialog and offers Done only for tasks", () => {
+  const n = dueNotes(now, settings, [item], [], 20, "reminder-setter")[0];
+  assert.equal(n.url, "/?odlozit=shared-task&den=2025-01-15");
+  assert.equal(n.act.task, true);
+  assert.equal(dueNotes(now, settings, [{ ...item, type: "udalost" }], [], 20, "reminder-setter")[0].act.task, false);
+});
+
+test("snoozed reminder is rebuilt from the current item", () => {
+  assert.match(snz({ title: "Renamed" }).title, /Renamed/);
+  assert.match(snz({}, "2025-01-15T11:30:00.000Z").body, /13:00 · Za 30 min/);
+  assert.match(snz().body, /13:00$/); // termín už minul
+  assert.match(snz({ due_date: "" }).body, /Dnes/);
+});
+
+test("snoozed reminder of a done or deleted item is dropped", () => {
+  assert.equal(snz({ done: true }), null);
+  assert.equal(snoozedNote(snoozeKey("i", "missing", "2025-01-15"), now, settings, [item], []), null);
+  const daily = { repeat_rule: "daily", due_date: "2025-01-10" };
+  assert.equal(snz({ ...daily, done_dates: ["2025-01-15"] }), null);
+  assert.ok(snz({ ...daily, done_dates: ["2025-01-14"] }));
+});
+
+test("snoozed pending check fires only while the task is open", () => {
+  const ev = { ...item, id: "ev", type: "udalost", due_date: "2025-01-16" };
+  const run = (done) => snoozedNote(snoozeKey("p", "ev", "2025-01-16"), new Date("2025-01-15T18:00:00Z"), settings,
+    [ev, { ...item, id: "t", parent_id: "ev", due_date: "", done }], []);
+  assert.equal(run(false).act.kind, "p");
+  assert.equal(run(true), null);
+});
+
+test("snooze key rejects foreign input", () => {
+  assert.equal(parseSnooze("snooze:i:a:b:2025-01-15"), null);
+  assert.equal(parseSnooze("morning:2025-01-15"), null);
+});
+
+test("done ticket is bound to its content and expires", async () => {
+  process.env.CRON_SECRET = "x";
+  const { doneTicket, readDoneTicket } = await import("../lib/push-act.ts");
+  const t = doneTicket("u1", "i1", "2025-01-15");
+  assert.equal(readDoneTicket(t).i, "i1");
+  assert.equal(readDoneTicket(t, Date.now() + 4 * 86400_000), null);
+  const [, sig] = t.split(".");
+  assert.equal(readDoneTicket(Buffer.from(JSON.stringify({ u: "u2", i: "i1", o: "2025-01-15", x: Date.now() + 1e6 })).toString("base64url") + "." + sig), null);
+  assert.equal(readDoneTicket("nonsense"), null);
 });

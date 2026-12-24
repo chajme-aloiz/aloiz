@@ -496,7 +496,7 @@ const FAQ: FaqCat[] = [
      "- **Večer** (19:00): čo ťa čaká zajtra a čo zbaliť.",
      "- **Deň pred akciou** (18:00): čo k nej ešte nie je vybavené.",
      "- **V nedeľu** (18:00): prehľad celého týždňa.",
-     "- **Pripomienky** pri jednotlivých záznamoch.",
+     "- **Pripomienky** pri jednotlivých záznamoch. Každú sa dá odložiť na neskôr a úlohu rovno označiť ako hotovú.",
      "- **Nové záznamy** z e-mailu, WhatsAppu a školy.",
      "Každé sa dá zapnúť alebo vypnúť v Nastaveniach > Upozornenia."
     ]

@@ -496,7 +496,7 @@ const FAQ: FaqCat[] = [
      "- **In the evening** (19:00): what’s waiting for you tomorrow and what to pack.",
      "- **The day before an event** (18:00): what still isn’t sorted for it.",
      "- **On Sunday** (18:00): an overview of the whole week.",
-     "- **Reminders** for individual entries.",
+     "- **Reminders** for individual entries. You can snooze any of them, and mark a task as done right away.",
      "- **New entries** from email, WhatsApp and school.",
      "Each can be turned on or off in Settings > Notifications."
     ]

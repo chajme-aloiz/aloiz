@@ -1090,6 +1090,17 @@ html.today-sticky-on .todayview .datehead .dateright{opacity:0;pointer-events:no
 .wkttl{font-weight:500;line-height:1.3}
 .wksub{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .wkitem>svg{flex:0 0 auto;width:16px;height:16px;color:var(--muted)}
+/* Odložit upozornění */
+.snzopt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-weight:500;color:inherit;text-align:start;cursor:pointer}
+.snzopt:active{opacity:.7}
+.snzopt small{font-size:14px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.snzopt svg{flex:none;width:16px;height:16px;color:var(--muted);transition:transform .18s}
+.snzopt[aria-expanded="true"] svg{transform:rotate(90deg)}
+.snzpick{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}
+.snzpick[hidden]{display:none}
+.snzpick input{flex:1 1 120px;min-width:0}
+.snzdlg .note{margin:12px 0 0}
+.snzdlg .dlgbtns{margin-bottom:8px}
 /* EduPage: rodič píše jen jméno školy, „.edupage.org“ stojí hned za ním */
 .epurl{display:flex;align-items:center;gap:4px}
 .epurl input{flex:1;min-width:0}

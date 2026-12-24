@@ -496,7 +496,7 @@ const FAQ: FaqCat[] = [
      "- **Akşam** (19:00): yarın seni ne bekliyor ve ne hazırlaman gerekiyor.",
      "- **Etkinlikten bir gün önce** (18:00): onun için henüz halledilmeyenler.",
      "- **Pazar** (18:00): tüm haftanın özeti.",
-     "- Tek tek kayıtlar için **hatırlatmalar**.",
+     "- Tek tek kayıtlar için **hatırlatmalar**. Hatırlatmayı erteleyebilir, görevi hemen tamamlandı olarak işaretleyebilirsin.",
      "- E-posta, WhatsApp ve okuldan gelen **yeni kayıtlar**.",
      "Her biri Ayarlar > Bildirimler’den açılıp kapatılabilir."
     ]
