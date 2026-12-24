@@ -1522,6 +1522,9 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .krtop{display:flex;align-items:center;gap:4px;margin-inline-start:-10px}
 .krfilled{margin:8px 0 0;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--rasp)}
 .krfilled svg{width:17px;height:17px;flex:none}
+.krtake{width:100%;min-height:44px;padding:0;border:none;background:none;text-align:start}
+.krtake span{flex:1;color:var(--muted)}
+.krtake b{font-weight:500}
 .krdate{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;margin-top:10px;border-bottom:1px solid var(--line);cursor:pointer}
 .krdate > svg{color:var(--muted);flex:none}
 .krdate span{flex:1}
