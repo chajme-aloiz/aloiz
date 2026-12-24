@@ -25,7 +25,8 @@ export async function POST(req: Request) {
   // bg = fotka, text nebo hlasovka z obrazovky Přidat (čtení na pozadí, apka mezitím jde používat)
   let body: { note?: string; label?: string; images?: ImageInput[]; pdfs?: (PdfInput & { name?: string })[]; bg?: boolean; shared?: boolean; text?: string; kind?: string; target?: string; again?: string };
   try { body = await req.json(); } catch { return Response.json({ error: "bad_input" }, { status: 400 }); }
-  const images = (body.images || []).filter((i) => IMAGE_TYPES.has(i.media_type) && typeof i.data === "string").slice(0, 10);
+  const images = (body.images || []).filter((i) => IMAGE_TYPES.has(i.media_type) && typeof i.data === "string").slice(0, 10)
+    .map((i) => ({ media_type: i.media_type, data: i.data, ...(/^\d{4}-\d\d-\d\d$/.test(String(i.day || "")) ? { day: String(i.day) } : {}) }));
   const pdfs = (body.pdfs || []).filter((p) => typeof p.data === "string").slice(0, 5);
   const bg = body.bg === true;
   const text = bg ? String(body.text || "").slice(0, 20000) : "";
