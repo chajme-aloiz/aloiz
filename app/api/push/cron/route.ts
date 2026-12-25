@@ -13,7 +13,7 @@ import { remindDocs } from "@/lib/hlidac-server";
 import { syncDueCarRegistry } from "@/lib/car-registry";
 import { accessOf, familiesOf, kidsAsSeenBy, privateToOtherUser, seesMember, sharedKidsOf } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
-import { remindLimits } from "@/lib/expenses-server";
+import { remindLimits, remindStatements } from "@/lib/expenses-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
 import { addDays, dueNotes, localNow, snoozedNote, SNOOZE, type Item, type Kid, type Note, type Settings } from "@/lib/notify";
 import { dictText } from "@/lib/i18n-dict";
@@ -128,6 +128,8 @@ function maintenance(db: ReturnType<typeof adminClient>, clock: string) {
     after(() => rollAdvances(db, localNow(new Date(), "Europe/Prague").date).then((r) => { if (r.made) console.log("advances", r); }, (e) => console.error("advances failed", e instanceof Error ? e.message : e)));
     // Hlídač termínů: dokladu se blíží konec platnosti → úkol
     after(() => remindDocs(db, localNow(new Date(), "Europe/Prague").date).then((r) => { if (r.made) console.log("docs", r); }, (e) => console.error("docs failed", e instanceof Error ? e.message : e)));
+    // Výdaje: začátkem měsíce úkol nahrát výpis z účtu
+    after(() => remindStatements(db, localNow(new Date(), "Europe/Prague").date).then((r) => { if (r.made) console.log("statement tasks", r); }, (e) => console.error("statement tasks failed", e instanceof Error ? e.message : e)));
     // Semafor připojení: když některý školní systém nebo jídelna celý den nefunguje, e-mail správci
     after(() => dailyHealthCheck(db).then((r) => { if (r.red) console.log("link health", r); }, (e) => console.error("link health failed", e)));
     // Předplatná z Google Play: obnovení, zrušení, vrácení peněz (stav u Googlu)

@@ -135,6 +135,48 @@ export async function remindLimits(db: SupabaseClient, today: string) {
   return sent;
 }
 
+/** Kolik dní po posledním nahraném výpisu se ještě připomíná další */
+const STATEMENT_ALIVE = 100;
+/** Začátkem měsíce (1.–3. den) úkol „Nahrát výpis z účtu“ s termínem nejpozději do 3. (uživatel 25. 12.). Dostane ho, kdo v poslední době
+ *  nějaký výpis nahrál. Jen jednou za měsíc, smazaný se nevrátí; nesplněný z minula se posune, ať nejsou dva. */
+export async function remindStatements(db: SupabaseClient, today: string) {
+  const month = today.slice(0, 7), due = month + "-03";
+  let made = 0;
+  if (today > due) return { made };
+  const users = await all<{ user_id: string }>("statements", (a, b) => db.from("expense_consents").select("user_id").order("user_id").range(a, b), true);
+  for (const { user_id: id } of users) try {
+    const last = await db.from("expenses").select("id").eq("user_id", id).eq("src", "csv").gte("created_at", shiftDay(today, -STATEMENT_ALIVE)).limit(1);
+    if (last.error) throw fail("statements", last.error);
+    if (!last.data.length) continue;
+    const u = await db.auth.admin.getUserById(id);
+    if (!u.data.user || !(await expensesFor(db, u.data.user)).add) continue;
+    // Nejdřív značka, že tenhle měsíc už úkol byl, pak úkol
+    const key = "statement:" + month, mark = await db.from("notify_log").upsert({ user_id: id, key }, { onConflict: "user_id,key", ignoreDuplicates: true }).select("key");
+    if (mark.error) throw fail("statements", mark.error);
+    if (!mark.data.length) continue;
+    const err = await statementTask(db, id, month, due);
+    if (!err) { made++; continue; }
+    await db.from("notify_log").delete().eq("user_id", id).eq("key", key); // zítra to zkusí znovu
+    throw fail("statements", err);
+  } catch (e) { console.error("statement task failed", (e as Error).message); }
+  return { made };
+}
+async function statementTask(db: SupabaseClient, userId: string, month: string, due: string) {
+  const pre = "vypis-" + userId + "-";
+  const old = await db.from("items").update({ due_date: due, end_date: due }).eq("user_id", userId).like("id", pre + "%").eq("done", false).select("id");
+  if (old.error || old.data.length) return old.error;
+  const [prof, me] = await Promise.all([
+    db.from("profiles").select("lang").eq("id", userId).maybeSingle(),
+    db.from("family_members").select("self_child_id").eq("user_id", userId).maybeSingle(),
+  ]);
+  const self = me.data?.self_child_id ? await db.from("children").select("id").eq("id", me.data.self_child_id).maybeSingle() : null;
+  const lang = normLang(prof.data?.lang);
+  return (await db.from("items").insert({
+    id: pre + month, user_id: userId, child_id: self?.data?.id || null, type: "ukol", title: dictText(lang, "ex.stmtTask"), note: "", due_date: due, end_date: due,
+    due_time: "", end_time: "", place: "", done: false, source: dictText(lang, "ex.title"), skip_dates: [], created_ms: Date.now(), parent_id: "", source_id: null, repeat_rule: "", repeat_until: "",
+  }, { defaultToNull: false })).error;
+}
+
 // Kategorie rodiny jsou jeden zašifrovaný řádek v expense_rules s klíčem cats:<rodina>
 const catsKey = (family: string) => "cats:" + family;
 async function loadCats(db: SupabaseClient, family: string): Promise<Cats> {
