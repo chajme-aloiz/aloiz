@@ -117,3 +117,10 @@ test("done ticket is bound to its content and expires", async () => {
   assert.equal(readDoneTicket(Buffer.from(JSON.stringify({ u: "u2", i: "i1", o: "2025-01-15", x: Date.now() + 1e6 })).toString("base64url") + "." + sig), null);
   assert.equal(readDoneTicket("nonsense"), null);
 });
+
+test("moving the item to a new time the same day produces a new reminder", () => {
+  // Klíč se zapisuje do notify_log; stejný klíč by se už podruhé neposlal
+  const at = (time, iso) => dueNotes(new Date(iso), settings, [{ ...item, due_time: time }], [], 20, "reminder-setter")[0].key;
+  assert.notEqual(at("04:57", "2025-01-15T03:57:00Z"), at("07:37", "2025-01-15T06:37:00Z"));
+  assert.equal(at("04:57", "2025-01-15T03:57:00Z"), at("04:57", "2025-01-15T04:00:00Z"));
+});

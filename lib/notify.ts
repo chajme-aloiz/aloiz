@@ -336,7 +336,8 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
       const fire = zonedMs(it.due_date, it.due_time || "00:00", tz) - lead * 60000;
       if (fire > t || t - fire >= windowMin * 60000) continue;
       const when = dayCode(it.due_date, lang) + " · " + (it.due_time ? it.due_time + " · " + leadText(lead, lang) : dayText(it.due_date, local.date, lang));
-      notes.push(itemNote(it, `item:${it.id}:${it.occ}:${lead}`, when, kids, lang));
+      // Čas je v klíči, aby se po přesunutí na jinou hodinu téhož dne připomnělo znovu
+      notes.push(itemNote(it, `item:${it.id}:${it.occ}:${lead}:${it.due_time}`, when, kids, lang));
     }
   }
   return notes;
