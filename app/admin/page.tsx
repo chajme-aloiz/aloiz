@@ -4,6 +4,7 @@
 // Data jsou jen z běžných stažení (lib/link-health.ts), stránka nic nestahuje.
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { openPick } from "@/lib/pick-menu";
+import { openDate } from "@/lib/pick-date";
 import { browserClient } from "@/lib/supabase-browser";
 import type { SystemHealth } from "@/lib/link-health";
 
@@ -27,6 +28,16 @@ function Pick({ value, rows, onPick, label, style }: { value: string; rows: { va
       style={{ ...style, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, textAlign: "start", cursor: "pointer" }}>
       <span>{rows.find((r) => r.value === value)?.label}</span>
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
+  );
+}
+
+/** Den s kalendářem apky místo okna z telefonu */
+function DateIn({ value, min, max, onPick, label, style }: { value: string; min?: string; max?: string; onPick: (v: string) => void; label: string; style: CSSProperties }) {
+  return (
+    <button type="button" className="dtbtn" aria-haspopup="dialog" aria-label={label + ": " + value} style={{ ...style, minHeight: 0 }}
+      onClick={(e) => openDate(e.currentTarget, { value, min, max, required: true, label }, onPick)}>
+      <span className="dtval">{value ? new Date(value + "T12:00:00").toLocaleDateString("cs-CZ") : ""}</span>
     </button>
   );
 }
@@ -229,8 +240,8 @@ function ObdobiVyber({ period, setPeriod, od, setOd, doo, setDo }: {
       </div>
       {period === "vlastni" && (
         <div style={{ display: "flex", gap: 6, alignItems: "center", width: "100%", marginTop: 8 }}>
-          <label style={small}>Od <input type="date" value={od} max={doo} onChange={(e) => setOd(e.target.value)} style={dateIn} /></label>
-          <label style={small}>Do <input type="date" value={doo} min={od} max={localDay()} onChange={(e) => setDo(e.target.value)} style={dateIn} /></label>
+          <div style={small}>Od <DateIn label="Od" value={od} max={doo} onPick={(v) => setOd(v)} style={dateIn} /></div>
+          <div style={small}>Do <DateIn label="Do" value={doo} min={od} max={localDay()} onPick={(v) => setDo(v)} style={dateIn} /></div>
         </div>
       )}
     </>
@@ -519,8 +530,8 @@ function CenaObdobi() {
     <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 12, background: "var(--soft)" }}>
       <h3 style={{ fontSize: 15, margin: "0 0 8px" }}>Vybrané období</h3>
       <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-        <label style={small}>Od <input type="date" value={od} max={doo} onChange={(e) => { setPreset(""); setOd(e.target.value); }} style={dateIn} /></label>
-        <label style={small}>Do <input type="date" value={doo} min={od} max={today()} onChange={(e) => { setPreset(""); setDo(e.target.value); }} style={dateIn} /></label>
+        <div style={small}>Od <DateIn label="Od" value={od} max={doo} onPick={(v) => { setPreset(""); setOd(v); }} style={dateIn} /></div>
+        <div style={small}>Do <DateIn label="Do" value={doo} min={od} max={today()} onPick={(v) => { setPreset(""); setDo(v); }} style={dateIn} /></div>
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "flex-start", marginTop: 8 }}>
         <div style={{ position: "relative" }}>
