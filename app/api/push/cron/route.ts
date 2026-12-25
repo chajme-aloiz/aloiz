@@ -1,4 +1,5 @@
 // GET /api/push/cron: volá ho každých 5 minut plánovač v Supabase (pg_cron).
+// S ?jen=upozorneni i v minutách mezi tím, když je co poslat (supabase/upozorneni-na-minutu.sql): jen upozornění, bez údržby.
 // Pošle ranní a večerní souhrn a připomínky položek, každé jen jednou.
 import { after } from "next/server";
 import { adminClient } from "@/lib/supabase-server";
@@ -25,35 +26,13 @@ export async function GET(req: Request) {
   const given = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "") || new URL(req.url).searchParams.get("key");
   if (!secret || given !== secret) return new Response("forbidden", { status: 403 });
   const db = adminClient();
-  after(() => syncDueCarRegistry(db).then(
-    (r) => { if (r.checked || r.failed) console.log("car registry sync", r); },
-    (e) => console.error("car registry sync failed", e instanceof Error ? e.message : e),
-  ));
-  // Školní systémy (Bakaláři): stáhnout propojení, na která přišla řada. Běží až po odpovědi plánovači.
-  after(() => syncDue(db).then(() => undefined, (e) => console.error("school sync failed", e)));
-  // Jednou denně (ve 3:00) smazat zdroje, které už nejsou potřeba (šetří místo na fotky)
+  const quick = new URL(req.url).searchParams.get("jen") === "upozorneni";
   const clock = localNow(new Date(), "Europe/Prague").time;
-  if (clock >= "03:00" && clock < "03:05") {
-    after(() => cleanupSources(db).then((r) => console.log("sources cleanup", r), (e) => console.error("sources cleanup failed", e)));
-    // Zálohy: po zaplacené připomenout další
-    after(() => rollAdvances(db, localNow(new Date(), "Europe/Prague").date).then((r) => { if (r.made) console.log("advances", r); }, (e) => console.error("advances failed", e instanceof Error ? e.message : e)));
-    // Semafor připojení: když některý školní systém nebo jídelna celý den nefunguje, e-mail správci
-    after(() => dailyHealthCheck(db).then((r) => { if (r.red) console.log("link health", r); }, (e) => console.error("link health failed", e)));
-    // Předplatná z Google Play: obnovení, zrušení, vrácení peněz (stav u Googlu)
-    after(() => refreshSubscriptions(db).then((r) => console.log("play refresh", r), (e) => console.error("play refresh failed", e)));
-    // Nákupy zrušených účtů (user_id null) nejdéle 3 roky, jak slibuje Ochrana soukromí (uživatel 16. 12.)
-    after(async () => {
-      const limit = new Date(Date.now() - 3 * 365.25 * 86400_000).toISOString();
-      const { error } = await db.from("purchases").delete().is("user_id", null).lt("updated_at", limit);
-      if (error) console.error("purchases cleanup failed", error.message);
-    });
-  }
-  // Neregistrované účty na zkoušku: nejpozději do 24 hodin od založení smazat i s daty a soubory (pár v každém běhu)
-  after(() => cleanupTrials(db).then((r) => { if (r.deleted) console.log("trial cleanup", r); }, (e) => console.error("trial cleanup failed", e)));
+  if (!quick) maintenance(db, clock);
   if (!pushConfigured()) return Response.json({ ok: false, error: "not_configured" });
 
   // Výdaje: překročený měsíční limit připomenout v podvečer, nejvýš jednou za měsíc a kategorii
-  if (clock >= "18:00" && clock < "18:05") after(() => remindLimits(db, localNow(new Date(), "Europe/Prague").date).then((n) => { if (n) console.log("expense limits", n); }, (e) => console.error("expense limits failed", e)));
+  if (!quick && clock >= "18:00" && clock < "18:05") after(() => remindLimits(db, localNow(new Date(), "Europe/Prague").date).then((n) => { if (n) console.log("expense limits", n); }, (e) => console.error("expense limits failed", e)));
 
   const { data: subs, error } = await db.from("push_subs").select("endpoint,p256dh,auth,user_id");
   if (error) return Response.json({ ok: false, error: error.message }, { status: 500 });
@@ -133,3 +112,30 @@ export async function GET(req: Request) {
   return Response.json({ ok: true, users: ids.length, sent });
 }
 
+/** Pravidelná údržba po odpovědi plánovači: školy, auta, úklid. Jen při pětiminutovém běhu. */
+function maintenance(db: ReturnType<typeof adminClient>, clock: string) {
+  after(() => syncDueCarRegistry(db).then(
+    (r) => { if (r.checked || r.failed) console.log("car registry sync", r); },
+    (e) => console.error("car registry sync failed", e instanceof Error ? e.message : e),
+  ));
+  // Školní systémy (Bakaláři): stáhnout propojení, na která přišla řada. Běží až po odpovědi plánovači.
+  after(() => syncDue(db).then(() => undefined, (e) => console.error("school sync failed", e)));
+  // Jednou denně (ve 3:00) smazat zdroje, které už nejsou potřeba (šetří místo na fotky)
+  if (clock >= "03:00" && clock < "03:05") {
+    after(() => cleanupSources(db).then((r) => console.log("sources cleanup", r), (e) => console.error("sources cleanup failed", e)));
+    // Zálohy: po zaplacené připomenout další
+    after(() => rollAdvances(db, localNow(new Date(), "Europe/Prague").date).then((r) => { if (r.made) console.log("advances", r); }, (e) => console.error("advances failed", e instanceof Error ? e.message : e)));
+    // Semafor připojení: když některý školní systém nebo jídelna celý den nefunguje, e-mail správci
+    after(() => dailyHealthCheck(db).then((r) => { if (r.red) console.log("link health", r); }, (e) => console.error("link health failed", e)));
+    // Předplatná z Google Play: obnovení, zrušení, vrácení peněz (stav u Googlu)
+    after(() => refreshSubscriptions(db).then((r) => console.log("play refresh", r), (e) => console.error("play refresh failed", e)));
+    // Nákupy zrušených účtů (user_id null) nejdéle 3 roky, jak slibuje Ochrana soukromí (uživatel 16. 12.)
+    after(async () => {
+      const limit = new Date(Date.now() - 3 * 365.25 * 86400_000).toISOString();
+      const { error } = await db.from("purchases").delete().is("user_id", null).lt("updated_at", limit);
+      if (error) console.error("purchases cleanup failed", error.message);
+    });
+  }
+  // Neregistrované účty na zkoušku: nejpozději do 24 hodin od založení smazat i s daty a soubory (pár v každém běhu)
+  after(() => cleanupTrials(db).then((r) => { if (r.deleted) console.log("trial cleanup", r); }, (e) => console.error("trial cleanup failed", e)));
+}
