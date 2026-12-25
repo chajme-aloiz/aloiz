@@ -5,6 +5,7 @@ import { kidsAsSeenBy, inScope, privateToOtherUser, scopeOf } from "@/lib/family
 import { exportChronicles } from "@/lib/chronicle-server";
 import { exportExpenses } from "@/lib/expenses-server";
 import { normLang } from "@/lib/i18n-server";
+import { isHealth } from "@/lib/hlidac.js";
 
 const DAYS = 7; // jak dlouho platí odkazy na stažení fotek a PDF
 const ASK_HISTORY_DAYS = 90;
@@ -63,7 +64,7 @@ export async function GET(req: Request) {
 
   // Hlídač termínů: jen lidem s plným přístupem, stejně jako v aplikaci. Bez tabulky family_docs prostě prázdné.
   const role = scope.col === "family_id" ? (await db.from("family_members").select("role").eq("user_id", user.id).maybeSingle()).data?.role || "full" : "full";
-  const docs = role === "full" ? await db.from("family_docs").select("child_id,kind,title,valid_until,remind_months,created_at").eq(scope.col, scope.val).order("valid_until") : null;
+  const docs = role === "full" ? await db.from("family_docs").select("*").eq(scope.col, scope.val).order("valid_until") : null;
 
   const data = {
     app: "Aloiz",
@@ -88,7 +89,7 @@ export async function GET(req: Request) {
     sources: outSources,
     chronicles: chronicles.map((c) => ({ ...c, photo_links_valid_until: until })),
     expenses,
-    documents: (docs?.data || []).map((d) => ({ member_id: d.child_id, kind: d.kind, name: d.title, valid_until: d.valid_until, remind_months_before: d.remind_months, created_at: d.created_at })),
+    documents: (docs?.data || []).map((d) => ({ member_id: d.child_id, kind: d.kind, name: d.title, ...(isHealth(d) ? { due: d.valid_until, age: d.age || null } : { valid_until: d.valid_until }), remind_months_before: d.remind_months, created_at: d.created_at })),
     waiting_for_review: inbox.data || [],
     ask_history: askHistory.data || [],
     school_links: schools.error ? [] : (schools.data || []).map((x) => ({ system: x.system, school: x.school_name, school_url: x.school_url, username: x.username, student: x.student_name, member_id: x.child_id, last_sync: x.last_sync, linked: x.created_at })),
