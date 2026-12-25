@@ -39,11 +39,12 @@ export function chunks(text: string, max = MAX_TEXT): string[] {
 }
 
 /** Odpověď rodiči (jen do 24 hodin od jeho zprávy – Aloiz odpovídá hned, takže to stačí). */
-export async function sendText(psid: string, text: string) {
+export async function sendText(psid: string, text: string): Promise<boolean> {
   for (const part of chunks(text).slice(0, 4)) {
     const r = await call({ recipient: { id: psid }, messaging_type: "RESPONSE", message: { text: part } });
-    if (!r.ok) { console.error("messenger send failed", r.status, (await r.text()).slice(0, 300)); return; }
+    if (!r.ok) { console.error("messenger send failed", r.status, (await r.text()).slice(0, 300)); return false; }
   }
+  return true;
 }
 
 /** Označí zprávu jako přečtenou a ukáže „píše…“, než Aloiz odpoví. */
