@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { familiesOf } from "@/lib/family";
 import { releaseChronicles } from "@/lib/chronicle-server";
 import { releaseExpenses } from "@/lib/expenses-server";
+import { handDocs } from "@/lib/hlidac-server";
 
 export async function deleteAccount(db: SupabaseClient, user: { id: string }): Promise<boolean> {
   // Společná rodina: záznamy, které rodič přidal, převést na jiného dospělého z rodiny
@@ -18,6 +19,7 @@ export async function deleteAccount(db: SupabaseClient, user: { id: string }): P
         const r = await db.from(table).update({ user_id: heir }).eq("user_id", user.id).eq("family_id", family);
         if (r.error) { console.error("account handover failed", table, r.error.message); return false; }
       }
+      if (!await handDocs(db, user.id, heir, family)) return false;
       const { data: shared } = await db.from("sources").select("files").eq("family_id", family);
       for (const s of shared || []) for (const f of (s.files || []) as { path?: string }[]) if (f.path) keep.add(f.path);
     } else {
