@@ -62,6 +62,7 @@ npm run dev
 - `app/api/calendar/[token]`: tajný odkaz na kalendář pro Google, Apple a Outlook, s připomínkami.
 - `app/api/push/cron`: každých 5 minut (volá ho pg_cron v Supabase) pošle ranní a večerní souhrn a připomínky (`lib/notify.ts`, `lib/push.ts`, `public/sw.js`).
 - `supabase/hlidac-terminu.sql`: doklady v Hlídači termínů (`lib/hlidac.js`, denní úkoly `lib/hlidac-server.ts`, čtení fotky `app/api/doklad`). Spouští se i v novém projektu po `schema.sql`.
+- `supabase/hlidac-zdravi.sql`: zdraví v Hlídači termínů (souhlas `profiles.health_ok`), spouští se po `hlidac-terminu.sql`.
 - `supabase/schema.sql`: tabulky a pravidla, aby každý viděl jen data své rodiny.
 - `supabase/rodina.sql`: společná rodina pro víc účtů, pozvánky, vlastní pojmenování členů. V novém projektu už je obsažené ve `schema.sql`.
 - `supabase/stridava-pece.sql`: střídavá péče, společné děti dvou rodin. V novém projektu už je obsažené ve `schema.sql`.

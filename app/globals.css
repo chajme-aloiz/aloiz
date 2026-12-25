@@ -1734,3 +1734,13 @@ p.exwhat{margin:4px 0 0}
 .famcard .fold summary b{font-size:14px;color:var(--muted)}
 .famcard .foldbody{padding:0 0 4px}
 .famcard .foldbody .fields{margin-top:8px}
+/* Hlídač termínů: Doklady | Zdraví, souhlas a návrh termínů */
+.doccat{margin-top:16px}
+.consentcard{margin-top:16px;padding:18px 16px}
+.consentcard .note{margin:8px 0 16px;line-height:1.5}
+.planrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.planrow:last-child{border-bottom:0}
+.planrow label{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.planrow label input{flex:none;width:20px;height:20px;accent-color:var(--rasp-btn)}
+.planrow small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
+.planrow > input[type="date"]{flex:none;width:142px}
