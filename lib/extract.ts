@@ -8,6 +8,8 @@ import { parseAmount } from "./pay.js";
 import { cleanEnd } from "./span.js";
 import { isRepeat, ruleCs } from "./repeat.js";
 import { advPlan } from "./subs.js";
+import { isNoDateCs } from "./unsure.js";
+import { dictText } from "./i18n-dict";
 
 export type Kid = { id: string; name: string; cls?: string; school?: string; nicks?: string; self?: boolean; adult?: boolean };
 /** day = kdy fotka vznikla (lib/photo-day.js), pro den zápisu do Kroniky; AI se neposílá */
@@ -230,6 +232,8 @@ export const MAX_UNIONS = 14;
 
 function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang, mods: Mod[] = [], cars?: KnownCar[]): string {
   const out = AI_LANG[lang];
+  // České vzorové věty AI v jiném jazyce opisovala doslova („Chybí datum“ v anglické apce), proto je dostane jen česká
+  const ex = (cs: string, en: string) => (lang === "cs" ? `česky ${cs}` : `${lang === "en" ? "anglicky" : `význam anglicky, ale piš v jazyce ${out}:`} ${en}`);
   const t = pragueToday();
   const list = kids.map((c) => ({ id: c.id, jmeno: c.name, prezdivky: c.nicks || "", trida: c.cls || "", skola: c.school || "", ...(c.self ? { ja: true } : {}),
     ...(c.adult !== undefined ? { dospely: !!c.adult } : {}) }));
@@ -253,14 +257,14 @@ Pravidla:
 - date ve tvaru YYYY-MM-DD nebo null, time "HH:MM" nebo null. U "ukol" je date den, kdy se úkol dělá, nebo poslední den lhůty (viz by). Když rodič chce mít úkol předem ("3 dny předem připomeň", "týden před tím", "den předem", "ve středu před tím"), date úkolu je o tolik dřív než datum akce, ke které patří (např. oslava v neděli a "3 dny předem" = čtvrtek), a title říká, co zařídit (např. "Sehnat dárek na oslavu").
 - by: jen u úkolu. true, když jde o lhůtu, do kdy se má úkol stihnout, a dělat se může kdykoli předtím ("do příští středy koupit dárek", "nejpozději do 8. 12. odevzdat přihlášku", "do pátku zaplatit", "termín odevzdání", "uzávěrka"); date je pak poslední den lhůty a time čas, do kdy (jen když je uveden, např. "do 14:00"). false, když se úkol dělá v konkrétní den nebo čas ("v pondělí v 5 odvézt Kubíka", "zítra vyzvednout balík", "ráno dát dítěti peníze"). U událostí a opakovaných úkolů vždy false.
 - endDate a endTime: konec události („do kdy“). U vícedenní akce (výlet na tři dny, škola v přírodě, tábor, lyžák, soustředění, "od pondělí do pátku", "návrat v pátek ve 14:00") je date první den a endDate poslední den (YYYY-MM-DD), endTime čas návratu nebo konce ("HH:MM"), když je uveden. U jednodenní akce s uvedeným koncem ("od 9 do 11", "konec ve 12:30") je endDate null a endTime čas konce. Když konec není ze zprávy jasný, obojí null, nic neodhaduj. Vícedenní akce je jedna položka, ne položka na každý den. U úkolů vždy null.
-- Odhlášení obědu: když dítě kvůli celodenní nebo vícedenní akci nebude ve škole na obědě (celodenní výlet, exkurze na celý den, škola v přírodě, lyžák, tábor se školou, ředitelské volno, vyučování odpadá), přidej k té akci úkol "Odhlásit oběd" (v jazyce výstupu) u člena s "ja": true (když v rodině není, u dítěte), propojený přes eventKey nebo id uložené akce. date je den před prvním dnem akce, a když ten den vychází na sobotu nebo neděli, předchozí pátek. note: pro koho a na které dny (např. "Kubík, 3.–5. 6."). uncertain: krátce, že je to návrh (česky "Navrženo: smaž, pokud obědy nemáte"). Nepřidávej ho, když zpráva říká, že škola obědy odhlásí sama nebo že oběd bude, u akce jen na pár hodin, u víkendu a prázdnin, a když už takový úkol k té akci mezi uloženými je.
+- Odhlášení obědu: když dítě kvůli celodenní nebo vícedenní akci nebude ve škole na obědě (celodenní výlet, exkurze na celý den, škola v přírodě, lyžák, tábor se školou, ředitelské volno, vyučování odpadá), přidej k té akci úkol "Odhlásit oběd" (v jazyce výstupu) u člena s "ja": true (když v rodině není, u dítěte), propojený přes eventKey nebo id uložené akce. date je den před prvním dnem akce, a když ten den vychází na sobotu nebo neděli, předchozí pátek. note: pro koho a na které dny (např. "Kubík, 3.–5. 6."). uncertain: krátce, že je to návrh (${ex('"Navrženo: smaž, pokud obědy nemáte"', '"Suggested: delete it if you don’t have school lunches"')}). Nepřidávej ho, když zpráva říká, že škola obědy odhlásí sama nebo že oběd bude, u akce jen na pár hodin, u víkendu a prázdnin, a když už takový úkol k té akci mezi uloženými je.
 - childId: id člena rodiny podle jména, třídy, učitele nebo školy. Jméno porovnávej i se zdrobnělinami, domáckými a skloňovanými tvary a s přezdívkami u člena (např. Alži, Bětka, Alžbětka = Alžběta; Kuba, Kubík = Jakub; Emičce = Ema). Člen s "ja": true je rodič, který zprávu nahrává. Když je v rodině jediný člen, použij jeho id. Když to nejde určit ani z kontextu, null: položka pak připadne tomu, kdo ji zadává (členovi s "ja": true), a do uncertain o tom nic nepiš.
 - Poznámka rodiče ke zprávě je důležité doplnění kontextu od rodiče a vždy ji zohledni: může upřesnit nebo opravit pro koho, datum, čas, místo, typ, název, co připravit, opakování nebo co z dokumentu vynechat. Když je v rozporu s obsahem zprávy, platí poznámka. "Já", "mě", "mně", "pro mě", "moje" a totéž v jiných jazycích (I, me, my, ich, mich, yo, moi, ja, mnie, 我, मैं...) znamená člena s "ja": true. Jména, zdrobněliny a přezdívky v poznámce porovnávej stejně jako ve zprávě.
 - key: krátké označení položky v rámci této odpovědi ("a", "b", "c"...).
 - eventKey: když se úkol nebo věc k donesení týká konkrétní akce (např. donést kytku na besídku, kostým na karneval, přinést občerstvení na dílničky, zaplatit výlet, přihlásit se na akci, odvézt na kroužek), dej sem key té události z této odpovědi, nebo id už uložené události. Úkol, který vznikl ze stejné zprávy jako událost a souvisí s ní (je kvůli ní, na ni nebo před ní), má eventKey vždy, i když to zpráva neříká výslovně a i když se úkol dělá v jiný čas než akce (např. "ráno předat paní učitelce"). U událostí a nesouvisejících položek null.
 - Když je u zprávy poznámka rodiče, ber ji jako důležitý kontext (např. pro koho to je nebo co platí).
 - Jazyk výstupu: ${out}. V tomto jazyce piš title, note i uncertain, i když je zpráva v jiném jazyce. Vlastní jména, názvy míst a adresy nepřekládej.
-- uncertain: krátký popis toho, co chybí nebo je nejisté (česky např. "Chybí termín"), jinak "". To, že nevíš, pro koho položka je, sem nepiš.
+- uncertain: krátký popis toho, co chybí nebo je nejisté (např. "${lang === "cs" ? "Chybí termín" : dictText(lang, "review.noDate")}"), jinak "". To, že nevíš, pro koho položka je, sem nepiš.
 - title krátký a výstižný, place nebo "", note jedna krátká věta nebo "".
 - place u události: když zpráva místo neuvádí, ale z kontextu je zřejmé, že se akce koná ve škole, školce nebo v práci člena (vyučování, besídka ve třídě, třídní schůzky, fotografování ve školce, porada v práci), napiš do place hodnotu "skola" toho člena (u dítěte škola nebo školka, u dospělého zaměstnání). Když zpráva místo uvádí, platí místo ze zprávy. Když místo není zřejmé (výlet, kino, kroužek jinde) nebo člen "skola" nemá, place je "". U úkolů toto pravidlo nepoužívej.
 - Úkol, ve kterém se má něco koupit (sešity, plavky, dárek, potraviny na oslavu), pojmenuj slovesem "koupit" v jazyce výstupu a tím, co koupit, např. česky "Koupit plavky", anglicky "Buy swimsuit", německy "Badehose kaufen". Když se má při jednom nákupu koupit víc věcí, je to jeden úkol a v title jsou vypsané všechny (tady title může být dlouhý), vždy oddělené čárkou, i poslední (ne spojkou "a"), např. "Koupit mléko, rohlíky, máslo, vejce". Aplikace z nich udělá odškrtávací seznam. Takové úkoly se samy sběhnou do seznamu Koupit. Věc, kterou rodina doma má a jen se má zabalit nebo donést, "koupit" nepiš.
@@ -279,7 +283,7 @@ Pravidla:
   - "cancel": zpráva uloženou věc ruší (např. "výlet se ruší", "kroužek tento týden odpadá"). matchId = id uložené položky, title její název.
   - Za tutéž věc ber jen stejnou akci nebo úkol stejného člena. Podobný název v jiný den, který se zjevně týká jiné akce (např. další tělocvik), je "new".
   - Když se mění nebo ruší něco, co mezi uloženými není, a nejde o novou akci, položku vůbec nevracej.
-- change: u "update" a "cancel" krátce co se mění (česky např. "Přesunuto z úterý na čtvrtek", "Zrušeno"), jinak "".
+- change: u "update" a "cancel" krátce co se mění (${ex('např. "Přesunuto z úterý na čtvrtek", "Zrušeno"', 'např. "Moved from Tuesday to Thursday", "Cancelled"')}), jinak "".
 - occurrence: když se změna nebo zrušení týká jen jednoho termínu opakované uložené akce (opakovani), datum toho termínu (YYYY-MM-DD). Jinak null. U "update" s occurrence je date nový termín.
 - Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.${mods.includes("receipts") ? RECEIPT_RULES : ""}${mods.includes("subs") ? SUB_RULES : ""}${cars ? carRules(cars) : ""}${mods.includes("chron") ? CHRON_RULES : ""}${mods.includes("expenses") ? EXPENSE_RULES : ""}${mods.length ? moreRule(mods) : ""}`;
 }
@@ -616,7 +620,7 @@ export async function extractItems(input: {
       place: x.place.slice(0, 140),
       ...who(x.childId && ids.has(x.childId) ? x.childId : kids.length === 1 ? kids[0].id : "", x.parents, x.group),
       note: x.note.slice(0, 240),
-      uncertain: x.uncertain.slice(0, 120),
+      uncertain: (lang !== "cs" && isNoDateCs(x.uncertain) ? dictText(lang, "review.noDate") : x.uncertain).slice(0, 120),
       repeat: x.repeat,
       until: isDate(x.until) ? x.until! : "",
       action,
