@@ -1100,7 +1100,9 @@ html.today-sticky-on .todayview .datehead .dateright{opacity:0;pointer-events:no
 .snzpick[hidden]{display:none}
 .snzpick input{flex:1 1 120px;min-width:0}
 .snzdlg .note{margin:12px 0 0}
+.snzpick .btn{flex:1 0 100%;margin-top:4px}
 .snzdlg .dlgbtns{margin-bottom:8px}
+.snzdlg .dlgbtns[hidden]{display:none}
 /* EduPage: rodič píše jen jméno školy, „.edupage.org“ stojí hned za ním */
 .epurl{display:flex;align-items:center;gap:4px}
 .epurl input{flex:1;min-width:0}
