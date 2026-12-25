@@ -1743,4 +1743,4 @@ p.exwhat{margin:4px 0 0}
 .planrow label{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 .planrow label input{flex:none;width:20px;height:20px;accent-color:var(--rasp-btn)}
 .planrow small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
-.planrow > input[type="date"]{flex:none;width:142px}
+.planrow > .dtbtn{flex:none;width:142px;padding-inline:10px}
