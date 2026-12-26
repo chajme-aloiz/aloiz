@@ -5,7 +5,8 @@
 // Nastavení na jednom místě:
 //   AI_LIMIT          kolik Lojzíků za období (výchozí 4, uživatel 9. 12.)
 //   AI_LIMIT_PERIOD   "month" (výchozí), "week", "day" nebo "total" (celkem, bez obnovy)
-//   UNLIMITED_EMAILS  účty bez omezení (čárkami); bez omezení jsou i ADMIN_EMAILS
+//   UNLIMITED_EMAILS  účty se stejnými limity jako správce (čárkami): Lojzíci bez omezení a moduly jako Jedu bomby, bez přístupu
+//                     na /admin; totéž mají i ADMIN_EMAILS
 //   tabulka ai_plans  vlastní limit jednoho účtu (od provozovatele), jinak AI_LIMIT; -1 = bez omezení
 //   tabulka purchases placené tarify z Google Play (lib/plans.js, lib/play.ts); rodinný tarif = společná zásoba rodiny
 //                     bonus = jednorázoví Lojzíci navíc (dárek, dokoupení), nepropadají, berou se až po měsíčních
@@ -44,6 +45,10 @@ export function unlimitedEmail(email?: string | null) {
   if (!email) return false;
   return [...list(process.env.UNLIMITED_EMAILS), ...list(process.env.ADMIN_EMAILS)].includes(email.toLowerCase());
 }
+
+/** Moduly v největším rozsahu bez tarifu (Kronika s 5 fotkami, Výdaje, Účtenky, Auto…): správci, UNLIMITED_EMAILS a recenzent.
+ *  Přístup na /admin s tím nesouvisí, ten hlídá jen isAdmin. */
+export const fullModules = (email?: string | null) => unlimitedEmail(email) || isReviewer(email);
 
 /** Posun pražského času proti UTC v daném okamžiku (v minutách). */
 function tzOffset(at: Date) {

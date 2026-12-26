@@ -11,14 +11,12 @@ import { accessFor, scopeOf } from "@/lib/family";
 import { receiptsOn } from "@/lib/receipts";
 import { modulesOpen } from "@/lib/open-modules";
 import { TIERS } from "@/lib/plans.js";
-import { isAdmin } from "@/lib/link-health";
-import { isReviewer } from "@/lib/review";
 import { fingerprint, open, seal, secretConfigured } from "@/lib/secret-box";
 import { sendToUser } from "@/lib/push";
 import type { FoundExpense } from "@/lib/extract";
 import { dictText } from "@/lib/i18n-dict";
 import { normLang } from "@/lib/i18n-server";
-import { paidPlan, needLojzik, newMeter, measure, spendLojzik } from "@/lib/lojzik";
+import { fullModules, paidPlan, needLojzik, newMeter, measure, spendLojzik } from "@/lib/lojzik";
 import { isMasked, outlineText } from "@/lib/bank-plan.js";
 import { SUB_SOURCE } from "@/lib/subs.js";
 import { EX_ALL, EX_CATS, EX_INS, EX_KEEP, EX_MAX, OWN_CAT, OWN_MAX, OWN_NAME, askGroups, isIncome, asideOf, liveCat, lostCat, knownShop, compareTo, mergeMoves, monthRange, nowCat, nowLimits, pick, shopKey, sortMove, subCat, subPayments, sums } from "@/lib/expenses.js";
@@ -50,8 +48,8 @@ export async function expensesFor(db: SupabaseClient, user: User): Promise<{ on:
   const consent = await db.from("expense_consents").select("user_id").eq("user_id", user.id).maybeSingle();
   if (consent.error) return off;
   const tier = (await paidPlan(db, user.id)).plan?.tier || 0;
-  // V testovacím období má každý velikost výpisu jako Zlatá klasika, správce a recenzent jako Jedu bomby (stejně jako Kronika)
-  const max = TIERS[tier >= 3 || isAdmin(user.email) || isReviewer(user.email) ? 3 : EXPENSES_TIER].statement;
+  // V testovacím období má každý velikost výpisu jako Zlatá klasika, správce, UNLIMITED_EMAILS a recenzent jako Jedu bomby (stejně jako Kronika)
+  const max = TIERS[tier >= 3 || fullModules(user.email) ? 3 : EXPENSES_TIER].statement;
   if (modulesOpen() || receiptsOn(user.email) || tier >= EXPENSES_TIER) return { on: true, add: true, max };
   return { ...off, on: !!consent.data };
 }

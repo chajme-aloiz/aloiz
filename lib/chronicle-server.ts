@@ -5,10 +5,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FoundChron, ImageInput, KnownBook } from "@/lib/extract";
 import { dictText } from "@/lib/i18n-dict";
 import type { Lang } from "@/lib/i18n-server";
-import { isAdmin } from "@/lib/link-health";
-import { paidPlan } from "@/lib/lojzik";
+import { fullModules, paidPlan } from "@/lib/lojzik";
 import { modulesOpen } from "@/lib/open-modules";
-import { isReviewer } from "@/lib/review";
 
 /** Od kterého tarifu je Kronika (2 = Zlatá klasika: osobní + rodinná, 1 fotka u zápisu; 3 = Jedu bomby: kolik chce, 5 fotek) */
 export const CHRONICLE_TIER = 2;
@@ -105,7 +103,7 @@ export async function releaseChronicles(db: SupabaseClient, userId: string): Pro
  *  jen výchozí kroniky a ty, které založil někdo jiný. primary = Výchozí kronika z nabídky Kroniky (user_metadata.aloiz_book),
  *  bez volby nebo když už do ní psát nesmí osobní deník: tam zápis nikdo jiný neuvidí. */
 export async function chronicleFor(db: SupabaseClient, user: { id: string; email?: string | null }, lang: Lang): Promise<{ books: KnownBook[]; photos: number; primary: string } | "plan" | null> {
-  const tier = isAdmin(user.email) || isReviewer(user.email) ? MORE_TIER : Math.max((await paidPlan(db, user.id)).plan?.tier || 0, modulesOpen() ? CHRONICLE_TIER : 0);
+  const tier = fullModules(user.email) ? MORE_TIER : Math.max((await paidPlan(db, user.id)).plan?.tier || 0, modulesOpen() ? CHRONICLE_TIER : 0);
   const first = await visibleChronicles(db, user.id);
   if (!first.list) { if (!missing(first.error)) console.error("chronicles load failed", first.error?.message); return null; }
   if (tier < CHRONICLE_TIER) return "plan";
