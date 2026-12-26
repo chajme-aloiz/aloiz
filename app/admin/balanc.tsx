@@ -45,6 +45,11 @@ const active: CSSProperties = { background: "var(--ink)", color: "var(--paper)",
 const card: CSSProperties = { marginTop: 12, padding: "14px 16px 8px", borderRadius: 14, border: "1px solid var(--line)", background: "var(--card)" };
 const line: CSSProperties = { display: "flex", justifyContent: "space-between", gap: 12, padding: "8px 0", borderTop: "1px solid var(--line)", fontSize: 15 };
 
+/** Velké plus (výdělek) nebo minus (výdaj) v barvě tlačítka */
+const Sign = ({ plus }: { plus: boolean }) => (
+  <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d={plus ? "M4 12h16M12 4v16" : "M4 12h16"} /></svg>
+);
+
 /** Obsah oddílu Balanc (načte se po jeho prvním rozbalení). */
 export function Balanc() {
   const [data, setData] = useState<{ sql: boolean; items?: Item[] } | null>(null);
@@ -207,8 +212,8 @@ export function Balanc() {
 
       {!draft && (
         <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-          <button type="button" className="btn small ghost" style={{ flex: 1 }} onClick={() => open({ kind: "out", title: "", amount: "", day: today() })}>+ Výdaj</button>
-          <button type="button" className="btn small ghost" style={{ flex: 1 }} onClick={() => open({ kind: "in", title: "Google Play", amount: "", day: today() })}>+ Výdělek</button>
+          <button type="button" className="btn small ghost" aria-label="Přidat výdaj" style={{ flex: 1, height: 52, borderRadius: 26, color: RED }} onClick={() => open({ kind: "out", title: "", amount: "", day: today() })}><Sign plus={false} /></button>
+          <button type="button" className="btn small ghost" aria-label="Přidat výdělek" style={{ flex: 1, height: 52, borderRadius: 26, color: GREEN }} onClick={() => open({ kind: "in", title: "Google Play", amount: "", day: today() })}><Sign plus={true} /></button>
         </div>
       )}
       {!page && form}
