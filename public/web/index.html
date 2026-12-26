@@ -6,7 +6,8 @@
 // Kdo má na aloiz.eu aplikaci (přihlášení, ikona na ploše, návrat z přihlášení), jde rovnou do ní.
 // Cookie čte pravidlo v next.config.ts; sessionStorage brání smyčce bez signálu.
 try {
-  var own = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /[#&](access_token|error|error_code)=/.test(location.hash);
+  var own = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /[#&](access_token|error|error_code)=/.test(location.hash)
+    || /[?&](go|share|zabalit|kontrola|dnes|polozka|pozvanka|tyden|odlozit|uctenky|predplatne|auto|kronika|vydaje|code|error|error_code)=/.test(location.search);
   for (var i = 0; !own && i < localStorage.length; i++) own = /^sb-.+-auth-token$|^aloiz-had-account$/.test(localStorage.key(i));
   if (own && location.pathname === "/" && !sessionStorage.getItem("aloiz-to-app")) {
     sessionStorage.setItem("aloiz-to-app", "1");
