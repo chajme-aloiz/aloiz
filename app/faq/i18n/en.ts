@@ -48,7 +48,7 @@ const FAQ: FaqCat[] = [
     "id": "musim-si-neco-instalovat",
     "q": "Do I need to install anything?",
     "a": [
-     "No. Aloiz runs in the browser at aloiz.eu. On your phone, add it to your home screen (in Safari Share > Add to Home Screen, in Chrome menu > Add to Home screen) and it then behaves like an app. For Android it will soon be on Google Play too."
+     "No. Aloiz runs in the browser at aloiz.vercel.app. On your phone, add it to your home screen (in Safari Share > Add to Home Screen, in Chrome menu > Add to Home screen) and it then behaves like an app. For Android it will soon be on Google Play too."
     ]
    },
    {
@@ -716,7 +716,7 @@ const FAQ: FaqCat[] = [
     "id": "zkouska",
     "q": "Can I try Aloiz without signing up?",
     "a": [
-     "Yes. Just open aloiz.eu and you’re straight in the app. You can look around everything, and **Aloiz will read one photo or message for you for free**."
+     "Yes. Just open aloiz.vercel.app and you’re straight in the app. You can look around everything, and **Aloiz will read one photo or message for you for free**."
     ]
    },
    {

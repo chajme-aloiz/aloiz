@@ -1,0 +1,264 @@
+/* Aloiz, prezentační web. Tvarosloví z loga: kružnice, svislá čára, plná tečka. */
+@font-face{font-family:Urbanist;src:url(../fonts/urbanist-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0-FF,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:Urbanist;src:url(../fonts/urbanist-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+100-2AF,U+1E00-1EFF}
+@font-face{font-family:STIX;src:url(../fonts/stix-two-text-latin-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:STIX;src:url(../fonts/stix-two-text-latin-ext-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+100-2AF}
+
+:root{
+  color-scheme:light;
+  --white:#FFF; --ink:#17171A; --muted:#62615D; --hair:#CFCDC6; --paper:#F6F5F1;
+  --rasp:#E6215C;      /* logo: kresba a velké prvky */
+  --rasp-btn:#D41A52;  /* plochy s textem, kontrast s bílou 5,2 : 1 */
+  --green:#6F9B86;     /* akcent: barva dítěte v aplikaci */
+  --l:max(20px,min(4.4vw,64px),calc((100vw - 1340px)/2));   /* levý okraj obsahu */
+  --e:max(13px,min(4.4vw,64px),calc((100vw - 1340px)/2));   /* poloha svislé čáry zprava */
+  --r:calc(var(--e) + clamp(18px,4vw,64px));                 /* pravý okraj obsahu */
+  --gap:clamp(96px,15vw,208px);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+body{margin:0;background:var(--white);color:var(--ink);font:500 1.0625rem/1.5 Urbanist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset{margin:0;padding:0}
+ul,ol{list-style:none}
+img{display:block;max-width:100%;height:auto}
+h1,h2{font-weight:250;letter-spacing:-.045em;line-height:1;text-wrap:balance}
+h2{font-size:clamp(2.55rem,7.2vw,6.4rem)}
+h2 span,h1 span{display:block}
+h3{font-weight:500;font-size:1.375rem;letter-spacing:-.015em;line-height:1.2}
+.lead{font-size:clamp(1.0625rem,1.55vw,1.3125rem);line-height:1.45;max-width:31em}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1.5px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
+section{position:relative;padding-left:var(--l);padding-right:var(--r)}
+.dot{display:inline-block;width:.17em;height:.17em;border-radius:50%;background:var(--rasp);margin-left:.05em}
+.skip{position:absolute;left:12px;top:-80px;z-index:20;background:var(--ink);color:#fff;padding:14px 20px}
+.skip:focus{top:12px}
+
+/* tlačítko: tečka uvnitř se po najetí zvětší */
+.btn{display:inline-flex;align-items:center;gap:14px;min-height:58px;padding:0 24px 0 28px;border-radius:29px;background:var(--rasp-btn);color:#fff;font-weight:600;font-size:1.125rem;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.btn::after{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.btn:hover::after{transform:scale(1.9)}
+.btn:active{background:#B31343}
+.btn.inv{background:#fff;color:#B31343}
+.btn.inv:active{background:#FBE3EA}
+.btn.inv:focus-visible{outline-color:#fff}
+
+/* hlavička */
+.top{position:absolute;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:clamp(16px,2.4vw,34px) var(--r) 0 var(--l)}
+.logo img{width:clamp(92px,9vw,128px)}
+.top nav{display:flex;align-items:center;gap:clamp(18px,2.6vw,36px)}
+.top nav a{display:flex;align-items:center;min-height:44px;text-decoration:none}
+.top nav a:not(.try):hover{text-decoration:underline}
+.top .try{border:1.5px solid;border-radius:22px;padding:0 20px}
+.top .try:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+@media(max-width:760px){.top nav a:not(.try){display:none}}
+
+/* svislá čára celým webem, tečka po ní jede sama (sticky) */
+main{position:relative;overflow-x:clip}
+.nw{display:inline!important;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.line{position:absolute;z-index:2;top:0;bottom:0;right:var(--e);width:2px;background:var(--rasp);pointer-events:none}
+.line i{position:sticky;display:block;top:50vh;width:18px;height:18px;margin-left:-8px;border-radius:50%;background:var(--rasp)}
+@media(max-width:760px){.line{width:1.5px}.line i{width:12px;height:12px;margin-left:-5.25px}}
+
+/* úvod */
+.hero{--c:min(47vw,calc(100svh - 150px),700px);display:grid;align-items:center;min-height:min(100svh,940px);padding-top:110px;padding-bottom:48px}
+.hero h1{font-size:clamp(3.5rem,8.9vw,8.25rem);font-weight:200;line-height:.95}
+.hero-text{position:relative;z-index:1;width:min(100%,52vw)}
+.hero p{max-width:24em;margin-top:clamp(20px,3vw,44px);font-size:clamp(1.125rem,1.6vw,1.375rem);line-height:1.42}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:28px}
+.act span{color:var(--muted)}
+.month{position:absolute;right:var(--e);bottom:max(40px,calc((min(100svh,940px) - var(--c))/2 - 20px));width:var(--c);height:var(--c);border:3px solid var(--rasp);border-radius:50%}
+.month i{position:absolute;width:1.25%;height:1.25%;margin:-.625%;border-radius:50%;background:var(--ink)}
+.month b{position:absolute;width:11%;height:11%;margin:-5.5%;border-radius:50%;background:var(--rasp-btn);color:#fff;display:grid;place-items:center;font-weight:600;font-size:calc(var(--c)*.05)}
+.month p{position:absolute;left:29%;top:77%;margin:0;font-size:clamp(.875rem,calc(var(--c)*.031),1.25rem);line-height:1.3;max-width:none;white-space:nowrap}
+.month strong{font-weight:600}
+@media(max-width:900px){
+  .hero{--c:min(calc(100vw - var(--l) - var(--e)),560px);display:block;min-height:0;padding-top:112px;padding-bottom:0}
+  .hero-text{width:auto}
+  .hero h1{font-size:min(17.2vw,7.5rem)}
+  .act{margin-top:22px}
+  .month{position:relative;right:auto;bottom:auto;margin:44px calc(var(--e) - var(--r)) 0 auto;border-width:2px}
+}
+
+/* lednice */
+.fridge{padding-top:var(--gap)}
+.door{position:relative;border:1.5px solid var(--ink);border-bottom:0;border-radius:clamp(36px,6vw,88px) clamp(36px,6vw,88px) 0 0;background:var(--paper);padding:clamp(40px,6.4vw,96px) clamp(20px,5vw,80px) 0;height:clamp(780px,66vw,980px);overflow:clip}
+.door h2{max-width:7.4em}
+.door .lead{margin-top:clamp(18px,2.4vw,32px);max-width:23em}
+.handle{position:absolute;right:clamp(16px,3vw,44px);top:clamp(200px,24vw,330px);width:clamp(6px,.8vw,11px);height:clamp(150px,20vw,290px);background:var(--ink)}
+.slips li{position:absolute;transform:rotate(var(--a));transform-origin:50% 0}
+.slips li>div{position:relative;display:block;width:100%;padding:26px 22px 20px;border:0;background:#fff;color:inherit;font:inherit;font-size:1rem;line-height:1.4;text-align:left;box-shadow:0 1px 0 var(--hair),0 14px 22px -14px rgba(23,23,26,.4);transform-origin:50% 0;-webkit-tap-highlight-color:transparent}
+.slips li>div::before{content:"";position:absolute;left:50%;top:-13px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--rasp)}
+.slips span,.slips b,.slips q,.slips small{display:block}
+.slips b{font-weight:700;margin-bottom:4px}
+.slips small{font-size:.875rem;color:var(--muted)}
+.slips q{quotes:none;width:fit-content;margin-top:6px;padding:7px 13px;border-radius:16px 16px 16px 3px;background:#ECEAE4;line-height:1.28}
+.s-form>div{font-family:STIX,serif;background:#FFFDF6}
+.slips u{display:inline-block;width:6.5em;border-bottom:1px solid;text-decoration:none}
+.slips .sign{margin-top:38px;padding-top:5px;border-top:1.5px dashed #8b8982;font-size:.875rem}
+.s-swim>div{background:#DDE8E1}
+.ringed{width:fit-content;margin:2px 0 0 -10px;padding:0 10px;border:1.5px solid var(--rasp);border-radius:20px}
+.wave{display:flex!important;align-items:center;gap:3px;height:46px;margin:4px 0}
+.wave i{flex:1;max-width:4px;border-radius:2px;background:var(--ink)}
+.s-chat{--a:4deg;width:390px;right:10.5%;top:9%}
+.s-chat>div,.s-form>div{font-size:1.1875rem}
+.s-form{--a:-7deg;width:370px;right:25%;top:41%}
+.s-voice{--a:-4deg;width:300px;left:7%;top:66%}
+.s-food{--a:8deg;width:240px;left:27%;top:73%;z-index:1}
+.s-swim{--a:11deg;width:290px;right:7%;top:62%}
+.s-swim>div{font-size:1.125rem}
+.slips .swing{animation:swing .9s ease-out}
+@keyframes swing{0%{transform:rotate(0)}20%{transform:rotate(7deg)}45%{transform:rotate(-5deg)}70%{transform:rotate(2.5deg)}100%{transform:rotate(0)}}
+@media(hover:hover){.slips li{transition:transform .3s}.slips li:hover{transform:rotate(calc(var(--a)*.35))}}
+@media(max-width:1000px){.door{height:900px}.s-chat{right:9%;top:42%;width:340px}.s-form{right:auto;left:5%;top:50%;width:320px}.s-swim{right:2%;top:77%;width:270px}.s-voice{left:3%;top:80%}.s-food{left:38%;top:83%}}
+@media(max-width:760px){
+  .door{height:950px}
+  .handle{display:none}
+  .s-chat>div,.s-form>div,.s-swim>div{font-size:1rem}
+  .s-chat{right:-16px;top:300px;width:274px}.s-form{left:14px;top:496px;width:252px}.s-voice{left:auto;right:-26px;top:650px;width:196px;z-index:1}.s-swim{right:auto;left:4px;top:752px;width:196px}.s-food{left:auto;right:-4px;top:784px;width:172px}
+}
+
+/* hlavní ukázka: dopis se promění v termín */
+.story{background:var(--ink);color:#fff;padding-block:clamp(72px,9vw,128px);z-index:0}
+@media(min-width:1001px){.story:not(.run){padding-bottom:270px}}
+.story h2{font-size:clamp(2.3rem,6.2vw,5.6rem)}
+.letter{font-family:STIX,serif;font-size:clamp(1.35rem,min(3.5vw,5.4svh),3.3rem);line-height:1.36;letter-spacing:-.012em;margin-top:clamp(28px,5svh,64px);max-width:25.5em}
+.letter mark{margin:0 .07em;position:relative;display:inline-block;background:none;color:inherit;white-space:nowrap}
+.letter mark::before{content:"";position:absolute;inset:-.02em -.25em -.04em;border:2px solid var(--rasp);border-radius:2em}
+.result{margin-top:56px}
+.r-day{display:flex;align-items:center;gap:clamp(16px,2vw,28px);font-size:clamp(1.25rem,2.2vw,2rem);font-weight:300}
+.r-day b{display:grid;place-items:center;flex:none;width:clamp(84px,11vw,152px);aspect-ratio:1;border-radius:50%;background:var(--rasp-btn);font-weight:300;font-size:clamp(2.75rem,6vw,5rem);letter-spacing:-.04em}
+.r-row{display:grid;grid-template-columns:11em auto 1fr;align-items:baseline;gap:4px 24px;border-top:1px solid #55555A;padding:clamp(16px,2vw,26px) 0;font-size:1.0625rem}
+.r-day+.r-row{margin-top:clamp(24px,4svh,48px)}
+.r-row strong{font-weight:250;font-size:clamp(1.85rem,4.6vw,4rem);letter-spacing:-.035em;line-height:1.05}
+.r-row small{font-size:inherit;color:#C9C8C4}
+.r-row em{font-style:normal;color:#C9C8C4}
+@media(max-width:760px){.r-row{grid-template-columns:1fr auto}.r-row strong{grid-row:2;grid-column:1/-1}}
+/* pohyblivá verze (třída .run přidá skript) */
+.run{height:340vh;padding-block:0}
+.run .stage{position:sticky;top:0;height:100svh;padding-top:clamp(28px,5.5svh,64px);display:flex;flex-direction:column}
+.run .scene{position:relative;flex:1}
+.run .result{position:absolute;inset:auto 0;top:clamp(28px,6svh,72px);margin:0}
+.run .r-day b{width:clamp(96px,21svh,210px);font-size:clamp(3.2rem,12svh,7rem)}
+.run .r-row{padding:clamp(18px,3.4svh,38px) 0}
+.run .r-row strong{font-size:clamp(1.95rem,min(5.6vw,8.4svh),5.2rem)}
+.run .letter mark::before{clip-path:inset(-4px calc(100% - var(--d,0)*100%) -4px -4px)}
+.run .letter span{opacity:var(--f,1)}
+.fly{position:absolute;left:0;top:0;border:2px solid var(--rasp);border-radius:999px;white-space:nowrap;visibility:hidden;pointer-events:none;will-change:transform}
+.fly span{position:absolute;left:50%;top:50%;line-height:1}
+.fly span+span{font-family:Urbanist;font-weight:250;letter-spacing:-.035em}
+.fly span:first-child{font-family:STIX;letter-spacing:-.012em}
+
+/* zkontroluj */
+.check{z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,270px) minmax(0,350px);gap:clamp(20px,2.6vw,40px);align-items:start}
+.check .lead{margin-top:clamp(18px,2.4vw,32px)}
+.check h2{font-size:clamp(2.55rem,5.4vw,5rem)}
+.check>div{order:-1;padding:clamp(72px,9vw,136px) 24px 0 0}
+.shot{overflow:hidden;border:1.5px solid var(--ink);border-radius:32px;background:var(--paper)}
+.shot img{width:100%}
+.check .low{margin-top:clamp(72px,14vw,220px)}
+.check .shot:last-child{margin-top:clamp(-190px,-12vw,-90px)}
+@media(max-width:1000px){.check{grid-template-columns:1fr 1fr}.check>div{grid-column:1/-1}.check .low{margin-top:20px}.check .shot:last-child{margin-top:84px}.shot{border-radius:26px}}
+@media(max-width:560px){.check .shot{border-radius:20px}.check{gap:14px}}
+
+/* cesty */
+.ways{padding-top:clamp(88px,10vw,150px)}
+.ways-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:clamp(28px,7vw,128px);align-items:start;margin-top:clamp(36px,5vw,72px)}
+.ways dl div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 32px;align-items:baseline;padding:clamp(16px,2vw,26px) 0;border-top:1px solid var(--hair)}
+.ways dt{font-weight:250;font-size:clamp(2.4rem,5vw,4.4rem);letter-spacing:-.04em;line-height:1}
+.ways dd{font-size:clamp(1.0625rem,1.3vw,1.1875rem);max-width:24em}
+.connect{display:grid;grid-template-columns:minmax(0,1.1fr) 1fr 1fr;gap:28px 48px;margin-top:clamp(48px,7vw,104px)}
+.connect h3{font-weight:250;font-size:clamp(1.75rem,2.9vw,2.6rem);letter-spacing:-.035em;line-height:1.08;max-width:9em}
+.connect p{color:var(--muted)}
+.connect li{font-size:clamp(1.375rem,2vw,1.75rem);letter-spacing:-.02em;line-height:1.36}
+@media(max-width:760px){.ways-in{grid-template-columns:1fr}.ways dl div{grid-template-columns:1fr}.ways .shot{width:78%;justify-self:end}.connect{grid-template-columns:1fr 1fr;gap:28px 20px}.connect h3{grid-column:1/-1}}
+
+@media(max-width:1000px){.ways dl div{grid-template-columns:1fr}}
+
+/* rodina: uvnitř kruhu plný přístup, za čarou jen čtení */
+.family{display:grid;grid-template-columns:minmax(0,1fr) min(47vw,640px);gap:clamp(28px,5vw,80px);align-items:center;padding-top:var(--gap)}
+.fam-text .lead{margin-top:clamp(18px,2.4vw,32px)}
+.family h2{font-size:clamp(2.55rem,5.6vw,5.2rem)}
+.ring{order:2;position:relative;aspect-ratio:1;margin-right:calc(var(--e) - var(--r));border:3px solid var(--rasp);border-radius:50%}
+.ring li{position:absolute;display:flex;gap:.5em;font-size:clamp(1.25rem,2.5vw,2.2rem);line-height:1.1}
+.ring i{flex:none;width:.72em;height:.72em;margin-top:.2em;border-radius:50%;background:var(--ink)}
+.ring b{font-weight:300;letter-spacing:-.03em}
+.ring span{display:block;margin-top:3px;font-size:clamp(.9375rem,1.3vw,1.125rem);line-height:1.3}
+.ring .kid i{background:var(--green)}
+.ring .p1{left:26%;top:15%}.ring .p2{left:36%;top:35%}.ring .p3{left:11%;top:55%}.ring .p4{left:45%;top:73%}
+.out{position:absolute;right:0;bottom:-5%;padding-right:1em;text-align:right;font-size:clamp(1.125rem,1.9vw,1.6rem);font-weight:300;line-height:1.1;letter-spacing:-.02em}
+.ring .out i{position:absolute;right:-.42em;top:50%;margin:-.4em 0 0;width:.8em;height:.8em;background:#fff;border:2px solid var(--ink)}
+@media(max-width:760px){.family{grid-template-columns:1fr}.ring{order:0;width:calc(100% + var(--r) - var(--e));border-width:2px}.ring .p2{left:19%}.out{bottom:-11%}}
+
+/* další funkce: jedna dlouhá věta */
+.more{padding-top:clamp(104px,12vw,176px)}
+.more ul{font-size:clamp(1.7rem,3.9vw,3.5rem);line-height:1.22;letter-spacing:-.035em;max-width:23em}
+.more li{display:inline}
+.more b{font-weight:250}
+.more li>span{display:inline-block;margin:0 .5em 0 .1em;font-size:1.0625rem;letter-spacing:0;color:var(--muted)}
+.more li>span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--rasp)}
+
+/* soukromí: zavřený a otevřený kruh */
+.privacy{margin-top:var(--gap);padding-block:clamp(72px,9vw,136px);background:var(--paper)}
+.locks{display:flex;margin-top:clamp(40px,5vw,72px)}
+.locks>div{position:relative;flex:none;width:min(47%,560px);aspect-ratio:1;border-radius:50%;padding:0 clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:12px;font-size:clamp(1.0625rem,1.5vw,1.25rem);line-height:1.4}
+.locks h3{font-weight:250;font-size:clamp(1.9rem,3.2vw,2.9rem);letter-spacing:-.04em}
+.closed{background:var(--ink);color:#fff}
+.open{border:3px solid var(--ink);clip-path:polygon(0 0,62% 0,62% 30%,100% 30%,100% 100%,0 100%);margin-left:clamp(12px,3vw,48px)}
+.facts{display:flex;flex-wrap:wrap;gap:12px 48px;margin-top:clamp(36px,4vw,56px)}
+.facts li{max-width:21em}
+.facts a,footer a{display:inline-flex;align-items:center;min-height:44px}
+.facts li:last-child{margin-top:-10px}
+@media(max-width:760px){.locks{flex-direction:column}.locks>div{width:min(100%,330px)}.open{align-self:flex-end;margin:-26px 0 0}}
+
+/* ceník: každý Lojzík je opravdu jedna tečka */
+.price{padding-top:var(--gap)}
+.price-head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px clamp(32px,6vw,96px);align-items:end}
+.price-head h2{grid-row:1/3}
+fieldset{border:0;display:flex;gap:6px}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+fieldset span{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;border:1.5px solid var(--hair);border-radius:23px}
+fieldset span::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted)}
+fieldset :checked+span{border-color:var(--ink)}
+fieldset :checked+span::before{background:var(--rasp);border-color:var(--rasp)}
+fieldset :focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+.plans{--u:clamp(11px,1.72vw,24px);margin-top:clamp(40px,5vw,72px)}
+.plans li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:clamp(24px,3vw,40px) 0;border-top:1px solid var(--hair)}
+.plans h3{font-size:clamp(1.5rem,2.2vw,2rem);font-weight:400;letter-spacing:-.03em}
+.cost{font-size:1.25rem;font-weight:600;margin:4px 0 2px}
+.dots{display:block;height:calc(var(--u)*var(--y));width:calc(var(--u)*var(--x));background:radial-gradient(circle closest-side,var(--rasp) 64%,transparent 68%) 0 0/var(--u) var(--u)}
+.d4{--x:4;--y:1}.d25{--x:5;--y:5}.d50{--x:10;--y:5}.d500{--x:25;--y:20}
+.big{align-items:start!important}
+.field{position:relative}
+.field::before{content:"";position:absolute;left:-3px;top:-5px;bottom:-5px;width:calc(var(--u) + 6px);border:2px solid var(--ink);border-radius:99px}
+.field span{position:absolute;left:0;top:calc(100% + 12px);font-size:1rem}
+.vat{margin-top:40px;color:var(--muted)}
+@media(max-width:760px){.price-head{grid-template-columns:1fr}.price-head h2{grid-row:auto}.big{grid-template-columns:1fr!important}.d500{--u:calc((100vw - var(--l) - var(--r))/25)}.field{--u:calc((100vw - var(--l) - var(--r))/25)}.plans li{gap:18px}}
+
+/* otázky */
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(32px,6vw,96px);padding-top:var(--gap);align-items:start}
+.faq h2{font-size:clamp(2.55rem,4.6vw,4.2rem)}
+details{border-top:1px solid var(--hair)}
+details:last-child{border-bottom:1px solid var(--hair)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:72px;padding:14px 0;font-size:clamp(1.1875rem,1.7vw,1.4375rem);letter-spacing:-.015em;line-height:1.25;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+/* l se po otevření položí, z čáry je tečka */
+summary::after{content:"";flex:none;width:2px;height:26px;margin-right:12px;background:var(--rasp);transition:height .25s,width .25s,border-radius .25s,margin .25s}
+summary:hover::after{height:34px}
+details[open] summary::after{width:14px;height:14px;border-radius:50%;margin-right:6px}
+details p{padding:0 40px 28px 0;max-width:36em}
+@media(max-width:760px){.faq{grid-template-columns:1fr}details p{padding-right:16px}}
+
+/* závěr: z tečky na čáře vyroste celá plocha */
+.end{z-index:3;margin-top:var(--gap);padding-top:clamp(110px,17vw,250px);padding-bottom:clamp(72px,9vw,130px);color:#fff;overflow:clip}
+.end::before{content:"";position:absolute;z-index:-1;left:50%;top:0;width:max(190vw,1100px);height:max(190vw,1100px);transform:translateX(-50%);border-radius:50%;background:var(--rasp-btn)}
+.end::after{content:"";position:absolute;z-index:-1;inset:60% 0 0;background:var(--rasp-btn)}
+.end h2{max-width:8.6em;font-size:clamp(2.7rem,8vw,7.4rem)}
+.end p{margin:clamp(18px,2.4vw,32px) 0 28px;font-size:clamp(1.125rem,1.6vw,1.375rem)}
+footer{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 48px;padding:28px var(--r) 36px var(--l);background:var(--rasp-btn);color:#fff}
+footer a+a{margin-left:28px}
+footer :focus-visible,.end :focus-visible{outline-color:#fff}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -48,7 +48,7 @@ const FAQ: FaqCat[] = [
     "id": "musim-si-neco-instalovat",
     "q": "Apakah aku harus memasang sesuatu?",
     "a": [
-     "Tidak. Aloiz berjalan di browser di aloiz.eu. Di ponsel, tambahkan ke layar utama (di Safari Bagikan > Tambah ke Layar Utama, di Chrome menu > Tambahkan ke Layar utama), lalu Aloiz berfungsi seperti aplikasi. Untuk Android, Aloiz juga akan segera ada di Google Play."
+     "Tidak. Aloiz berjalan di browser di aloiz.vercel.app. Di ponsel, tambahkan ke layar utama (di Safari Bagikan > Tambah ke Layar Utama, di Chrome menu > Tambahkan ke Layar utama), lalu Aloiz berfungsi seperti aplikasi. Untuk Android, Aloiz juga akan segera ada di Google Play."
     ]
    },
    {
@@ -716,7 +716,7 @@ const FAQ: FaqCat[] = [
     "id": "zkouska",
     "q": "Bisakah aku mencoba Aloiz tanpa mendaftar?",
     "a": [
-     "Bisa. Cukup buka aloiz.eu dan kamu langsung ada di aplikasi. Kamu bisa melihat-lihat semuanya, dan **Aloiz akan membaca satu foto atau pesan untukmu secara gratis**."
+     "Bisa. Cukup buka aloiz.vercel.app dan kamu langsung ada di aplikasi. Kamu bisa melihat-lihat semuanya, dan **Aloiz akan membaca satu foto atau pesan untukmu secara gratis**."
     ]
    },
    {

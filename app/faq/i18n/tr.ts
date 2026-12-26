@@ -48,7 +48,7 @@ const FAQ: FaqCat[] = [
     "id": "musim-si-neco-instalovat",
     "q": "Bir şey yüklemem gerekiyor mu?",
     "a": [
-     "Hayır. Aloiz tarayıcıda aloiz.eu adresinde çalışır. Telefonda ana ekrana eklersin (Safari’de Paylaş > Ana Ekrana Ekle, Chrome’da menü > Ana ekrana ekle) ve sonra bir uygulama gibi davranır. Android için yakında Google Play’de de olacak."
+     "Hayır. Aloiz tarayıcıda aloiz.vercel.app adresinde çalışır. Telefonda ana ekrana eklersin (Safari’de Paylaş > Ana Ekrana Ekle, Chrome’da menü > Ana ekrana ekle) ve sonra bir uygulama gibi davranır. Android için yakında Google Play’de de olacak."
     ]
    },
    {
@@ -716,7 +716,7 @@ const FAQ: FaqCat[] = [
     "id": "zkouska",
     "q": "Aloiz’i kayıt olmadan deneyebilir miyim?",
     "a": [
-     "Evet. aloiz.eu’yu açman yeterli, doğrudan uygulamanın içindesin. Her şeye bakabilirsin ve **Aloiz bir kez ücretsiz olarak bir fotoğrafı veya mesajı okur**."
+     "Evet. aloiz.vercel.app’i açman yeterli, doğrudan uygulamanın içindesin. Her şeye bakabilirsin ve **Aloiz bir kez ücretsiz olarak bir fotoğrafı veya mesajı okur**."
     ]
    },
    {
