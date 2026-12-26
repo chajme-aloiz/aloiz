@@ -108,12 +108,6 @@ export function Balanc() {
   const items = data.items || [];
   const inc = items.filter((i) => i.kind === "in"), out = items.filter((i) => i.kind === "out");
   const net = sum(items);
-  // Součty podle názvu (velikost písmen nerozhoduje), od největšího
-  const groups = (list: Item[]) => {
-    const m = new Map<string, Item[]>();
-    list.forEach((i) => { const k = i.title.toLowerCase(); m.set(k, [...(m.get(k) || []), i]); });
-    return [...m.values()].map((l) => ({ title: l[0].title, total: Math.abs(sum(l)) })).sort((a, b) => b.total - a.total);
-  };
   const names = (k: Kind) => {
     const seen = new Set<string>();
     return [...items.filter((i) => i.kind === k).map((i) => i.title), ...NAMES[k]]
@@ -157,7 +151,7 @@ export function Balanc() {
   );
   const error = !draft && msg && <p role="alert" style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>;
 
-  // Celá stránka jen s výdaji, nebo jen s výdělky: součty podle názvu a položky po měsících
+  // Celá stránka jen s výdaji, nebo jen s výdělky, položky po měsících
   const listPage = (k: Kind) => {
     const all = k === "out" ? out : inc;
     const months = [...new Set(all.map((i) => i.day.slice(0, 7)))]; // položky už jsou od nejnovější
@@ -173,12 +167,6 @@ export function Balanc() {
           {form}
           {error}
           {!all.length && <p style={{ margin: 0, color: "var(--muted)" }}>{k === "out" ? "Zatím žádný výdaj." : "Zatím žádný výdělek."}</p>}
-          {all.length > 0 && (
-            <div style={card}>
-              <h3 style={{ fontSize: 15, margin: "0 0 4px" }}>{k === "out" ? "Za co jsi utratil" : "Odkud to přišlo"}</h3>
-              {groups(all).map((g) => <div key={g.title} style={line}><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{g.title}</span><b style={{ whiteSpace: "nowrap" }}>{kc(g.total)}</b></div>)}
-            </div>
-          )}
           {months.map((m) => {
             const list = all.filter((i) => i.day.startsWith(m));
             return (
