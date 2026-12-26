@@ -51,7 +51,7 @@ export const FAQ: FaqCat[] = [
     "id": "musim-si-neco-instalovat",
     "q": "Musím si něco instalovat?",
     "a": [
-     "Nemusíš. Aloiz běží v prohlížeči na aloiz.eu. Na telefonu si ho přidáš na plochu (v Safari Sdílet > Přidat na plochu, v Chrome menu > Přidat na plochu) a pak se chová jako aplikace. Pro Android bude brzy i v Google Play."
+     "Nemusíš. Aloiz běží v prohlížeči na aloiz.vercel.app. Na telefonu si ho přidáš na plochu (v Safari Sdílet > Přidat na plochu, v Chrome menu > Přidat na plochu) a pak se chová jako aplikace. Pro Android bude brzy i v Google Play."
     ]
    },
    {
@@ -719,7 +719,7 @@ export const FAQ: FaqCat[] = [
     "id": "zkouska",
     "q": "Můžu Aloize vyzkoušet bez registrace?",
     "a": [
-     "Ano. Stačí otevřít aloiz.eu a jsi rovnou v apce. Prohlédneš si všechno a **jednou ti Aloiz zdarma přečte fotku nebo zprávu**."
+     "Ano. Stačí otevřít aloiz.vercel.app a jsi rovnou v apce. Prohlédneš si všechno a **jednou ti Aloiz zdarma přečte fotku nebo zprávu**."
     ]
    },
    {

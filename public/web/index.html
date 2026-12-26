@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<script>
+// Kdo má na aloiz.eu aplikaci (přihlášení, ikona na ploše, návrat z přihlášení), jde rovnou do ní.
+// Cookie čte pravidlo v next.config.ts; sessionStorage brání smyčce bez signálu.
+try {
+  var own = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /[#&](access_token|error|error_code)=/.test(location.hash);
+  for (var i = 0; !own && i < localStorage.length; i++) own = /^sb-.+-auth-token$|^aloiz-had-account$/.test(localStorage.key(i));
+  if (own && location.pathname === "/" && !sessionStorage.getItem("aloiz-to-app")) {
+    sessionStorage.setItem("aloiz-to-app", "1");
+    document.cookie = "aloiz-app=1; path=/; max-age=31536000; SameSite=Lax; Secure";
+    location.reload();
+  }
+} catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aloiz: termíny ze školy v rodinném kalendáři</title>
+<meta name="description" content="Pošli Aloizovi fotku, e-mail, zprávu nebo hlasovku ze školy. Termíny a úkoly zapíše do společného rodinného kalendáře. Vyzkoušíš ho bez registrace.">
+<meta name="facebook-domain-verification" content="wo59cp5fkmlsysl1i8cqph6vwmo80t">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://aloiz.eu/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:url" content="https://aloiz.eu/">
+<meta property="og:title" content="Termíny ze školy. A tečka.">
+<meta property="og:description" content="Fotka, e-mail, zpráva nebo hlasovka. Aloiz z nich zapíše termíny a úkoly do rodinného kalendáře.">
+<meta property="og:image" content="https://aloiz.eu/web/img/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/web/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/web/img/apple-icon.png">
+<link rel="preload" href="/web/fonts/urbanist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/web/fonts/urbanist-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/web/css/style.css">
+</head>
+<body>
+<a class="skip" href="#obsah">Přeskočit na obsah</a>
+
+<header class="top">
+  <a class="logo" href="#obsah"><img src="/web/img/logo.svg" width="614" height="260" alt="Aloiz, na začátek stránky"></a>
+  <nav aria-label="Hlavní">
+    <a href="#ukazka">Jak to funguje</a>
+    <a href="#rodina">Pro rodinu</a>
+    <a href="#cenik">Ceník</a>
+    <a href="#otazky">Otázky</a>
+    <a class="try" href="https://aloiz.vercel.app">Vyzkoušet</a>
+  </nav>
+</header>
+
+<main id="obsah">
+  <div class="line" aria-hidden="true"><i></i></div>
+
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Termíny ze školy. <span>A tečka<i class="dot"></i></span></h1>
+      <p>Pošli Aloizovi fotku lístečku, <span class="nw">e-mail</span>, zprávu nebo hlasovku. Termíny a úkoly zapíše do společného rodinného kalendáře.</p>
+      <div class="act"><a class="btn" href="https://aloiz.vercel.app">Vyzkoušet bez registrace</a><span>Na Google Play už brzy</span></div>
+    </div>
+    <div class="month" role="img" aria-label="Prosinec jako kruh teček. Osmého je zapsaná exkurze do planetária."></div>
+  </section>
+
+  <section class="fridge" aria-labelledby="h-lednice">
+    <div class="door">
+      <h2 id="h-lednice">Lednice už to neunese. <span>Aloiz ano.</span></h2>
+      <p class="lead">Něco přišlo <span class="nw">e-mailem</span>, něco visí ve skupině a zbytek je na papírku v kapse. A ty to celé držíš v hlavě.</p>
+      <ul class="slips">
+        <li class="s-form"><div>
+          <b>Souhlas s výletem</b>
+          <span>Souhlasím, aby se můj syn / moje dcera <u></u> zúčastnil/a výletu.</span>
+          <span class="sign">podpis rodičů</span></div></li>
+        <li class="s-chat"><div>
+          <small>3. B rodiče, 21:47</small>
+          <q>Neví někdo, co mají mít zítra s sebou???</q>
+          <q>Svačinu a 120 Kč. Snad.</q>
+          <q>A není to až ve středu?</q></div></li>
+        <li class="s-voice"><div>
+          <small>Hlasovka od babičky</small>
+          <span class="wave" aria-hidden="true"></span>
+          <small>2:36</small></div></li>
+        <li class="s-food"><div>
+          <b>Jídelníček</b>
+          <span>Po čočka na kyselo</span><span>Út kuře, rýže</span><span class="ringed">St odhlásit!</span></div></li>
+        <li class="s-swim"><div>
+          <b>Plavání</b>
+          <span>každé pondělí v 16.00</span><span>plavky, čepice, 2× ručník</span></div></li>
+      </ul>
+      <i class="handle" aria-hidden="true"></i>
+    </div>
+  </section>
+
+  <section class="story" id="ukazka" aria-labelledby="h-ukazka">
+    <div class="stage">
+      <h2 id="h-ukazka">Škola píše romány. <span>Aloiz zapíše termíny.</span></h2>
+      <div class="scene">
+        <p class="letter">Vážení rodiče,<br>v rámci tematického plánu a s ohledem na příznivou dopravní situaci se třída 3. B <mark data-k="day">v úterý 8. 12.</mark> zúčastní <mark data-k="what">exkurze do planetária.</mark> Žáci se shromáždí <mark data-k="time">v 8.00</mark> před hlavním vchodem, a to včas a řádně oblečeni. S sebou prosíme <mark data-k="bring">svačinu a 120 Kč</mark> na vstupné, nejlépe v podepsané obálce. Děkujeme za spolupráci a těšíme se na společně strávené dopoledne.</p>
+        <div class="result">
+          <p class="r-day"><b data-t="day">8</b><span>úterý, prosinec</span></p>
+          <p class="r-row"><small>8.00, Ema</small><strong><span data-t="what">Exkurze do planetária</span></strong><em>událost</em><i data-t="time" hidden></i></p>
+          <p class="r-row"><small>s sebou, Ema</small><strong><span data-t="bring">Svačina a 120 Kč</span></strong><em>úkol</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="check" aria-labelledby="h-mrkni">
+    <figure class="shot low"><img src="/web/img/kontrola.webp" width="736" height="1316" loading="lazy" alt="Obrazovka Ke kontrole: Aloiz našel jednu událost a dva úkoly, u každého jsou tlačítka V pořádku, Upravit a Smazat."></figure>
+    <div>
+      <h2 id="h-mrkni">On zapíše. <span>Ty mrkneš.</span></h2>
+      <p class="lead">Aloiz se může splést. Proto nové záznamy nosí tečku, dokud je nepotvrdíš nebo neopravíš. U důležitých termínů si ji nech na chvilku, kdy máš volnou hlavu.</p>
+    </div>
+    <figure class="shot"><img src="/web/img/dnes.webp" width="736" height="1316" loading="lazy" alt="Obrazovka Dnes: nahoře Zítra tě čeká svačina a 120 Kč na vstupné, pod tím program celé rodiny na pondělí 7. 12."></figure>
+  </section>
+
+  <section class="ways" aria-labelledby="h-cesty">
+    <h2 id="h-cesty">Pošli to tak, <span>jak ti to přišlo.</span></h2>
+    <div class="ways-in">
+      <dl>
+        <div><dt>Vyfoť</dt><dd>Lísteček z aktovky nebo nástěnku ve školce. Rovnou v aplikaci.</dd></div>
+        <div><dt>Přepošli</dt><dd><span class="nw">E-mail</span> z tvé schránky, zprávu přes WhatsApp, Messenger nebo Telegram.</dd></div>
+        <div><dt>Nahraj</dt><dd>Screenshot nebo PDF, které už v telefonu máš.</dd></div>
+        <div><dt>Namluv</dt><dd>„Kuba má ve středu v deset zubaře.“ Víc není potřeba.</dd></div>
+      </dl>
+      <figure class="shot"><img src="/web/img/pridat.webp" width="736" height="1268" loading="lazy" alt="Obrazovka pro přidání: tlačítka Vyfotit a Nahrát, pole pro vlastní text a mikrofon s výzvou Klepni a mluv."></figure>
+    </div>
+    <div class="connect">
+      <h3>Školu a jídelnu si můžeš připojit</h3>
+      <div><p>Ze školy</p><ul><li>Bakaláři</li><li>Škola OnLine</li><li>EduPage</li><li>Twigsee</li></ul></div>
+      <div><p>Z jídelny</p><ul><li>Strava.cz</li><li>iCanteen</li><li>MobilKredit</li></ul></div>
+    </div>
+  </section>
+
+  <section class="family" id="rodina" aria-labelledby="h-rodina">
+    <div class="ring">
+      <ul>
+        <li class="p1 kid"><i></i><div><b>Kuba</b><span>9.00 focení ve školce</span></div></li>
+        <li class="p2"><i></i><div><b>Já</b><span>15.30 odvézt Emu na plavání</span></div></li>
+        <li class="p3 kid"><i></i><div><b>Ema</b><span>16.00 plavání</span></div></li>
+        <li class="p4"><i></i><div><b>Petr</b><span>dneska nic</span></div></li>
+      </ul>
+      <p class="out">Babička<br>a chůva<i></i></p>
+    </div>
+    <div class="fam-text">
+      <h2 id="h-rodina">Babička ví. <span>Babička nepřepíše.</span></h2>
+      <p class="lead">Dospělí s plným přístupem kalendář společně doplňují a upravují. Babička nebo chůva ho mají jen pro čtení: vidí, kdy koho vyzvednout, a nic omylem nesmažou.</p>
+    </div>
+  </section>
+
+  <section class="more" aria-labelledby="h-dal">
+    <h2 id="h-dal" class="sr">Další funkce</h2>
+    <ul>
+      <li><b>A taky odpovídá na dotazy,</b> <span>„Kdy má Ema příště plavání?“</span></li>
+      <li><b>posílá záznamy do kalendáře v telefonu,</b> <span>Stačí zapnout odběr.</span></li>
+      <li><b>hlídá platnost dokladů,</b> <span>Občanky i pasy.</span></li>
+      <li><b>pamatuje si účtenky a záruky,</b> <span>V placených tarifech.</span></li>
+      <li><b>vede deník s fotkami</b> <span>Od Zlaté klasiky.</span></li>
+      <li><b>a počítá výdaje.</b> <span>Od Zlaté klasiky.</span></li>
+    </ul>
+  </section>
+
+  <section class="privacy" id="soukromi" aria-labelledby="h-soukromi">
+    <h2 id="h-soukromi">Co je zamčené <span>a co ne.</span></h2>
+    <div class="locks">
+      <div class="closed"><h3>Originály</h3><p>Původní fotky, dokumenty a zprávy ukládáme šifrované klíčem, který je jen v tvém zařízení.</p></div>
+      <div class="open"><h3>Termíny a úkoly</h3><p>To, co z nich Aloiz vytáhne, takhle šifrované není.</p></div>
+    </div>
+    <ul class="facts">
+      <li>Zprávy čte AI Claude od společnosti Anthropic. Na tvých datech se neučí.</li>
+      <li>Žádné reklamní ani analytické cookies.</li>
+      <li><a href="https://aloiz.eu/soukromi">Celé zásady soukromí</a></li>
+    </ul>
+  </section>
+
+  <section class="price" id="cenik" aria-labelledby="h-cenik">
+    <div class="price-head">
+      <h2 id="h-cenik">Lojzík je <span>jedna tečka<i class="dot"></i></span></h2>
+      <p class="lead">A taky jedno použití AI: přečtená fotka, <span class="nw">e-mail</span> nebo hlasovka, případně odpověď na dotaz. Co zapíšeš ručně, Lojzíka nestojí.</p>
+      <fieldset><legend>Jak chceš platit</legend>
+        <label><input type="radio" name="per" value="m" checked><span>Měsíčně</span></label>
+        <label><input type="radio" name="per" value="y"><span>Ročně</span></label>
+      </fieldset>
+    </div>
+    <ol class="plans">
+      <li><div><h3>Zdarma</h3><p class="cost">0 Kč</p><p>4 Lojzíci měsíčně</p></div><i class="dots d4" aria-hidden="true"></i></li>
+      <li><div><h3>Pohodinda</h3><p class="cost" data-m="49 Kč měsíčně" data-y="490 Kč ročně">49 Kč měsíčně</p><p>25 Lojzíků měsíčně, jen pro platící účet</p></div><i class="dots d25" aria-hidden="true"></i></li>
+      <li><div><h3>Zlatá klasika</h3><p class="cost" data-m="89 Kč měsíčně" data-y="890 Kč ročně">89 Kč měsíčně</p><p>50 Lojzíků měsíčně pro celou rodinu</p></div><i class="dots d50" aria-hidden="true"></i></li>
+      <li class="big"><div><h3>Jedu bomby</h3><p class="cost" data-m="199 Kč měsíčně" data-y="1 990 Kč ročně">199 Kč měsíčně</p><p>500 Lojzíků měsíčně pro celou rodinu, nejvýš 20 za den</p></div><div class="field" aria-hidden="true"><i class="dots d500"></i><span>jeden den</span></div></li>
+    </ol>
+    <p class="vat">Ceny jsou s DPH. Tarify se kupují v aplikaci Aloiz z Google Play.</p>
+  </section>
+
+  <section class="faq" id="otazky" aria-labelledby="h-otazky">
+    <h2 id="h-otazky">Než se zeptáš <span>ve skupině</span></h2>
+    <div>
+      <details open><summary>Může se Aloiz splést?</summary><p>Ano. Čte za tebe AI a ta občas něco přehlédne nebo pochopí jinak. Důležité termíny si proto vždycky zkontroluj podle původní zprávy. Každý záznam jde upravit i smazat.</p></details>
+      <details><summary>Jak vypadá zkouška bez registrace?</summary><p>Otevřeš Aloize a necháš si přečíst jednu fotku nebo dokument. Funkce jsou omezené a AI použiješ jednou. Data ze zkoušky do 24 hodin smažeme.</p></details>
+      <details><summary>Co když mi Lojzíci dojdou?</summary><p>Aloiz běží dál, jen bez AI. Kalendář i úkoly fungují a nové záznamy přidáš ručně. Další Lojzíci přijdou se začátkem měsíce.</p></details>
+      <details><summary>Potřebuju Android?</summary><p>Ne. Aloiz funguje v prohlížeči na iPhonu, Androidu i počítači. Aplikace na Google Play už brzy přibude.</p></details>
+      <details><summary>Je Aloiz hotový?</summary><p>Je ve zkušebním provozu. Funguje, ale ještě se ladí. Když něco drhne, napiš na <a href="mailto:support@aloiz.eu">support@aloiz.eu</a>.</p></details>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="h-konec">
+    <div>
+      <h2 id="h-konec">Máš po ruce jednu zprávu ze školy?</h2>
+      <p>Vyfoť ji a uvidíš, co z ní Aloiz zapíše.</p>
+      <a class="btn inv" href="https://aloiz.vercel.app">Vyzkoušet bez registrace</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Aloiz je ve zkušebním provozu.<br>Provozovatel Jakub Sluka</p>
+  <p><a href="mailto:support@aloiz.eu">support@aloiz.eu</a></p>
+  <p><a href="https://aloiz.eu/soukromi">Soukromí</a><a href="https://aloiz.eu/podminky">Podmínky</a></p>
+</footer>
+<script src="/web/js/main.js"></script>
+</body>
+</html>

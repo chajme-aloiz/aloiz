@@ -48,7 +48,7 @@ const FAQ: FaqCat[] = [
     "id": "musim-si-neco-instalovat",
     "q": "¿Tengo que instalar algo?",
     "a": [
-     "No. Aloiz funciona en el navegador en aloiz.eu. En el móvil lo añades a la pantalla de inicio (en Safari Compartir > Añadir a pantalla de inicio, en Chrome menú > Añadir a pantalla de inicio) y entonces se comporta como una app. Para Android pronto estará también en Google Play."
+     "No. Aloiz funciona en el navegador en aloiz.vercel.app. En el móvil lo añades a la pantalla de inicio (en Safari Compartir > Añadir a pantalla de inicio, en Chrome menú > Añadir a pantalla de inicio) y entonces se comporta como una app. Para Android pronto estará también en Google Play."
     ]
    },
    {
@@ -716,7 +716,7 @@ const FAQ: FaqCat[] = [
     "id": "zkouska",
     "q": "¿Puedo probar Aloiz sin registrarme?",
     "a": [
-     "Sí. Basta con abrir aloiz.eu y ya estás dentro de la app. Puedes verlo todo y **una vez Aloiz te lee gratis una foto o un mensaje**."
+     "Sí. Basta con abrir aloiz.vercel.app y ya estás dentro de la app. Puedes verlo todo y **una vez Aloiz te lee gratis una foto o un mensaje**."
     ]
    },
    {

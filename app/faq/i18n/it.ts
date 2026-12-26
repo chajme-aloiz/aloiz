@@ -48,7 +48,7 @@ const FAQ: FaqCat[] = [
     "id": "musim-si-neco-instalovat",
     "q": "Devo installare qualcosa?",
     "a": [
-     "No. Aloiz funziona nel browser su aloiz.eu. Sul telefono lo aggiungi alla schermata Home (in Safari Condividi > Aggiungi alla schermata Home, in Chrome menu > Aggiungi a schermata Home) e da lì si comporta come un’app. Per Android sarà presto anche su Google Play."
+     "No. Aloiz funziona nel browser su aloiz.vercel.app. Sul telefono lo aggiungi alla schermata Home (in Safari Condividi > Aggiungi alla schermata Home, in Chrome menu > Aggiungi a schermata Home) e da lì si comporta come un’app. Per Android sarà presto anche su Google Play."
     ]
    },
    {
@@ -716,7 +716,7 @@ const FAQ: FaqCat[] = [
     "id": "zkouska",
     "q": "Posso provare Aloiz senza registrarmi?",
     "a": [
-     "Sì. Basta aprire aloiz.eu e sei subito nell’app. Puoi guardare tutto e **una volta Aloiz ti legge gratis una foto o un messaggio**."
+     "Sì. Basta aprire aloiz.vercel.app e sei subito nell’app. Puoi guardare tutto e **una volta Aloiz ti legge gratis una foto o un messaggio**."
     ]
    },
    {

@@ -48,7 +48,7 @@ const FAQ: FaqCat[] = [
     "id": "musim-si-neco-instalovat",
     "q": "Tôi có phải cài đặt gì không?",
     "a": [
-     "Không. Aloiz chạy trong trình duyệt tại aloiz.eu. Trên điện thoại, bạn thêm Aloiz vào màn hình chính (trong Safari: Chia sẻ > Thêm vào MH chính, trong Chrome: menu > Thêm vào màn hình chính), sau đó dùng như một ứng dụng. Với Android, Aloiz sắp có cả trên Google Play."
+     "Không. Aloiz chạy trong trình duyệt tại aloiz.vercel.app. Trên điện thoại, bạn thêm Aloiz vào màn hình chính (trong Safari: Chia sẻ > Thêm vào MH chính, trong Chrome: menu > Thêm vào màn hình chính), sau đó dùng như một ứng dụng. Với Android, Aloiz sắp có cả trên Google Play."
     ]
    },
    {
@@ -716,7 +716,7 @@ const FAQ: FaqCat[] = [
     "id": "zkouska",
     "q": "Tôi có thể dùng thử Aloiz mà không đăng ký không?",
     "a": [
-     "Có. Bạn chỉ cần mở aloiz.eu là vào thẳng ứng dụng. Bạn xem được mọi thứ, và **Aloiz sẽ đọc miễn phí cho bạn một ảnh hoặc một tin nhắn**."
+     "Có. Bạn chỉ cần mở aloiz.vercel.app là vào thẳng ứng dụng. Bạn xem được mọi thứ, và **Aloiz sẽ đọc miễn phí cho bạn một ảnh hoặc một tin nhắn**."
     ]
    },
    {
