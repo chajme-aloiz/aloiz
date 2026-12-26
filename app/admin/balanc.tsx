@@ -1,6 +1,6 @@
 "use client";
-// Balanc na /admin: ručně zapsané výdaje na provoz Aloize a skutečné výdělky, nahoře výsledek.
-import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
+// Balanc na /admin: ručně zapsané výdaje na provoz Aloize a skutečné výdělky, nahoře výsledek; seznamy mají vlastní stránku.
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { openDate } from "@/lib/pick-date";
 import { browserClient } from "@/lib/supabase-browser";
 
@@ -42,6 +42,7 @@ async function call(path: string, init: RequestInit = {}) {
 const input: CSSProperties = { display: "block", width: "100%", boxSizing: "border-box", font: "inherit", fontSize: 16, padding: "8px 12px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--paper)", color: "inherit" };
 const pill: CSSProperties = { background: "none", border: "1px solid var(--line)", borderRadius: 99, padding: "6px 14px", font: "inherit", fontSize: 14, color: "inherit", cursor: "pointer" };
 const active: CSSProperties = { background: "var(--ink)", color: "var(--paper)", borderColor: "var(--ink)" };
+const card: CSSProperties = { marginTop: 12, padding: "14px 16px 8px", borderRadius: 14, border: "1px solid var(--line)", background: "var(--card)" };
 const line: CSSProperties = { display: "flex", justifyContent: "space-between", gap: 12, padding: "8px 0", borderTop: "1px solid var(--line)", fontSize: 15 };
 
 /** Obsah oddílu Balanc (načte se po jeho prvním rozbalení). */
@@ -51,6 +52,8 @@ export function Balanc() {
   const [sure, setSure] = useState(false); // druhé klepnutí na Smazat
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [page, setPage] = useState<Kind | null>(null); // otevřená stránka se seznamem
+  const pageRef = useRef<HTMLElement>(null);
 
   const load = async () => {
     setMsg("");
@@ -58,6 +61,20 @@ export function Balanc() {
     if (d) setData(d); else setMsg("Nepodařilo se načíst. Zkus to znovu.");
   };
   useEffect(() => { load(); }, []);
+
+  // Stránka se seznamem má vlastní krok v historii: systémové Zpět vrátí na Balanc, ne pryč z /admin
+  useEffect(() => {
+    const onPop = () => { setPage(null); setDraft(null); setMsg(""); };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  useEffect(() => {
+    if (!page) return;
+    const root = document.documentElement, was = root.style.overflow;
+    root.style.overflow = "hidden";
+    pageRef.current?.focus({ preventScroll: true });
+    return () => { root.style.overflow = was; };
+  }, [page]);
 
   const open = (d: Draft | null) => { setDraft(d); setSure(false); setMsg(""); };
   const send = async (path: string, init: RequestInit) => {
@@ -86,7 +103,6 @@ export function Balanc() {
   const items = data.items || [];
   const inc = items.filter((i) => i.kind === "in"), out = items.filter((i) => i.kind === "out");
   const net = sum(items);
-  const months = [...new Set(items.map((i) => i.day.slice(0, 7)))]; // položky už jsou od nejnovější
   // Součty podle názvu (velikost písmen nerozhoduje), od největšího
   const groups = (list: Item[]) => {
     const m = new Map<string, Item[]>();
@@ -97,6 +113,87 @@ export function Balanc() {
     const seen = new Set<string>();
     return [...items.filter((i) => i.kind === k).map((i) => i.title), ...NAMES[k]]
       .filter((n) => !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).slice(0, 8);
+  };
+
+  const openPage = (k: Kind) => { history.pushState({ balanc: 1 }, ""); open(null); setPage(k); };
+
+  const form = draft && (
+    <form onSubmit={save} style={{ marginTop: 12, padding: "12px 14px", borderRadius: 12, border: "1px solid var(--line)", display: "grid", gap: 10 }}>
+      <div style={{ display: "flex", gap: 6 }}>
+        {(["out", "in"] as const).map((k) => (
+          <button key={k} type="button" aria-pressed={draft.kind === k} onClick={() => setDraft({ ...draft, kind: k })}
+            style={{ ...pill, flex: 1, ...(draft.kind === k ? active : {}) }}>{k === "out" ? "Výdaj" : "Výdělek"}</button>
+        ))}
+      </div>
+      <input value={draft.title} maxLength={100} onChange={(e) => setDraft({ ...draft, title: e.target.value })} style={input}
+        aria-label={draft.kind === "out" ? "Za co" : "Odkud"} placeholder={draft.kind === "out" ? "Za co" : "Odkud"} />
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {names(draft.kind).map((n) => (
+          <button key={n} type="button" onClick={() => setDraft({ ...draft, title: n })} style={{ ...pill, fontSize: 13, padding: "4px 10px" }}>{n}</button>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 8 }}>
+        <input value={draft.amount} inputMode="decimal" onChange={(e) => setDraft({ ...draft, amount: e.target.value })} style={{ ...input, flex: 1, minWidth: 0 }} aria-label="Částka v Kč" placeholder="Částka v Kč" />
+        <button type="button" className="dtbtn" aria-haspopup="dialog" aria-label={"Datum: " + draft.day} style={{ ...input, flex: 1, minWidth: 0, minHeight: 0 }}
+          onClick={(e) => openDate(e.currentTarget, { value: draft.day, required: true, label: "Datum" }, (day: string) => setDraft((d) => d && { ...d, day }))}>
+          <span className="dtval">{new Date(draft.day + "T12:00:00").toLocaleDateString("cs-CZ")}</span>
+        </button>
+      </div>
+      {msg && <p role="alert" style={{ margin: 0, fontSize: 14 }}>{msg}</p>}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <button type="submit" className="btn small primary" disabled={busy}>{busy ? "Ukládám…" : "Uložit"}</button>
+        <button type="button" className="btn small ghost" disabled={busy} onClick={() => open(null)}>Zrušit</button>
+        {draft.id && (
+          <button type="button" className="btn small ghost" disabled={busy} style={{ marginInlineStart: "auto", color: RED }}
+            onClick={() => (sure ? send("?id=" + draft.id, { method: "DELETE" }) : setSure(true))}>{sure ? "Opravdu smazat?" : "Smazat"}</button>
+        )}
+      </div>
+    </form>
+  );
+  const error = !draft && msg && <p role="alert" style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>;
+
+  // Celá stránka jen s výdaji, nebo jen s výdělky: součty podle názvu a položky po měsících
+  const listPage = (k: Kind) => {
+    const all = k === "out" ? out : inc;
+    const months = [...new Set(all.map((i) => i.day.slice(0, 7)))]; // položky už jsou od nejnovější
+    return (
+      <section ref={pageRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="balanc-title"
+        style={{ position: "fixed", inset: 0, zIndex: 20, overflowY: "auto", overscrollBehavior: "contain", background: "var(--paper)", outline: "none" }}>
+        <div style={{ maxWidth: 640, margin: "0 auto", padding: "28px 18px 80px" }}>
+          <button type="button" onClick={() => history.back()} style={{ border: 0, padding: 0, background: "none", color: "inherit", font: "inherit", textDecoration: "underline", cursor: "pointer" }}>← Balanc</button>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "0 12px", margin: "14px 0 16px" }}>
+            <h1 id="balanc-title" style={{ fontSize: 30, margin: 0 }}>{k === "out" ? "Výdaje" : "Výdělky"}</h1>
+            <b style={{ fontSize: 22, whiteSpace: "nowrap" }}>{kc(sum(all))}</b>
+          </div>
+          {form}
+          {error}
+          {!all.length && <p style={{ margin: 0, color: "var(--muted)" }}>{k === "out" ? "Zatím žádný výdaj." : "Zatím žádný výdělek."}</p>}
+          {all.length > 0 && (
+            <div style={card}>
+              <h3 style={{ fontSize: 15, margin: "0 0 4px" }}>{k === "out" ? "Za co jsi utratil" : "Odkud to přišlo"}</h3>
+              {groups(all).map((g) => <div key={g.title} style={line}><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{g.title}</span><b style={{ whiteSpace: "nowrap" }}>{kc(g.total)}</b></div>)}
+            </div>
+          )}
+          {months.map((m) => {
+            const list = all.filter((i) => i.day.startsWith(m));
+            return (
+              <div key={m} style={card}>
+                <div style={{ ...line, border: 0, padding: "0 0 8px" }}><b>{MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4)}</b><b style={{ whiteSpace: "nowrap" }}>{kc(sum(list))}</b></div>
+                {list.map((i) => (
+                  <button key={i.id} type="button" onClick={() => {
+                    open({ id: i.id, kind: i.kind, title: i.title, amount: String(i.amount).replace(".", ","), day: i.day });
+                    pageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+                  }} style={{ ...line, width: "100%", borderWidth: "1px 0 0", background: "transparent", color: "inherit", font: "inherit", fontSize: 15, textAlign: "start", cursor: "pointer" }}>
+                    <span style={{ minWidth: 0, overflowWrap: "anywhere" }}><span style={{ color: "var(--muted)" }}>{dayText(i.day)}</span> {i.title}</span>
+                    <span style={{ whiteSpace: "nowrap" }}>{kc(i.amount)}</span>
+                  </button>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    );
   };
 
   return (
@@ -114,65 +211,13 @@ export function Balanc() {
           <button type="button" className="btn small ghost" style={{ flex: 1 }} onClick={() => open({ kind: "in", title: "Google Play", amount: "", day: today() })}>+ Výdělek</button>
         </div>
       )}
-      {draft && (
-        <form onSubmit={save} style={{ marginTop: 12, padding: "12px 14px", borderRadius: 12, border: "1px solid var(--line)", display: "grid", gap: 10 }}>
-          <div style={{ display: "flex", gap: 6 }}>
-            {(["out", "in"] as const).map((k) => (
-              <button key={k} type="button" aria-pressed={draft.kind === k} onClick={() => setDraft({ ...draft, kind: k })}
-                style={{ ...pill, flex: 1, ...(draft.kind === k ? active : {}) }}>{k === "out" ? "Výdaj" : "Výdělek"}</button>
-            ))}
-          </div>
-          <input value={draft.title} maxLength={100} onChange={(e) => setDraft({ ...draft, title: e.target.value })} style={input}
-            aria-label={draft.kind === "out" ? "Za co" : "Odkud"} placeholder={draft.kind === "out" ? "Za co" : "Odkud"} />
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-            {names(draft.kind).map((n) => (
-              <button key={n} type="button" onClick={() => setDraft({ ...draft, title: n })} style={{ ...pill, fontSize: 13, padding: "4px 10px" }}>{n}</button>
-            ))}
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <input value={draft.amount} inputMode="decimal" onChange={(e) => setDraft({ ...draft, amount: e.target.value })} style={{ ...input, flex: 1, minWidth: 0 }} aria-label="Částka v Kč" placeholder="Částka v Kč" />
-            <button type="button" className="dtbtn" aria-haspopup="dialog" aria-label={"Datum: " + draft.day} style={{ ...input, flex: 1, minWidth: 0, minHeight: 0 }}
-              onClick={(e) => openDate(e.currentTarget, { value: draft.day, required: true, label: "Datum" }, (day: string) => setDraft((d) => d && { ...d, day }))}>
-              <span className="dtval">{new Date(draft.day + "T12:00:00").toLocaleDateString("cs-CZ")}</span>
-            </button>
-          </div>
-          {msg && <p role="alert" style={{ margin: 0, fontSize: 14 }}>{msg}</p>}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            <button type="submit" className="btn small primary" disabled={busy}>{busy ? "Ukládám…" : "Uložit"}</button>
-            <button type="button" className="btn small ghost" disabled={busy} onClick={() => open(null)}>Zrušit</button>
-            {draft.id && (
-              <button type="button" className="btn small ghost" disabled={busy} style={{ marginInlineStart: "auto", color: RED }}
-                onClick={() => (sure ? send("?id=" + draft.id, { method: "DELETE" }) : setSure(true))}>{sure ? "Opravdu smazat?" : "Smazat"}</button>
-            )}
-          </div>
-        </form>
-      )}
-      {!draft && msg && <p role="alert" style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>}
-
-      {out.length > 0 && (
-        <>
-          <h3 style={{ fontSize: 15, margin: "18px 0 4px" }}>Za co jsi utratil</h3>
-          {groups(out).map((g) => <div key={g.title} style={line}><span style={{ overflowWrap: "anywhere" }}>{g.title}</span><b style={{ whiteSpace: "nowrap" }}>{kc(g.total)}</b></div>)}
-        </>
-      )}
-      {items.length > 0 && <h3 style={{ fontSize: 15, margin: "18px 0 4px" }}>Všechny položky</h3>}
-      {months.map((m) => {
-        const list = items.filter((i) => i.day.startsWith(m)), total = sum(list);
-        return (
-          <div key={m} style={{ marginBottom: 12 }}>
-            <div style={{ ...line, border: 0, fontSize: 14 }}><b>{MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4)}</b><b style={{ color: color(total), whiteSpace: "nowrap" }}>{signed(total)}</b></div>
-            {list.map((i) => (
-              <button key={i.id} type="button" onClick={(e) => {
-                open({ id: i.id, kind: i.kind, title: i.title, amount: String(i.amount).replace(".", ","), day: i.day });
-                e.currentTarget.closest("details")?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }} style={{ ...line, width: "100%", borderWidth: "1px 0 0", background: "transparent", color: "inherit", font: "inherit", fontSize: 15, textAlign: "start", cursor: "pointer" }}>
-                <span style={{ minWidth: 0, overflowWrap: "anywhere" }}><span style={{ color: "var(--muted)" }}>{dayText(i.day)}</span> {i.title}</span>
-                <span style={{ whiteSpace: "nowrap", color: i.kind === "in" ? GREEN : "inherit" }}>{signed(i.kind === "in" ? i.amount : -i.amount)}</span>
-              </button>
-            ))}
-          </div>
-        );
-      })}
+      {!page && form}
+      {!page && error}
+      <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+        <button type="button" className="btn small ghost" style={{ flex: 1 }} onClick={() => openPage("out")}>Výdaje ›</button>
+        <button type="button" className="btn small ghost" style={{ flex: 1 }} onClick={() => openPage("in")}>Výdělky ›</button>
+      </div>
+      {page && listPage(page)}
     </div>
   );
 }
