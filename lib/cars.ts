@@ -4,18 +4,16 @@
 // jsou obyčejné úkoly a zakládá je aplikace (lib/aloiz-app.js, carSync). Čtení stojí Lojzíka jako každá jiná zpráva.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FoundCar, KnownCar } from "@/lib/extract";
-import { isAdmin } from "@/lib/link-health";
-import { isReviewer } from "@/lib/review";
-import { paidPlan } from "@/lib/lojzik";
+import { fullModules, paidPlan } from "@/lib/lojzik";
 import { modulesOpen } from "@/lib/open-modules";
 import { plateKey } from "@/lib/car.js";
 
 /** Od kterého tarifu je modul Auto (2 = Zlatá klasika, 3 = Jedu bomby) */
 export const CAR_TIER = 2;
 
-/** Smí účet používat Auto? Správci, zkoušející z CAR_EMAILS (Vercel) a tarif Zlatá klasika a vyšší (i rodinný od někoho z rodiny). */
+/** Smí účet používat Auto? Správci, UNLIMITED_EMAILS, zkoušející z CAR_EMAILS (Vercel) a tarif Zlatá klasika a vyšší (i rodinný od někoho z rodiny). */
 export async function carFor(db: SupabaseClient, user: { id: string; email?: string | null }) {
-  if (modulesOpen() || isAdmin(user.email) || isReviewer(user.email)) return true;
+  if (modulesOpen() || fullModules(user.email)) return true;
   const list = (process.env.CAR_EMAILS || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
   if (user.email && list.includes(user.email.toLowerCase())) return true;
   const p = (await paidPlan(db, user.id)).plan;

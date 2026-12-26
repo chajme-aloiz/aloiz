@@ -1,7 +1,7 @@
 // GET /api/lojzik: kolik Lojzíků (použití AI) má přihlášený uživatel použito a zbývá.
 // ?history=1 přidá přehled, na co byla AI použita (nejnovější nahoře).
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
-import { quota, quotaJson } from "@/lib/lojzik";
+import { fullModules, quota, quotaJson } from "@/lib/lojzik";
 import { receiptsOn } from "@/lib/receipts";
 import { SUBS_TIER } from "@/lib/subs-server";
 import { CAR_TIER, hasCars } from "@/lib/cars";
@@ -41,9 +41,9 @@ export async function GET(req: Request) {
     // Předplatné: Zlatá klasika a vyšší (subsAdd = smí přidávat), po skončení tarifu jen ke čtení
     ...(open || receiptsOn(user.email) || (q.plan?.tier || 0) >= SUBS_TIER ? { subs: true, subsAdd: true } : await hasSubs(db, user.id) ? { subs: true } : {}),
     // Auto: od Zlaté klasiky; uložená auta zůstanou ke čtení i po konci tarifu
-    ...(open || isAdmin(user.email) || (q.plan && q.plan.tier >= CAR_TIER) || carEmail(user.email) || await hasCars(db, user.id) ? { car: true } : {}),
+    ...(open || fullModules(user.email) || (q.plan && q.plan.tier >= CAR_TIER) || carEmail(user.email) || await hasCars(db, user.id) ? { car: true } : {}),
     // Kronika: od Zlaté klasiky, po konci tarifu jen ke čtení (lib/chronicle-server.ts)
-    ...await chronicleFlags(db, user.id, isAdmin(user.email) || isReviewer(user.email) ? 3 : Math.max(q.plan?.tier || 0, open ? CHRONICLE_TIER : 0)),
+    ...await chronicleFlags(db, user.id, fullModules(user.email) ? 3 : Math.max(q.plan?.tier || 0, open ? CHRONICLE_TIER : 0)),
     // Výdaje: Zlatá klasika a vyšší (expensesAdd = smí zapisovat), po skončení tarifu jen ke čtení
     ...(exp.on ? { expenses: true, expensesAdd: exp.add, expensesMax: exp.max } : {}),
     // Nákup tarifů: jen když je placení nastavené (GOOGLE_PLAY_SERVICE_ACCOUNT); tag = kód účtu pro Google Play

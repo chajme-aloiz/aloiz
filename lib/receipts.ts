@@ -7,9 +7,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FoundReceipt } from "@/lib/extract";
 import { sameTitle } from "@/lib/dup.js";
-import { isAdmin } from "@/lib/link-health";
-import { isReviewer } from "@/lib/review";
-import { paidPlan } from "@/lib/lojzik";
+import { fullModules, paidPlan } from "@/lib/lojzik";
 import { modulesOpen } from "@/lib/open-modules";
 import { RC, numDate, money, type Lang } from "@/lib/i18n-server";
 
@@ -18,10 +16,10 @@ export const DEFAULT_WARRANTY_MONTHS = 24;
 /** Kolik dní před koncem záruky se objeví úkol */
 export const WARN_DAYS = 30;
 
-/** Kdo má účtenky zapnuté. Zatím správci a zkušební uživatelé z proměnné RECEIPTS_EMAILS (e-maily oddělené čárkou,
+/** Kdo má účtenky zapnuté. Správci, UNLIMITED_EMAILS a zkušební uživatelé z proměnné RECEIPTS_EMAILS (e-maily oddělené čárkou,
  *  ve Vercelu, ať nejsou ve veřejném kódu); později placené tarify. */
 export function receiptsOn(email?: string | null) {
-  if (isAdmin(email) || isReviewer(email)) return true;
+  if (fullModules(email)) return true;
   const list = (process.env.RECEIPTS_EMAILS || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
   return !!email && list.includes(email.toLowerCase());
 }
