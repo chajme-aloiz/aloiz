@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type R
 import { openPick } from "@/lib/pick-menu";
 import { openDate } from "@/lib/pick-date";
 import { browserClient } from "@/lib/supabase-browser";
+import { Balanc } from "./balanc";
 import type { SystemHealth } from "@/lib/link-health";
 
 type Report = { systems: SystemHealth[]; sql: boolean; at: string };
@@ -78,6 +79,7 @@ export default function Semafor() {
       <Aktivita />
       <ClaudeCena />
       <Kalkulacka />
+      <BalancFold />
       <Fold title="Semafor připojení">
       <p style={{ color: "var(--muted)", margin: "0 0 14px", fontSize: 14 }}>
         Podle výsledků běžných stažení za posledních 24 h. Nic se kvůli tomu nestahuje navíc.
@@ -183,6 +185,12 @@ function Aktivita() {
       {open && <Pocitadlo />}
     </Fold>
   );
+}
+
+/** Balanc: skutečné výdaje a výdělky; načte se až po rozbalení. */
+function BalancFold() {
+  const [open, setOpen] = useState(false);
+  return <Fold title="Balanc" onOpen={() => setOpen(true)}>{open && <Balanc />}</Fold>;
 }
 
 // Období pro počítadlo aktivních uživatelů (místní čas telefonu/počítače, tedy Praha)
