@@ -112,7 +112,7 @@ export function Balanc() {
   const groups = (list: Item[]) => {
     const m = new Map<string, Item[]>();
     list.forEach((i) => { const k = i.title.toLowerCase(); m.set(k, [...(m.get(k) || []), i]); });
-    return [...m.values()].map((l) => ({ title: l[0].title, total: Math.abs(sum(l)) })).sort((a, b) => b.total - a.total);
+    return [...m.values()].map((l) => ({ title: l[0].title, total: Math.abs(sum(l)), list: l })).sort((a, b) => b.total - a.total);
   };
   const names = (k: Kind) => {
     const seen = new Set<string>();
@@ -157,6 +157,16 @@ export function Balanc() {
   );
   const error = !draft && msg && <p role="alert" style={{ margin: "10px 0 0", fontSize: 14 }}>{msg}</p>;
 
+  // Položka v seznamu; klepnutím se nahoře otevře k úpravě. V součtech je i rok, protože tam není měsíc v nadpisu.
+  const row = (i: Item, year = false) => (
+    <button key={i.id} type="button" onClick={() => {
+      open({ id: i.id, kind: i.kind, title: i.title, amount: String(i.amount).replace(".", ","), day: i.day });
+      pageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    }} style={{ ...line, width: "100%", borderWidth: "1px 0 0", background: "transparent", color: "inherit", font: "inherit", fontSize: 15, textAlign: "start", cursor: "pointer" }}>
+      <span style={{ minWidth: 0, overflowWrap: "anywhere" }}><span style={{ color: "var(--muted)" }}>{dayText(i.day) + (year ? " " + i.day.slice(0, 4) : "")}</span>{year ? "" : " " + i.title}</span>
+      <span style={{ whiteSpace: "nowrap" }}>{kc(i.amount)}</span>
+    </button>
+  );
   // Celá stránka jen s výdaji, nebo jen s výdělky: součty podle názvu a položky po měsících
   const listPage = (k: Kind) => {
     const all = k === "out" ? out : inc;
@@ -176,7 +186,16 @@ export function Balanc() {
           {all.length > 0 && (
             <div style={card}>
               <h3 style={{ fontSize: 15, margin: "0 0 4px" }}>{k === "out" ? "Za co jsi utratil" : "Odkud to přišlo"}</h3>
-              {groups(all).map((g) => <div key={g.title} style={line}><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{g.title}</span><b style={{ whiteSpace: "nowrap" }}>{kc(g.total)}</b></div>)}
+              {groups(all).map((g) => (
+                <details key={g.title.toLowerCase()} className="bgroup">
+                  <summary style={{ ...line, cursor: "pointer" }}>
+                    <span style={{ minWidth: 0, overflowWrap: "anywhere" }}><span className="bchev" aria-hidden>›</span>{g.title}</span>
+                    <b style={{ whiteSpace: "nowrap" }}>{kc(g.total)}</b>
+                  </summary>
+                  <div style={{ paddingInlineStart: 18 }}>{g.list.map((i) => row(i, true))}</div>
+                </details>
+              ))}
+              <style>{".bgroup>summary{list-style:none}.bgroup>summary::-webkit-details-marker{display:none}.bchev{display:inline-block;width:18px;color:var(--muted);transition:transform .2s;transform-origin:4px 55%}.bgroup[open]>summary .bchev{transform:rotate(90deg)}"}</style>
             </div>
           )}
           {months.map((m) => {
@@ -184,15 +203,7 @@ export function Balanc() {
             return (
               <div key={m} style={card}>
                 <div style={{ ...line, border: 0, padding: "0 0 8px" }}><b>{MONTHS[+m.slice(5) - 1] + " " + m.slice(0, 4)}</b><b style={{ whiteSpace: "nowrap" }}>{kc(sum(list))}</b></div>
-                {list.map((i) => (
-                  <button key={i.id} type="button" onClick={() => {
-                    open({ id: i.id, kind: i.kind, title: i.title, amount: String(i.amount).replace(".", ","), day: i.day });
-                    pageRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-                  }} style={{ ...line, width: "100%", borderWidth: "1px 0 0", background: "transparent", color: "inherit", font: "inherit", fontSize: 15, textAlign: "start", cursor: "pointer" }}>
-                    <span style={{ minWidth: 0, overflowWrap: "anywhere" }}><span style={{ color: "var(--muted)" }}>{dayText(i.day)}</span> {i.title}</span>
-                    <span style={{ whiteSpace: "nowrap" }}>{kc(i.amount)}</span>
-                  </button>
-                ))}
+                {list.map((i) => row(i))}
               </div>
             );
           })}
