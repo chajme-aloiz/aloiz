@@ -21,6 +21,24 @@
     for (const c of $$(".cost[data-m]")) c.textContent = r.value === "y" ? c.dataset.y : c.dataset.m;
   });
 
+  // Karty: šipky a tečky podle toho, kde zrovna jsi
+  const cards = $(".cards"), steps = $$(".steps i"), arrows = $$(".arrows button");
+  const mark = () => {
+    const first = cards.firstElementChild, step = first.nextElementSibling.offsetLeft - first.offsetLeft;
+    const end = cards.scrollLeft + cards.clientWidth >= cards.scrollWidth - 4;
+    const at = end ? steps.length - 1 : Math.round(cards.scrollLeft / step);
+    steps.forEach((d, i) => d.classList.toggle("on", i === at));
+    arrows[0].disabled = cards.scrollLeft < 4; arrows[1].disabled = end;
+    return step;
+  };
+  arrows.forEach(b => b.addEventListener("click", () => cards.scrollBy({left: b.dataset.d * mark(), behavior: calm.matches ? "auto" : "smooth"})));
+  cards.addEventListener("scroll", mark, {passive: true}); addEventListener("resize", mark); mark();
+
+  // Moduly: na počítači je vždycky jeden otevřený, jinak by kruh zmizel
+  $(".mcal").innerHTML = Array.from({length: 32}, (_, n) => n ? `<i class="${{8: "kid", 10: "blue", 14: "kid", 16: "me", 17: "kid", 21: "blue", 24: "me"}[n] || ""}"></i>` : "<span></span>").join("");
+  for (const s of $$(".mods summary")) s.addEventListener("click", e => { if (s.parentNode.open && innerWidth > 900) e.preventDefault(); });
+  if (new Date() < new Date(2027, 0, 6)) $(".test").hidden = false;
+
   // Proměna: slova zakroužkovaná v dopise doletí na své místo v záznamu
   const story = $(".story"), stage = $(".stage"), letter = $(".letter"), result = $(".result");
   const clamp = v => Math.min(1, Math.max(0, v)), part = (p, a, b) => clamp((p - a) / (b - a));
