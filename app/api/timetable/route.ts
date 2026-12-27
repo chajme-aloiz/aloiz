@@ -14,7 +14,7 @@ import { claimLink, releaseLink } from "@/lib/school-lock";
 import { kindOf } from "@/lib/link-health";
 import type { SchoolLink } from "@/lib/school-sync";
 import { TT_SYSTEMS, editableKid, pullTimetable, syncTimetables, timetableFor } from "@/lib/timetable-server";
-import { bringGuess, cleanBring, cleanTable, subjectKey, subjectsOf } from "@/lib/timetable.js";
+import { bringGuess, cleanBring, cleanTable, readCells, subjectKey, subjectsOf } from "@/lib/timetable.js";
 import { normLang } from "@/lib/i18n-server";
 import { dictText } from "@/lib/i18n-dict";
 
@@ -108,7 +108,7 @@ export async function POST(req: Request) {
 const Out = z.object({
   found: z.boolean().describe("true, jen když je na obrázku školní rozvrh hodin"),
   hours: z.array(z.object({ n: z.string(), from: z.string(), to: z.string() })).describe("Hodiny v záhlaví rozvrhu a jejich časy HH:MM; když čas není vidět, prázdný text"),
-  lessons: z.array(z.object({ d: z.number().int().describe("1 = pondělí … 5 = pátek"), n: z.string().describe("číslo hodiny"), s: z.string().describe("předmět"),
+  lessons: z.array(z.object({ d: z.number().int().describe("1 = pondělí … 5 = pátek"), n: z.string().describe("číslo první hodiny, kterou políčko zabírá"), to: z.string().describe("číslo poslední hodiny, kterou políčko zabírá; u běžné hodiny stejné jako n"), s: z.string().describe("předmět"),
     r: z.string().describe("učebna, nebo prázdné"), t: z.string().describe("učitel, nebo prázdné"), w: z.number().int().describe("0 = každý týden, 1 = jen lichý, 2 = jen sudý") })),
 });
 
@@ -129,9 +129,9 @@ async function read(db: ReturnType<typeof adminClient>, user: { id: string; emai
 - Nejdřív si ujasni, kde jsou dny a kde čísla hodin (dny bývají v řádcích, ale někdy ve sloupcích). Pak projdi každý den hodinu po hodině a hlídej, aby předmět zůstal ve správném sloupci, i když jsou před ním volné hodiny.
 - Prázdné políčko vynech, nic si nedomýšlej. Volnou hodinu, oběd, přestávku ani družinu nepiš.
 - Číslo hodiny opiš z rozvrhu (může začínat nultou). Když v rozvrhu čísla nejsou, čísluj od 1 podle časů.
-- Dvouhodinovku zapiš jako dvě hodiny.
+- Políčko může být široké přes víc hodin (dvouhodinovka): mezi sloupci v něm chybí svislá čára a předmět je napsaný uprostřed celého bloku. Zapiš ho jednou, n = první a to = poslední hodina, kterou zabírá. U každého políčka porovnej jeho levý a pravý okraj se záhlavím. Platí to i pro políčko rozdělené na skupiny a pro jednotlivé řádky v něm.
 - Předmět napiš celým názvem v jazyce rozvrhu, když je zkratka jednoznačná (Čj = Český jazyk, M = Matematika, Tv = Tělesná výchova). Nejasnou zkratku nech, jak je.
-- Když je políčko rozdělené na lichý a sudý týden (L/S, 1. a 2. týden), zapiš oba předměty s w 1 a 2. Rozdělení na skupiny (sk. 1, sk. 2) lichý ani sudý týden není: zapiš jen první předmět s w 0.
+- Když je políčko rozdělené na lichý a sudý týden (L/S, 1. a 2. týden), zapiš oba předměty s w 1 a 2. Rozdělení na skupiny (skupina 1, skupina 2, jazyky) lichý ani sudý týden není: zapiš předmět každé skupiny zvlášť s w 0 a stejným n.
 - Jméno učitele a učebnu piš, jen když tam opravdu jsou. Nic jiného z obrázku nepřepisuj.`,
       messages: [{ role: "user", content }],
       output_config: { effort: "medium", format: zodOutputFormat(Out) },
@@ -144,6 +144,6 @@ async function read(db: ReturnType<typeof adminClient>, user: { id: string; emai
     return fail("failed", 502);
   }
   await spendLojzik(db, user.id, { kind: "rozvrh", label: "Rozvrh", meter });
-  const table = cleanTable(out?.hours, out?.lessons);
+  const table = cleanTable(out?.hours, readCells(out?.lessons));
   return !out?.found || !table.lessons.length ? fail("empty", 422) : Response.json({ ok: true, ...table });
 }

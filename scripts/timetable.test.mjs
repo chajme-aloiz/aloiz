@@ -1,7 +1,7 @@
 // Modul Rozvrh: pravidla (lib/timetable.js) a čtení odpovědí školních systémů.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bringGuess, bringOn, cleanTable, dayShift, mondayOf, nextSchoolDay, planDay, subjectsOf, tableFromDays, ttDay, weekKind, weekNo } from "../lib/timetable.js";
+import { bringGuess, bringOn, busyRows, cleanTable, readCells, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectsOf, tableFromDays, ttDay, weekKind, weekNo } from "../lib/timetable.js";
 import { parsePermanent, parseWeek } from "../lib/bakalari.ts";
 import { parseTimetable } from "../lib/skolaonline.ts";
 import { parseCards } from "../lib/edupage.ts";
@@ -57,6 +57,30 @@ test("stálý rozvrh ze skutečných dnů", () => {
 test("co s sebou: odhad podle předmětu", () => {
   assert.deepEqual(["Tělesná výchova", "TV", "Plavání", "Výtvarná výchova", "Matematika", "Telesná výchova"].map(bringGuess), ["gym", "gym", "swim", "art", "", "gym"]);
   assert.deepEqual(subjectsOf({ lessons: [{ s: "Tv" }, { s: "tv" }, { s: "M" }] }), ["M", "Tv"]);
+});
+
+test("dvouhodinovka: jedna dlouhá hodina ze školy se rozdělí podle zvonění", () => {
+  const tv = { ...L("1", "TV"), to: "09:40" };
+  const d = splitDoubles({ "2027-01-04": { l: [tv, L("3", "M")] }, "2027-01-05": { l: [L("1", "Čj"), L("2", "M")] } });
+  assert.deepEqual(d["2027-01-04"].l.map((l) => [l.n, l.from, l.to, l.s]), [["1", "08:00", "08:45", "TV"], ["2", "08:55", "09:40", "TV"], ["3", "10:00", "10:45", "M"]]);
+  // První hodinu známe jen jako dvouhodinovku: délka se vezme podle druhé
+  assert.deepEqual(splitDoubles({ "2027-01-04": { l: [tv] }, "2027-01-05": { l: [L("2", "M")] } })["2027-01-04"].l.map((l) => l.n + l.to), ["108:45", "209:40"]);
+  assert.deepEqual(splitDoubles({ "2027-01-04": { l: [tv] } })["2027-01-04"].l, [tv]);
+  assert.deepEqual(splitDoubles({ "2027-01-04": { l: [], o: "Volno" } })["2027-01-04"], { l: [], o: "Volno" });
+});
+
+test("fotka: široké políčko a skupiny", () => {
+  const c = (n, to, s, r = "") => ({ d: 1, n, to, s, r, t: "", w: 0 });
+  const out = (l) => cleanTable([], readCells(l)).lessons.map((x) => [x.n, x.s, x.r]);
+  assert.deepEqual(out([c("1", "2", "TV", "Malá"), c("1", "2", "TV", "Hala"), c("3", "3", "M", "7.A")]), [["1", "TV", ""], ["2", "TV", ""], ["3", "M", "7.A"]]);
+  assert.deepEqual(out([c("3", "4", "Informatika"), c("3", "3", "Pracovní činnosti"), c("4", "4", "Pracovní činnosti")]), [["3", "Informatika / Pracovní činnosti", ""], ["4", "Informatika / Pracovní činnosti", ""]]);
+  assert.deepEqual(out([c("5", "", "M"), c("6", "2", "Čj")]), [["5", "M", ""], ["6", "Čj", ""]]);
+});
+
+test("snímek obrazovky: dlouhé prázdné pruhy se zkrátí, obsah zůstane", () => {
+  const w = 4, h = 100, px = new Uint8ClampedArray(w * h * 4).fill(255);
+  for (const y of [50, 51]) px[y * w * 4] = 0;
+  assert.deepEqual(busyRows(px, w, h, 10), [{ y: 0, h: 10 }, { y: 50, h: 12 }]);
 });
 
 const BK = {
