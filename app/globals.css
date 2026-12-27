@@ -1333,6 +1333,40 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .tabdot{position:absolute;top:-2px;inset-inline-end:-4px;width:8px;height:8px;border-radius:4px;background:var(--rasp)}
 .tabadd{flex:none;width:54px;height:54px;margin:-24px 6px 0;border-radius:27px;border:none;background:var(--rasp-btn);color:var(--on-rasp);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px color-mix(in srgb,var(--rasp-btn) 30%,transparent)}
 .tabadd svg{width:24px;height:24px}
+/* Zásuvka s moduly nad lištou na Dnes (uživatel 28. 12.) */
+.fab.open{z-index:46}
+.tabbar.pull,.drawer,.drawshade{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tabbar.pull{position:relative}
+.tabbar.pull .tab{position:relative}
+.tabup{position:absolute;top:-7px;display:flex;transform:rotate(180deg);transition:transform .3s}
+.tabup svg{width:14px;height:14px;stroke-width:2.2}
+.fab.open .tabup{transform:none}
+.tabadd{transition:transform .3s,opacity .2s}
+.fab.open .tabadd{transform:scale(.4);opacity:0;visibility:hidden}
+.fab>.drawshade{position:fixed;inset:0;background:rgba(20,20,22,.3);opacity:0;pointer-events:none;transition:opacity .3s}
+.fab.open>.drawshade{opacity:1;pointer-events:auto}
+.drawer{position:relative;max-width:480px;margin:0 auto;overflow:hidden;visibility:hidden;background:var(--card);border-radius:26px 26px 0 0;transition:height .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
+.fab.open .drawer{visibility:visible;box-shadow:0 -14px 44px rgba(0,0,0,.14)}
+.fab.open .tabbar{border-top-color:transparent;border-radius:0}
+.drawerin{padding:26px 16px 14px}
+.drawgrid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;border-radius:20px}
+@media (max-height:520px){.drawgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.drawmod{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:0;border:none;background:transparent;color:var(--ink);font-size:14px;font-weight:500;line-height:1.2;text-align:center}
+.drawmod .modic,.modghost{position:relative;width:56px;height:56px;border-radius:18px;transition:transform .15s,box-shadow .15s}
+.drawmod:active .modic{transform:scale(.94)}
+.drawmod .tabn{top:-5px;inset-inline-start:auto;inset-inline-end:-5px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.drawmod .tabdot{top:0;inset-inline-end:0}
+.drawlab{max-width:100%;overflow-wrap:anywhere}
+.drawhint{margin:18px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.drawmod.lift{opacity:0}
+.tab.lift{opacity:.25}
+.drawmod.aim .modic{box-shadow:0 0 0 2px var(--rasp)}
+.tab.aim .tabic{color:var(--rasp);transform:scale(1.25)}
+.tabic{transition:transform .15s}
+.tabbar.aim{box-shadow:inset 0 2px 0 var(--rasp)}
+.drawgrid.aim{box-shadow:0 0 0 2px var(--rasp)}
+.modghost{position:fixed;z-index:60;left:-28px;top:-28px;pointer-events:none;background:var(--card);box-shadow:0 12px 30px rgba(0,0,0,.24);transform:scale(1.12)}
+@media (prefers-reduced-motion:reduce){.drawer,.drawshade,.tabup,.tabadd{transition:none}}
 .topgap{height:8px}
 .menudd .iconbtn{position:relative}
 .menudot{position:absolute;top:9px;inset-inline-end:9px;width:8px;height:8px;border-radius:4px;background:var(--rasp)}
