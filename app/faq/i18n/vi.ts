@@ -245,6 +245,15 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "rozvrh",
+    "q": "Làm sao đưa thời khóa biểu của con vào Aloiz?",
+    "a": [
+     "Trong **Mô-đun**, mở **Thời khóa biểu** và chọn con. Tôi tải thời khóa biểu từ Bakaláři, EduPage hoặc Škola OnLine đã kết nối (không tốn Lojzík, có cả tiết dạy thay và tiết bị hủy), đọc từ ảnh hoặc PDF (1 Lojzík), hoặc bạn nhập tay.",
+     "Bạn thấy ai bắt đầu và tan học lúc nào và giờ đang học gì. Ghi những gì cần mang cho môn học, tôi sẽ nhắc vào tối hôm trước. Khi giờ vào học hoặc tan học của hôm nay hay ngày mai thay đổi, tôi sẽ báo (chỉ với thời khóa biểu tải từ trường). Bạn gửi cho con dưới dạng ảnh.",
+     "**Thời khóa biểu** có trong mọi gói trả phí."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Làm sao để chỉ xem việc của một bé?",
     "a": [
@@ -618,7 +627,7 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz có miễn phí không?",
     "a": [
      "Có. Những thứ miễn phí: lịch, việc cần làm, danh sách, gia đình và chia sẻ, thông báo, kết nối trường học, căng tin, email, WhatsApp và lịch, nhập tay. Chỉ việc dùng trí tuệ nhân tạo (Lojzík) là có giới hạn.",
-     "Các gói trả phí gồm mô-đun **Hóa đơn** (mọi gói) và **Chi tiêu, Gói đăng ký, Ô tô và Nhật ký** (từ gói Gia đình)."
+     "Các gói trả phí gồm mô-đun **Hóa đơn** (mọi gói) và **Chi tiêu, Gói đăng ký, Ô tô và Nhật ký** (từ gói Gia đình). **Thời khóa biểu** có trong mọi gói trả phí."
     ]
    },
    {

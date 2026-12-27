@@ -1,0 +1,86 @@
+// Modul Rozvrh: pravidla (lib/timetable.js) a čtení odpovědí školních systémů.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { bringGuess, bringOn, cleanTable, dayShift, mondayOf, nextSchoolDay, planDay, subjectsOf, tableFromDays, ttDay, weekKind, weekNo } from "../lib/timetable.js";
+import { parsePermanent, parseWeek } from "../lib/bakalari.ts";
+import { parseTimetable } from "../lib/skolaonline.ts";
+import { parseCards } from "../lib/edupage.ts";
+
+const L = (n, s, more = {}) => ({ n, from: { 1: "08:00", 2: "08:55", 3: "10:00" }[n], to: { 1: "08:45", 2: "09:40", 3: "10:45" }[n], s, r: "", t: "", c: "", i: "", ...more });
+
+test("týden: ISO číslo, lichý a sudý, i přes konec roku", () => {
+  assert.equal(weekNo("2026-12-31"), 53);
+  assert.equal(weekNo("2027-01-04"), 1);
+  assert.equal(weekKind("2027-01-04"), 1);
+  assert.equal(weekKind("2027-01-15"), 2);
+  assert.equal(mondayOf("2027-01-10"), "2027-01-04");
+});
+
+test("tabulka: nesmysly pryč, čas doplní obvyklé zvonění, lichý a sudý vedle sebe", () => {
+  const t = cleanTable([{ n: "1", from: "8:00", to: "8:45" }, { n: "x", from: "1", to: "2" }], [
+    { d: 1, n: "1", s: " Matematika " }, { d: 1, n: "1", s: "Druhá na stejném místě" }, { d: 6, n: "1", s: "Sobota" }, { d: 2, n: "2", s: "Hv", w: 1 }, { d: 2, n: "2", s: "Vv", w: 2 }, { d: 3, n: "1", s: "" }]);
+  assert.deepEqual(t.hours.map((h) => h.n + h.from), ["108:00", "208:55"]);
+  assert.deepEqual(t.lessons.map((l) => [l.d, l.n, l.s, l.w]), [[1, "1", "Matematika", 0], [2, "2", "Hv", 1], [2, "2", "Vv", 2]]);
+  assert.deepEqual(planDay(t, "2027-01-05").map((l) => l.s), ["Hv"]);
+  assert.deepEqual(planDay(t, "2027-01-12").map((l) => l.s), ["Vv"]);
+});
+
+test("den: přednost má škola, odpadlá hodina posune začátek, volno, další školní den", () => {
+  const tt = { ...cleanTable([], [{ d: 1, n: "1", s: "M" }, { d: 1, n: "2", s: "Tv" }, { d: 5, n: "1", s: "M" }]), bring: { tv: "úbor", m: "kružítko" },
+    days: { "2027-01-04": { l: [L("1", "M", { c: "x" }), L("2", "Tv")] }, "2027-01-08": { l: [], o: "Ředitelské volno" } } };
+  const mon = ttDay(tt, "2027-01-04");
+  assert.deepEqual([mon.from, mon.to, mon.live], ["08:55", "09:40", true]);
+  assert.deepEqual(bringOn(tt, mon), [{ s: "Tv", what: "úbor" }]); // na odpadlou hodinu se nic nenosí
+  assert.equal(ttDay(tt, "2027-01-08").off, "Ředitelské volno");
+  assert.equal(ttDay(tt, "2027-01-11", "Prázdniny").from, "");
+  assert.equal(nextSchoolDay(tt, "2027-01-05"), "2027-01-11");
+  assert.equal(nextSchoolDay({ lessons: [], hours: [] }, "2027-01-05"), "");
+});
+
+test("změna začátku nebo konce: jen u dnů, které už známe", () => {
+  const a = { "2027-01-04": { l: [L("1", "M"), L("2", "Tv")] } }, b = { "2027-01-04": { l: [L("1", "M", { c: "x" }), L("2", "Tv")] } };
+  assert.deepEqual(dayShift(a, b, "2027-01-04"), { was: "08:00–09:40", now: "08:55–09:40" });
+  assert.equal(dayShift(a, a, "2027-01-04"), null);
+  assert.equal(dayShift({}, b, "2027-01-04"), null);
+  assert.deepEqual(dayShift(a, { "2027-01-04": { l: [], o: "-" } }, "2027-01-04"), { was: "08:00–09:40", now: "" });
+});
+
+test("stálý rozvrh ze skutečných dnů", () => {
+  const days = { "2027-01-04": { l: [L("1", "M"), L("2", "Hv")] }, "2027-01-11": { l: [L("1", "M"), L("2", "Vv"), L("3", "Beseda", { c: "c" })] } };
+  const t = tableFromDays(days);
+  assert.deepEqual(t.lessons.map((l) => [l.n, l.s, l.w]), [["1", "M", 0], ["2", "Hv", 1], ["2", "Vv", 2]]);
+  // Prázdninový týden nic nesmaže, jeden stažený týden nechá druhý typ na pokoji
+  assert.deepEqual(tableFromDays({}, t).lessons, t.lessons);
+  assert.deepEqual(tableFromDays({ "2027-01-18": days["2027-01-04"] }, t).lessons, t.lessons);
+});
+
+test("co s sebou: odhad podle předmětu", () => {
+  assert.deepEqual(["Tělesná výchova", "TV", "Plavání", "Výtvarná výchova", "Matematika", "Telesná výchova"].map(bringGuess), ["gym", "gym", "swim", "art", "", "gym"]);
+  assert.deepEqual(subjectsOf({ lessons: [{ s: "Tv" }, { s: "tv" }, { s: "M" }] }), ["M", "Tv"]);
+});
+
+const BK = {
+  Hours: [{ Id: 3, Caption: "1", BeginTime: "8:00", EndTime: "8:45" }, { Id: 4, Caption: "2", BeginTime: "8:55", EndTime: "9:40" }],
+  Subjects: [{ Id: "S1 ", Abbrev: "M", Name: "Matematika" }, { Id: "S2", Abbrev: "Tv", Name: "Tělesná výchova" }], Rooms: [{ Id: "R1", Abbrev: "12" }], Teachers: [{ Id: "T1", Name: "Jan Novák" }],
+  Cycles: [{ Id: "L", Abbrev: "L", Name: "Lichý" }, { Id: "S", Abbrev: "S", Name: "Sudý" }],
+};
+test("Bakaláři: skutečný týden a stálý rozvrh", () => {
+  const w = parseWeek({ ...BK, Days: [
+    { Date: "2027-01-04T00:00:00+01:00", DayOfWeek: 1, DayType: "WorkDay", Atoms: [{ HourId: 3, SubjectId: "S1", TeacherId: "T1", RoomId: "R1", CycleIds: [], Change: null },
+      { HourId: 4, SubjectId: null, Change: { ChangeSubject: null, ChangeType: "Canceled", Description: "Odpadá Tv", TypeName: null } }] },
+    { Date: "2027-01-05T00:00:00+01:00", DayOfWeek: 2, DayType: "Holiday", DayDescription: "Prázdniny", Atoms: [] },
+    { Date: "2027-01-06T00:00:00+01:00", DayOfWeek: 3, DayType: "WorkDay", Atoms: [] }] });
+  assert.deepEqual(w["2027-01-04"].l.map((l) => [l.n, l.from, l.s, l.r, l.c]), [["1", "08:00", "Matematika", "12", ""], ["2", "08:55", "Odpadá Tv", "", "x"]]);
+  assert.equal(w["2027-01-05"].o, "Prázdniny");
+  assert.equal(w["2027-01-06"], undefined);
+  const p = parsePermanent({ ...BK, Days: [{ DayOfWeek: 1, Atoms: [{ HourId: 3, SubjectId: "S1", CycleIds: ["L", "S"] }, { HourId: 4, SubjectId: "S2", CycleIds: ["S"] }] }] });
+  assert.deepEqual(cleanTable(p.hours, p.lessons).lessons.map((l) => [l.d, l.n, l.s, l.w]), [[1, "1", "Matematika", 0], [1, "2", "Tělesná výchova", 2]]);
+});
+
+test("Škola OnLine a EduPage: neznámé položky nic nerozbijí", () => {
+  const so = parseTimetable([{ date: "2027-01-04T00:00:00", schedules: [{ beginTime: "2027-01-04T08:00:00", endTime: "2027-01-04T08:45:00", subject: { name: "Matematika" }, detailHours: [{ name: "1" }] }, {}] }]);
+  assert.deepEqual(so["2027-01-04"].l.map((l) => [l.n, l.from, l.to, l.s]), [["1", "08:00", "08:45", "Matematika"]]);
+  const book = { students: [], subjects: { 7: "Matematika" }, teachers: {}, rooms: { 2: "A1" } };
+  const ep = parseCards([{ type: "card", date: "2027-01-04", uniperiod: "1", starttime: "08:00", endtime: "08:45", subjectid: 7, classroomids: ["2"] }, { type: "event", name: "Bez času", date: "2027-01-04" }, { type: "card", date: "2027-01-04", starttime: "08:55", endtime: "09:40", uniperiod: "2", subjectid: 7, removed: true }], book);
+  assert.deepEqual(ep["2027-01-04"].l.map((l) => [l.n, l.s, l.r, l.c]), [["1", "Matematika", "A1", ""], ["2", "Matematika", "", "x"]]);
+});

@@ -7,6 +7,7 @@
 import { createHash } from "node:crypto";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { lookup } from "node:dns/promises";
+import type { TtDays } from "@/lib/bakalari";
 
 const TIMEOUT = 15000;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
@@ -246,6 +247,8 @@ export async function login(sub: string, username: string, password: string): Pr
 
 // ---------- data ----------
 export type EpUser = { userid: string; name: string; students: string[]; school: string; gsechash: string };
+/** Číselníky ze stránky účtu, které potřebuje rozvrh: žáci účtu a názvy předmětů, učitelů a učeben podle čísla. */
+export type EpBook = { students: { id: string; name: string }[]; subjects: Record<string, string>; teachers: Record<string, string>; rooms: Record<string, string> };
 export type EpItem = {
   timelineid?: string; typ?: string; text?: string; data?: string | Record<string, unknown>; timestamp?: string; cas_pridania?: string;
   cas_udalosti?: string; user_meno?: string; vlastnik?: string; vlastnik_meno?: string; removed?: string | number;
@@ -265,7 +268,7 @@ function userhomeJson(html: string): Record<string, unknown> | null {
 }
 
 /** Načte /user/ (data účtu i poslední položky časové osy). Když relace vypršela, vrátí null. */
-export async function home(jar: Jar, sub: string): Promise<{ user: EpUser; items: EpItem[] } | null> {
+export async function home(jar: Jar, sub: string): Promise<{ user: EpUser; items: EpItem[]; book: EpBook } | null> {
   const res = await call(jar, baseUrl(sub) + "/user/");
   const html = await res.r.text().catch(() => "");
   if (res.r.status === 404) throw new EduPageError("user page 404", "not_found");
@@ -282,15 +285,22 @@ export async function home(jar: Jar, sub: string): Promise<{ user: EpUser; items
   const dbi = (d.dbi || {}) as Record<string, Record<string, Record<string, unknown>>>;
   const studs = Object.entries(dbi.students || {});
   const full = (s: Record<string, unknown>) => [s.firstname, s.lastname].filter(Boolean).join(" ").trim();
-  let students: string[] = [];
-  if (/^rodic/i.test(userid)) students = studs.filter(([, s]) => [s.parent1id, s.parent2id, s.parent3id].map(String).includes(myId)).map(([, s]) => full(s));
-  else if (/^student/i.test(userid)) students = studs.filter(([id]) => id === myId).map(([, s]) => full(s));
+  const own = /^rodic/i.test(userid) ? studs.filter(([, s]) => [s.parent1id, s.parent2id, s.parent3id].map(String).includes(myId))
+    : /^student/i.test(userid) ? studs.filter(([id]) => id === myId) : [];
+  const students = own.map(([, s]) => full(s));
+  const labels = (t: unknown, pick: (x: Record<string, unknown>) => string) => Object.fromEntries(Object.entries((t || {}) as Record<string, Record<string, unknown>>).map(([id, x]) => [id, pick(x || {})]));
+  const book: EpBook = {
+    students: own.map(([id, s]) => ({ id, name: full(s) || id })),
+    subjects: labels(dbi.subjects, (x) => String(x.name || x.short || "")),
+    teachers: labels(dbi.teachers, (x) => full(x) || String(x.short || "")),
+    rooms: labels(dbi.classrooms, (x) => String(x.short || x.name || "")),
+  };
   const row = (d.userrow || {}) as Record<string, unknown>;
   const name = [row.p_meno, row.p_priezvisko].filter(Boolean).join(" ").trim() || [row.Meno, row.Priezvisko].filter(Boolean).join(" ").trim();
   const ed = (d._edubar || {}) as Record<string, unknown>;
   const school = String(ed.schoolName || (d as Record<string, unknown>).schoolName || "").slice(0, 200);
   const items = Array.isArray(d.items) ? (d.items as EpItem[]) : [];
-  return { user: { userid, name, students: students.filter(Boolean), school, gsechash }, items };
+  return { user: { userid, name, students: students.filter(Boolean), school, gsechash }, items, book };
 }
 
 /** Časová osa od data (zprávy, úkoly, akce…). */
@@ -313,4 +323,37 @@ export async function timeline(jar: Jar, sub: string, since: string): Promise<Ep
 export function itemData(i: EpItem): Record<string, unknown> {
   if (i.data && typeof i.data === "object") return i.data;
   try { const d = JSON.parse(String(i.data || "{}")); return d && typeof d === "object" ? d : {}; } catch { return {}; }
+}
+
+// ---------- rozvrh (modul Rozvrh) ----------
+type EpCard = { type?: string; date?: string; uniperiod?: string | number; starttime?: string; endtime?: string; subjectid?: string | number; name?: string;
+  teacherids?: (string | number)[]; classroomids?: (string | number)[]; changed?: unknown; removed?: unknown; cancelled?: unknown };
+
+/** Skutečné dny rozvrhu z položek „ttitems“. Popis rozhraní neexistuje, proto se bere jen to, co má datum, čas a název. */
+export function parseCards(cards: EpCard[], book: EpBook): TtDays {
+  const out: TtDays = {}, clock = (t?: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || "")); return m ? m[1].padStart(2, "0") + ":" + m[2] : ""; };
+  const list = (ids: (string | number)[] | undefined, map: Record<string, string>) => (Array.isArray(ids) ? ids : []).map((x) => map[String(x)] || "").filter(Boolean).join(", ");
+  for (const c of cards) {
+    const date = String(c.date || "").slice(0, 10), from = clock(c.starttime), to = clock(c.endtime);
+    const s = (book.subjects[String(c.subjectid ?? "")] || c.name || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !from || !to || !s) continue;
+    const gone = !!c.removed || !!c.cancelled || c.type === "absent", n = String(c.uniperiod ?? "").trim();
+    (out[date] ||= { l: [] }).l.push({ n: /^\d{1,2}$/.test(n) ? n : "", from, to, s: s.slice(0, 80), r: list(c.classroomids, book.rooms).slice(0, 30), t: list(c.teacherids, book.teachers).slice(0, 60),
+      c: gone ? "x" : c.changed || (c.type && c.type !== "card") ? "c" : "", i: "" });
+  }
+  return out;
+}
+
+/** Rozvrh žáka od–do (stejný požadavek, jaký posílá stránka Rozvrh na webu EduPage). */
+export async function timetable(jar: Jar, sub: string, gsechash: string, studentId: string, from: string, to: string, book: EpBook): Promise<TtDays> {
+  const res = await call(jar, baseUrl(sub) + "/timetable/server/currenttt.js?__func=curentttGetData", {
+    method: "POST", headers: { "Content-Type": "application/json; charset=UTF-8" },
+    body: JSON.stringify({ __args: [null, { year: Number(from.slice(5, 7)) >= 8 ? Number(from.slice(0, 4)) : Number(from.slice(0, 4)) - 1, datefrom: from, dateto: to, table: "students", id: studentId,
+      showColors: true, showIgroupsInClasses: false, showOrig: true, log: "CurrentTTView" }], __gsh: gsechash }),
+  });
+  const text = await res.r.text().catch(() => "");
+  if (!res.r.ok) throw new EduPageError("timetable http " + res.r.status, httpReason(res.r.status));
+  const j = rpcParse(text), r = (j?.r || null) as { ttitems?: EpCard[]; error?: unknown } | null;
+  if (!r || !Array.isArray(r.ttitems)) throw new EduPageError("timetable: no items (" + Object.keys(r || j || {}).slice(0, 6).join(",") + ")", "changed");
+  return parseCards(r.ttitems, book);
 }

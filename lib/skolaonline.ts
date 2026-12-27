@@ -5,6 +5,8 @@
 // Heslo se posílá jen jednou při propojení. Uchovává se jen obnovovací klíč (refresh token), který se při použití
 // vymění za nový. Přístupový klíč platí asi 15–30 minut.
 
+import type { TtDays } from "@/lib/bakalari";
+
 const BASE = "https://aplikace.skolaonline.cz/solapi";
 const CLIENT_ID = "test_client"; // tak se hlásí oficiální mobilní aplikace
 const SCOPE = "openid offline_access profile sol_api";
@@ -90,6 +92,7 @@ export type SolMessage = {
 export type SolHour = {
   scheduledHourId?: string; beginTime?: string; endTime?: string; hourType?: Named; hourKind?: Named;
   subject?: Named; rooms?: Named[]; title?: string; description?: string;
+  teachers?: Named[]; lessonIdFrom?: string | number; detailHours?: { name?: string }[];
 };
 /** Školní akce z rozvrhu, už spojená z jednotlivých hodin do jednoho bloku za den. */
 export type SolEvent = { key: string; student: string; date: string; from: string; to: string; title: string; kind: string; text: string };
@@ -159,4 +162,29 @@ export async function events(access: string, student: { id: string; name: string
   }
   // Klíč obsahuje čas: když škola akci přesune nebo prodlouží, načte se znovu
   return [...blocks.values()].map((b) => ({ ...b, key: "so:" + student.id + ":" + b.date + ":" + b.from + "-" + b.to + ":" + b.title.slice(0, 60) }));
+}
+
+// ---------- rozvrh (modul Rozvrh) ----------
+/** Skutečné dny rozvrhu z odpovědi /timeTable. Přesné kódy typů hodin nejsou zdokumentované, proto se poznávají podle slov. */
+export function parseTimetable(days: { date?: string; schedules?: SolHour[] }[]): TtDays {
+  const out: TtDays = {};
+  for (const d of days) for (const h of d.schedules || []) {
+    const date = day(h.beginTime) || day(d.date);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !hm(h.beginTime) || !hm(h.endTime)) continue;
+    const kind = [h.hourType?.id, h.hourType?.description, h.hourKind?.id, h.hourKind?.description].filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const gone = /ODPAD|ZRUS/i.test(kind), changed = isEvent(h) || /SUPL|PRESUN|ZMEN|SPOJ/i.test(kind);
+    const s = (isEvent(h) ? h.title || h.subject?.name : h.subject?.name || h.title || h.subject?.abbrev || h.hourType?.description || "")?.trim() || "";
+    if (!s) continue;
+    // Číslo hodiny jen když ho odpověď opravdu má, nehádat ho z pořadí
+    const n = [h.detailHours?.[0]?.name, h.lessonIdFrom].map((x) => /^\d{1,2}(?=\D|$)/.exec(String(x ?? "").trim())?.[0] || "").find(Boolean) || "";
+    (out[date] ||= { l: [] }).l.push({ n, from: hm(h.beginTime), to: hm(h.endTime), s: s.slice(0, 80), r: (h.rooms || []).map((r) => r.abbrev || r.name || "").filter(Boolean).join(", ").slice(0, 30),
+      t: (h.teachers || []).map((x) => x.displayName || x.name || "").filter(Boolean).join(", ").slice(0, 60), c: gone ? "x" : changed ? "c" : "",
+      i: gone || changed ? [h.hourType?.description, h.description].filter(Boolean).join(": ").replace(/\s+/g, " ").slice(0, 160) : "" });
+  }
+  return out;
+}
+/** Rozvrh žáka na dva týdny od pondělí `from`. */
+export async function timetable(access: string, studentId: string, from: string): Promise<TtDays> {
+  const j = await api<{ days?: { date?: string; schedules?: SolHour[] }[] }>(access, "/timeTable", { StudentId: studentId, DateFrom: from + "T00:00:00", DateTo: addDays(from, 13) + "T23:59:59" });
+  return parseTimetable(j.days || []);
 }

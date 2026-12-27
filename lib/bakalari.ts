@@ -226,3 +226,67 @@ export async function diagnose(base: string, access: string): Promise<string> {
   await st("marks", base + "/api/3/marks", { ...auth, Accept: "application/json" });
   return out.join(" ");
 }
+
+// ---------- rozvrh (modul Rozvrh) ----------
+type BkAtom = { HourId?: number | string; SubjectId?: string | null; TeacherId?: string | null; RoomId?: string | null; CycleIds?: string[] | null;
+  Change?: { ChangeSubject?: string | null; ChangeType?: string | null; Description?: string | null; TypeName?: string | null } | null };
+type BkTable = {
+  Hours?: { Id?: number | string; Caption?: string; BeginTime?: string; EndTime?: string }[];
+  Days?: { Atoms?: BkAtom[]; DayOfWeek?: number; Date?: string; DayDescription?: string; DayType?: string }[];
+  Subjects?: Named[]; Teachers?: Named[]; Rooms?: Named[]; Cycles?: Named[];
+};
+export type TtLesson = { n: string; from: string; to: string; s: string; r: string; t: string; c: string; i: string };
+export type TtDays = Record<string, { l: TtLesson[]; o?: string }>;
+export type TtTable = { hours: { n: string; from: string; to: string }[]; lessons: { d: number; n: string; s: string; r: string; t: string; w: number }[] };
+
+const key = (x: unknown) => String(x ?? "").trim();
+const names = (l?: Named[]) => new Map((l || []).map((x) => [key(x.Id), x]));
+/** Volné dny podle Bakalářů; ostatní druhy (WorkDay, Weekend, Undefined) volno neznamenají */
+const FREE_DAY = /celebration|holiday|directorday/i;
+
+/** Skutečné dny jednoho týdne: suplování, odpadlé hodiny, volno. */
+export function parseWeek(j: BkTable): TtDays {
+  const hours = new Map((j.Hours || []).map((h) => [key(h.Id), h]));
+  const subj = names(j.Subjects), teach = names(j.Teachers), room = names(j.Rooms), out: TtDays = {};
+  for (const d of j.Days || []) {
+    const date = String(d.Date || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    if (FREE_DAY.test(d.DayType || "")) { out[date] = { l: [], o: (d.DayDescription || "").trim().slice(0, 80) || "-" }; continue; }
+    const l = (d.Atoms || []).map((a): TtLesson | null => {
+      const h = hours.get(key(a.HourId)), ch = a.Change || null, s = subj.get(key(a.SubjectId));
+      const gone = !!ch && /cancel|remov/i.test(ch.ChangeType || "");
+      const info = (ch?.Description || ch?.TypeName || "").replace(/\s+/g, " ").trim().slice(0, 160);
+      const name = (s?.Name || s?.Abbrev || ch?.ChangeSubject || ch?.TypeName || "").trim();
+      if (!h || (!name && !info)) return null;
+      return { n: key(h.Caption), from: pad(h.BeginTime), to: pad(h.EndTime), s: (name || info).slice(0, 80), r: (room.get(key(a.RoomId))?.Abbrev || "").trim().slice(0, 30),
+        t: (teach.get(key(a.TeacherId))?.Name || "").trim().slice(0, 60), c: gone ? "x" : ch ? "c" : "", i: info };
+    }).filter((x): x is TtLesson => !!x);
+    if (l.length) out[date] = { l };
+  }
+  return out;
+}
+const pad = (t?: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || "").trim()); return m ? m[1].padStart(2, "0") + ":" + m[2] : ""; };
+
+/** Stálý rozvrh, i s lichým a sudým týdnem. */
+export function parsePermanent(j: BkTable): TtTable {
+  const hours = new Map((j.Hours || []).map((h) => [key(h.Id), h]));
+  const subj = names(j.Subjects), teach = names(j.Teachers), room = names(j.Rooms), cyc = names(j.Cycles);
+  const used = new Set<string>(), lessons: TtTable["lessons"] = [];
+  for (const d of j.Days || []) for (const a of d.Atoms || []) {
+    const h = hours.get(key(a.HourId)), s = subj.get(key(a.SubjectId));
+    if (!h || !s) continue;
+    const kinds = (a.CycleIds || []).map((id) => { const c = cyc.get(key(id)), n = ((c?.Name || c?.Abbrev || "").trim().toLowerCase()); return /^l/.test(n) ? 1 : /^s/.test(n) ? 2 : 0; });
+    used.add(key(a.HourId));
+    lessons.push({ d: Number(d.DayOfWeek) || 0, n: key(h.Caption), s: (s.Name || s.Abbrev || "").trim(), r: (room.get(key(a.RoomId))?.Abbrev || "").trim(),
+      t: (teach.get(key(a.TeacherId))?.Name || "").trim(), w: kinds.length === 1 ? kinds[0] : 0 });
+  }
+  return { hours: (j.Hours || []).filter((h) => used.has(key(h.Id))).map((h) => ({ n: key(h.Caption), from: pad(h.BeginTime), to: pad(h.EndTime) })), lessons };
+}
+
+/** Rozvrh na tento a příští týden a stálý rozvrh. mondays = pondělí týdnů, které se mají stáhnout. */
+export async function timetable(base: string, access: string, mondays: string[]): Promise<{ days: TtDays; table: TtTable | null }> {
+  const days: TtDays = {};
+  for (const m of mondays) Object.assign(days, parseWeek(await api<BkTable>(base, access, "/timetable/actual", { query: { date: m } })));
+  const perm = await api<BkTable>(base, access, "/timetable/permanent").catch((e) => { if (e instanceof BakalariAuthError) throw e; return null; });
+  return { days, table: perm ? parsePermanent(perm) : null };
+}

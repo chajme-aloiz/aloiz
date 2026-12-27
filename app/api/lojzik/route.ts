@@ -7,6 +7,7 @@ import { SUBS_TIER } from "@/lib/subs-server";
 import { CAR_TIER, hasCars } from "@/lib/cars";
 import { CHRONICLE_TIER, chronicleFlags } from "@/lib/chronicle-server";
 import { expensesFor } from "@/lib/expenses-server";
+import { TT_TIER, timetableFlags } from "@/lib/timetable-server";
 import { isAdmin } from "@/lib/link-health";
 import { isReviewer } from "@/lib/review";
 import { modulesOpenUntil } from "@/lib/open-modules";
@@ -46,6 +47,8 @@ export async function GET(req: Request) {
     ...await chronicleFlags(db, user.id, fullModules(user.email) ? 3 : Math.max(q.plan?.tier || 0, open ? CHRONICLE_TIER : 0)),
     // Výdaje: Zlatá klasika a vyšší (expensesAdd = smí zapisovat), po skončení tarifu jen ke čtení
     ...(exp.on ? { expenses: true, expensesAdd: exp.add, expensesMax: exp.max } : {}),
+    // Rozvrh: každý tarif (timetableAdd = smí měnit), uložený rozvrh zůstane ke čtení
+    ...await timetableFlags(db, user.id, !!open || fullModules(user.email) || (q.plan?.tier || 0) >= TT_TIER),
     // Nákup tarifů: jen když je placení nastavené (GOOGLE_PLAY_SERVICE_ACCOUNT); tag = kód účtu pro Google Play
     ...(playConfigured() && !user.is_anonymous ? { shop: true, tag: accountTag(user.id) } : {}) };
   if (!new URL(req.url).searchParams.get("history")) return Response.json(base);

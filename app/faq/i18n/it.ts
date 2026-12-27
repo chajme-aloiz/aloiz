@@ -245,6 +245,15 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "rozvrh",
+    "q": "Come aggiungo l’orario scolastico dei bambini ad Aloiz?",
+    "a": [
+     "In **Moduli** apri **Orario scolastico** e scegli un bambino. Scarico l’orario da Bakaláři, EduPage o Škola OnLine collegati (senza Lojzík, con supplenze e lezioni annullate), lo leggo da una foto o PDF (1 Lojzík) oppure lo inserisci a mano.",
+     "Vedi quando ognuno inizia e finisce e cosa ha adesso. Scrivi cosa portare per una materia e te lo ricordo la sera prima. Se per oggi o domani cambia l’inizio o la fine, ti avviso (solo per l’orario scaricato dalla scuola). Al bambino lo mandi come immagine.",
+     "L’**Orario scolastico** è incluso in ogni piano a pagamento."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Come vedo solo le cose di un figlio?",
     "a": [
@@ -618,7 +627,7 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz è gratis?",
     "a": [
      "Sì. Sono gratis: calendario, attività, elenchi, famiglia e condivisione, notifiche, collegamento di scuole, mense, email, WhatsApp e calendario, inserimento manuale. È limitato solo l’uso dell’intelligenza artificiale (Lojzík).",
-     "I piani a pagamento comprendono i moduli **Scontrini** (ogni piano) e **Spese, Abbonamenti, Auto e Diario** (dal piano Famiglia)."
+     "I piani a pagamento comprendono i moduli **Scontrini** (ogni piano) e **Spese, Abbonamenti, Auto e Diario** (dal piano Famiglia). L’**Orario scolastico** è incluso in ogni piano a pagamento."
     ]
    },
    {

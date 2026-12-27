@@ -245,6 +245,15 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "rozvrh",
+    "q": "Ako dostanem do Aloiza rozvrh detí?",
+    "a": [
+     "V **Moduloch** otvor **Rozvrh** a vyber dieťa. Rozvrh stiahnem z pripojených Bakalárov, EduPage alebo Školy OnLine (bez Lojzíka, aj so suplovaním a odpadnutými hodinami), prečítam ho z fotky alebo PDF (1 Lojzík), alebo ho zadáš ručne.",
+     "Uvidíš, kedy kto začína a končí a čo má teraz. K predmetom si napíšeš, čo sa nosí, a večer vopred to pripomeniem. Keď sa na dnes alebo zajtra zmení začiatok alebo koniec, dám vedieť (len pri rozvrhu stiahnutom zo školy). Dieťaťu ho pošleš ako obrázok.",
+     "**Rozvrh** je v každom platenom tarife."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Ako vidím len veci jedného dieťaťa?",
     "a": [
@@ -618,7 +627,7 @@ const FAQ: FaqCat[] = [
     "q": "Je Aloiz zadarmo?",
     "a": [
      "Áno. Zadarmo je kalendár, úlohy, zoznamy, rodina a zdieľanie, upozornenia, pripojenie škôl, jedální, e-mailu, WhatsAppu a kalendára, ručné zadávanie. Obmedzené je len používanie umelej inteligencie (Lojzíci).",
-     "Do platených tarifov patria moduly **Bločky** (každý tarif) a **Výdavky, Predplatné, Auto a Kronika** (od Zlatej klasiky)."
+     "Do platených tarifov patria moduly **Bločky** (každý tarif) a **Výdavky, Predplatné, Auto a Kronika** (od Zlatej klasiky). **Rozvrh** je v každom platenom tarife."
     ]
    },
    {

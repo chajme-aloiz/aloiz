@@ -10,6 +10,7 @@ import { cleanupTrials } from "@/lib/trial";
 import { refreshSubscriptions } from "@/lib/play";
 import { rollAdvances } from "@/lib/subs-server";
 import { remindDocs } from "@/lib/hlidac-server";
+import { digestLines } from "@/lib/timetable-server";
 import { syncDueCarRegistry } from "@/lib/car-registry";
 import { accessOf, familiesOf, kidsAsSeenBy, privateToOtherUser, seesMember, sharedKidsOf } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
@@ -95,7 +96,10 @@ export async function GET(req: Request) {
       const n = snoozedNote(w.key, now, s, userItems, seen);
       if (n) sent += await push(n);
     }
-    notes = dueNotes(now, s, userItems, seen, 20, p.id);
+    // Souhrn je právě na řadě (ráno, večer): přidat rozvrh dětí
+    const school = notes.some((n) => /^(morning|evening):/.test(n.key))
+      ? { head: dictText(lang, "tt.title").toLocaleUpperCase(lang), ...await digestLines(db, seen.filter((k) => seesMember(acc, k.id)), userItems, lang, (p as { district?: string }).district || "") } : undefined;
+    notes = dueNotes(now, s, userItems, seen, 20, p.id, school);
     if (!notes.length) continue;
     // Zapsat do deníku; vrátí jen ty, které tam ještě nebyly
     const { data: fresh } = await db.from("notify_log")
