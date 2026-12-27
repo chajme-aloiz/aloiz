@@ -17,7 +17,7 @@ import { sendToUser, pushConfigured } from "@/lib/push";
 import { addDays, localNow } from "@/lib/notify";
 import { docOwner } from "@/lib/hlidac.js";
 import { holidayName, holidaysBetween, isDistrict, memberDistrict } from "@/lib/holidays.js";
-import { bringOn, cleanTable, dayShift, mondayOf, tableFromDays, ttDay } from "@/lib/timetable.js";
+import { bringOn, cleanTable, dayShift, mondayOf, splitDoubles, tableFromDays, ttDay } from "@/lib/timetable.js";
 
 /** Od kterého tarifu je modul Rozvrh (1 = Pohodinda) */
 export const TT_TIER = 1;
@@ -96,8 +96,9 @@ async function openLink(db: SupabaseClient, link: SchoolLink, today: string): Pr
 /** Nový stav rozvrhu po stažení; null = škola nic neposlala */
 function merge(old: Pick<Timetable, "hours" | "lessons"> | null, got: { days: TtDays; table: TtTable | null }) {
   const table = got.table ? cleanTable(got.table.hours, got.table.lessons) : { hours: [], lessons: [] };
-  const next = table.lessons.length ? table : tableFromDays(got.days, old || {});
-  return next.lessons.length || Object.keys(got.days).length ? { ...next, days: got.days } : null;
+  const days = splitDoubles(got.days, [...table.hours, ...(old?.hours || [])]) as TtDays;
+  const next = table.lessons.length ? table : tableFromDays(days, old || {});
+  return next.lessons.length || Object.keys(days).length ? { ...next, days } : null;
 }
 
 export type PullResult = { ok: true } | { students: Student[] } | { error: "empty" };
