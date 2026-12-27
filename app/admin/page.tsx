@@ -881,7 +881,7 @@ function Kalkulacka() {
                 <tr><th style={{ ...th, textAlign: "left", paddingLeft: 0 }}>Tarif</th><th style={th}>Průměrná spotřeba</th><th style={th}>Úplná spotřeba</th></tr>
               </thead>
               <tbody>
-                {["Mix 50 / 35 / 15 %", "Pohodinda", "Zlatá klasika", "Jedu bomby"].map((l, k) => {
+                {["Mix", "Pohodinda", "Zlatá klasika", "Jedu bomby"].map((l, k) => {
                   const p = k === 0 ? 3 : k - 1;
                   return (
                     <tr key={l}>
