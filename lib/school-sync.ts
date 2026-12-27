@@ -5,6 +5,8 @@ import { adminClient, emailAllowed } from "@/lib/supabase-server";
 import { ingest, type Profile } from "@/lib/ingest";
 import { NoLojzikError } from "@/lib/lojzik";
 import { open, seal } from "@/lib/secret-box";
+import { claimLink, releaseLink } from "@/lib/school-lock";
+import { syncTimetables } from "@/lib/timetable-server";
 import * as bk from "@/lib/bakalari";
 import * as ep from "@/lib/edupage";
 import * as so from "@/lib/skolaonline";
@@ -43,22 +45,21 @@ async function setLink(db: Db, id: string, patch: Partial<SchoolLink>) {
 
 /** Stažení na pozadí může rodiče upozornit, když je potřeba znovu přihlásit školní účet. */
 export async function syncLink(db: Db, link: SchoolLink, auto = false): Promise<SyncResult> {
-  // Zámek: obnovovací klíč jde použít jen jednou, takže dvě stahování najednou (plánovač a tlačítko) by se pohádala
-  const stale = new Date(Date.now() - 120_000).toISOString();
-  const { data: claimed } = await db.from("school_links").update({ locked_at: new Date().toISOString() })
-    .eq("id", link.id).or("locked_at.is.null,locked_at.lt." + stale).select("*").maybeSingle();
+  const claimed = await claimLink<SchoolLink>(db, link.id);
   if (!claimed) return { ok: false, status: "busy", found: 0, saved: 0 };
   try {
-    const r = await syncClaimed(db, claimed as SchoolLink);
+    const r = await syncClaimed(db, claimed);
     // Semafor připojení: zapsat výsledek (jen skutečné pokusy o stažení)
     if (["ok", "no_lojzik", "error", "relogin"].includes(r.status)) {
       await noteHealth(db, link.id, r.status === "relogin" ? "login" : r.kind ?? null);
       // Neplatné heslo jednoho účtu: při stažení na pozadí upozornit jen toho rodiče (z tlačítka to vidí hned)
-      if (r.status === "relogin" && auto && (claimed as SchoolLink).status === "ok") await tellRelogin(db, link);
+      if (r.status === "relogin" && auto && claimed.status === "ok") await tellRelogin(db, link);
     }
+    // Rozvrhy, které se z tohoto propojení obnovují (modul Rozvrh). Jejich chyba stažení zpráv nezkazí.
+    if (["ok", "no_lojzik"].includes(r.status)) await syncTimetables(db, link.id).catch((e) => console.error("timetable sync failed", errText(e)));
     return r;
   } finally {
-    await setLink(db, link.id, { locked_at: null });
+    await releaseLink(db, link.id);
   }
 }
 

@@ -291,11 +291,18 @@ export function snoozedNote(key: string, now: Date, s: Settings, items: Item[], 
   return itemNote(it, key, parts.join(" · ") || S[lang].today, names(kidList), lang);
 }
 
+/** Řádky z modulu Rozvrh do souhrnů (lib/timetable-server.ts): ráno dnešní změny, večer zítřek. */
+export type SchoolLines = { head: string; morning: (day: string) => string[]; evening: (day: string) => string[] };
+/** Připojí k souhrnu oddíl Rozvrh; když jinak není co hlásit, založí ho. */
+function withSchool(body: string | null, lines: string[] | undefined, head: string, day: string, lang: Lang) {
+  return lines?.length ? (body || dayCode(day, lang)) + "\n" + section(head, lines) : body;
+}
+
 /**
  * Co se má poslat právě teď. Volá se každých pár minut; okno `windowMin` pokryje zpoždění plánovače.
  * Klíče se ukládají do notify_log, takže se nic nepošle dvakrát.
  */
-export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], windowMin = 20, recipientId?: string): Note[] {
+export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], windowMin = 20, recipientId?: string, school?: SchoolLines): Note[] {
   const tz = s.tz || "Europe/Prague";
   const lang = normLang(s.lang);
   const L = S[lang];
@@ -307,11 +314,12 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
   const inSlot = (t: string, slack: number) => { const d = nowMin - minutesOf(t); return d >= 0 && d < slack; };
 
   if (s.morning_on !== false && inSlot(s.morning_time || "07:00", 90)) {
-    const body = dayDigest(items, kidList, local.date, lang);
+    const body = withSchool(dayDigest(items, kidList, local.date, lang), school?.morning(local.date), school?.head || "", local.date, lang);
     notes.push({ key: "morning:" + local.date, title: L.morning, body: body || "", tag: "morning" });
   }
   if (s.evening_on && inSlot(s.evening_time || "19:00", 90)) {
-    const body = eveningDigest(items, kidList, local.date, lang);
+    const tm = addDays(local.date, 1);
+    const body = withSchool(eveningDigest(items, kidList, local.date, lang), school?.evening(tm), school?.head || "", tm, lang);
     notes.push({ key: "evening:" + local.date, title: L.evening, body: body || "", tag: "evening", url: "/?zabalit=1" });
   }
 

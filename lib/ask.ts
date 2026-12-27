@@ -9,6 +9,7 @@ import { AI_LANG, type Lang } from "./i18n-server";
 import { kidsAsSeenBy, inScope, privateToOtherUser, scopeOf } from "./family";
 import { addDays, expand, localNow, type Item } from "./notify";
 import { ruleCs } from "./repeat.js";
+import { timetableLines } from "./timetable-server";
 import { advPlan } from "./subs.js";
 
 let client: Anthropic | null = null;
@@ -30,7 +31,7 @@ export async function intentOf(text: string, meter?: Meter): Promise<Intent> {
       model: fast,
       max_tokens: 200,
       system: `Rodič píše nebo namlouvá zprávu do aplikace Aloiz (rodinný kalendář a úkoly). Rozhodni, co chce:
-- "question": ptá se na něco, co už v kalendáři, úkolech, účtenkách, autě nebo předplatném je (kdy, kde, co, kolik, co zaplatit, co zabalit, kdy jsem co kupoval, kdy byl servis, jestli něco má...).
+- "question": ptá se na něco, co už v kalendáři, úkolech, účtenkách, autě, předplatném nebo školním rozvrhu je (kdy, kde, co, kolik, co zaplatit, co zabalit, kdy jsem co kupoval, kdy byl servis, jestli něco má...).
 - "add": sděluje nebo vkládá novou informaci k uložení (akce, termín, úkol, věc k donesení, přeposlaná zpráva ze školy), chce něco zapsat či připomenout, zapsat vzpomínku do kroniky nebo deníku, vypráví, co s rodinou zažil (např. "dnes Kubík poprvé jel sám na kole"), nebo píše, co utratil či dostal (např. "dnes výdaj 128 Kč kafe", "kafe 65").
 Když si nejsi jistý, zvol "add".`,
       messages: [{ role: "user", content: s }],
@@ -173,18 +174,20 @@ export async function answerQuestion(db: SupabaseClient, profile: { id: string; 
   const tz = profile.tz || "Europe/Prague";
   const { kids, today, lines, scope } = await familyContext(db, profile.id, lang, tz);
   const modules = await modulesContext(db, scope).catch((e) => { console.error("ask modules failed", e instanceof Error ? e.message : e); return ""; });
+  const { data: prof } = await db.from("profiles").select("district").eq("id", profile.id).maybeSingle();
+  const school = await timetableLines(db, profile.id, new Map(kids.map((k) => [k.id, k.name])), today, lang, prof?.district || "").catch((e) => { console.error("ask timetable failed", e instanceof Error ? e.message : e); return []; });
   const weekday = new Date(today + "T12:00:00Z").toLocaleDateString("cs-CZ", { weekday: "long", timeZone: "UTC" });
   const use = model || process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
   const res = await anthropic().messages.create({
     model: use,
     max_tokens: 2000,
-    system: `Jsi Aloiz, pomocník rodin s kalendářem a úkoly. Rodič se ptá na svůj rodinný kalendář, úkoly, účtenky, auto nebo předplatné. Odpověz jen podle údajů níže.
+    system: `Jsi Aloiz, pomocník rodin s kalendářem a úkoly. Rodič se ptá na svůj rodinný kalendář, úkoly, účtenky, auto, předplatné nebo rozvrh dětí. Odpověz jen podle údajů níže.
 Dnes je ${today} (${weekday}). "Tento týden" je pondělí až neděle týdne, ve kterém je dnešek. V sobotu a v neděli tím rodič spíš myslí nadcházející týden: když to není jasné, uveď obojí.
 Členové rodiny: ${kids.map((k) => k.name + (k.nicks ? " (také " + k.nicks + ")" : "")).join(", ") || "zatím nikdo"}.
 "Já", "mě", "mám" atd. znamená rodiče, který se ptá (člen "${kids.find((k) => /^(Já|Ja|Me|Ich|Yo|Moi|Io|Eu|Ben|أنا|मैं|Aku|Tôi)$/.test(k.name))?.name || "Já"}"), ale u otázek typu "co mám zaplatit" nebo "co mám připravit" myslí rodič celou rodinu.
 Položky rodiny, jedna na řádek (datum | čas | pro koho | typ | název | místo | poznámka | opakování | stav | další údaje):
 ${lines.join("\n") || "(žádné položky)"}
-${modules ? "\n" + modules + "\n" : ""}Pravidla:
+${modules ? "\n" + modules + "\n" : ""}${school.length ? "\nŠkolní rozvrh dětí na dva týdny, jeden den na řádek (co odpadá, se neučí):\n" + school.join("\n") + "\n" : ""}Pravidla:
 - Odpověz v jazyce: ${AI_LANG[lang]}. Česky a slovensky rodiči tykej.
 - Krátce a věcně, nejvýš pár řádků. Data piš lidsky (např. "ve čtvrtek 4. 12. v 8:00"), u více položek použij odrážky "• ".
 - Prostý text bez Markdownu, bez tučného písma a nadpisů.
