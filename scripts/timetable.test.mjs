@@ -1,7 +1,7 @@
 // Modul Rozvrh: pravidla (lib/timetable.js) a čtení odpovědí školních systémů.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bringGuess, bringOn, busyRows, cleanTable, readCells, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectsOf, tableFromDays, ttDay, weekKind, weekNo } from "../lib/timetable.js";
+import { bringGuess, bringOn, busyRows, cleanTable, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectsOf, tableFromDays, ttDay, weekKind, weekNo } from "../lib/timetable.js";
 import { parsePermanent, parseWeek } from "../lib/bakalari.ts";
 import { parseTimetable } from "../lib/skolaonline.ts";
 import { parseCards } from "../lib/edupage.ts";
@@ -75,6 +75,11 @@ test("fotka: široké políčko a skupiny", () => {
   assert.deepEqual(out([c("1", "2", "TV", "Malá"), c("1", "2", "TV", "Hala"), c("3", "3", "M", "7.A")]), [["1", "TV", ""], ["2", "TV", ""], ["3", "M", "7.A"]]);
   assert.deepEqual(out([c("3", "4", "Informatika"), c("3", "3", "Pracovní činnosti"), c("4", "4", "Pracovní činnosti")]), [["3", "Informatika / Pracovní činnosti", ""], ["4", "Informatika / Pracovní činnosti", ""]]);
   assert.deepEqual(out([c("5", "", "M"), c("6", "2", "Čj")]), [["5", "M", ""], ["6", "Čj", ""]]);
+});
+
+test("fotka: řádky od AI", () => {
+  const t = cleanTable([], readCells(readRows(["1|1|2|Tělesná výchova|TV1|Novák|0", "2|0|0|Hudební výchova|||1", "3|2|2|Matematika", "nesmysl", ""])));
+  assert.deepEqual(t.lessons.map((l) => [l.d, l.n, l.s, l.r, l.t, l.w]), [[1, "1", "Tělesná výchova", "TV1", "Novák", 0], [1, "2", "Tělesná výchova", "TV1", "Novák", 0], [2, "0", "Hudební výchova", "", "", 1], [3, "2", "Matematika", "", "", 0]]);
 });
 
 test("snímek obrazovky: dlouhé prázdné pruhy se zkrátí, obsah zůstane", () => {

@@ -9,17 +9,17 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { adminClient, emailAllowed, isAnon, userFromRequest } from "@/lib/supabase-server";
-import { NoLojzikError, measure, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
+import { NoLojzikError, measure, needLojzik, newMeter, smartModel, spendLojzik } from "@/lib/lojzik";
 import { claimLink, releaseLink } from "@/lib/school-lock";
 import { kindOf } from "@/lib/link-health";
 import type { SchoolLink } from "@/lib/school-sync";
 import { TT_SYSTEMS, editableKid, pullTimetable, syncTimetables, timetableFor } from "@/lib/timetable-server";
-import { bringGuess, cleanBring, cleanTable, readCells, subjectKey, subjectsOf } from "@/lib/timetable.js";
+import { bringGuess, cleanBring, cleanTable, readCells, readRows, subjectKey, subjectsOf } from "@/lib/timetable.js";
 import { normLang } from "@/lib/i18n-server";
 import { dictText } from "@/lib/i18n-dict";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 180; // čtení z fotky: dva pokusy po sobě (90 + 75 s)
 
 const Id = z.string().min(1).max(80);
 const Rows = z.array(z.record(z.string(), z.unknown())).max(200);
@@ -108,8 +108,8 @@ export async function POST(req: Request) {
 const Out = z.object({
   found: z.boolean().describe("true, jen když je na obrázku školní rozvrh hodin"),
   hours: z.array(z.object({ n: z.string(), from: z.string(), to: z.string() })).describe("Hodiny v záhlaví rozvrhu a jejich časy HH:MM; když čas není vidět, prázdný text"),
-  lessons: z.array(z.object({ d: z.number().int().describe("1 = pondělí … 5 = pátek"), n: z.string().describe("číslo první hodiny, kterou políčko zabírá"), to: z.string().describe("číslo poslední hodiny, kterou políčko zabírá; u běžné hodiny stejné jako n"), s: z.string().describe("předmět"),
-    r: z.string().describe("učebna, nebo prázdné"), t: z.string().describe("učitel, nebo prázdné"), w: z.number().int().describe("0 = každý týden, 1 = jen lichý, 2 = jen sudý") })),
+  // Řádky místo objektů: plný rozvrh třídy má přes 60 políček a odpověď je tak asi třetinová
+  lessons: z.array(z.string()).describe("Jedno políčko = jeden řádek: den|od|do|předmět|učebna|učitel|týden. den 1 = pondělí … 5 = pátek; od, do = číslo první a poslední hodiny, kterou políčko zabírá (u běžné hodiny stejné); učebna a učitel mohou být prázdné; týden 0 = každý, 1 = jen lichý, 2 = jen sudý. Příklad: 1|3|3|Matematika|12|Nováková|0"),
 });
 
 async function read(db: ReturnType<typeof adminClient>, user: { id: string; email?: string | null }, b: { images: { data: string; media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif" }[]; pdf?: string }) {
@@ -119,31 +119,39 @@ async function read(db: ReturnType<typeof adminClient>, user: { id: string; emai
     ...b.images.map((im) => ({ type: "image" as const, source: { type: "base64" as const, ...im } })),
     { type: "text", text: "Přepiš tento rozvrh hodin." },
   ];
-  const meter = newMeter();
-  let out: z.infer<typeof Out> | null = null;
-  try {
-    const model = await needLojzik(db, user);
-    const res = await new Anthropic().messages.parse({
-      model, max_tokens: 8000,
-      system: `Přepisuješ školní rozvrh hodin jednoho dítěte z fotky, snímku obrazovky nebo PDF do tabulky.
+  let model: string;
+  try { model = await needLojzik(db, user); }
+  catch (e) { if (e instanceof NoLojzikError) return fail("no_lojzik", 402); throw e; }
+  const meter = newMeter(), client = new Anthropic({ maxRetries: 0 });
+  const system = `Přepisuješ školní rozvrh hodin jednoho dítěte z fotky, snímku obrazovky nebo PDF do tabulky.
 - Nejdřív si ujasni, kde jsou dny a kde čísla hodin (dny bývají v řádcích, ale někdy ve sloupcích). Pak projdi každý den hodinu po hodině a hlídej, aby předmět zůstal ve správném sloupci, i když jsou před ním volné hodiny.
 - Prázdné políčko vynech, nic si nedomýšlej. Volnou hodinu, oběd, přestávku ani družinu nepiš.
 - Číslo hodiny opiš z rozvrhu (může začínat nultou). Když v rozvrhu čísla nejsou, čísluj od 1 podle časů.
-- Políčko může být široké přes víc hodin (dvouhodinovka): mezi sloupci v něm chybí svislá čára a předmět je napsaný uprostřed celého bloku. Zapiš ho jednou, n = první a to = poslední hodina, kterou zabírá. U každého políčka porovnej jeho levý a pravý okraj se záhlavím. Platí to i pro políčko rozdělené na skupiny a pro jednotlivé řádky v něm.
+- Políčko může být široké přes víc hodin (dvouhodinovka): mezi sloupci v něm chybí svislá čára a předmět je napsaný uprostřed celého bloku. Zapiš ho jednou, od = první a do = poslední hodina, kterou zabírá. U každého políčka porovnej jeho levý a pravý okraj se záhlavím. Platí to i pro políčko rozdělené na skupiny a pro jednotlivé řádky v něm.
 - Předmět napiš celým názvem v jazyce rozvrhu, když je zkratka jednoznačná (Čj = Český jazyk, M = Matematika, Tv = Tělesná výchova). Nejasnou zkratku nech, jak je.
-- Když je políčko rozdělené na lichý a sudý týden (L/S, 1. a 2. týden), zapiš oba předměty s w 1 a 2. Rozdělení na skupiny (skupina 1, skupina 2, jazyky) lichý ani sudý týden není: zapiš předmět každé skupiny zvlášť s w 0 a stejným n.
-- Jméno učitele a učebnu piš, jen když tam opravdu jsou. Nic jiného z obrázku nepřepisuj.`,
-      messages: [{ role: "user", content }],
-      output_config: { effort: "medium", format: zodOutputFormat(Out) },
-    });
-    measure(meter, model, res.usage);
-    out = res.parsed_output;
-  } catch (e) {
-    if (e instanceof NoLojzikError) return fail("no_lojzik", 402);
-    console.error("timetable read failed", e instanceof Error ? e.message : e);
-    return fail("failed", 502);
+- Když je políčko rozdělené na lichý a sudý týden (L/S, 1. a 2. týden), zapiš oba předměty s týdnem 1 a 2. Rozdělení na skupiny (skupina 1, skupina 2, jazyky) lichý ani sudý týden není: zapiš předmět každé skupiny na vlastní řádek s týdnem 0 a stejnými hodinami.
+- Jméno učitele a učebnu piš, jen když tam opravdu jsou. Nic jiného z obrázku nepřepisuj.`;
+  const ask = async (m: string, effort: "low" | "medium", timeout: number) => {
+    const res = await client.messages.create({ model: m, max_tokens: 16000, system, messages: [{ role: "user", content }], output_config: { effort, format: zodOutputFormat(Out) } }, { timeout });
+    measure(meter, m, res.usage); // spotřeba se zapíše i u useknuté odpovědi
+    if (res.stop_reason !== "end_turn") throw new Error("stop: " + res.stop_reason);
+    const out = Out.parse(JSON.parse(res.content.map((c) => c.type === "text" ? c.text : "").join("")));
+    return { found: out.found, table: cleanTable(out.hours, readCells(readRows(out.lessons))) };
+  };
+  // Když levnější model rozvrh nepřečte (chyba, čas, nic nenašel), zkusí to jednou chytřejší
+  let got: Awaited<ReturnType<typeof ask>> | null = null, why = "";
+  for (const [m, effort, timeout] of [[model, "medium", 90_000], [smartModel(), "low", 75_000]] as const) {
+    try {
+      const r = await ask(m, effort, timeout);
+      got = r;
+      if (r.found && r.table.lessons.length) break;
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      why = e instanceof Anthropic.APIConnectionTimeoutError ? "timeout" : e instanceof Anthropic.APIError ? "api " + (e.status || "") : msg.startsWith("stop: ") ? msg.slice(6) : "format";
+      console.error("timetable read failed", m, why, msg);
+    }
   }
+  if (!got) return Response.json({ error: "failed", why: why.trim() }, { status: 502 });
   await spendLojzik(db, user.id, { kind: "rozvrh", label: "Rozvrh", meter });
-  const table = cleanTable(out?.hours, readCells(out?.lessons));
-  return !out?.found || !table.lessons.length ? fail("empty", 422) : Response.json({ ok: true, ...table });
+  return !got.found || !got.table.lessons.length ? fail("empty", 422) : Response.json({ ok: true, ...got.table });
 }
