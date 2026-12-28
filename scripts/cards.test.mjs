@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
-import { CARD_SHOPS, CODE_KINDS, cardColor, cardShop, cleanCode, eanOk, guessKind, showCode } from "../lib/cards.js";
+import { CARD_SHOPS, CODE_KINDS, cardColor, cardShop, cardSure, cardWeb, cleanCode, cleanWeb, eanOk, guessKind, showCode } from "../lib/cards.js";
 import { cardSvg } from "../lib/card-code.js";
 import { readCard, setup } from "../lib/card-read.js";
 
@@ -14,6 +14,12 @@ test("obchod podle názvu", () => {
   assert.equal(cardShop("LIDL").name, "Lidl Plus");
   assert.equal(cardShop("Tesco mamka").name, "Tesco Clubcard");
   assert.equal(cardShop("dmychadlo"), null);
+  assert.equal(cardWeb({ name: "Knihy Dobrovský" }), "knihydobrovsky.cz");
+  assert.equal(cardWeb({ name: "mcdonald's" }), "mcdonalds.cz");
+  assert.ok(cardSure("Lidl") && !cardSure("House of Burgers") && !cardSure("Kavárna"));
+  assert.equal(cardWeb({ name: "A3 Sport" }), "a3sport.cz");
+  assert.equal(cardWeb({ name: "Zverimex", web: "zverimex.cz" }), "zverimex.cz");
+  assert.equal(cleanWeb(" https://www.Knihy.cz/akce?x=1"), "knihy.cz"); assert.equal(cleanWeb("knihy"), "");
   assert.equal(cardColor("Knihkupectví"), cardColor("knihkupectvi"));
 });
 test("bílé písmo je na každé barvě karty čitelné (kontrast 4,5)", () => {
