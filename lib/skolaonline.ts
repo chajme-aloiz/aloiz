@@ -91,7 +91,7 @@ export type SolMessage = {
 };
 export type SolHour = {
   scheduledHourId?: string; beginTime?: string; endTime?: string; hourType?: Named; hourKind?: Named;
-  subject?: Named; rooms?: Named[]; title?: string; description?: string;
+  subject?: Named; title?: string; description?: string;
   teachers?: Named[]; lessonIdFrom?: string | number; detailHours?: { name?: string }[];
 };
 /** Školní akce z rozvrhu, už spojená z jednotlivých hodin do jednoho bloku za den. */
@@ -177,7 +177,7 @@ export function parseTimetable(days: { date?: string; schedules?: SolHour[] }[])
     if (!s) continue;
     // Číslo hodiny jen když ho odpověď opravdu má, nehádat ho z pořadí
     const n = [h.detailHours?.[0]?.name, h.lessonIdFrom].map((x) => /^\d{1,2}(?=\D|$)/.exec(String(x ?? "").trim())?.[0] || "").find(Boolean) || "";
-    (out[date] ||= { l: [] }).l.push({ n, from: hm(h.beginTime), to: hm(h.endTime), s: s.slice(0, 80), r: (h.rooms || []).map((r) => r.abbrev || r.name || "").filter(Boolean).join(", ").slice(0, 30),
+    (out[date] ||= { l: [] }).l.push({ n, from: hm(h.beginTime), to: hm(h.endTime), s: s.slice(0, 80),
       t: (h.teachers || []).map((x) => x.displayName || x.name || "").filter(Boolean).join(", ").slice(0, 60), c: gone ? "x" : changed ? "c" : "",
       i: gone || changed ? [h.hourType?.description, h.description].filter(Boolean).join(": ").replace(/\s+/g, " ").slice(0, 160) : "" });
   }

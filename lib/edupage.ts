@@ -248,7 +248,7 @@ export async function login(sub: string, username: string, password: string): Pr
 // ---------- data ----------
 export type EpUser = { userid: string; name: string; students: string[]; school: string; gsechash: string };
 /** Číselníky ze stránky účtu, které potřebuje rozvrh: žáci účtu a názvy předmětů, učitelů a učeben podle čísla. */
-export type EpBook = { students: { id: string; name: string }[]; subjects: Record<string, string>; teachers: Record<string, string>; rooms: Record<string, string> };
+export type EpBook = { students: { id: string; name: string }[]; subjects: Record<string, string>; teachers: Record<string, string> };
 export type EpItem = {
   timelineid?: string; typ?: string; text?: string; data?: string | Record<string, unknown>; timestamp?: string; cas_pridania?: string;
   cas_udalosti?: string; user_meno?: string; vlastnik?: string; vlastnik_meno?: string; removed?: string | number;
@@ -293,7 +293,6 @@ export async function home(jar: Jar, sub: string): Promise<{ user: EpUser; items
     students: own.map(([id, s]) => ({ id, name: full(s) || id })),
     subjects: labels(dbi.subjects, (x) => String(x.name || x.short || "")),
     teachers: labels(dbi.teachers, (x) => full(x) || String(x.short || "")),
-    rooms: labels(dbi.classrooms, (x) => String(x.short || x.name || "")),
   };
   const row = (d.userrow || {}) as Record<string, unknown>;
   const name = [row.p_meno, row.p_priezvisko].filter(Boolean).join(" ").trim() || [row.Meno, row.Priezvisko].filter(Boolean).join(" ").trim();
@@ -327,7 +326,7 @@ export function itemData(i: EpItem): Record<string, unknown> {
 
 // ---------- rozvrh (modul Rozvrh) ----------
 type EpCard = { type?: string; date?: string; uniperiod?: string | number; starttime?: string; endtime?: string; subjectid?: string | number; name?: string;
-  teacherids?: (string | number)[]; classroomids?: (string | number)[]; changed?: unknown; removed?: unknown; cancelled?: unknown };
+  teacherids?: (string | number)[]; changed?: unknown; removed?: unknown; cancelled?: unknown };
 
 /** Skutečné dny rozvrhu z položek „ttitems“. Popis rozhraní neexistuje, proto se bere jen to, co má datum, čas a název. */
 export function parseCards(cards: EpCard[], book: EpBook): TtDays {
@@ -338,7 +337,7 @@ export function parseCards(cards: EpCard[], book: EpBook): TtDays {
     const s = (book.subjects[String(c.subjectid ?? "")] || c.name || "").trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !from || !to || !s) continue;
     const gone = !!c.removed || !!c.cancelled || c.type === "absent", n = String(c.uniperiod ?? "").trim();
-    (out[date] ||= { l: [] }).l.push({ n: /^\d{1,2}$/.test(n) ? n : "", from, to, s: s.slice(0, 80), r: list(c.classroomids, book.rooms).slice(0, 30), t: list(c.teacherids, book.teachers).slice(0, 60),
+    (out[date] ||= { l: [] }).l.push({ n: /^\d{1,2}$/.test(n) ? n : "", from, to, s: s.slice(0, 80), t: list(c.teacherids, book.teachers).slice(0, 60),
       c: gone ? "x" : c.changed || (c.type && c.type !== "card") ? "c" : "", i: "" });
   }
   return out;

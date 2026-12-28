@@ -1811,7 +1811,6 @@ p.exwhat{margin:4px 0 0}
 .ttsub{flex:1;min-width:0}
 .ttsub b{font-size:16px;font-weight:500}
 .ttsub small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
-.ttroom{flex:none;max-width:90px;font-size:13px;color:var(--muted);text-align:end}
 .ttrow.now .ttn,.ttrow.now .ttsub b{color:var(--rasp);font-weight:600}
 .ttrow.off b{color:var(--muted);text-decoration:line-through}
 .ttrow.off small,.ttrow.chg .ttsub small{color:var(--alert)}
@@ -1824,7 +1823,6 @@ p.exwhat{margin:4px 0 0}
 .ttgn small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ttcell{min-height:50px;min-width:0;padding:5px 3px;border-radius:9px;background:color-mix(in srgb,var(--c) 22%,var(--card));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-size:11.5px;font-weight:500;line-height:1.15}
 .ttcell span{max-width:100%;overflow-wrap:break-word;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.ttcell small{display:block;margin-top:1px;font-size:10.5px;font-weight:400;color:var(--muted)}
 .ttcell.none{background:var(--soft);opacity:.45}
 .ttcell.off{background:var(--soft);color:var(--muted);text-decoration:line-through}
 .ttcell.chg{box-shadow:inset 0 0 0 1.5px var(--alert)}
@@ -1839,7 +1837,6 @@ p.exwhat{margin:4px 0 0}
 .ttin{display:flex;flex-wrap:wrap;gap:4px 6px}
 .ttin small{flex:0 0 100%;font-size:12px;color:var(--muted)}
 .ttin input{flex:1;min-width:0;margin:0}
-.ttin .ttr{flex:0 0 84px;width:84px}
 .ttbell input{flex:1;min-width:0;margin:0}
 .ttswitch{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:16px;cursor:pointer}
 .ttswitch span{flex:1}

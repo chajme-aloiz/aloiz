@@ -120,7 +120,7 @@ const Out = z.object({
   found: z.boolean().describe("true, jen když je na obrázku školní rozvrh hodin"),
   hours: z.array(z.object({ n: z.string(), from: z.string(), to: z.string() })).describe("Hodiny v záhlaví rozvrhu a jejich časy HH:MM; když čas není vidět, prázdný text"),
   // Řádky místo objektů: plný rozvrh třídy má přes 60 políček a odpověď je tak asi třetinová
-  lessons: z.array(z.string()).describe("Jedno políčko = jeden řádek: den|od|do|předmět|učebna|učitel|týden. den 1 = pondělí … 5 = pátek; od, do = číslo první a poslední hodiny, kterou políčko zabírá (u běžné hodiny stejné); učebna a učitel mohou být prázdné; týden 0 = každý, 1 = jen lichý, 2 = jen sudý. Příklad: 1|3|3|Matematika|12|Nováková|0"),
+  lessons: z.array(z.string()).describe("Jedno políčko = jeden řádek: den|od|do|předmět|učitel|týden. den 1 = pondělí … 5 = pátek; od, do = číslo první a poslední hodiny, kterou políčko zabírá (u běžné hodiny stejné); učitel může být prázdný; týden 0 = každý, 1 = jen lichý, 2 = jen sudý. Příklad: 1|3|3|Matematika|Nováková|0"),
 });
 
 // Výsledky čtení na pozadí: soukromé úložiště zdrojů, složka uživatele (smaže se i s účtem). Bez fotky, jen přečtená tabulka.
@@ -168,7 +168,7 @@ async function read(db: ReturnType<typeof adminClient>, user: { id: string; emai
 - Políčko může být široké přes víc hodin (dvouhodinovka): mezi sloupci v něm chybí svislá čára a předmět je napsaný uprostřed celého bloku. Zapiš ho jednou, od = první a do = poslední hodina, kterou zabírá. U každého políčka porovnej jeho levý a pravý okraj se záhlavím. Platí to i pro políčko rozdělené na skupiny a pro jednotlivé řádky v něm.
 - Předmět napiš celým názvem v jazyce rozvrhu, když je zkratka jednoznačná (Čj = Český jazyk, M = Matematika, Tv = Tělesná výchova). Nejasnou zkratku nech, jak je.
 - Když je políčko rozdělené na lichý a sudý týden (L/S, 1. a 2. týden), zapiš oba předměty s týdnem 1 a 2. Rozdělení na skupiny (skupina 1, skupina 2, jazyky) lichý ani sudý týden není: zapiš předmět každé skupiny na vlastní řádek s týdnem 0 a stejnými hodinami. Číslo skupiny do názvu předmětu nepiš.
-- Jméno učitele a učebnu piš, jen když tam opravdu jsou. Nic jiného z obrázku nepřepisuj.`;
+- Jméno učitele piš, jen když tam opravdu je. Učebnu nepiš nikdy, ani do názvu předmětu. Nic jiného z obrázku nepřepisuj.`;
   const ask = async (m: string, effort: "low" | "medium", timeout: number) => {
     const res = await client.messages.create({ model: m, max_tokens: 16000, system, messages: [{ role: "user", content }], output_config: { effort, format: zodOutputFormat(Out) } }, { timeout });
     measure(meter, m, res.usage); // spotřeba se zapíše i u useknuté odpovědi
