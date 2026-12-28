@@ -1333,7 +1333,7 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .tabdot{position:absolute;top:-2px;inset-inline-end:-4px;width:8px;height:8px;border-radius:4px;background:var(--rasp)}
 .tabadd{flex:none;width:54px;height:54px;margin:-24px 6px 0;border-radius:27px;border:none;background:var(--rasp-btn);color:var(--on-rasp);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px color-mix(in srgb,var(--rasp-btn) 30%,transparent)}
 .tabadd svg{width:24px;height:24px}
-/* Zásuvka s moduly nad lištou na Dnes (uživatel 28. 12.) */
+/* Zásuvka s moduly nad spodní lištou (uživatel 28. 12.) */
 .fab.open{z-index:46}
 .tabbar.pull,.drawer,.drawshade{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tabbar.pull{position:relative}
