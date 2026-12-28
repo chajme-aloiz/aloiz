@@ -1817,11 +1817,11 @@ p.exwhat{margin:4px 0 0}
 .ttsq b{max-width:100%;padding:0 2px;margin-bottom:3px;font-size:15px;font-weight:500;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ttsq b,.ttsq small{position:relative}
 .ttsq small{font-size:10.5px;line-height:1.2;font-variant-numeric:tabular-nums}
-.ttsq.hit{color:var(--ink)}
+.ttsq.hit{color:var(--ink);border:1.5px solid color-mix(in srgb,var(--rasp) 45%,var(--card))}
 .ttsq.hit b{font-weight:700}
 .ttstrip i{position:absolute;top:0;bottom:0;pointer-events:none}
 .ttstrip i.ev{background:color-mix(in srgb,var(--rasp) 42%,transparent)}
-.ttstrip i.trip{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--rasp) 30%,transparent) 0 3px,color-mix(in srgb,var(--rasp) 10%,transparent) 3px 7px)}
+.ttstrip i.trip{background:color-mix(in srgb,var(--rasp) 16%,transparent)}
 .tttrip{display:flex;gap:10px;margin-top:12px}
 .tttrip > div{flex:1;min-width:0}
 .tttrip span{font-size:13px;color:var(--muted)}
