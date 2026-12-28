@@ -389,6 +389,10 @@ button.optbtn,.optmain{width:100%;font:inherit;font-size:16px;color:var(--ink);t
 .optx svg{width:16px;height:16px}
 .optrem .selmenu,.fields .selmenu,.exq .selmenu{width:100%;max-height:min(46vh,360px);scroll-margin-bottom:120px}
 .optrem .selmenu .whoitem,.fields .selmenu .whoitem,.exq .selmenu .whoitem{min-height:36px}
+/* Pro koho: tlačítko je úzké podle vybraného jména, nabídka se řídí svým obsahem */
+.typerow .selmenu{inset-inline:auto 0;width:max-content;min-width:max(100%,190px);max-width:min(320px,calc(100vw - 64px))}
+.typerow .selmenu .whoname{min-width:0;overflow-wrap:anywhere}
+.selmenu .whoitem svg{flex:none}
 .leadcustom .whosel{flex:none}
 .leadat{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .leadcustom .selbtn{min-height:40px;gap:8px}
