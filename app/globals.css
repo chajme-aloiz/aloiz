@@ -1519,9 +1519,18 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .buycard .packrow .pt{overflow-wrap:anywhere}
 .buyedit{display:flex;align-items:center;gap:6px}
 /* Akční ceny u věcí v Nákupu (zkouška pro správce, 28. 12.) */
-.dealbar{margin-top:12px}
-.dealbar .chips{margin-top:10px}
-.dealtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dealbar{margin-top:12px;display:flex;align-items:center;gap:8px}
+.dealbar .whosel{flex:1;min-width:0}
+.dealbar .chip{flex:none}
+.dealbar .selbtn{padding-block:0;padding-inline:16px 12px;border:1px solid var(--line);border-radius:22px;background:var(--card);font-size:15px;font-weight:500}
+.dealbar .selbtn[aria-expanded="true"]{border-color:var(--muted)}
+/* Po každém zaškrtnutí se nabídka kreslí znovu, animace by blikala */
+.dealbar .selmenu{animation:none}
+.dealbar .selmenu .whoitem,.dealbar .selmenu .whoitem[aria-selected="true"]{min-height:44px;background:transparent}
+.dealbar .box{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;flex:none}
+.dealbar .whoitem[aria-selected="true"] .box{background:var(--rasp-btn);border-color:var(--rasp-btn)}
+.dealbar .whoitem .box svg{width:14px;height:14px}
+.dealbar .whoitem .box svg path{stroke:#fff}
 .packrow small.deal{line-height:1.35;margin-top:4px}
 .deal b{font-weight:600;color:var(--ink)}
 .deal b.best{color:var(--rasp)}
