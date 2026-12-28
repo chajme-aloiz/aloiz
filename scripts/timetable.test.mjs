@@ -1,7 +1,7 @@
 // Modul Rozvrh: pravidla (lib/timetable.js) a čtení odpovědí školních systémů.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectAbbr, subjectsOf, tableFromDays, ttDay, ttHit, ttNow, ttStrip, weekKind, weekNo } from "../lib/timetable.js";
+import { bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectAbbr, subjectsOf, tableFromDays, ttDay, ttGaps, withGaps, ttHit, ttNow, ttStrip, weekKind, weekNo } from "../lib/timetable.js";
 import { parsePermanent, parseWeek } from "../lib/bakalari.ts";
 import { parseTimetable } from "../lib/skolaonline.ts";
 import { parseCards } from "../lib/edupage.ts";
@@ -177,4 +177,18 @@ test("zkratky podle školy: z fotky, z Bakalářů i EduPage, skupiny vedle sebe
   const days = parseCards([{ type: "card", date: "2027-01-04", uniperiod: "1", starttime: "08:00", endtime: "08:45", subjectid: 7 }], { students: [], subjects: { 7: "Matematika" }, shorts: { 7: "Mat." }, teachers: {} });
   assert.equal(days["2027-01-04"].l[0].a, "Mat.");
   assert.equal(tableFromDays(days).lessons[0].a, "Mat.");
+});
+
+test("volné hodiny: jen mezi vyučováním, podle zvonění i podle vynechaného čísla", () => {
+  const H = [["1", "08:00", "08:45"], ["2", "08:55", "09:40"], ["3", "10:00", "10:45"], ["4", "10:55", "11:40"], ["5", "11:50", "12:35"]].map(([n, from, to]) => ({ n, from, to }));
+  const l = (...ns) => ns.map((n) => ({ ...H.find((h) => h.n === n), s: "M", a: "M" })), short = (x) => x.map((g) => [g.n, g.from, g.to, g.q]);
+  assert.deepEqual(short(ttGaps(l("2", "4"), H)), [["3", "10:00", "10:45", false]]);
+  assert.deepEqual(ttGaps(l("1", "2", "3"), H), []);
+  assert.deepEqual(ttGaps([], H), []);
+  assert.deepEqual(short(ttGaps(l("1", "4"), H)).map((x) => x[0]), ["2", "3"]);
+  // Zvonění volné hodiny neznáme: políčko je, časy se neukazují
+  assert.deepEqual(short(ttGaps(l("2", "4"), l("2", "4"))), [["3", "09:40", "10:55", true]]);
+  // Dvouhodinovka vcelku ani souběžné skupiny volno nedělají
+  assert.deepEqual(ttGaps([{ n: "1", from: "08:00", to: "09:40", s: "Tv" }, ...l("3")], H), []);
+  assert.deepEqual(ttStrip(withGaps(l("2", "4", "5"), H)).cells.map((c) => [c.a, c.g]), [["M", false], ["", true], ["M", false], ["M", false]]);
 });
