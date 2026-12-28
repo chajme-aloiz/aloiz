@@ -6,7 +6,7 @@ import { parsePermanent, parseWeek } from "../lib/bakalari.ts";
 import { parseTimetable } from "../lib/skolaonline.ts";
 import { parseCards } from "../lib/edupage.ts";
 
-const L = (n, s, more = {}) => ({ n, from: { 1: "08:00", 2: "08:55", 3: "10:00" }[n], to: { 1: "08:45", 2: "09:40", 3: "10:45" }[n], s, r: "", t: "", c: "", i: "", ...more });
+const L = (n, s, more = {}) => ({ n, from: { 1: "08:00", 2: "08:55", 3: "10:00" }[n], to: { 1: "08:45", 2: "09:40", 3: "10:45" }[n], s, t: "", c: "", i: "", ...more });
 
 test("týden: ISO číslo, lichý a sudý, i přes konec roku", () => {
   assert.equal(weekNo("2026-12-31"), 53);
@@ -70,16 +70,16 @@ test("dvouhodinovka: jedna dlouhá hodina ze školy se rozdělí podle zvonění
 });
 
 test("fotka: široké políčko a skupiny", () => {
-  const c = (n, to, s, r = "") => ({ d: 1, n, to, s, r, t: "", w: 0 });
-  const out = (l) => cleanTable([], readCells(l)).lessons.map((x) => [x.n, x.s, x.r]);
-  assert.deepEqual(out([c("1", "2", "TV", "Malá"), c("1", "2", "TV", "Hala"), c("3", "3", "M", "7.A")]), [["1", "TV", ""], ["2", "TV", ""], ["3", "M", "7.A"]]);
-  assert.deepEqual(out([c("3", "4", "Informatika"), c("3", "3", "Pracovní činnosti"), c("4", "4", "Pracovní činnosti")]), [["3", "Informatika / Pracovní činnosti", ""], ["4", "Informatika / Pracovní činnosti", ""]]);
-  assert.deepEqual(out([c("5", "", "M"), c("6", "2", "Čj")]), [["5", "M", ""], ["6", "Čj", ""]]);
+  const c = (n, to, s) => ({ d: 1, n, to, s, t: "", w: 0 });
+  const out = (l) => cleanTable([], readCells(l)).lessons.map((x) => [x.n, x.s]);
+  assert.deepEqual(out([c("1", "2", "TV"), c("1", "2", "TV"), c("3", "3", "M")]), [["1", "TV"], ["2", "TV"], ["3", "M"]]);
+  assert.deepEqual(out([c("3", "4", "Informatika"), c("3", "3", "Pracovní činnosti"), c("4", "4", "Pracovní činnosti")]), [["3", "Informatika / Pracovní činnosti"], ["4", "Informatika / Pracovní činnosti"]]);
+  assert.deepEqual(out([c("5", "", "M"), c("6", "2", "Čj")]), [["5", "M"], ["6", "Čj"]]);
 });
 
 test("fotka: řádky od AI", () => {
-  const t = cleanTable([], readCells(readRows(["1|1|2|Tělesná výchova|TV1|Novák|0", "2|0|0|Hudební výchova|||1", "3|2|2|Matematika", "nesmysl", ""])));
-  assert.deepEqual(t.lessons.map((l) => [l.d, l.n, l.s, l.r, l.t, l.w]), [[1, "1", "Tělesná výchova", "TV1", "Novák", 0], [1, "2", "Tělesná výchova", "TV1", "Novák", 0], [2, "0", "Hudební výchova", "", "", 1], [3, "2", "Matematika", "", "", 0]]);
+  const t = cleanTable([], readCells(readRows(["1|1|2|Tělesná výchova|Novák|0", "2|0|0|Hudební výchova||1", "3|2|2|Matematika", "nesmysl", ""])));
+  assert.deepEqual(t.lessons.map((l) => [l.d, l.n, l.s, l.t, l.w]), [[1, "1", "Tělesná výchova", "Novák", 0], [1, "2", "Tělesná výchova", "Novák", 0], [2, "0", "Hudební výchova", "", 1], [3, "2", "Matematika", "", 0]]);
 });
 
 test("čáry tabulky: dvouhodinovka zapsaná jen do jedné hodiny se doplní", () => {
@@ -118,11 +118,11 @@ const BK = {
 };
 test("Bakaláři: skutečný týden a stálý rozvrh", () => {
   const w = parseWeek({ ...BK, Days: [
-    { Date: "2027-01-04T00:00:00+01:00", DayOfWeek: 1, DayType: "WorkDay", Atoms: [{ HourId: 3, SubjectId: "S1", TeacherId: "T1", RoomId: "R1", CycleIds: [], Change: null },
+    { Date: "2027-01-04T00:00:00+01:00", DayOfWeek: 1, DayType: "WorkDay", Atoms: [{ HourId: 3, SubjectId: "S1", TeacherId: "T1", RoomId: "R1", CycleIds: [], Change: { ChangeSubject: null, ChangeType: "RoomChanged", Description: "Změna místnosti", TypeName: null } },
       { HourId: 4, SubjectId: null, Change: { ChangeSubject: null, ChangeType: "Canceled", Description: "Odpadá Tv", TypeName: null } }] },
     { Date: "2027-01-05T00:00:00+01:00", DayOfWeek: 2, DayType: "Holiday", DayDescription: "Prázdniny", Atoms: [] },
     { Date: "2027-01-06T00:00:00+01:00", DayOfWeek: 3, DayType: "WorkDay", Atoms: [] }] });
-  assert.deepEqual(w["2027-01-04"].l.map((l) => [l.n, l.from, l.s, l.r, l.c]), [["1", "08:00", "Matematika", "12", ""], ["2", "08:55", "Odpadá Tv", "", "x"]]);
+  assert.deepEqual(w["2027-01-04"].l.map((l) => [l.n, l.from, l.s, l.c]), [["1", "08:00", "Matematika", ""], ["2", "08:55", "Odpadá Tv", "x"]]);
   assert.equal(w["2027-01-05"].o, "Prázdniny");
   assert.equal(w["2027-01-06"], undefined);
   const p = parsePermanent({ ...BK, Days: [{ DayOfWeek: 1, Atoms: [{ HourId: 3, SubjectId: "S1", CycleIds: ["L", "S"] }, { HourId: 4, SubjectId: "S2", CycleIds: ["S"] }] }] });
@@ -132,7 +132,7 @@ test("Bakaláři: skutečný týden a stálý rozvrh", () => {
 test("Škola OnLine a EduPage: neznámé položky nic nerozbijí", () => {
   const so = parseTimetable([{ date: "2027-01-04T00:00:00", schedules: [{ beginTime: "2027-01-04T08:00:00", endTime: "2027-01-04T08:45:00", subject: { name: "Matematika" }, detailHours: [{ name: "1" }] }, {}] }]);
   assert.deepEqual(so["2027-01-04"].l.map((l) => [l.n, l.from, l.to, l.s]), [["1", "08:00", "08:45", "Matematika"]]);
-  const book = { students: [], subjects: { 7: "Matematika" }, teachers: {}, rooms: { 2: "A1" } };
+  const book = { students: [], subjects: { 7: "Matematika" }, teachers: {} };
   const ep = parseCards([{ type: "card", date: "2027-01-04", uniperiod: "1", starttime: "08:00", endtime: "08:45", subjectid: 7, classroomids: ["2"] }, { type: "event", name: "Bez času", date: "2027-01-04" }, { type: "card", date: "2027-01-04", starttime: "08:55", endtime: "09:40", uniperiod: "2", subjectid: 7, removed: true }], book);
-  assert.deepEqual(ep["2027-01-04"].l.map((l) => [l.n, l.s, l.r, l.c]), [["1", "Matematika", "A1", ""], ["2", "Matematika", "", "x"]]);
+  assert.deepEqual(ep["2027-01-04"].l.map((l) => [l.n, l.s, l.c]), [["1", "Matematika", ""], ["2", "Matematika", "x"]]);
 });

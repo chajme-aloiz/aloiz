@@ -214,7 +214,7 @@ export async function timetableLines(db: SupabaseClient, userId: string, nameOf:
   for (const tt of data as Timetable[]) for (let k = 0; k < 14; k++) {
     const date = addDays(today, k), d = ttDay(tt, date, freeName(date, lang, base, (kids as Kid[] | null)?.find((x) => x.id === tt.child_id)?.district));
     if (!d.lessons.length && !d.off) continue;
-    const l = d.lessons.map((x) => (x.n ? x.n + ". " : "") + x.from + " " + x.s + (x.r ? " (" + x.r + ")" : "") + (x.c === "x" ? " ODPADÁ" : x.c === "c" ? " změna" : ""));
+    const l = d.lessons.map((x) => (x.n ? x.n + ". " : "") + x.from + " " + x.s + (x.c === "x" ? " ODPADÁ" : x.c === "c" ? " změna" : ""));
     const things = bringOn(tt, d).map((x) => x.s + ": " + x.what);
     out.push([date, nameOf.get(tt.child_id), d.off ? "volno (" + d.off + ")" : d.from ? "vyučování " + d.from + "–" + d.to : "bez vyučování", l.join(", "), things.length ? "s sebou " + things.join(", ") : ""].filter(Boolean).join(" | "));
   }
