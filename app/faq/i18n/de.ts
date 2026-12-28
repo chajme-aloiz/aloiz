@@ -250,7 +250,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Öffne unter **Module** den **Stundenplan** und wähle ein Kind. Ich lade ihn aus dem verbundenen Bakaláři, EduPage oder Škola OnLine (ohne Lojzík, mit Vertretungen und Ausfällen), lese ihn von einem Foto oder PDF (1 Lojzík), oder du gibst ihn von Hand ein.",
      "Du siehst, wann wer anfängt und aufhört und was gerade dran ist. Notiere zu einem Fach, was mitkommt, und ich erinnere dich am Abend davor. Wenn sich für heute oder morgen Beginn oder Ende ändert, sage ich Bescheid (nur beim Stundenplan aus der Schule). Deinem Kind schickst du ihn als Bild.",
-     "Der **Stundenplan** gehört zu jedem kostenpflichtigen Tarif."
+     "Der **Stundenplan** ist ab dem Tarif Familie enthalten."
     ]
    },
    {
@@ -635,7 +635,7 @@ const FAQ: FaqCat[] = [
     "q": "Ist Aloiz kostenlos?",
     "a": [
      "Ja. Kostenlos sind Kalender, Aufgaben, Listen, Familie und Teilen, Benachrichtigungen, das Verbinden von Schulen, Kantinen, E-Mail, WhatsApp und Kalender, manuelle Eingabe. Begrenzt ist nur die Nutzung der künstlichen Intelligenz (Lojzíks).",
-     "Zu den kostenpflichtigen Tarifen gehören die Module **Kassenbons** (jeder Tarif) sowie **Ausgaben, Abos, Auto und Chronik** (ab dem Tarif Familie). Der **Stundenplan** gehört zu jedem kostenpflichtigen Tarif."
+     "Zu den kostenpflichtigen Tarifen gehören die Module **Kassenbons** (jeder Tarif) sowie **Ausgaben, Abos, Auto, Chronik, Stundenplan und Fristenwächter** (ab dem Tarif Familie)."
     ]
    },
    {

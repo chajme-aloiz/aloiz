@@ -250,7 +250,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Open **Timetable** in **Modules** and pick a child. I download the timetable from connected Bakaláři, EduPage or Škola OnLine (no Lojzík needed, including substitutions and cancelled lessons), read it from a photo or PDF (1 Lojzík), or you enter it by hand.",
      "You see when each child starts and finishes and what's on now. Note what to bring for a subject and I'll remind you the evening before. When the start or end changes for today or tomorrow, I'll let you know (only for a timetable downloaded from school). You can send it to your child as an image.",
-     "**Timetable** is part of every paid plan."
+     "**Timetable** is included from the Family plan up."
     ]
    },
    {
@@ -635,7 +635,7 @@ const FAQ: FaqCat[] = [
     "q": "Is Aloiz free?",
     "a": [
      "Yes. These are free: calendar, tasks, lists, family and sharing, notifications, connecting schools, canteens, email, WhatsApp and calendar, manual entry. Only the use of artificial intelligence (Lojzíks) is limited.",
-     "Paid plans include the modules **Receipts** (every plan) and **Expenses, Subscriptions, Car and Journal** (from the Family plan up). **Timetable** is part of every paid plan."
+     "Paid plans include the modules **Receipts** (every plan) and **Expenses, Subscriptions, Car, Journal, Timetable and Expiry tracker** (from the Family plan up)."
     ]
    },
    {

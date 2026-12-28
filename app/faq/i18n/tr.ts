@@ -250,7 +250,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "**Modüller**’de **Ders programı**’nı aç ve çocuğu seç. Programı bağlı Bakaláři, EduPage veya Škola OnLine’dan indiririm (Lojzík harcamadan, vekil ve iptal edilen derslerle), fotoğraftan veya PDF’den okurum (1 Lojzík) ya da sen elle girersin.",
      "Kimin ne zaman başlayıp bitirdiğini ve şimdi hangi dersin olduğunu görürsün. Derse ne götürüleceğini yaz, önceki akşam hatırlatırım. Bugün veya yarın için başlangıç ya da bitiş değişirse haber veririm (yalnızca okuldan indirilen programda). Çocuğuna resim olarak gönderirsin.",
-     "**Ders programı** her ücretli plana dahildir."
+     "**Ders programı** Aile planından itibaren dahildir."
     ]
    },
    {
@@ -635,7 +635,7 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz ücretsiz mi?",
     "a": [
      "Evet. Ücretsiz olanlar: takvim, görevler, listeler, aile ve paylaşım, bildirimler, okulların, yemekhanelerin, e-postanın, WhatsApp’ın ve takvimin bağlanması, elle giriş. Yalnızca yapay zekâ kullanımı (Lojzík’ler) sınırlıdır.",
-     "Ücretli planlara şu modüller dahildir: **Fişler** (her plan) ve **Giderler, Abonelikler, Araba ve Günlük** (Aile planından itibaren). **Ders programı** her ücretli plana dahildir."
+     "Ücretli planlara şu modüller dahildir: **Fişler** (her plan) ve **Giderler, Abonelikler, Araba, Günlük, Ders programı ve Süre takibi** (Aile planından itibaren)."
     ]
    },
    {

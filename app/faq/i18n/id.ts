@@ -250,7 +250,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Di **Modul** buka **Jadwal pelajaran** dan pilih anak. Aku mengunduhnya dari Bakaláři, EduPage, atau Škola OnLine yang terhubung (tanpa Lojzík, termasuk guru pengganti dan pelajaran yang dibatalkan), membacanya dari foto atau PDF (1 Lojzík), atau kamu mengisinya sendiri.",
      "Kamu melihat kapan tiap anak mulai dan selesai serta pelajaran apa sekarang. Tulis barang yang perlu dibawa untuk suatu pelajaran, aku ingatkan malam sebelumnya. Jika jam mulai atau selesai untuk hari ini atau besok berubah, aku beri tahu (hanya untuk jadwal yang diunduh dari sekolah). Kirim ke anakmu sebagai gambar.",
-     "**Jadwal pelajaran** ada di setiap paket berbayar."
+     "**Jadwal pelajaran** tersedia mulai paket Keluarga."
     ]
    },
    {
@@ -635,7 +635,7 @@ const FAQ: FaqCat[] = [
     "q": "Apakah Aloiz gratis?",
     "a": [
      "Ya. Yang gratis: kalender, tugas, daftar, keluarga dan berbagi, notifikasi, menghubungkan sekolah, kantin, email, WhatsApp, dan kalender, serta pengisian manual. Yang dibatasi hanya pemakaian kecerdasan buatan (Lojzík).",
-     "Paket berbayar mencakup modul **Struk** (semua paket) serta **Keuangan, Langganan, Mobil, dan Jurnal** (mulai paket Keluarga). **Jadwal pelajaran** ada di setiap paket berbayar."
+     "Paket berbayar mencakup modul **Struk** (semua paket) serta **Keuangan, Langganan, Mobil, Jurnal, Jadwal pelajaran, dan Pengingat masa berlaku** (mulai paket Keluarga)."
     ]
    },
    {
