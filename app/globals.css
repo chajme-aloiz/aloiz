@@ -1923,6 +1923,9 @@ p.exwhat{margin:4px 0 0}
 .ktcode[hidden] + .ktnum{margin:20px 0;font-size:28px}
 .ktfoot{padding:14px 18px 18px}
 .ktfoot .note{margin:0 0 12px}
+.ktoffer{margin-top:14px;padding:14px;border:1px solid var(--rasp);border-radius:14px;text-align:center}
+.ktoffer[hidden]{display:none}
+.ktoffer p{margin:0 0 10px;font-weight:600}
 .ktweb{display:flex;align-items:flex-start;gap:12px}
 .ktweb[hidden]{display:none}
 .ktweb > div{flex:1;min-width:0}
