@@ -235,9 +235,9 @@ type BkTable = {
   Days?: { Atoms?: BkAtom[]; DayOfWeek?: number; Date?: string; DayDescription?: string; DayType?: string }[];
   Subjects?: Named[]; Teachers?: Named[]; Cycles?: Named[];
 };
-export type TtLesson = { n: string; from: string; to: string; s: string; t: string; c: string; i: string };
+export type TtLesson = { n: string; from: string; to: string; s: string; a?: string; t: string; c: string; i: string };
 export type TtDays = Record<string, { l: TtLesson[]; o?: string }>;
-export type TtTable = { hours: { n: string; from: string; to: string }[]; lessons: { d: number; n: string; s: string; t: string; w: number }[] };
+export type TtTable = { hours: { n: string; from: string; to: string }[]; lessons: { d: number; n: string; s: string; a?: string; t: string; w: number }[] };
 
 const key = (x: unknown) => String(x ?? "").trim();
 const names = (l?: Named[]) => new Map((l || []).map((x) => [key(x.Id), x]));
@@ -258,7 +258,7 @@ export function parseWeek(j: BkTable): TtDays {
       const info = (ch?.Description || ch?.TypeName || "").replace(/\s+/g, " ").trim().slice(0, 160);
       const name = (s?.Name || s?.Abbrev || ch?.ChangeSubject || ch?.TypeName || "").trim();
       if (!h || (!name && !info)) return null;
-      return { n: key(h.Caption), from: pad(h.BeginTime), to: pad(h.EndTime), s: (name || info).slice(0, 80),
+      return { n: key(h.Caption), from: pad(h.BeginTime), to: pad(h.EndTime), s: (name || info).slice(0, 80), a: (s?.Abbrev || "").trim().slice(0, 12),
         t: (teach.get(key(a.TeacherId))?.Name || "").trim().slice(0, 60), c: gone ? "x" : ch ? "c" : "", i: info };
     }).filter((x): x is TtLesson => !!x);
     if (l.length) out[date] = { l };
@@ -277,7 +277,7 @@ export function parsePermanent(j: BkTable): TtTable {
     if (!h || !s) continue;
     const kinds = (a.CycleIds || []).map((id) => { const c = cyc.get(key(id)), n = ((c?.Name || c?.Abbrev || "").trim().toLowerCase()); return /^l/.test(n) ? 1 : /^s/.test(n) ? 2 : 0; });
     used.add(key(a.HourId));
-    lessons.push({ d: Number(d.DayOfWeek) || 0, n: key(h.Caption), s: (s.Name || s.Abbrev || "").trim(),
+    lessons.push({ d: Number(d.DayOfWeek) || 0, n: key(h.Caption), s: (s.Name || s.Abbrev || "").trim(), a: (s.Abbrev || "").trim(),
       t: (teach.get(key(a.TeacherId))?.Name || "").trim(), w: kinds.length === 1 ? kinds[0] : 0 });
   }
   return { hours: (j.Hours || []).filter((h) => used.has(key(h.Id))).map((h) => ({ n: key(h.Caption), from: pad(h.BeginTime), to: pad(h.EndTime) })), lessons };
