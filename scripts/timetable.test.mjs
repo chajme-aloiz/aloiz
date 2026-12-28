@@ -1,7 +1,7 @@
 // Modul Rozvrh: pravidla (lib/timetable.js) a čtení odpovědí školních systémů.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectsOf, tableFromDays, ttDay, weekKind, weekNo } from "../lib/timetable.js";
+import { bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectsOf, tableFromDays, ttDay, ttHit, ttNow, weekKind, weekNo } from "../lib/timetable.js";
 import { parsePermanent, parseWeek } from "../lib/bakalari.ts";
 import { parseTimetable } from "../lib/skolaonline.ts";
 import { parseCards } from "../lib/edupage.ts";
@@ -135,4 +135,24 @@ test("Škola OnLine a EduPage: neznámé položky nic nerozbijí", () => {
   const book = { students: [], subjects: { 7: "Matematika" }, teachers: {} };
   const ep = parseCards([{ type: "card", date: "2027-01-04", uniperiod: "1", starttime: "08:00", endtime: "08:45", subjectid: 7, classroomids: ["2"] }, { type: "event", name: "Bez času", date: "2027-01-04" }, { type: "card", date: "2027-01-04", starttime: "08:55", endtime: "09:40", uniperiod: "2", subjectid: 7, removed: true }], book);
   assert.deepEqual(ep["2027-01-04"].l.map((l) => [l.n, l.s, l.c]), [["1", "Matematika", ""], ["2", "Matematika", "x"]]);
+});
+
+test("teď: před školou, hodina, přestávka, dvouhodinovka vcelku, po škole, volno", () => {
+  const day = { lessons: [L("1", "M"), L("2", "Tv", { to: "10:00" }), L("3", "Tv")] };
+  assert.equal(ttNow(day, "07:30").k, "before");
+  assert.deepEqual([ttNow(day, "08:10").cur.s, ttNow(day, "08:10").call, ttNow(day, "08:10").next.s], ["M", "08:45", "Tv"]);
+  assert.deepEqual([ttNow(day, "08:45").k, ttNow(day, "08:45").next.from], ["break", "08:55"]);
+  assert.equal(ttNow(day, "09:00").call, "10:45");
+  assert.equal(ttNow(day, "10:45").k, "after");
+  assert.equal(ttNow({ lessons: [L("1", "M", { c: "x" })] }, "08:10").k, "free");
+});
+
+test("o co přijde: jen skutečně zasažené hodiny, odpadlé ne, kdy stihne zbytek", () => {
+  const day = { lessons: [L("1", "M"), L("2", "Čj"), L("3", "Aj")] }, s = (x) => [x.hit.map((l) => l.s), x.back];
+  assert.deepEqual(s(ttHit(day, "08:45", "09:30")), [["Čj"], "10:00"]);
+  assert.deepEqual(s(ttHit(day, "08:30", "10:00")), [["M", "Čj"], "10:00"]);
+  assert.deepEqual(s(ttHit(day, "08:30", "10:15")), [["M", "Čj", "Aj"], ""]);
+  assert.deepEqual(s(ttHit(day, "14:00", "15:00")), [[], ""]);
+  assert.deepEqual(s(ttHit(day, "", "")), [["M", "Čj", "Aj"], ""]);
+  assert.deepEqual(s(ttHit({ lessons: [L("1", "M", { c: "x" }), L("2", "Čj")] }, "08:00", "09:00")), [["Čj"], ""]);
 });
