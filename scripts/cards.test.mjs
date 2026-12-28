@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
-import { CARD_SHOPS, CODE_KINDS, cardColor, cardShop, cardSure, cardWeb, cleanCode, cleanWeb, eanOk, guessKind, showCode } from "../lib/cards.js";
+import { CARD_SHOPS, CODE_KINDS, cardColor, cardLike, cardName, cardShop, cardSure, cardWeb, cleanCode, cleanWeb, eanOk, guessKind, showCode } from "../lib/cards.js";
 import { cardSvg } from "../lib/card-code.js";
 import { readCard, setup } from "../lib/card-read.js";
 
@@ -16,6 +16,9 @@ test("obchod podle názvu", () => {
   assert.equal(cardShop("dmychadlo"), null);
   assert.equal(cardWeb({ name: "Knihy Dobrovský" }), "knihydobrovsky.cz");
   assert.equal(cardWeb({ name: "mcdonald's" }), "mcdonalds.cz");
+  assert.ok(cardLike({ code: "KQR00001:200000000001" }) && cardLike({ code: "4006381333931" }));
+  for (const code of ["https://lidl.cz/x", "SPD*1.0*ACC:CZ12", "WIFI:S:doma;;", "BEGIN:VCARD\nN:x", "1234", ""]) assert.ok(!cardLike({ code }), code);
+  assert.equal(cardName("KQR00001:200000000001"), "Kaufland"); assert.equal(cardName("123456", "Lidl"), "Lidl Plus"); assert.equal(cardName("123456"), "");
   assert.ok(cardSure("Lidl") && !cardSure("House of Burgers") && !cardSure("Kavárna"));
   assert.equal(cardWeb({ name: "A3 Sport" }), "a3sport.cz");
   assert.equal(cardWeb({ name: "Zverimex", web: "zverimex.cz" }), "zverimex.cz");
