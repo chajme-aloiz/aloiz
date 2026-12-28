@@ -78,7 +78,7 @@ test("fotka: široké políčko a skupiny", () => {
 });
 
 test("fotka: řádky od AI", () => {
-  const t = cleanTable([], readCells(readRows(["1|1|2|Tělesná výchova|Novák|0", "2|0|0|Hudební výchova||1", "3|2|2|Matematika", "nesmysl", ""])));
+  const t = cleanTable([], readCells(readRows(["1|1|2|Tv|Tělesná výchova|Novák|0", "2|0|0|HV|Hudební výchova||1", "3|2|2||Matematika", "nesmysl", ""])));
   assert.deepEqual(t.lessons.map((l) => [l.d, l.n, l.s, l.t, l.w]), [[1, "1", "Tělesná výchova", "Novák", 0], [1, "2", "Tělesná výchova", "Novák", 0], [2, "0", "Hudební výchova", "", 1], [3, "2", "Matematika", "", 0]]);
 });
 
@@ -94,15 +94,15 @@ test("čáry tabulky: dvouhodinovka zapsaná jen do jedné hodiny se doplní", (
   const grid = gridGaps(px, w, h);
   assert.deepEqual(grid, { cols: 4, gaps: [[1, 0, 1], [4, 2, 0]], ink: ["1110", "1110", "0100", "0011", "1000"] });
   assert.equal(gridGaps(new Uint8ClampedArray(w * h * 4).fill(255), w, h), null);
-  const rest = (z) => [[2, 1], [2, 2], [2, 3], [3, 2], [5, 1]].map(([d, n]) => `${d}|${n + z}|${n + z}|X`);
+  const rest = (z) => [[2, 1], [2, 2], [2, 3], [3, 2], [5, 1]].map(([d, n]) => `${d}|${n + z}|${n + z}||X`);
   const out = (rows, z = 0) => cleanTable([], readCells(fillGaps(readRows([...rows, ...rest(z)]), grid))).lessons.filter((l) => l.s !== "X").map((l) => l.d + l.n + l.s);
-  assert.deepEqual(out(["1|1|1|TV (skupina 1)", "1|1|1|TV (skupina 2)", "1|2|2|", "1|3|3|M"]), ["11TV", "12TV", "13M"]);
-  assert.deepEqual(out(["1|2|2|TV", "1|3|3|M"]), ["11TV", "12TV", "13M"]);
-  assert.deepEqual(out(["1|0|0|TV", "1|2|2|M"], -1), ["10TV", "11TV", "12M"]);
-  assert.deepEqual(out(["4|3|3|IT", "4|3|3|PČ", "4|4|4|PČ"]), ["43IT / PČ", "44IT / PČ"]);
-  assert.deepEqual(out(["4|3|3|IT", "4|4|4|PČ"]), ["43IT", "44PČ"]);
+  assert.deepEqual(out(["1|1|1||TV (skupina 1)", "1|1|1||TV (skupina 2)", "1|2|2||", "1|3|3||M"]), ["11TV", "12TV", "13M"]);
+  assert.deepEqual(out(["1|2|2||TV", "1|3|3||M"]), ["11TV", "12TV", "13M"]);
+  assert.deepEqual(out(["1|0|0||TV", "1|2|2||M"], -1), ["10TV", "11TV", "12M"]);
+  assert.deepEqual(out(["4|3|3||IT", "4|3|3||PČ", "4|4|4||PČ"]), ["43IT / PČ", "44IT / PČ"]);
+  assert.deepEqual(out(["4|3|3||IT", "4|4|4||PČ"]), ["43IT", "44PČ"]);
   // AI přečetla něco úplně jiného: nic se nedoplňuje
-  assert.deepEqual(cleanTable([], fillGaps(readRows(["1|1|1|TV", "3|4|4|Y", "5|3|3|Y", "5|4|4|Y"]), grid)).lessons.length, 4);
+  assert.deepEqual(cleanTable([], fillGaps(readRows(["1|1|1||TV", "3|4|4||Y", "5|3|3||Y", "5|4|4||Y"]), grid)).lessons.length, 4);
 });
 
 test("snímek obrazovky: dlouhé prázdné pruhy se zkrátí, obsah zůstane", () => {
@@ -132,7 +132,7 @@ test("Bakaláři: skutečný týden a stálý rozvrh", () => {
 test("Škola OnLine a EduPage: neznámé položky nic nerozbijí", () => {
   const so = parseTimetable([{ date: "2027-01-04T00:00:00", schedules: [{ beginTime: "2027-01-04T08:00:00", endTime: "2027-01-04T08:45:00", subject: { name: "Matematika" }, detailHours: [{ name: "1" }] }, {}] }]);
   assert.deepEqual(so["2027-01-04"].l.map((l) => [l.n, l.from, l.to, l.s]), [["1", "08:00", "08:45", "Matematika"]]);
-  const book = { students: [], subjects: { 7: "Matematika" }, teachers: {} };
+  const book = { students: [], subjects: { 7: "Matematika" }, shorts: { 7: "Ma" }, teachers: {} };
   const ep = parseCards([{ type: "card", date: "2027-01-04", uniperiod: "1", starttime: "08:00", endtime: "08:45", subjectid: 7, classroomids: ["2"] }, { type: "event", name: "Bez času", date: "2027-01-04" }, { type: "card", date: "2027-01-04", starttime: "08:55", endtime: "09:40", uniperiod: "2", subjectid: 7, removed: true }], book);
   assert.deepEqual(ep["2027-01-04"].l.map((l) => [l.n, l.s, l.c]), [["1", "Matematika", ""], ["2", "Matematika", "x"]]);
 });
@@ -168,4 +168,13 @@ test("proužek: poloha času v hodině, v přestávce i mimo školu, souběžné
   assert.equal(st.total, 38);
   assert.deepEqual(["07:00", "08:00", "08:15", "08:50", "09:40", "15:00"].map((x) => st.at(x)), [0, 0, 4, 12.5, 25, 38]);
   assert.equal(ttStrip([L("1", "M"), { ...L("2", "D"), from: "09:30", to: "10:15" }]).cells[1].x, 24);
+});
+
+test("zkratky podle školy: z fotky, z Bakalářů i EduPage, skupiny vedle sebe, bez zkratky se odvodí", () => {
+  const t = cleanTable([], readCells(readRows(["1|1|1|Čj|Český jazyk||0", "1|2|2|Šj (skupina 1)|Španělština||0", "1|2|2|Nj|Němčina||0", "1|3|3||Matematika||0"])));
+  assert.deepEqual(t.lessons.map((l) => [l.s, l.a]), [["Český jazyk", "Čj"], ["Španělština / Němčina", "Šj/Nj"], ["Matematika", undefined]]);
+  assert.deepEqual(ttStrip(planDay(t, "2027-01-04")).cells.map((c) => c.a), ["Čj", "Šj/Nj", "M"]);
+  const days = parseCards([{ type: "card", date: "2027-01-04", uniperiod: "1", starttime: "08:00", endtime: "08:45", subjectid: 7 }], { students: [], subjects: { 7: "Matematika" }, shorts: { 7: "Mat." }, teachers: {} });
+  assert.equal(days["2027-01-04"].l[0].a, "Mat.");
+  assert.equal(tableFromDays(days).lessons[0].a, "Mat.");
 });
