@@ -254,6 +254,14 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "zakaznicke-karty",
+    "q": "Mağaza kartlarımı Aloiz’de tutabilir miyim?",
+    "a": [
+     "Evet. **Modüller** içinde **Mağaza kartları**’nı aç, kartın fotoğrafını çek ya da mağaza uygulamasından ekran görüntüsü yükle; barkodu veya QR kodu ben alırım. Numarayı elle de yazabilirsin. Kasada kartı açıp kodu okutursun, çekmese bile çalışır.",
+     "İstediğin kadar kart ekleyebilirsin, ücretsiz. Kartları yalnızca sen görürsün, ailen görmez. Bir mağaza uygulamasındaki kodu düzenli olarak değiştiriyorsa kayıtlı kart orada çalışmaz."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Yalnızca bir çocuğun şeylerini nasıl görürüm?",
     "a": [
