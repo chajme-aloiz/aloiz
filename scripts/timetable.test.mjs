@@ -1,7 +1,7 @@
 // Modul Rozvrh: pravidla (lib/timetable.js) a čtení odpovědí školních systémů.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectsOf, tableFromDays, ttDay, ttHit, ttNow, weekKind, weekNo } from "../lib/timetable.js";
+import { bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectAbbr, subjectsOf, tableFromDays, ttDay, ttHit, ttNow, ttStrip, weekKind, weekNo } from "../lib/timetable.js";
 import { parsePermanent, parseWeek } from "../lib/bakalari.ts";
 import { parseTimetable } from "../lib/skolaonline.ts";
 import { parseCards } from "../lib/edupage.ts";
@@ -155,4 +155,17 @@ test("o co přijde: jen skutečně zasažené hodiny, odpadlé ne, kdy stihne zb
   assert.deepEqual(s(ttHit(day, "14:00", "15:00")), [[], ""]);
   assert.deepEqual(s(ttHit(day, "", "")), [["M", "Čj", "Aj"], ""]);
   assert.deepEqual(s(ttHit({ lessons: [L("1", "M", { c: "x" }), L("2", "Čj")] }, "08:00", "09:00")), [["Čj"], ""]);
+});
+
+test("zkratky předmětů do čtverečků", () => {
+  assert.deepEqual(["Český jazyk", "Matematika", "Tělesná výchova", "Španělština / Němčina", "Zeměpis", "D", "Informatika", "Pracovní činnosti", "Slovenský jazyk a literatúra", "Physical Education", "Музыка"].map(subjectAbbr),
+    ["ČJ", "M", "TV", "ŠJ/NJ", "Z", "D", "Inf", "PČ", "SJ", "PE", "Музыка"]);
+});
+
+test("proužek: poloha času v hodině, v přestávce i mimo školu, souběžné hodiny v jednom čtverečku", () => {
+  const st = ttStrip([L("1", "M"), L("1", "Aj"), L("2", "Čj"), L("3", "Tv")]);
+  assert.deepEqual(st.cells.map((c) => [c.s, c.x]), [["M / Aj", 0], ["Čj", 13], ["Tv", 26]]);
+  assert.equal(st.total, 38);
+  assert.deepEqual(["07:00", "08:00", "08:15", "08:50", "09:40", "15:00"].map((x) => st.at(x)), [0, 0, 4, 12.5, 25, 38]);
+  assert.equal(ttStrip([L("1", "M"), { ...L("2", "D"), from: "09:30", to: "10:15" }]).cells[1].x, 24);
 });
