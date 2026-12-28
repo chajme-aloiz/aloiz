@@ -1824,6 +1824,7 @@ p.exwhat{margin:4px 0 0}
 .ttsq small{font-size:10.5px;line-height:1.2;font-variant-numeric:tabular-nums}
 .ttsq.gap{background:none;border:1.5px solid color-mix(in srgb,var(--muted) 35%,transparent)}
 .ttsq.hit{color:var(--ink);border:1.5px solid color-mix(in srgb,var(--rasp) 45%,var(--card))}
+.ttsq.gap.hit{background:var(--card)}
 .ttsq.hit b{font-weight:700}
 .ttstrip i{position:absolute;top:0;bottom:0;pointer-events:none}
 .ttstrip i.ev{background:color-mix(in srgb,var(--rasp) 42%,transparent)}
