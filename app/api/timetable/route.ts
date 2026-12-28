@@ -1,15 +1,20 @@
 // POST /api/timetable: modul Rozvrh (od tarifu Pohodinda). Aplikace rozvrhy čte přímo z tabulky timetables, zapisuje jen přes tuhle cestu.
 //   read    = přečíst rozvrh z fotky nebo PDF (1 Lojzík); jen vrátí tabulku k opravě, nic neuloží. Fotka se nikam neukládá.
+//             s bg čte na pozadí: odpoví hned číslem čtení, výsledek počká v úložišti (draft), i když se aplikace mezitím zavře
+//   draft   = vyzvednout výsledek čtení na pozadí
 //   save    = uložit ruční nebo přečtený rozvrh
 //   bring   = co s sebou a zapnutí upozornění
 //   school  = stáhnout ze školního propojení toho, kdo je přihlášený (bez Lojzíka)
 //   refresh = stáhnout znovu
 //   delete  = smazat, move = převést na druhého člena při spojení dvou členů do jednoho
+import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { adminClient, emailAllowed, isAnon, userFromRequest } from "@/lib/supabase-server";
 import { NoLojzikError, measure, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
+import { broadcastNews } from "@/lib/news";
 import { claimLink, releaseLink } from "@/lib/school-lock";
 import { kindOf } from "@/lib/link-health";
 import type { SchoolLink } from "@/lib/school-sync";
@@ -27,8 +32,9 @@ const Rows = z.array(z.record(z.string(), z.unknown())).max(200);
 const Grid = z.object({ cols: z.number().int().min(3).max(20), gaps: z.array(z.tuple([z.number().int().min(1).max(5), z.number().int().min(0).max(18), z.number().int().min(0).max(1)])).max(60), ink: z.array(z.string().regex(/^[01]{3,20}$/)).length(5) });
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("read"), images: z.array(z.object({ data: z.string().max(4_200_000), media_type: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]) })).max(3).default([]),
-    pdf: z.string().max(4_200_000).optional(), grid: Grid.optional().catch(undefined) }),
-  z.object({ action: z.literal("save"), childId: Id, source: z.enum(["photo", "hand"]), hours: Rows, lessons: Rows }),
+    pdf: z.string().max(4_200_000).optional(), grid: Grid.optional().catch(undefined), bg: z.boolean().default(false) }),
+  z.object({ action: z.literal("draft"), id: z.string().uuid() }),
+  z.object({ action: z.literal("save"), childId: Id, source: z.enum(["photo", "hand"]), hours: Rows, lessons: Rows, draft: z.string().uuid().optional() }),
   z.object({ action: z.literal("bring"), childId: Id, bring: z.record(z.string(), z.string()), notify: z.boolean() }),
   z.object({ action: z.literal("school"), childId: Id, linkId: z.string().uuid(), student: z.string().max(80).nullable().default(null) }),
   z.object({ action: z.literal("refresh"), childId: Id }),
@@ -45,6 +51,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return fail("bad_input", 400);
   const b = parsed.data, db = adminClient();
 
+  if (b.action === "draft") return draft(db, user.id, b.id);
   // Smazat a převést jde i po konci tarifu
   const kid = b.action === "read" ? null : await editableKid(db, user.id, b.childId);
   if (b.action !== "read" && !kid) return fail("not_found", 404);
@@ -74,7 +81,9 @@ export async function POST(req: Request) {
     if (error) return fail("sql", 500);
     const r = await db.from("timetables").upsert({ child_id: b.childId, source: b.source, link_id: null, student: "", ...table, days: {}, synced_at: null, updated_at: now,
       bring: old ? old.bring : guess(table) }).select("*").single();
-    return r.error ? fail("failed", 500) : Response.json({ ok: true, row: r.data });
+    if (r.error) return fail("failed", 500);
+    if (b.draft) await drafts(db).remove([draftPath(user.id, b.draft)]);
+    return Response.json({ ok: true, row: r.data });
   }
   if (b.action === "bring") {
     const r = await db.from("timetables").update({ bring: cleanBring(b.bring), notify: b.notify, updated_at: now }).eq("child_id", b.childId).select("*").maybeSingle();
@@ -114,7 +123,32 @@ const Out = z.object({
   lessons: z.array(z.string()).describe("Jedno políčko = jeden řádek: den|od|do|předmět|učebna|učitel|týden. den 1 = pondělí … 5 = pátek; od, do = číslo první a poslední hodiny, kterou políčko zabírá (u běžné hodiny stejné); učebna a učitel mohou být prázdné; týden 0 = každý, 1 = jen lichý, 2 = jen sudý. Příklad: 1|3|3|Matematika|12|Nováková|0"),
 });
 
-async function read(db: ReturnType<typeof adminClient>, user: { id: string; email?: string | null }, b: { images: { data: string; media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif" }[]; pdf?: string; grid?: z.infer<typeof Grid> }) {
+// Výsledky čtení na pozadí: soukromé úložiště zdrojů, složka uživatele (smaže se i s účtem). Bez fotky, jen přečtená tabulka.
+const DRAFT_DAYS = 7;
+const drafts = (db: ReturnType<typeof adminClient>) => db.storage.from("sources");
+const draftDir = (userId: string) => userId + "/rozvrh", draftPath = (userId: string, id: string) => draftDir(userId) + "/" + id + ".json";
+async function putDraft(db: ReturnType<typeof adminClient>, userId: string, id: string, out: ReadOut) {
+  const r = await drafts(db).upload(draftPath(userId, id), Buffer.from(JSON.stringify(out)), { contentType: "application/json" });
+  if (r.error) throw new Error("draft upload: " + r.error.message);
+  // Nevyzvednuté výsledky po týdnu pryč
+  const { data } = await drafts(db).list(draftDir(userId), { limit: 100 });
+  const old = (data || []).filter((f) => f.created_at && Date.parse(f.created_at) < Date.now() - DRAFT_DAYS * 86400_000).map((f) => draftDir(userId) + "/" + f.name);
+  if (old.length) await drafts(db).remove(old);
+}
+async function draft(db: ReturnType<typeof adminClient>, userId: string, id: string) {
+  // Nejdřív seznam: stažení neexistujícího souboru by se od výpadku nepoznalo
+  const l = await drafts(db).list(draftDir(userId), { search: id });
+  if (l.error) return fail("offline", 503);
+  if (!l.data.some((f) => f.name === id + ".json")) return Response.json({ wait: true });
+  const r = await drafts(db).download(draftPath(userId, id));
+  if (r.error) return fail("offline", 503);
+  const out = JSON.parse(await r.data.text()) as ReadOut;
+  if (!("ok" in out)) await drafts(db).remove([draftPath(userId, id)]);
+  return Response.json({ out });
+}
+
+type ReadOut = { ok: true; hours: unknown[]; lessons: unknown[] } | { error: "failed" | "empty"; why?: string };
+async function read(db: ReturnType<typeof adminClient>, user: { id: string; email?: string | null }, b: { images: { data: string; media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif" }[]; pdf?: string; grid?: z.infer<typeof Grid>; bg: boolean }) {
   if (!b.images.length && !b.pdf) return fail("bad_input", 400);
   // Kde jsou spojená políčka, je vidět z čar tabulky. Jen dny: pořadí sloupce by si AI pletla s číslem hodiny
   const joined = ["pondělí", "úterý", "středa", "čtvrtek", "pátek"].map((d, i) => [d, (b.grid?.gaps || []).filter((g) => g[0] === i + 1).length] as const).filter(([, n]) => n).map(([d, n]) => `${d} ${n}×`).join(", ");
@@ -142,20 +176,38 @@ async function read(db: ReturnType<typeof adminClient>, user: { id: string; emai
     const out = Out.parse(JSON.parse(res.content.map((c) => c.type === "text" ? c.text : "").join("")));
     return { found: out.found, table: cleanTable(out.hours, readCells(fillGaps(readRows(out.lessons), b.grid))) };
   };
-  // Když se čtení nepovede (chyba, čas, nic nenašel), zkusí to stejný model ještě jednou. Dražší model uživatel nechce (28. 12.)
-  let got: Awaited<ReturnType<typeof ask>> | null = null, why = "";
-  for (const [effort, timeout] of [["medium", 90_000], ["low", 75_000]] as const) {
-    try {
-      const r = await ask(model, effort, timeout);
-      got = r;
-      if (r.found && r.table.lessons.length) break;
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      why = e instanceof Anthropic.APIConnectionTimeoutError ? "timeout" : e instanceof Anthropic.APIError ? "api " + (e.status || "") : msg.startsWith("stop: ") ? msg.slice(6) : "format";
-      console.error("timetable read failed", model, why, msg);
+  const run = async (): Promise<ReadOut> => {
+    // Když se čtení nepovede (chyba, čas, nic nenašel), zkusí to stejný model ještě jednou. Dražší model uživatel nechce (28. 12.)
+    let got: Awaited<ReturnType<typeof ask>> | null = null, why = "";
+    for (const [effort, timeout] of [["medium", 90_000], ["low", 75_000]] as const) {
+      try {
+        const r = await ask(model, effort, timeout);
+        got = r;
+        if (r.found && r.table.lessons.length) break;
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        why = e instanceof Anthropic.APIConnectionTimeoutError ? "timeout" : e instanceof Anthropic.APIError ? "api " + (e.status || "") : msg.startsWith("stop: ") ? msg.slice(6) : "format";
+        console.error("timetable read failed", model, why, msg);
+      }
     }
+    if (!got) return { error: "failed", why: why.trim() };
+    return !got.found || !got.table.lessons.length ? { error: "empty" } : { ok: true, ...got.table };
+  };
+  // Lojzík až když je výsledek v bezpečí
+  const spend = async (out: ReadOut) => { if (!("error" in out && out.error === "failed")) await spendLojzik(db, user.id, { kind: "rozvrh", label: "Rozvrh", meter }); };
+  if (b.bg) {
+    const id = randomUUID();
+    after(async () => {
+      try {
+        const out = await run();
+        await putDraft(db, user.id, id, out);
+        await spend(out);
+      } catch (e) { console.error("timetable bg read failed", e instanceof Error ? e.message : e); }
+      await broadcastNews([user.id], { n: 0, tt: 1 });
+    });
+    return Response.json({ ok: true, id }, { status: 202 });
   }
-  if (!got) return Response.json({ error: "failed", why: why.trim() }, { status: 502 });
-  await spendLojzik(db, user.id, { kind: "rozvrh", label: "Rozvrh", meter });
-  return !got.found || !got.table.lessons.length ? fail("empty", 422) : Response.json({ ok: true, ...got.table });
+  const out = await run();
+  await spend(out);
+  return Response.json(out, { status: "ok" in out ? 200 : out.error === "empty" ? 422 : 502 });
 }

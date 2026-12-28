@@ -13,6 +13,8 @@ export const newsTopic = (userId: string) => "aloiz-news-" + userId;
 export async function broadcastNews(userIds: string[], payload: { n: number; url?: string; share?: string; bg?: number; rc?: number; sb?: number; car?: number; duplicate?: boolean;
   /** Zápisy do Kroniky, pohyby do Výdajů a proč se tam něco nezapsalo (klíče textů aplikace) */
   kr?: number; ex?: number; blocked?: string[];
+  /** Rozvrh z fotky dočtený na pozadí */
+  tt?: number;
   /** Výpis z banky dočtený na pozadí: jen počty */
   st?: { added: number; known: number; ask: number; sorted?: number; noAi: boolean } | { fail: true } }) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
