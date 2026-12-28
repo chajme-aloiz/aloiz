@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { byShop, dealScore, dealsFor } from "../lib/deals.js";
+import { byShop, dealScore, dealsFor, perShop } from "../lib/deals.js";
 
 const T = "2026-12-29";
 const d = (shop, name, what, price, amount, unit, from = "2026-12-28", to = "2027-01-03") => ({shop, name, what, price, amount, unit, valid_from: from, valid_to: to});
@@ -20,8 +20,13 @@ test("najde i jiný tvar slova, množství nevadí", () => {
   assert.equal(dealScore("maso", {what: ["máslo"]}), 0);
   assert.equal(dealScore("máslo", {what: ["arašídové máslo"]}), 0);
 });
-test("řadí podle ceny za kilo, z obchodu jen jedna", () =>
+test("řadí podle ceny za kilo", () =>
   assert.deepEqual(dealsFor("máslo", deals, all, T).map(x => x.shop), ["kaufland", "lidl"]));
+test("víc značek z jednoho obchodu, stejný výrobek jen jednou", () => {
+  const beer = (shop, name, price, from) => ({...d(shop, name, ["pivo"], price, 500, "ml", from), pack: "0,5 l"});
+  const list = dealsFor("pivo", [beer("kaufland", "Zubr", 11.9), beer("lidl", "Kozel", 10.5), beer("kaufland", "Bruncvík", 9.9), beer("kaufland", "ZUBR", 11.9, "2026-12-29")], all, T);
+  assert.deepEqual(perShop(list).map(g => [g.shop, g.deals.map(x => x.name)]), [["kaufland", ["Bruncvík", "Zubr"]], ["lidl", ["Kozel"]]]);
+});
 test("přesnější shoda má přednost", () =>
   assert.deepEqual(dealsFor("arašídové máslo", deals, all, T).map(x => x.shop), ["penny"]));
 test("jen vybrané obchody a platné akce, nadcházející až na konci", () => {
