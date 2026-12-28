@@ -34,5 +34,5 @@ test("jen vybrané obchody a platné akce, nadcházející až na konci", () => 
   assert.deepEqual(dealsFor("mléko", deals, all, T), []);
   assert.deepEqual(dealsFor("vepřové maso", deals, all, T).map(x => [x.shop, x.soon]), [["kaufland", false], ["lidl", true]]);
 });
-test("rozdělení podle obchodů, bez akce na konci", () =>
-  assert.deepEqual(byShop(["sůl", "máslo", "vepřové maso"], deals, all, T), [{shop: "kaufland", items: ["máslo", "vepřové maso"]}, {shop: "", items: ["sůl"]}]));
+test("rozdělení podle obchodů: věc pod každým, kde je dnes v akci, bez akce na konci", () =>
+  assert.deepEqual(byShop(["sůl", "máslo", "vepřové maso"], deals, all, T), [{shop: "lidl", items: ["máslo"]}, {shop: "kaufland", items: ["máslo", "vepřové maso"]}, {shop: "", items: ["sůl"]}]));
