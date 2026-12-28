@@ -1,7 +1,7 @@
 // Modul Rozvrh: pravidla (lib/timetable.js) a čtení odpovědí školních systémů.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bringGuess, bringOn, busyRows, cleanTable, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectsOf, tableFromDays, ttDay, weekKind, weekNo } from "../lib/timetable.js";
+import { bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectsOf, tableFromDays, ttDay, weekKind, weekNo } from "../lib/timetable.js";
 import { parsePermanent, parseWeek } from "../lib/bakalari.ts";
 import { parseTimetable } from "../lib/skolaonline.ts";
 import { parseCards } from "../lib/edupage.ts";
@@ -80,6 +80,22 @@ test("fotka: široké políčko a skupiny", () => {
 test("fotka: řádky od AI", () => {
   const t = cleanTable([], readCells(readRows(["1|1|2|Tělesná výchova|TV1|Novák|0", "2|0|0|Hudební výchova|||1", "3|2|2|Matematika", "nesmysl", ""])));
   assert.deepEqual(t.lessons.map((l) => [l.d, l.n, l.s, l.r, l.t, l.w]), [[1, "1", "Tělesná výchova", "TV1", "Novák", 0], [1, "2", "Tělesná výchova", "TV1", "Novák", 0], [2, "0", "Hudební výchova", "", "", 1], [3, "2", "Matematika", "", "", 0]]);
+});
+
+test("čáry tabulky: dvouhodinovka zapsaná jen do jedné hodiny se doplní", () => {
+  // Tabulka 4 hodiny × 5 dní po 40 px; Po 1–2 spojené, i když přes hranici vede písmo; Čt 3–4 jen v horní půlce
+  const w = 220, h = 260, px = new Uint8ClampedArray(w * h * 4).fill(255), dot = (x, y) => px.fill(120, (y * w + x) * 4, (y * w + x) * 4 + 3);
+  for (let r = 0; r < 7; r++) for (let x = 10; x <= 210; x++) dot(x, 10 + r * 40);
+  for (let c = 0; c < 6; c++) for (let y = 10; y <= 250; y++) if (!(c === 2 && y > 50 && y < 90) && !(c === 4 && y > 170 && y < 190)) dot(10 + c * 40, y);
+  for (const y of [55, 65, 75]) for (let k = 0; k < 6; k++) dot(90, y + k);
+  const grid = gridGaps(px, w, h);
+  assert.deepEqual(grid, { cols: 4, gaps: [[1, 0, 1], [4, 2, 0]] });
+  assert.equal(gridGaps(new Uint8ClampedArray(w * h * 4).fill(255), w, h), null);
+  const hours = ["1", "2", "3", "4"].map((n) => ({ n })), out = (rows, hh = hours) => cleanTable([], readCells(fillGaps(readRows(rows), hh, grid))).lessons.map((l) => l.d + l.n + l.s);
+  assert.deepEqual(out(["1|1|1|TV", "1|1|1|TV", "1|3|3|M"]), ["11TV", "12TV", "13M"]);
+  assert.deepEqual(out(["1|2|2|TV"]), ["11TV", "12TV"]);
+  assert.deepEqual(out(["1|1|2|TV", "4|3|3|IT"]), ["11TV", "12TV", "43IT"]);
+  assert.deepEqual(out(["1|1|1|TV"], hours.slice(1)), ["11TV"]);
 });
 
 test("snímek obrazovky: dlouhé prázdné pruhy se zkrátí, obsah zůstane", () => {

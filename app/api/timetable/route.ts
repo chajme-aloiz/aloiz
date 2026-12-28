@@ -9,23 +9,25 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { adminClient, emailAllowed, isAnon, userFromRequest } from "@/lib/supabase-server";
-import { NoLojzikError, measure, needLojzik, newMeter, smartModel, spendLojzik } from "@/lib/lojzik";
+import { NoLojzikError, measure, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
 import { claimLink, releaseLink } from "@/lib/school-lock";
 import { kindOf } from "@/lib/link-health";
 import type { SchoolLink } from "@/lib/school-sync";
 import { TT_SYSTEMS, editableKid, pullTimetable, syncTimetables, timetableFor } from "@/lib/timetable-server";
-import { bringGuess, cleanBring, cleanTable, readCells, readRows, subjectKey, subjectsOf } from "@/lib/timetable.js";
+import { bringGuess, cleanBring, cleanTable, fillGaps, readCells, readRows, subjectKey, subjectsOf } from "@/lib/timetable.js";
 import { normLang } from "@/lib/i18n-server";
 import { dictText } from "@/lib/i18n-dict";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 180; // čtení z fotky: dva pokusy po sobě (90 + 75 s)
+export const maxDuration = 180; // čtení z fotky: nejvýš dva pokusy po sobě (90 + 75 s)
 
 const Id = z.string().min(1).max(80);
 const Rows = z.array(z.record(z.string(), z.unknown())).max(200);
+// Spojená políčka, která poznala aplikace podle čar na snímku (gridGaps)
+const Grid = z.object({ cols: z.number().int().min(3).max(20), gaps: z.array(z.tuple([z.number().int().min(1).max(5), z.number().int().min(0).max(18), z.number().int().min(0).max(1)])).max(60) });
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("read"), images: z.array(z.object({ data: z.string().max(4_200_000), media_type: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]) })).max(3).default([]),
-    pdf: z.string().max(4_200_000).optional() }),
+    pdf: z.string().max(4_200_000).optional(), grid: Grid.optional() }),
   z.object({ action: z.literal("save"), childId: Id, source: z.enum(["photo", "hand"]), hours: Rows, lessons: Rows }),
   z.object({ action: z.literal("bring"), childId: Id, bring: z.record(z.string(), z.string()), notify: z.boolean() }),
   z.object({ action: z.literal("school"), childId: Id, linkId: z.string().uuid(), student: z.string().max(80).nullable().default(null) }),
@@ -112,12 +114,14 @@ const Out = z.object({
   lessons: z.array(z.string()).describe("Jedno políčko = jeden řádek: den|od|do|předmět|učebna|učitel|týden. den 1 = pondělí … 5 = pátek; od, do = číslo první a poslední hodiny, kterou políčko zabírá (u běžné hodiny stejné); učebna a učitel mohou být prázdné; týden 0 = každý, 1 = jen lichý, 2 = jen sudý. Příklad: 1|3|3|Matematika|12|Nováková|0"),
 });
 
-async function read(db: ReturnType<typeof adminClient>, user: { id: string; email?: string | null }, b: { images: { data: string; media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif" }[]; pdf?: string }) {
+async function read(db: ReturnType<typeof adminClient>, user: { id: string; email?: string | null }, b: { images: { data: string; media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif" }[]; pdf?: string; grid?: z.infer<typeof Grid> }) {
   if (!b.images.length && !b.pdf) return fail("bad_input", 400);
+  // Co je vidět z čar tabulky, dostane AI rovnou jako fakt
+  const joined = (b.grid?.gaps || []).map(([d, i, all]) => `- ${["pondělí", "úterý", "středa", "čtvrtek", "pátek"][d - 1]}: ${i + 1}. a ${i + 2}. sloupec hodin zleva ${all ? "jsou jedno spojené políčko" : "jsou spojené jen v části výšky (jedna skupina má dvouhodinovku, druhá ne)"}`);
   const content: Anthropic.ContentBlockParam[] = [
     ...(b.pdf ? [{ type: "document" as const, source: { type: "base64" as const, media_type: "application/pdf" as const, data: b.pdf } }] : []),
     ...b.images.map((im) => ({ type: "image" as const, source: { type: "base64" as const, ...im } })),
-    { type: "text", text: "Přepiš tento rozvrh hodin." },
+    { type: "text", text: "Přepiš tento rozvrh hodin." + (joined.length ? `\nPodle čar tabulky (má ${b.grid!.cols} sloupců hodin, i prázdné vypiš do hours):\n${joined.join("\n")}` : "") },
   ];
   let model: string;
   try { model = await needLojzik(db, user); }
@@ -136,19 +140,19 @@ async function read(db: ReturnType<typeof adminClient>, user: { id: string; emai
     measure(meter, m, res.usage); // spotřeba se zapíše i u useknuté odpovědi
     if (res.stop_reason !== "end_turn") throw new Error("stop: " + res.stop_reason);
     const out = Out.parse(JSON.parse(res.content.map((c) => c.type === "text" ? c.text : "").join("")));
-    return { found: out.found, table: cleanTable(out.hours, readCells(readRows(out.lessons))) };
+    return { found: out.found, table: cleanTable(out.hours, readCells(fillGaps(readRows(out.lessons), out.hours, b.grid))) };
   };
-  // Když levnější model rozvrh nepřečte (chyba, čas, nic nenašel), zkusí to jednou chytřejší
+  // Když se čtení nepovede (chyba, čas, nic nenašel), zkusí to stejný model ještě jednou. Dražší model uživatel nechce (28. 12.)
   let got: Awaited<ReturnType<typeof ask>> | null = null, why = "";
-  for (const [m, effort, timeout] of [[model, "medium", 90_000], [smartModel(), "low", 75_000]] as const) {
+  for (const [effort, timeout] of [["medium", 90_000], ["low", 75_000]] as const) {
     try {
-      const r = await ask(m, effort, timeout);
+      const r = await ask(model, effort, timeout);
       got = r;
       if (r.found && r.table.lessons.length) break;
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       why = e instanceof Anthropic.APIConnectionTimeoutError ? "timeout" : e instanceof Anthropic.APIError ? "api " + (e.status || "") : msg.startsWith("stop: ") ? msg.slice(6) : "format";
-      console.error("timetable read failed", m, why, msg);
+      console.error("timetable read failed", model, why, msg);
     }
   }
   if (!got) return Response.json({ error: "failed", why: why.trim() }, { status: 502 });
