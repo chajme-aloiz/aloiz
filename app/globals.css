@@ -1525,6 +1525,7 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .packrow small.deal{line-height:1.35;margin-top:4px}
 .deal b{font-weight:600;color:var(--ink)}
 .deal b.best{color:var(--rasp)}
+.packrow small.deal.more{color:var(--rasp);font-weight:600;padding:6px 0;margin-top:0}
 .dealshop{font-size:13px;font-weight:600;color:var(--rasp);padding:16px 0 2px}
 .buyedit .ico-trash{color:var(--muted)}
 .buybox{display:flex;flex:none;padding:8px;margin:-8px}
