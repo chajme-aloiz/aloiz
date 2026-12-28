@@ -7,6 +7,7 @@ import { openPick } from "@/lib/pick-menu";
 import { openDate } from "@/lib/pick-date";
 import { browserClient } from "@/lib/supabase-browser";
 import { Balanc } from "./balanc";
+import { Letaky } from "./letaky";
 import type { SystemHealth } from "@/lib/link-health";
 
 type Report = { systems: SystemHealth[]; sql: boolean; at: string };
@@ -80,6 +81,7 @@ export default function Semafor() {
       <ClaudeCena />
       <Kalkulacka />
       <BalancFold />
+      <LetakyFold />
       <Fold title="Semafor připojení">
       <p style={{ color: "var(--muted)", margin: "0 0 14px", fontSize: 14 }}>
         Podle výsledků běžných stažení za posledních 24 h. Nic se kvůli tomu nestahuje navíc.
@@ -185,6 +187,12 @@ function Aktivita() {
       {open && <Pocitadlo />}
     </Fold>
   );
+}
+
+/** Akční letáky pro Nákup (zkouška jen pro správce); načtou se až po rozbalení. */
+function LetakyFold() {
+  const [open, setOpen] = useState(false);
+  return <Fold title="Akční letáky" onOpen={() => setOpen(true)}>{open && <Letaky />}</Fold>;
 }
 
 /** Balanc: skutečné výdaje a výdělky; načte se až po rozbalení. */

@@ -1518,6 +1518,14 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .buycard .packadd .iconbtn,.buyedit .iconbtn{flex:none}
 .buycard .packrow .pt{overflow-wrap:anywhere}
 .buyedit{display:flex;align-items:center;gap:6px}
+/* Akční ceny u věcí v Nákupu (zkouška pro správce, 28. 12.) */
+.dealbar{margin-top:12px}
+.dealbar .chips{margin-top:10px}
+.dealtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.packrow small.deal{line-height:1.35;margin-top:4px}
+.deal b{font-weight:600;color:var(--ink)}
+.deal b.best{color:var(--rasp)}
+.dealshop{font-size:13px;font-weight:600;color:var(--rasp);padding:16px 0 2px}
 .buyedit .ico-trash{color:var(--muted)}
 .buybox{display:flex;flex:none;padding:8px;margin:-8px}
 .packrow > svg{flex:none;color:var(--muted)}
