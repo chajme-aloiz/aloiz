@@ -6,6 +6,7 @@ create table if not exists public.loyalty_cards (
   name text not null check (char_length(name) between 1 and 60),    -- obchod nebo vlastní název
   code text not null check (char_length(code) between 1 and 500),   -- obsah čárového nebo QR kódu
   format text not null default '',               -- qr, ean13, code128… (lib/cards.js), prázdné = jen číslo
+  web text not null default '',                  -- web obchodu, jen kvůli logu (karty-logo.sql)
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

@@ -1910,8 +1910,8 @@ p.exwhat{margin:4px 0 0}
 .ktfind{margin-top:14px}
 .ktcard{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:10px;aspect-ratio:1.586;min-width:0;padding:12px 14px;border:none;border-radius:16px;background:var(--kt);color:#fff;text-align:start;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .ktcard.held{opacity:.8}
-.ktlogo{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:#fff;color:#17171A;overflow:hidden;font-size:18px}
-.ktlogo img{width:26px;height:26px;object-fit:contain;pointer-events:none}
+.ktlogo{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:12px;background:#fff;color:#17171A;overflow:hidden;font-size:22px}
+.ktlogo img{width:36px;height:36px;border-radius:6px;object-fit:contain;pointer-events:none}
 .ktname{max-width:100%;font-size:17px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .dlg.ktshow{padding:0;max-width:420px;overflow:hidden}
 .kthead{display:flex;align-items:center;gap:12px;padding:14px 8px 14px 16px;background:var(--kt);color:#fff;text-align:start}
@@ -1923,6 +1923,11 @@ p.exwhat{margin:4px 0 0}
 .ktcode[hidden] + .ktnum{margin:20px 0;font-size:28px}
 .ktfoot{padding:14px 18px 18px}
 .ktfoot .note{margin:0 0 12px}
+.ktweb{display:flex;align-items:flex-start;gap:12px}
+.ktweb[hidden]{display:none}
+.ktweb > div{flex:1;min-width:0}
+.ktweb .note{margin:6px 0 0}
+.ktweb .ktlogo{margin-top:16px;border:1px solid var(--line)}
 .ktbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .ktshops{display:flex;gap:8px;margin:18px -16px 6px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
 .ktshops::-webkit-scrollbar{display:none}
