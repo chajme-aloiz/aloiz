@@ -71,6 +71,9 @@ export async function GET(req: Request) {
   const kidIds = ((kids || []) as { id: string }[]).map((k) => k.id).filter((id) => seesMember(access, id));
   const timetables = await db.from("timetables").select("child_id,source,hours,lessons,days,bring,notify,synced_at").in("child_id", kidIds);
 
+  // Zákaznické karty: jen vlastní (bez tabulky loyalty_cards prostě prázdné)
+  const cards = await db.from("loyalty_cards").select("name,code,format,created_at").eq("user_id", user.id).order("name");
+
   const data = {
     app: "Aloiz",
     exported_at: new Date().toISOString(),
@@ -96,6 +99,7 @@ export async function GET(req: Request) {
     expenses,
     documents: (docs?.data || []).map((d) => ({ member_id: d.child_id, kind: d.kind, name: d.title, ...(isHealth(d) ? { due: d.valid_until, age: d.age || null } : { valid_until: d.valid_until }), remind_months_before: d.remind_months, created_at: d.created_at })),
     timetables: (timetables.data || []).map(({ child_id, ...x }) => ({ member_id: child_id, ...x })),
+    loyalty_cards: cards.data || [],
     waiting_for_review: inbox.data || [],
     ask_history: askHistory.data || [],
     school_links: schools.error ? [] : (schools.data || []).map((x) => ({ system: x.system, school: x.school_name, school_url: x.school_url, username: x.username, student: x.student_name, member_id: x.child_id, last_sync: x.last_sync, linked: x.created_at })),

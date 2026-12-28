@@ -254,6 +254,14 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "zakaznicke-karty",
+    "q": "¿Puedo tener en Aloiz las tarjetas de cliente de las tiendas?",
+    "a": [
+     "Sí. En **Módulos** abre **Tarjetas de cliente**, haz una foto de la tarjeta o sube una captura de la app de la tienda y tomaré el código de barras o QR. También puedes escribir el número. En la caja abres la tarjeta y dejas que lean el código; funciona incluso sin cobertura.",
+     "Puedes tener todas las tarjetas que quieras, gratis. Solo las ves tú, tu familia no. Si una tienda cambia a menudo el código en su app, la tarjeta guardada no funcionará allí."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "¿Cómo veo solo las cosas de un hijo?",
     "a": [
