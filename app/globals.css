@@ -1855,13 +1855,17 @@ p.exwhat{margin:4px 0 0}
 .ttrow.off b{color:var(--muted);text-decoration:line-through}
 .ttrow.off small,.ttrow.chg .ttsub small{color:var(--alert)}
 .ttrow.off .tttime small{color:var(--muted)}
-.ttgrid{display:grid;grid-template-columns:34px repeat(5,minmax(0,1fr));gap:4px;margin-top:10px}
-.tth{border:none;background:none;padding:4px 0;font-size:14px;font-weight:600;border-radius:10px}
+.ttwide{margin-top:10px}
+.ttwide.scroll{margin-inline-end:-16px;padding-inline-end:16px;overflow-x:auto;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:none}
+.ttwide.scroll::-webkit-scrollbar{display:none}
+.ttgrid{display:grid;grid-template-columns:34px repeat(var(--n),minmax(41px,1fr));gap:4px 3px}
+.ttgd{position:sticky;inset-inline-start:0;z-index:1;background:var(--bg)}
+.tth{border:none;background:var(--bg);padding:4px 0;font-size:14px;font-weight:600;border-radius:10px}
 .tth small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .tth.today,.tth.today small{color:var(--rasp)}
 .ttgn{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px}
-.ttgn small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-.ttcell{min-height:50px;min-width:0;padding:5px 3px;border-radius:9px;background:color-mix(in srgb,var(--c) 22%,var(--card));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-size:11.5px;font-weight:500;line-height:1.15}
+.ttgn small{font-size:10.5px;line-height:1.25;color:var(--muted);font-variant-numeric:tabular-nums}
+.ttcell{min-height:52px;min-width:0;padding:5px 2px;border-radius:9px;background:color-mix(in srgb,var(--c) 22%,var(--card));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-size:13px;font-weight:600;line-height:1.15;cursor:pointer}
 .ttcell span{max-width:100%;overflow-wrap:break-word;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .ttcell.none{background:var(--soft);opacity:.45}
 .ttcell.off{background:var(--soft);color:var(--muted);text-decoration:line-through}
