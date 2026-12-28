@@ -1,4 +1,4 @@
--- Aloiz: Hlídač termínů, doklady (24. 12. 2026, zdarma pro všechny).
+-- Aloiz: Hlídač termínů, doklady (24. 12. 2026).
 -- Spusťte celé v Supabase > SQL Editor > New query > Run. Dá se spustit opakovaně, nic nesmaže.
 -- Ukládá se jen druh dokladu, komu patří a do kdy platí. Číslo dokladu ani fotka nikdy.
 create table if not exists public.family_docs (

@@ -1,4 +1,4 @@
-// Modul Rozvrh na serveru (od tarifu Pohodinda, uživatel 27. 12. 2026): stažení ze školního systému, upozornění na změnu
+// Modul Rozvrh na serveru (od tarifu Zlatá klasika, uživatel 29. 12. 2026): stažení ze školního systému, upozornění na změnu
 // začátku nebo konce vyučování a řádky do ranního a večerního souhrnu. Pravidla jsou v lib/timetable.js.
 // Stažení ze školy nejde přes AI, takže nestojí Lojzíka. Rozvrh se obnovuje spolu se zprávami (lib/school-sync.ts, každé 4 h).
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -19,8 +19,8 @@ import { docOwner } from "@/lib/hlidac.js";
 import { holidayName, holidaysBetween, isDistrict, memberDistrict } from "@/lib/holidays.js";
 import { bringOn, cleanTable, dayShift, mondayOf, splitDoubles, tableFromDays, ttDay } from "@/lib/timetable.js";
 
-/** Od kterého tarifu je modul Rozvrh (1 = Pohodinda) */
-export const TT_TIER = 1;
+/** Od kterého tarifu je modul Rozvrh (2 = Zlatá klasika) */
+export const TT_TIER = 2;
 /** Školní systémy, ze kterých jde rozvrh stáhnout (Twigsee je pro školky, rozvrh nemá) */
 export const TT_SYSTEMS = ["bakalari", "edupage", "skolaonline"];
 const TZ = "Europe/Prague";

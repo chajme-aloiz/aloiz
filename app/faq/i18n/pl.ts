@@ -250,7 +250,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "W **Modułach** otwórz **Plan lekcji** i wybierz dziecko. Pobiorę plan z połączonego systemu Bakaláři, EduPage lub Škola OnLine (bez Lojzíka, razem z zastępstwami i odwołanymi lekcjami), odczytam go ze zdjęcia lub PDF (1 Lojzík) albo wpiszesz go ręcznie.",
      "Zobaczysz, kiedy kto zaczyna i kończy i co ma teraz. Przy przedmiocie zapiszesz, co zabrać, a ja przypomnę wieczorem dzień wcześniej. Gdy na dziś lub jutro zmieni się początek albo koniec lekcji, dam znać (tylko przy planie pobranym ze szkoły). Dziecku wyślesz go jako obraz.",
-     "**Plan lekcji** jest w każdym płatnym planie."
+     "**Plan lekcji** jest dostępny od planu Rodzina."
     ]
    },
    {
@@ -635,7 +635,7 @@ const FAQ: FaqCat[] = [
     "q": "Czy Aloiz jest za darmo?",
     "a": [
      "Tak. Za darmo są: kalendarz, zadania, listy, rodzina i udostępnianie, powiadomienia, łączenie szkół, stołówek, e-maila, WhatsAppa i kalendarza, ręczne wpisywanie. Ograniczone jest tylko korzystanie ze sztucznej inteligencji (Lojzíki).",
-     "Do płatnych planów należą moduły **Paragony** (każdy plan) oraz **Wydatki, Subskrypcje, Samochód i Kronika** (od planu Rodzina). **Plan lekcji** jest w każdym płatnym planie."
+     "Do płatnych planów należą moduły **Paragony** (każdy plan) oraz **Wydatki, Subskrypcje, Samochód, Kronika, Plan lekcji i Strażnik terminów** (od planu Rodzina)."
     ]
    },
    {

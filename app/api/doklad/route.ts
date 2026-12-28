@@ -1,8 +1,9 @@
-// POST /api/doklad {image:{data, media_type}}: fotka občanky, pasu a podobně z Hlídače termínů (1 Lojzík).
+// POST /api/doklad {image:{data, media_type}}: fotka občanky, pasu a podobně z Hlídače termínů (1 Lojzík, od tarifu Zlatá klasika).
 // Vrací jen druh dokladu, jméno a datum platnosti. Fotka ani číslo dokladu se nikam neukládají a nezapisují ani do logu.
 import Anthropic from "@anthropic-ai/sdk";
 import { adminClient, emailAllowed, isAnon, userFromRequest } from "@/lib/supabase-server";
 import { NoLojzikError, measure, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
+import { docsFor } from "@/lib/hlidac-server";
 import { parseDoc } from "@/lib/hlidac.js";
 
 export const maxDuration = 60;
@@ -21,6 +22,7 @@ export async function POST(req: Request) {
   if (!type || !data || data.length > 6_000_000) return Response.json({ error: "bad_input" }, { status: 400 });
 
   const db = adminClient();
+  if (!await docsFor(db, user)) return Response.json({ error: "plan" }, { status: 403 });
   const meter = newMeter();
   let text = "";
   try {

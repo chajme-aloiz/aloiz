@@ -1,4 +1,4 @@
-// POST /api/timetable: modul Rozvrh (od tarifu Pohodinda). Aplikace rozvrhy čte přímo z tabulky timetables, zapisuje jen přes tuhle cestu.
+// POST /api/timetable: modul Rozvrh (od tarifu Zlatá klasika). Aplikace rozvrhy čte přímo z tabulky timetables, zapisuje jen přes tuhle cestu.
 //   read    = přečíst rozvrh z fotky nebo PDF (1 Lojzík); jen vrátí tabulku k opravě, nic neuloží. Fotka se nikam neukládá.
 //             s bg čte na pozadí: odpoví hned číslem čtení, výsledek počká v úložišti (draft), i když se aplikace mezitím zavře
 //   draft   = vyzvednout výsledek čtení na pozadí

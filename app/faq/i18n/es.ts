@@ -250,7 +250,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "En **Módulos** abre **Horario escolar** y elige un niño. Descargo el horario de Bakaláři, EduPage o Škola OnLine si están conectados (sin gastar Lojzíks, con sustituciones y clases canceladas), lo leo de una foto o PDF (1 Lojzík) o lo introduces a mano.",
      "Verás cuándo entra y sale cada uno y qué tiene ahora. Anota qué hay que llevar a cada asignatura y te lo recordaré la noche anterior. Si cambia la hora de entrada o salida de hoy o mañana, te aviso (solo con el horario descargado del colegio). A tu hijo se lo envías como imagen.",
-     "El **Horario escolar** está en todos los planes de pago."
+     "El **Horario escolar** está incluido desde el plan Familia."
     ]
    },
    {
@@ -635,7 +635,7 @@ const FAQ: FaqCat[] = [
     "q": "¿Aloiz es gratis?",
     "a": [
      "Sí. Son gratis: calendario, tareas, listas, familia y compartir, avisos, conexión de colegios, comedores, correo, WhatsApp y calendario, y la introducción manual. Solo está limitado el uso de la inteligencia artificial (Lojzíks).",
-     "Los planes de pago incluyen los módulos **Tickets** (todos los planes) y **Gastos, Suscripciones, Coche y Diario** (desde el plan Familia). El **Horario escolar** está en todos los planes de pago."
+     "Los planes de pago incluyen los módulos **Tickets** (todos los planes) y **Gastos, Suscripciones, Coche, Diario, Horario escolar y Control de caducidad** (desde el plan Familia)."
     ]
    },
    {

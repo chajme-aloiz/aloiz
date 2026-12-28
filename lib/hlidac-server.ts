@@ -1,6 +1,8 @@
 // Hlídač termínů na serveru: jednou denně založí úkol k dokladu, kterému se blíží konec platnosti, a k blízkému termínu u lékaře,
 // i když aplikaci nikdo neotevřel. Pravidla jsou v lib/hlidac.js, sdílí je i aplikace.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { fullModules, paidPlan } from "@/lib/lojzik";
+import { modulesOpen } from "@/lib/open-modules";
 import { DOC_REMIND, docNamed, docTask, docTaskKey, docTaskMade, isHealth } from "@/lib/hlidac.js";
 import { addMonthsIso } from "@/lib/car.js";
 import { normLang, numDate } from "@/lib/i18n-server";
@@ -8,6 +10,21 @@ import { dictText } from "@/lib/i18n-dict";
 
 type Doc = { id: string; user_id: string; child_id: string; family_id: string | null; kind: string; title: string; valid_until: string; remind_months: number; task: string };
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+/** Od kterého tarifu je Hlídač termínů (2 = Zlatá klasika, uživatel 29. 12. 2026; do té doby byl zdarma) */
+export const DOCS_TIER = 2;
+/** Smí účet termíny přidávat a měnit? Po konci tarifu jdou uložené dál číst a mazat a připomínky k nim chodí. */
+export async function docsFor(db: SupabaseClient, user: { id: string; email?: string | null }) {
+  if (modulesOpen() || fullModules(user.email)) return true;
+  return ((await paidPlan(db, user.id)).plan?.tier || 0) >= DOCS_TIER;
+}
+/** Má rodina v Hlídači něco uložené? */
+export async function hasDocs(db: SupabaseClient, userId: string) {
+  const me = await db.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
+  const q = db.from("family_docs").select("id", { count: "exact", head: true }), fam = me.data?.family_id as string | undefined;
+  const r = await (fam ? q.eq("family_id", fam) : q.eq("user_id", userId));
+  return !r.error && (r.count || 0) > 0;
+}
+
 /** Tabulka ještě není (SQL nespuštěné) */
 const missing = (e: { code?: string } | null) => e?.code === "42P01" || e?.code === "PGRST205";
 

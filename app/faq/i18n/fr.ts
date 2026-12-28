@@ -250,7 +250,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Dans **Modules**, ouvre **Emploi du temps** et choisis un enfant. Je le télécharge depuis Bakaláři, EduPage ou Škola OnLine connecté (sans Lojzík, avec remplacements et cours annulés), je le lis sur une photo ou un PDF (1 Lojzík), ou tu le saisis à la main.",
      "Tu vois quand chacun commence et finit et ce qu’il a maintenant. Note ce qu’il faut emporter pour une matière et je te le rappelle la veille au soir. Si le début ou la fin change pour aujourd’hui ou demain, je te préviens (seulement pour un emploi du temps téléchargé de l’école). Tu l’envoies à ton enfant en image.",
-     "L’**Emploi du temps** est inclus dans chaque formule payante."
+     "L’**Emploi du temps** est inclus à partir de la formule Famille."
     ]
    },
    {
@@ -635,7 +635,7 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz est-il gratuit ?",
     "a": [
      "Oui. Sont gratuits : calendrier, tâches, listes, famille et partage, notifications, connexion des écoles, cantines, e-mail, WhatsApp et calendrier, saisie manuelle. Seule l’utilisation de l’intelligence artificielle (Lojzíks) est limitée.",
-     "Les formules payantes comprennent les modules **Tickets de caisse** (toutes les formules) et **Dépenses, Abonnements, Voiture et Journal** (à partir de la formule Famille). L’**Emploi du temps** est inclus dans chaque formule payante."
+     "Les formules payantes comprennent les modules **Tickets de caisse** (toutes les formules) et **Dépenses, Abonnements, Voiture, Journal, Emploi du temps et Suivi des échéances** (à partir de la formule Famille)."
     ]
    },
    {
