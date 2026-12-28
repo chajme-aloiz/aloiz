@@ -1787,15 +1787,27 @@ p.exwhat{margin:4px 0 0}
 .ttlive small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--muted)}
 .modcard.ttchild{margin-top:14px}
 .ttimpact{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.35}
-.fields .ttimpact{margin-top:0}
+.fields .ttimpact{margin-top:14px}
 .ttimpact p{margin:0;overflow-wrap:anywhere}
 .ttimpact p .dot{display:inline-block;margin-inline-end:8px}
 .ttimpact p.note{margin-top:8px}
 .tthitrow + .tthitrow{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-.tthits{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
-.tthits span{padding:5px 9px;border-radius:9px;background:var(--card);color:var(--muted);font-size:13px}
-.tthits small{margin-inline-end:5px;font-size:11px;opacity:.8}
-.tthits .hit{background:color-mix(in srgb,var(--c) 45%,var(--card));color:var(--ink);font-weight:600}
+.ttstrip{margin:10px -14px 0;padding:0 14px 4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.ttstrip::-webkit-scrollbar{display:none}
+.ttstrip > div{position:relative;height:64px}
+.ttsq{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;background:var(--card);color:var(--muted);overflow:hidden}
+.ttsq b{max-width:100%;padding:0 2px;margin-bottom:3px;font-size:15px;font-weight:500;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttsq small{font-size:10.5px;line-height:1.2;font-variant-numeric:tabular-nums}
+.ttsq.hit{color:var(--ink)}
+.ttsq.hit b{font-weight:700}
+.ttstrip i{position:absolute;top:0;bottom:0;min-width:3px;pointer-events:none}
+.ttstrip i.ev{background:color-mix(in srgb,var(--rasp) 36%,transparent);box-shadow:inset 1.5px 0 var(--rasp),inset -1.5px 0 var(--rasp)}
+.ttstrip i.trip{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--rasp) 30%,transparent) 0 3px,color-mix(in srgb,var(--rasp) 10%,transparent) 3px 7px)}
+.tttrip{display:flex;gap:10px;margin-top:12px}
+.tttrip > div{flex:1;min-width:0}
+.tttrip span{font-size:13px;color:var(--muted)}
+.tttrip .wpick{margin:4px 0 0;padding:0 14px;min-height:42px;background:var(--card)}
+.tttrip .wpick span{font-size:16px;font-weight:600;color:var(--ink)}
 .ttback{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 .ttback .wpick{flex:none;min-width:0;margin:0;padding:0 14px;min-height:40px;background:var(--card);font-weight:600}
 .ttcmp{display:flex;gap:6px;margin-top:8px}

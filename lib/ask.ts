@@ -51,7 +51,8 @@ const HIDDEN = new Set(["id", "user_id", "family_id", "child_id", "also_ids", "s
 
 function payText(p: unknown) {
   if (!p || typeof p !== "object") return "";
-  const x = p as { amount?: number; currency?: string; account?: string; vs?: string; carrier?: string; code?: string; pin?: string };
+  const x = p as { amount?: number; currency?: string; account?: string; vs?: string; carrier?: string; code?: string; pin?: string; leave?: string; back?: string };
+  if (x.leave || x.back) return [x.leave ? "odchod ze školy " + x.leave : "", x.back ? "návrat do školy " + x.back : ""].filter(Boolean).join(", ");
   if (x.carrier || x.code || x.pin) return [x.carrier ? "přepravce " + x.carrier : "", x.code ? "číslo zásilky " + x.code : "", x.pin ? "kód k vyzvednutí " + x.pin : ""].filter(Boolean).join(", ");
   return [x.amount ? "částka " + x.amount + " " + (x.currency || "CZK") : "", x.account ? "účet " + x.account : "", x.vs ? "VS " + x.vs : ""].filter(Boolean).join(", ");
 }
