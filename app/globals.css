@@ -1932,9 +1932,6 @@ p.exwhat{margin:4px 0 0}
 .ktweb .note{margin:6px 0 0}
 .ktweb .ktlogo{margin-top:16px;border:1px solid var(--line)}
 .ktbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.ktshops{display:flex;gap:8px;margin:18px -16px 6px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
-.ktshops::-webkit-scrollbar{display:none}
-.ktshops .chip{flex:none}
 .ktprev{margin-top:16px;border-radius:16px;border:1px solid var(--line);padding:22px 22px}
 .ktprev:has(> .ktcode[hidden]){display:none}
 .ktprev .ktcode svg{max-height:150px}
