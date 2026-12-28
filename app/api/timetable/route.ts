@@ -24,10 +24,10 @@ export const maxDuration = 180; // čtení z fotky: nejvýš dva pokusy po sobě
 const Id = z.string().min(1).max(80);
 const Rows = z.array(z.record(z.string(), z.unknown())).max(200);
 // Spojená políčka, která poznala aplikace podle čar na snímku (gridGaps)
-const Grid = z.object({ cols: z.number().int().min(3).max(20), gaps: z.array(z.tuple([z.number().int().min(1).max(5), z.number().int().min(0).max(18), z.number().int().min(0).max(1)])).max(60) });
+const Grid = z.object({ cols: z.number().int().min(3).max(20), gaps: z.array(z.tuple([z.number().int().min(1).max(5), z.number().int().min(0).max(18), z.number().int().min(0).max(1)])).max(60), ink: z.array(z.string().regex(/^[01]{3,20}$/)).length(5) });
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("read"), images: z.array(z.object({ data: z.string().max(4_200_000), media_type: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]) })).max(3).default([]),
-    pdf: z.string().max(4_200_000).optional(), grid: Grid.optional() }),
+    pdf: z.string().max(4_200_000).optional(), grid: Grid.optional().catch(undefined) }),
   z.object({ action: z.literal("save"), childId: Id, source: z.enum(["photo", "hand"]), hours: Rows, lessons: Rows }),
   z.object({ action: z.literal("bring"), childId: Id, bring: z.record(z.string(), z.string()), notify: z.boolean() }),
   z.object({ action: z.literal("school"), childId: Id, linkId: z.string().uuid(), student: z.string().max(80).nullable().default(null) }),
@@ -116,12 +116,12 @@ const Out = z.object({
 
 async function read(db: ReturnType<typeof adminClient>, user: { id: string; email?: string | null }, b: { images: { data: string; media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif" }[]; pdf?: string; grid?: z.infer<typeof Grid> }) {
   if (!b.images.length && !b.pdf) return fail("bad_input", 400);
-  // Co je vidět z čar tabulky, dostane AI rovnou jako fakt
-  const joined = (b.grid?.gaps || []).map(([d, i, all]) => `- ${["pondělí", "úterý", "středa", "čtvrtek", "pátek"][d - 1]}: ${i + 1}. a ${i + 2}. sloupec hodin zleva ${all ? "jsou jedno spojené políčko" : "jsou spojené jen v části výšky (jedna skupina má dvouhodinovku, druhá ne)"}`);
+  // Kde jsou spojená políčka, je vidět z čar tabulky. Jen dny: pořadí sloupce by si AI pletla s číslem hodiny
+  const joined = ["pondělí", "úterý", "středa", "čtvrtek", "pátek"].map((d, i) => [d, (b.grid?.gaps || []).filter((g) => g[0] === i + 1).length] as const).filter(([, n]) => n).map(([d, n]) => `${d} ${n}×`).join(", ");
   const content: Anthropic.ContentBlockParam[] = [
     ...(b.pdf ? [{ type: "document" as const, source: { type: "base64" as const, media_type: "application/pdf" as const, data: b.pdf } }] : []),
     ...b.images.map((im) => ({ type: "image" as const, source: { type: "base64" as const, ...im } })),
-    { type: "text", text: "Přepiš tento rozvrh hodin." + (joined.length ? `\nPodle čar tabulky (má ${b.grid!.cols} sloupců hodin, i prázdné vypiš do hours):\n${joined.join("\n")}` : "") },
+    { type: "text", text: "Přepiš tento rozvrh hodin." + (joined ? ` Podle čar tabulky jsou políčka přes dvě hodiny v těchto dnech: ${joined}. Najdi je.` : "") },
   ];
   let model: string;
   try { model = await needLojzik(db, user); }
@@ -133,14 +133,14 @@ async function read(db: ReturnType<typeof adminClient>, user: { id: string; emai
 - Číslo hodiny opiš z rozvrhu (může začínat nultou). Když v rozvrhu čísla nejsou, čísluj od 1 podle časů.
 - Políčko může být široké přes víc hodin (dvouhodinovka): mezi sloupci v něm chybí svislá čára a předmět je napsaný uprostřed celého bloku. Zapiš ho jednou, od = první a do = poslední hodina, kterou zabírá. U každého políčka porovnej jeho levý a pravý okraj se záhlavím. Platí to i pro políčko rozdělené na skupiny a pro jednotlivé řádky v něm.
 - Předmět napiš celým názvem v jazyce rozvrhu, když je zkratka jednoznačná (Čj = Český jazyk, M = Matematika, Tv = Tělesná výchova). Nejasnou zkratku nech, jak je.
-- Když je políčko rozdělené na lichý a sudý týden (L/S, 1. a 2. týden), zapiš oba předměty s týdnem 1 a 2. Rozdělení na skupiny (skupina 1, skupina 2, jazyky) lichý ani sudý týden není: zapiš předmět každé skupiny na vlastní řádek s týdnem 0 a stejnými hodinami.
+- Když je políčko rozdělené na lichý a sudý týden (L/S, 1. a 2. týden), zapiš oba předměty s týdnem 1 a 2. Rozdělení na skupiny (skupina 1, skupina 2, jazyky) lichý ani sudý týden není: zapiš předmět každé skupiny na vlastní řádek s týdnem 0 a stejnými hodinami. Číslo skupiny do názvu předmětu nepiš.
 - Jméno učitele a učebnu piš, jen když tam opravdu jsou. Nic jiného z obrázku nepřepisuj.`;
   const ask = async (m: string, effort: "low" | "medium", timeout: number) => {
     const res = await client.messages.create({ model: m, max_tokens: 16000, system, messages: [{ role: "user", content }], output_config: { effort, format: zodOutputFormat(Out) } }, { timeout });
     measure(meter, m, res.usage); // spotřeba se zapíše i u useknuté odpovědi
     if (res.stop_reason !== "end_turn") throw new Error("stop: " + res.stop_reason);
     const out = Out.parse(JSON.parse(res.content.map((c) => c.type === "text" ? c.text : "").join("")));
-    return { found: out.found, table: cleanTable(out.hours, readCells(fillGaps(readRows(out.lessons), out.hours, b.grid))) };
+    return { found: out.found, table: cleanTable(out.hours, readCells(fillGaps(readRows(out.lessons), b.grid))) };
   };
   // Když se čtení nepovede (chyba, čas, nic nenašel), zkusí to stejný model ještě jednou. Dražší model uživatel nechce (28. 12.)
   let got: Awaited<ReturnType<typeof ask>> | null = null, why = "";

@@ -88,14 +88,21 @@ test("čáry tabulky: dvouhodinovka zapsaná jen do jedné hodiny se doplní", (
   for (let r = 0; r < 7; r++) for (let x = 10; x <= 210; x++) dot(x, 10 + r * 40);
   for (let c = 0; c < 6; c++) for (let y = 10; y <= 250; y++) if (!(c === 2 && y > 50 && y < 90) && !(c === 4 && y > 170 && y < 190)) dot(10 + c * 40, y);
   for (const y of [55, 65, 75]) for (let k = 0; k < 6; k++) dot(90, y + k);
+  // Písmo v políčkách: Po TV přes 1–2, M ve 3; Út 1–3; St 2; Čt IT/PČ ve 3–4; Pá 1
+  const ink = (d, c) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) if ((x + y) % 3) px.fill(0, ((d * 40 + 25 + y) * w + 65 + c * 40 + x) * 4, ((d * 40 + 25 + y) * w + 65 + c * 40 + x) * 4 + 3); };
+  for (const [d, c] of [[1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 1], [4, 2], [4, 3], [5, 0]]) ink(d, c);
   const grid = gridGaps(px, w, h);
-  assert.deepEqual(grid, { cols: 4, gaps: [[1, 0, 1], [4, 2, 0]] });
+  assert.deepEqual(grid, { cols: 4, gaps: [[1, 0, 1], [4, 2, 0]], ink: ["1110", "1110", "0100", "0011", "1000"] });
   assert.equal(gridGaps(new Uint8ClampedArray(w * h * 4).fill(255), w, h), null);
-  const hours = ["1", "2", "3", "4"].map((n) => ({ n })), out = (rows, hh = hours) => cleanTable([], readCells(fillGaps(readRows(rows), hh, grid))).lessons.map((l) => l.d + l.n + l.s);
-  assert.deepEqual(out(["1|1|1|TV", "1|1|1|TV", "1|3|3|M"]), ["11TV", "12TV", "13M"]);
-  assert.deepEqual(out(["1|2|2|TV"]), ["11TV", "12TV"]);
-  assert.deepEqual(out(["1|1|2|TV", "4|3|3|IT"]), ["11TV", "12TV", "43IT"]);
-  assert.deepEqual(out(["1|1|1|TV"], hours.slice(1)), ["11TV"]);
+  const rest = (z) => [[2, 1], [2, 2], [2, 3], [3, 2], [5, 1]].map(([d, n]) => `${d}|${n + z}|${n + z}|X`);
+  const out = (rows, z = 0) => cleanTable([], readCells(fillGaps(readRows([...rows, ...rest(z)]), grid))).lessons.filter((l) => l.s !== "X").map((l) => l.d + l.n + l.s);
+  assert.deepEqual(out(["1|1|1|TV (skupina 1)", "1|1|1|TV (skupina 2)", "1|2|2|", "1|3|3|M"]), ["11TV", "12TV", "13M"]);
+  assert.deepEqual(out(["1|2|2|TV", "1|3|3|M"]), ["11TV", "12TV", "13M"]);
+  assert.deepEqual(out(["1|0|0|TV", "1|2|2|M"], -1), ["10TV", "11TV", "12M"]);
+  assert.deepEqual(out(["4|3|3|IT", "4|3|3|PČ", "4|4|4|PČ"]), ["43IT / PČ", "44IT / PČ"]);
+  assert.deepEqual(out(["4|3|3|IT", "4|4|4|PČ"]), ["43IT", "44PČ"]);
+  // AI přečetla něco úplně jiného: nic se nedoplňuje
+  assert.deepEqual(cleanTable([], fillGaps(readRows(["1|1|1|TV", "3|4|4|Y", "5|3|3|Y", "5|4|4|Y"]), grid)).lessons.length, 4);
 });
 
 test("snímek obrazovky: dlouhé prázdné pruhy se zkrátí, obsah zůstane", () => {
