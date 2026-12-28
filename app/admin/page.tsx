@@ -603,7 +603,7 @@ function ClaudeCena() {
       </div>
       {Object.keys(r.models).length > 0 && (
         <div style={{ fontSize: 13, color: "var(--muted)" }}>
-          {Object.entries(r.models).sort((a, b) => b[1] - a[1]).map(([m, v]) => m + " " + usd(v)).join(" · ")}
+          {Object.entries(r.models).sort((a, b) => b[1] - a[1]).map(([m, v], _, all) => all.length > 1 ? m + " " + usd(v) : m).join(" · ")}
         </div>
       )}
     </div>
