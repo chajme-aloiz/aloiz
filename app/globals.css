@@ -2041,3 +2041,17 @@ html.kbup .fab{bottom:calc(var(--kb,0px) + 12px)}
 html.kbup .app{padding-bottom:calc(var(--kb,0px) + 100px)}
 html.kb .toast{bottom:calc(var(--kb,0px) + 16px)}
 html.kbup .toast{bottom:calc(var(--kb,0px) + 80px)}
+
+/* Narozeniny a výročí */
+.annsec{margin-top:22px}
+.annrow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 0;border:none;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:16px;text-align:start;cursor:pointer}
+.annrow:last-child{border-bottom:none}
+.annic{flex:none;display:inline-flex;color:var(--rasp)}
+.annname{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.annname small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--muted)}
+.annday{flex:none;max-width:45%;font-size:14px;color:var(--muted);text-align:end}
+.annrow .box{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;border:1.5px solid var(--muted)}
+.annrow[aria-checked="true"] .box{background:var(--rasp-btn);border-color:var(--rasp-btn)}
+.anndate{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr) minmax(0,1fr);gap:0 10px}
+.annsteps{margin:0;padding-inline-start:20px;line-height:1.5}
+.annsteps li + li{margin-top:8px}

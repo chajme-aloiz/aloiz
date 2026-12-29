@@ -146,6 +146,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     const fetch = async (withPrivacy: boolean) => {
       const q = inScope(db.from("items").select(withPrivacy ? cols + ",user_id,is_private" : cols), scope, "child_id");
       const r = await q.or(`due_date.gte.${since},repeat_rule.neq."",due_date.eq.""${ends ? `,end_date.gte.${since}` : ""}`)
+        .not("kind", "in", "(bday,anniv)") // narozeniny by vytlačily skutečné akce
         .order("due_date").limit(150);
       return { rows: (r.data || []) as unknown as Row[], error: r.error };
     };
