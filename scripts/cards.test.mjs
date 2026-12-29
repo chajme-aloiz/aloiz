@@ -25,6 +25,7 @@ test("obchod podle názvu", () => {
   assert.equal(printedCode("KQR00001:203100000001", "qr"), "100000001"); assert.equal(printedCode("772000000000000019", "qr"), "77200000000000001");
   assert.equal(printedCode("772000000000000019", "code128"), "772000000000000019"); assert.equal(printedCode("ABC-1", "qr"), "ABC-1");
   assert.equal(cardName("772000000000000019"), "Lidl Plus");
+  assert.equal(printedCode("9969aaaaBBBBcccDx1Yz", "qr"), "Dx1Yz"); assert.equal(cardName("9969aaaaBBBBcccDx1Yz"), "Albert"); assert.equal(cardName("99691234567890123456"), "");
   const dm = "2400000000001" + "1000d5ca".repeat(20); assert.equal(printedCode(dm, "qr"), "2400000000001"); assert.equal(cardName(dm), "dm"); assert.ok(cardLike({ code: dm }));
   const at = (...x) => x.map(([text, h]) => ({ text, h }));
   assert.equal(shopInText(at(["dm zákaznická karta", 40], ["active beauty", 20])), "dm"); assert.equal(shopInText(at(["Karta Lidl Plus", 50], ["Kaufland", 20])), "Lidl Plus");
