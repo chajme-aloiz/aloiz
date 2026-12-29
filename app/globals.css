@@ -1866,13 +1866,6 @@ p.exwhat{margin:4px 0 0}
 .ttfree{padding:44px 0;text-align:center}
 .ttfree b{display:block;font-size:26px;font-weight:300;letter-spacing:-.02em}
 .ttfree span{display:block;margin-top:6px;color:var(--muted);font-size:15px}
-.ttnow{display:flex;gap:14px;margin-top:12px;padding:10px 14px;border-radius:16px;border-inline-start:4px solid var(--c)}
-.ttnow > div{flex:1 1 0;min-width:0}
-.ttnow .eyebrow{font-size:11px}
-.ttnow strong{display:block;margin-top:2px;font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
-.ttnow small{display:block;margin-top:1px;font-size:13px;color:var(--muted)}
-.ttnow .ttnext{padding-inline-start:14px;border-inline-start:1px solid var(--line)}
-.ttnow .ttnext strong{font-weight:500}
 .ttbring{margin-top:12px;padding-block:14px}
 .ttbring p{margin:5px 0 0;font-size:15px;color:var(--muted)}
 .ttbring p b{font-weight:600;color:var(--ink)}
