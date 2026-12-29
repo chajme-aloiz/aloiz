@@ -2035,3 +2035,9 @@ p.exwhat{margin:4px 0 0}
 .pmmode small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--muted)}
 .pmradio{flex:none;width:20px;height:20px;border:1.5px solid var(--muted);border-radius:50%}
 .pmmode[aria-checked="true"] .pmradio{border:6px solid var(--rasp-btn)}
+
+/* Otevřená klávesnice (kbPlace v lib/aloiz-app.js): hlavní tlačítko a hlášky jsou nad ní, --kb = kolik obrazovky zakrývá */
+html.kbup .fab{bottom:calc(var(--kb,0px) + 12px)}
+html.kbup .app{padding-bottom:calc(var(--kb,0px) + 100px)}
+html.kb .toast{bottom:calc(var(--kb,0px) + 16px)}
+html.kbup .toast{bottom:calc(var(--kb,0px) + 80px)}
