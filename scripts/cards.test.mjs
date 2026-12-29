@@ -25,6 +25,7 @@ test("obchod podle názvu", () => {
   assert.equal(printedCode("KQR00001:203100000001", "qr"), "100000001"); assert.equal(printedCode("772000000000000019", "qr"), "77200000000000001");
   assert.equal(printedCode("772000000000000019", "code128"), "772000000000000019"); assert.equal(printedCode("ABC-1", "qr"), "ABC-1");
   assert.equal(cardName("772000000000000019"), "Lidl Plus");
+  const dm = "2400000000001" + "1000d5ca".repeat(20); assert.equal(printedCode(dm, "qr"), "2400000000001"); assert.equal(cardName(dm), "dm"); assert.ok(cardLike({ code: dm }));
   assert.ok(cardSure("Lidl") && !cardSure("House of Burgers") && !cardSure("Kavárna"));
   assert.equal(cardWeb({ name: "A3 Sport" }), "a3sport.cz");
   assert.equal(cardWeb({ name: "Zverimex", web: "zverimex.cz" }), "zverimex.cz");
