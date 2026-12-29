@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
-import { CARD_SHOPS, CODE_KINDS, cardColor, cardLike, cardName, printedCode, shopInText, cardShop, cardSure, shopNames, cardWeb, cleanCode, cleanWeb, eanOk, guessKind, showCode } from "../lib/cards.js";
+import { CARD_SHOPS, CODE_KINDS, cardColor, cardLike, cardName, nameInText, printedCode, shopInFile, shopInText, cardShop, cardSure, shopNames, cardWeb, cleanCode, cleanWeb, eanOk, guessKind, showCode } from "../lib/cards.js";
 import { cardSvg } from "../lib/card-code.js";
 import { readCard, setup } from "../lib/card-read.js";
 
@@ -35,6 +35,18 @@ test("obchod podle názvu", () => {
   assert.equal(cardWeb({ name: "Zverimex", web: "zverimex.cz" }), "zverimex.cz");
   assert.equal(cleanWeb(" https://www.Knihy.cz/akce?x=1"), "knihy.cz"); assert.equal(cleanWeb("knihy"), "");
   assert.equal(cardColor("Knihkupectví"), cardColor("knihkupectvi"));
+});
+test("neznámý podnik podle nápisu a názvu snímku", () => {
+  const at = (...x) => x.map(([text, h, y = 500]) => ({ text, h, y })), o = { height: 1800, skip: ["Jana Nová"] };
+  assert.equal(nameInText(at(["Moje karta", 60], ["Kavárna Slunce", 50], ["Jana Nová", 55], ["Naskenuj svou kartu u pokladny prosím", 70], ["12:44", 80], ["Doma", 40, 1700]), o), "Kavárna Slunce");
+  assert.equal(nameInText(at(["Karta Bistro U Lípy", 50]), o), "Bistro U Lípy"); assert.equal(nameInText(at(["Moje karta", 60], ["9969fZVh", 40], ["Bistro", 12]), o), "");
+  assert.equal(nameInText([{ text: "Zelená fí", h: 90, y: 400, words: [{ text: "Zelená", c: 90 }, { text: "fí", c: 12 }] }], o), "Zelená");
+  assert.equal(nameInText(at(["Velké slevy", 80], ["Bageterie", 50]), { ...o, app: "bageterie" }), "Bageterie");
+  const s = "Screenshot_2026-12-29-10-44-08-818_";
+  assert.equal(shopInFile(s + "com.westfield.one.jpg").shop, "Westfield Club"); assert.equal(shopInFile(s + "com.lidl.eci.lidlplus.jpg").shop, "Lidl Plus");
+  assert.deepEqual(shopInFile(s + "cz.bageterie.app.jpg"), { shop: "", app: "bageterie", web: "bageterie.cz" });
+  assert.equal(shopInFile("Screenshot_20261229_104408_Lidl Plus.jpg").shop, "Lidl Plus");
+  for (const f of [s + "com.android.chrome.jpg", "Screenshot_20261229_104408.jpg", "IMG_1234.jpg", "", undefined]) assert.deepEqual(shopInFile(f), { shop: "", app: "", web: "" });
 });
 test("bílé písmo je na každé barvě karty čitelné (kontrast 4,5)", () => {
   const lum = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
