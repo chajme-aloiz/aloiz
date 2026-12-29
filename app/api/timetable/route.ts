@@ -82,7 +82,7 @@ export async function POST(req: Request) {
     const { data: old, error } = await db.from("timetables").select("bring").eq("child_id", b.childId).maybeSingle();
     if (error) return fail("sql", 500);
     const r = await db.from("timetables").upsert({ child_id: b.childId, source: b.source, link_id: null, student: "", ...table, days: {}, synced_at: null, updated_at: now,
-      bring: old ? old.bring : guess(table) }).select("*").single();
+      bring: old ? keepBring(old.bring || {}, table.lessons) : guess(table) }).select("*").single();
     if (r.error) return fail("failed", 500);
     if (b.draft) await drafts(db).remove([draftPath(user.id, b.draft)]);
     return Response.json({ ok: true, row: r.data });
@@ -116,6 +116,13 @@ export async function POST(req: Request) {
     // Propadlé přihlášení ohlásí běžné stahování zpráv (stav propojení), tady jen odpověď
     return Response.json({ error: kind === "login" ? "relogin" : "school", detail: msg.slice(0, 160) }, { status: 502 });
   } finally { await releaseLink(db, link.id); }
+}
+
+/** Když rodič z dvojice předmětů vybral jeden, přejde na něj i to, co měl napsané „s sebou“ u dvojice */
+function keepBring(bring: Record<string, string>, lessons: { s: string; o?: string }[]) {
+  const out = { ...bring };
+  for (const l of lessons) if (l.o) out[subjectKey(l.s)] ||= bring[subjectKey(l.o)] || "";
+  return cleanBring(out);
 }
 
 const Out = z.object({
