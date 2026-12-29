@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { accrued, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, interestSum, isPayday, nextPayday, openVaults, r2, readAmount, vaultRate } from "../lib/pocket.js";
+
+// 4. 1. 2027 je pondělí
+const A = {amount: 100, period: "week", pay_day: 5, to_bank: 50, rate: 1, rate_period: "week", cap: null, pay_from: "2027-01-04", int_to: "2027-01-04", bank_on: true};
+const inn = (day, amount) => ({id: "i" + day, kind: "in", day, amount});
+const apply = (moves, add) => [...moves, ...add.map((x, k) => ({id: "x" + k + x.key, ...x}))];
+
+test("dny výplaty a nevyplacené kapesné", () => {
+  assert.deepEqual(dueDays(A, [], "2027-01-15"), ["2027-01-08", "2027-01-15"]);
+  assert.deepEqual(dueDays(A, [{key: "pay:2027-01-08", amount: 0}], "2027-01-15"), ["2027-01-15"]);
+  assert.equal(nextPayday(A, "2027-01-08"), "2027-01-15");
+  const m = {...A, period: "month", pay_day: 31};
+  assert.ok(isPayday(m, "2027-02-28") && isPayday(m, "2027-01-31") && !isPayday(m, "2027-01-30"));
+  assert.deepEqual(dueDays({...A, amount: 0}, [], "2027-01-15"), []);
+});
+test("týdenní úrok se připíše v pondělí a úročí se dál", () => {
+  const moves = [inn("2027-01-04", 1000)], p = bankPosts(A, moves, "2027-01-18");
+  assert.deepEqual(p.add.map(x => [x.day, x.amount]), [["2027-01-11", 10], ["2027-01-18", 10.1]]);
+  assert.equal(p.int_to, "2027-01-18");
+});
+test("připisování po kouskách dá totéž jako najednou a nic dvakrát", () => {
+  let moves = [inn("2027-01-04", 333.33), inn("2027-01-13", 77)], a = {...A};
+  const once = bankPosts(a, moves, "2027-03-20");
+  let step = moves;
+  for (const day of ["2027-01-05", "2027-01-11", "2027-01-12", "2027-02-02", "2027-02-02", "2027-03-20"]){ const p = bankPosts(a, step.filter(m => m.day <= day), day); step = apply(step, p.add); a = {...a, int_to: p.int_to}; }
+  assert.equal(balance(step), balance(apply(moves, once.add)));
+  assert.equal(new Set(step.filter(m => m.key).map(m => m.key)).size, step.filter(m => m.key).length);
+});
+test("vklad těsně před úrokem vydělá jen za ty dny", () => {
+  assert.equal(bankPosts(A, [inn("2027-01-10", 700)], "2027-01-11").add[0].amount, 1);
+});
+test("strop úročení, měsíční úrok a vypnutá banka", () => {
+  assert.equal(bankPosts({...A, cap: 500}, [inn("2027-01-04", 1000)], "2027-01-11").add[0].amount, 5);
+  const m = {...A, rate_period: "month", rate: 2, int_to: "2027-01-01"};
+  assert.deepEqual(bankPosts(m, [inn("2027-01-01", 1000)], "2027-02-01").add.map(x => [x.day, x.amount]), [["2027-02-01", 20]]);
+  assert.deepEqual(bankPosts({...A, bank_on: false}, [inn("2027-01-04", 1000)], "2027-02-01").add, []);
+});
+test("trezor se vrátí s úrokem jen jednou", () => {
+  const moves = [inn("2027-01-04", 1000), {id: "v", kind: "lock", day: "2027-01-04", amount: -400, rate: 10, until: "2027-02-04"}];
+  assert.equal(openVaults(moves)[0].back, 440);
+  const p = bankPosts(A, moves, "2027-02-10"), back = p.add.find(x => x.kind === "unlock");
+  assert.deepEqual([back.amount, back.extra, back.day, back.key], [440, 40, "2027-02-04", "vault:v"]);
+  const after = apply(moves, p.add);
+  assert.equal(openVaults(after).length, 0);
+  assert.equal(bankPosts({...A, int_to: p.int_to}, after, "2027-02-10").add.length, 0);
+  assert.ok(interestSum(after) > 40);
+});
+test("předpověď sedí s tím, co banka opravdu připíše", () => {
+  const moves = [inn("2027-01-04", 500), {id: "v", kind: "lock", day: "2027-01-04", amount: -200, rate: 5, until: "2027-02-04"}], today = "2027-01-06";
+  const real = balance(apply(moves, bankPosts(A, moves, "2027-06-07").add));
+  const f = forecast(A, moves, today, 152).at(-1);
+  assert.equal(f.day, "2027-06-07"); assert.equal(f.bal, real); assert.equal(r2(f.put + f.int), f.bal); assert.equal(f.put, 500);
+});
+test("cíl: s úroky dřív než bez nich, nedosažitelný je prázdný", () => {
+  const moves = [inn("2027-01-04", 300)], o = {deposit: 50};
+  const w = goalDay(A, moves, "2027-01-04", 1500, o), n = goalDay(A, moves, "2027-01-04", 1500, {...o, interest: false});
+  assert.equal(n, "2027-06-18"); // 24. vklad
+  assert.ok(w && w < n, w);
+  assert.equal(goalDay({...A, rate: 0}, moves, "2027-01-04", 1500), "");
+  assert.equal(goalDay(A, moves, "2027-01-04", 200), "2027-01-04");
+});
+test("nápověda pro rodiče a částky", () => {
+  assert.equal(afterYear(A, 1000), 1677.69);
+  assert.equal(afterYear({...A, rate_period: "month", rate: 1}, 1000), 1126.83);
+  assert.ok(vaultRate(A, 3) > 13.8);
+  assert.equal(addMonths("2027-01-31", 1), "2027-02-28");
+  assert.deepEqual(["1 250,50", "1250.5", "1,250", "1.250", "12,5", "٥٠", "0.5"].map(readAmount), [1250.5, 1250.5, 1250, 1250, 12.5, 50, .5]);
+  for (const s of ["", "-5", "abc", "1e3"]) assert.ok(Number.isNaN(readAmount(s)), s);
+});
+test("smazat jde jen pohyb, ze kterého ještě nebyl úrok", () => {
+  const m = inn("2027-01-12", 100), old = inn("2027-01-05", 100), a = {...A, int_to: "2027-01-11"};
+  assert.ok(canDelete(a, [m], m)); assert.ok(!canDelete(a, [old, m], old));
+  assert.ok(!canDelete(a, [m, {kind: "out", day: "2027-01-13", amount: -50}], m));
+});
+test("změna úroku a dne výplaty nikoho neošidí", () => {
+  assert.equal(r2(accrued(A, [inn("2027-01-04", 700)], "2027-01-07")), 3);
+  assert.equal(accrued({...A, bank_on: false}, [inn("2027-01-04", 700)], "2027-01-07"), 0);
+  assert.equal(newPayFrom(A, [{key: "pay:2027-01-08", amount: 0}], "2027-01-10"), "2027-01-10");
+  assert.equal(newPayFrom(A, [{key: "pay:2027-01-08", amount: 0}], "2027-01-16"), "2027-01-09");
+});

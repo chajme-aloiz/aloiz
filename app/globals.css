@@ -1968,3 +1968,50 @@ p.exwhat{margin:4px 0 0}
 .ktprev{margin-top:16px;border-radius:16px;border:1px solid var(--line);padding:22px 22px}
 .ktprev:has(> .ktcode[hidden]){display:none}
 .ktprev .ktcode svg{max-height:150px}
+/* Kapesné a Táta Banka */
+.pmkids{display:grid;gap:10px;margin-top:18px}
+.pmkid{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;width:100%;border:none;color:var(--ink);font:inherit;text-align:start}
+.pmwho{display:flex;align-items:center;gap:9px;min-width:0;font-size:18px;font-weight:500;overflow-wrap:anywhere}
+.pmkid small{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.pmkid small.pmdue{color:var(--alert);font-weight:600}
+.pmsum{font-size:21px;font-weight:600}
+.pmset{display:flex;align-items:center;gap:6px;color:var(--rasp);font-size:15px;font-weight:500}
+.pmbox{margin-top:12px;padding-block:6px}
+.pmpay{gap:8px}
+.pmpay:last-child{border-bottom:none}
+.pmall{width:100%;margin:10px 0}
+.pmbank{margin-top:16px;text-align:center}
+.pmbank > small{color:var(--muted);font-size:14px}
+.pmbig{display:block;margin-top:2px;font-size:44px;font-weight:300;line-height:1.15;letter-spacing:-.03em;overflow-wrap:anywhere}
+.pmbank .note{margin:6px 0 0}
+.pmearn{margin:8px 0 0;font-size:15px;font-weight:600;color:var(--money-in)}
+.pmbank .ktbtns .btn{width:100%;padding-inline:8px}
+.pmlist{display:grid;gap:10px;margin-top:12px}
+.pmgoalh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:17px}
+.pmgoalh b{min-width:0;font-weight:600;overflow-wrap:anywhere}
+.pmgoalh b svg{width:16px;height:16px;margin-inline-end:7px;vertical-align:-2px}
+.pmgoalh .exnum{font-size:14px;font-weight:500}
+.pmgoal .exbar{height:8px;margin-top:10px;border-radius:4px}
+.pmeta{margin:10px 0 0;font-size:15px}
+.pmeta b{font-weight:600}
+.pmgoal .note{margin:3px 0 0}
+.pmgoal .btn,.pmgoal .chiplink{margin-top:12px}
+.pmadd{margin-top:12px}
+.pmwhat{margin-top:12px}
+.pmwhat label{display:block;font-size:16px;font-weight:500}
+.pmwhat input[type=range]{display:block;width:100%;height:32px;margin:6px 0 10px;accent-color:var(--rasp-btn);touch-action:pan-y}
+.pmres{margin:14px 0 0;font-size:15px;line-height:1.4}
+.pmplot{margin-top:12px;touch-action:pan-y;cursor:crosshair}
+.pmplot svg{display:block;width:100%;height:132px;border-bottom:1px solid var(--line)}
+.pmplot .put{fill:color-mix(in srgb,var(--muted) 38%,var(--card))}
+.pmplot .int{fill:var(--money-in)}
+.pmplot .gap{fill:none;stroke:var(--card);stroke-width:2;vector-effect:non-scaling-stroke}
+.pmplot .cur{stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
+.pmaxis{display:flex;justify-content:space-between;margin-top:4px;font-size:12px;color:var(--muted)}
+.pmkey{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:14px;color:var(--muted)}
+.pmkey b{color:var(--ink);font-weight:600}
+.pmkey > b{flex-basis:100%}
+.pmkey i{display:inline-block;width:10px;height:10px;margin-inline-end:6px;border-radius:3px}
+.pmkey i.put{background:color-mix(in srgb,var(--muted) 38%,var(--card))}
+.pmkey i.int{background:var(--money-in)}
+.pmevery{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:20px;font-size:16px}

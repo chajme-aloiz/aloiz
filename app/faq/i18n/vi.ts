@@ -254,6 +254,14 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kapesne",
+    "q": "Tiền tiêu vặt và Ngân hàng Bố hoạt động thế nào?",
+    "a": [
+     "Trong **Mô-đun**, mở **Tiền tiêu vặt** và đặt con nhận bao nhiêu, khi nào. Đến ngày phát tiền mình nhắc bạn vào buổi sáng, bạn chỉ cần chạm Phát tiền. Con có thể gửi tiền ở Ngân hàng Bố (bạn đổi tên được). Mức lãi do bạn quyết định: tính mỗi ngày theo số dư, cộng hằng tuần hoặc hằng tháng rồi tiếp tục sinh lãi. Với mỗi mục tiêu, mình cho thấy còn bao lâu nữa.",
+     "Trong Két sắt có thể khóa tiền một thời gian với lãi cao hơn. **Cho con xem** ẩn các nút dành cho bố mẹ để bạn đưa điện thoại cho con. Tiền chỉ được ghi lại, tiền thật bạn giữ. **Tiền tiêu vặt** có từ gói Gia đình."
+    ]
+   },
+   {
     "id": "zakaznicke-karty",
     "q": "Mình có thể lưu thẻ khách hàng của cửa hàng trong Aloiz không?",
     "a": [
@@ -635,7 +643,7 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz có miễn phí không?",
     "a": [
      "Có. Những thứ miễn phí: lịch, việc cần làm, danh sách, gia đình và chia sẻ, thông báo, kết nối trường học, căng tin, email, WhatsApp và lịch, nhập tay. Chỉ việc dùng trí tuệ nhân tạo (Lojzík) là có giới hạn.",
-     "Các gói trả phí gồm mô-đun **Hóa đơn** (mọi gói) và **Chi tiêu, Gói đăng ký, Ô tô, Nhật ký, Thời khóa biểu và Theo dõi hạn giấy tờ** (từ gói Gia đình)."
+     "Các gói trả phí gồm mô-đun **Hóa đơn** (mọi gói) và **Chi tiêu, Gói đăng ký, Ô tô, Nhật ký, Tiền tiêu vặt, Thời khóa biểu và Theo dõi hạn giấy tờ** (từ gói Gia đình)."
     ]
    },
    {

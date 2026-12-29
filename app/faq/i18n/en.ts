@@ -254,6 +254,14 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kapesne",
+    "q": "How do Pocket money and the Bank of Dad work?",
+    "a": [
+     "In **Modules**, open **Pocket money** and set how much each child gets and when. I’ll remind you on the morning of payday and you just tap Pay. The child can keep money in the Bank of Dad (you can rename it). You choose the interest; it’s worked out daily from the balance, added weekly or monthly, and then earns interest too. For each thing your child is saving for, I’ll show how long it will take.",
+     "Money can be locked in the Vault for a while at higher interest. **Show to the child** hides the parents’ buttons so you can hand over the phone. The money is only recorded; the real cash stays with you. **Pocket money** is included from the Family plan up."
+    ]
+   },
+   {
     "id": "zakaznicke-karty",
     "q": "Can I keep my store loyalty cards in Aloiz?",
     "a": [
@@ -635,7 +643,7 @@ const FAQ: FaqCat[] = [
     "q": "Is Aloiz free?",
     "a": [
      "Yes. These are free: calendar, tasks, lists, family and sharing, notifications, connecting schools, canteens, email, WhatsApp and calendar, manual entry. Only the use of artificial intelligence (Lojzíks) is limited.",
-     "Paid plans include the modules **Receipts** (every plan) and **Expenses, Subscriptions, Car, Journal, Timetable and Expiry tracker** (from the Family plan up)."
+     "Paid plans include the modules **Receipts** (every plan) and **Expenses, Subscriptions, Car, Journal, Pocket money, Timetable and Expiry tracker** (from the Family plan up)."
     ]
    },
    {

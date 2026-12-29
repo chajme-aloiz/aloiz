@@ -74,6 +74,21 @@ export async function GET(req: Request) {
   // Zákaznické karty: jen vlastní (bez tabulky loyalty_cards prostě prázdné)
   const cards = await db.from("loyalty_cards").select("*").eq("user_id", user.id).order("name");
 
+  // Kapesné a Táta Banka: jen lidem s plným přístupem (bez tabulek prostě prázdné)
+  const pocketOf = async (table: string, cols: string) => {
+    const out: { child_id: string }[] = [];
+    if (role === "full") for (let from = 0; ; from += 1000) {
+      const { data } = await db.from(table).select(cols).eq(scope.col, scope.val).order("created_at").order("id").range(from, from + 999);
+      out.push(...((data || []) as unknown as { child_id: string }[]));
+      if ((data || []).length < 1000) break;
+    }
+    return out;
+  };
+  const [pocketAccounts, pocketMoves, pocketGoals] = await Promise.all([
+    pocketOf("pocket_accounts", "child_id,currency,amount,period,pay_day,pay_from,bank_on,bank,to_bank,rate,rate_period,cap,created_at"),
+    pocketOf("pocket_moves", "child_id,day,kind,amount,cash,extra,rate,until,note"), pocketOf("pocket_goals", "child_id,name,amount,created_at")]);
+  const byMember = (l: { child_id: string }[]) => l.map(({ child_id, ...x }) => ({ member_id: child_id, ...x }));
+
   const data = {
     app: "Aloiz",
     exported_at: new Date().toISOString(),
@@ -100,6 +115,7 @@ export async function GET(req: Request) {
     documents: (docs?.data || []).map((d) => ({ member_id: d.child_id, kind: d.kind, name: d.title, ...(isHealth(d) ? { due: d.valid_until, age: d.age || null } : { valid_until: d.valid_until }), remind_months_before: d.remind_months, created_at: d.created_at })),
     timetables: (timetables.data || []).map(({ child_id, ...x }) => ({ member_id: child_id, ...x })),
     loyalty_cards: (cards.data || []).map((c) => ({ name: c.name, code: c.code, format: c.format, web: c.web || "", created_at: c.created_at })),
+    pocket_money: { accounts: byMember(pocketAccounts), moves: byMember(pocketMoves), goals: byMember(pocketGoals) },
     waiting_for_review: inbox.data || [],
     ask_history: askHistory.data || [],
     school_links: schools.error ? [] : (schools.data || []).map((x) => ({ system: x.system, school: x.school_name, school_url: x.school_url, username: x.username, student: x.student_name, member_id: x.child_id, last_sync: x.last_sync, linked: x.created_at })),

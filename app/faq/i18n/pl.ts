@@ -254,6 +254,14 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kapesne",
+    "q": "Jak działają Kieszonkowe i Bank Taty?",
+    "a": [
+     "W **Modułach** otwórz **Kieszonkowe** i ustaw, ile i kiedy dziecko dostaje. W dniu wypłaty rano ci o tym przypomnę, a ty tylko stukniesz Wypłać. Dziecko może odłożyć pieniądze w Banku Taty (nazwę możesz zmienić). Odsetki ustalasz ty: liczą się codziennie od salda, dopisują co tydzień lub co miesiąc i dalej procentują. Przy każdym celu pokażę, za ile czasu dziecko na niego uzbiera.",
+     "W Sejfie można zamknąć pieniądze na jakiś czas na wyższy procent. **Pokaż dziecku** ukrywa przyciski dla rodziców, więc możesz podać mu telefon. Pieniądze są tylko zapisane, prawdziwe zostają u ciebie. **Kieszonkowe** jest dostępne od planu Rodzina."
+    ]
+   },
+   {
     "id": "zakaznicke-karty",
     "q": "Czy mogę mieć w Aloizie karty lojalnościowe ze sklepów?",
     "a": [
@@ -635,7 +643,7 @@ const FAQ: FaqCat[] = [
     "q": "Czy Aloiz jest za darmo?",
     "a": [
      "Tak. Za darmo są: kalendarz, zadania, listy, rodzina i udostępnianie, powiadomienia, łączenie szkół, stołówek, e-maila, WhatsAppa i kalendarza, ręczne wpisywanie. Ograniczone jest tylko korzystanie ze sztucznej inteligencji (Lojzíki).",
-     "Do płatnych planów należą moduły **Paragony** (każdy plan) oraz **Wydatki, Subskrypcje, Samochód, Kronika, Plan lekcji i Strażnik terminów** (od planu Rodzina)."
+     "Do płatnych planów należą moduły **Paragony** (każdy plan) oraz **Wydatki, Subskrypcje, Samochód, Kronika, Kieszonkowe, Plan lekcji i Strażnik terminów** (od planu Rodzina)."
     ]
    },
    {

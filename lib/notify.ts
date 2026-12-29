@@ -89,7 +89,7 @@ export function expand(items: Item[], from: string, to: string, span = false) {
 const open = (it: Item) => it.type === "udalost" || !it.done;
 const byTime = (a: Item, b: Item) => (a.due_time || "99").localeCompare(b.due_time || "99");
 
-const LOCALE: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-BR", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN", id: "id-ID", vi: "vi-VN" };
+export const LOCALE: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-BR", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN", id: "id-ID", vi: "vi-VN" };
 /** Částka u platby, např. „ (350 Kč)“ */
 function amountOf(it: Item, lang: Lang) {
   const m = it.kind === "pay" && it.pay ? money(it.pay.amount, it.pay.currency, LOCALE[lang]) : "";
@@ -302,7 +302,7 @@ function withSchool(body: string | null, lines: string[] | undefined, head: stri
  * Co se má poslat právě teď. Volá se každých pár minut; okno `windowMin` pokryje zpoždění plánovače.
  * Klíče se ukládají do notify_log, takže se nic nepošle dvakrát.
  */
-export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], windowMin = 20, recipientId?: string, school?: SchoolLines): Note[] {
+export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], windowMin = 20, recipientId?: string, school?: SchoolLines, pocket?: SchoolLines): Note[] {
   const tz = s.tz || "Europe/Prague";
   const lang = normLang(s.lang);
   const L = S[lang];
@@ -314,7 +314,9 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
   const inSlot = (t: string, slack: number) => { const d = nowMin - minutesOf(t); return d >= 0 && d < slack; };
 
   if (s.morning_on !== false && inSlot(s.morning_time || "07:00", 90)) {
-    const body = withSchool(dayDigest(items, kidList, local.date, lang), school?.morning(local.date), school?.head || "", local.date, lang);
+    const day = withSchool(dayDigest(items, kidList, local.date, lang), school?.morning(local.date), school?.head || "", local.date, lang);
+    // Den kapesného (lib/pocket-server.ts), jen ráno
+    const body = withSchool(day, pocket?.morning(local.date), pocket?.head || "", local.date, lang);
     notes.push({ key: "morning:" + local.date, title: L.morning, body: body || "", tag: "morning" });
   }
   if (s.evening_on && inSlot(s.evening_time || "19:00", 90)) {

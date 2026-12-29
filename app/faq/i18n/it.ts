@@ -254,6 +254,14 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kapesne",
+    "q": "Come funzionano la Paghetta e la Banca di Papà?",
+    "a": [
+     "In **Moduli** apri **Paghetta** e imposta quanto riceve ogni bambino e quando. Il giorno di paga te lo ricordo la mattina e tu tocchi solo Paga. Il bambino può tenere i soldi nella Banca di Papà (il nome si può cambiare). Gli interessi li decidi tu: si calcolano ogni giorno sul saldo, si accreditano ogni settimana o ogni mese e poi fruttano anche loro. Per ogni obiettivo mostro quanto tempo ci vorrà.",
+     "In Cassaforte si possono bloccare i soldi per un po’ con interessi più alti. **Mostra al bambino** nasconde i pulsanti dei genitori, così puoi passargli il telefono. I soldi sono solo annotati, quelli veri restano a te. La **Paghetta** è inclusa dal piano Famiglia."
+    ]
+   },
+   {
     "id": "zakaznicke-karty",
     "q": "Posso tenere in Aloiz le carte fedeltà dei negozi?",
     "a": [
@@ -635,7 +643,7 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz è gratis?",
     "a": [
      "Sì. Sono gratis: calendario, attività, elenchi, famiglia e condivisione, notifiche, collegamento di scuole, mense, email, WhatsApp e calendario, inserimento manuale. È limitato solo l’uso dell’intelligenza artificiale (Lojzík).",
-     "I piani a pagamento comprendono i moduli **Scontrini** (ogni piano) e **Spese, Abbonamenti, Auto, Diario, Orario scolastico e Controllo scadenze** (dal piano Famiglia)."
+     "I piani a pagamento comprendono i moduli **Scontrini** (ogni piano) e **Spese, Abbonamenti, Auto, Diario, Paghetta, Orario scolastico e Controllo scadenze** (dal piano Famiglia)."
     ]
    },
    {
