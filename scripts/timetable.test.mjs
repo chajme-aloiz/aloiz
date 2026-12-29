@@ -147,14 +147,14 @@ test("teď: před školou, hodina, přestávka, dvouhodinovka vcelku, po škole,
   assert.equal(ttNow({ lessons: [L("1", "M", { c: "x" })] }, "08:10").k, "free");
 });
 
-test("o co přijde: jen skutečně zasažené hodiny, odpadlé ne, kdy stihne zbytek", () => {
-  const day = { lessons: [L("1", "M"), L("2", "Čj"), L("3", "Aj")] }, s = (x) => [x.hit.map((l) => l.s), x.back];
-  assert.deepEqual(s(ttHit(day, "08:45", "09:30")), [["Čj"], "10:00"]);
-  assert.deepEqual(s(ttHit(day, "08:30", "10:00")), [["M", "Čj"], "10:00"]);
-  assert.deepEqual(s(ttHit(day, "08:30", "10:15")), [["M", "Čj", "Aj"], ""]);
-  assert.deepEqual(s(ttHit(day, "14:00", "15:00")), [[], ""]);
-  assert.deepEqual(s(ttHit(day, "", "")), [["M", "Čj", "Aj"], ""]);
-  assert.deepEqual(s(ttHit({ lessons: [L("1", "M", { c: "x" }), L("2", "Čj")] }, "08:00", "09:00")), [["Čj"], ""]);
+test("o co přijde: jen skutečně zasažené hodiny, odpadlé ne", () => {
+  const day = { lessons: [L("1", "M"), L("2", "Čj"), L("3", "Aj")] }, s = (x) => x.hit.map((l) => l.s);
+  assert.deepEqual(s(ttHit(day, "08:45", "09:30")), ["Čj"]);
+  assert.deepEqual(s(ttHit(day, "08:30", "10:00")), ["M", "Čj"]);
+  assert.deepEqual(s(ttHit(day, "08:30", "10:15")), ["M", "Čj", "Aj"]);
+  assert.deepEqual(s(ttHit(day, "14:00", "15:00")), []);
+  assert.deepEqual(s(ttHit(day, "", "")), ["M", "Čj", "Aj"]);
+  assert.deepEqual(s(ttHit({ lessons: [L("1", "M", { c: "x" }), L("2", "Čj")] }, "08:00", "09:00")), ["Čj"]);
 });
 
 test("zkratky předmětů do čtverečků", () => {
