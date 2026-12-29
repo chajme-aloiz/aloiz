@@ -1972,13 +1972,17 @@ p.exwhat{margin:4px 0 0}
 .pmkid{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;width:100%;border:none;color:var(--ink);font:inherit;text-align:start}
 .pmwho{display:flex;align-items:center;gap:9px;min-width:0;font-size:18px;font-weight:500;overflow-wrap:anywhere}
 .pmkid small{grid-column:1/-1;font-size:14px;color:var(--muted)}
-.pmkid small.pmdue{color:var(--alert);font-weight:600}
+.pmkid2{padding-block:6px}
+.pmkidtop{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;width:100%;min-height:48px;padding:8px 0;border:none;background:none;color:var(--ink);font:inherit;text-align:start}
+.pmkidtop small{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.pmkid2 .pmpay{border-top:1px solid var(--line)}
 .pmsum{font-size:21px;font-weight:600}
 .pmset{display:flex;align-items:center;gap:6px;color:var(--rasp);font-size:15px;font-weight:500}
 .pmbox{margin-top:12px;padding-block:6px}
 .pmpay{gap:8px}
 .pmpay:last-child{border-bottom:none}
 .pmall{width:100%;margin:10px 0}
+.pmall.primary{margin-top:14px;box-shadow:none}
 .pmbank{margin-top:16px;text-align:center}
 .pmbank > small{color:var(--muted);font-size:14px}
 .pmbig{display:block;margin-top:2px;font-size:44px;font-weight:300;line-height:1.15;letter-spacing:-.03em;overflow-wrap:anywhere}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { accrued, addDays, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, interestSum, isPayday, nextPayday, openVaults, pocketMode, r2, readAmount, roundCur, vaultRate } from "../lib/pocket.js";
+import { accrued, addDays, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, interestSum, isPayday, nextOpenPay, nextPayday, openVaults, openDays, pocketMode, r2, readAmount, roundCur, vaultRate } from "../lib/pocket.js";
 
 // 4. 1. 2027 je pondělí
 const A = {amount: 100, period: "week", pay_day: 5, to_bank: 50, rate: 1, rate_period: "week", cap: null, pay_from: "2027-01-04", int_to: "2027-01-04", bank_on: true};
@@ -118,4 +118,19 @@ test("koruny jen celé, haléře se přenášejí do dalšího úroku", () => {
   // Trezor i staré haléře vyjdou na celé koruny
   assert.equal(openVaults([{id: "v", kind: "lock", amount: -101, rate: 20.5, until: "2027-04-01"}], "CZK")[0].back, 122);
   assert.equal(balance([{kind: "in", day: "2027-01-04", amount: 100.45}, ...bankPosts(K, [{id: "1", kind: "in", day: "2027-01-04", amount: 100.45}], "2027-01-11").add]) % 1, 0);
+});
+
+test("výplata jedním ťuknutím: prošlé, jinak nejbližší, a ne dvakrát hned po sobě", () => {
+  const K = {...A, amount: 50, period: "week", pay_day: 5, pay_from: "2027-01-01"}, paid = (key, day) => ({kind: "pay", key: "pay:" + key, day});
+  assert.deepEqual(openDays(K, [], "2027-01-09"), ["2027-01-01", "2027-01-08"]);
+  const one = [paid("2027-01-01", "2027-01-02")];
+  assert.deepEqual(openDays(K, one, "2027-01-02"), []); assert.deepEqual(openDays(K, one, "2027-01-03"), []);
+  assert.deepEqual(openDays(K, one, "2027-01-04"), ["2027-01-08"]);
+  const early = [...one, paid("2027-01-08", "2027-01-05")];
+  assert.deepEqual(openDays(K, early, "2027-01-07"), []); assert.deepEqual(openDays(K, early, "2027-01-08"), []);
+  assert.deepEqual(openDays({...K, amount: 0}, [], "2027-01-09"), []);
+  assert.equal(nextOpenPay(K, early, "2027-01-06"), "2027-01-15"); assert.equal(nextOpenPay(K, one, "2027-01-06"), "2027-01-08");
+  // Kapesné vyplacené předem se ve výhledu nepočítá podruhé
+  assert.equal(forecast({...K, rate: 0, int_to: "2027-01-06"}, early.map(m => ({...m, amount: 50})), "2027-01-06", 10, {deposit: 50}).at(-1).bal, 150);
+  assert.equal(newPayFrom(K, early, "2027-01-06"), "2027-01-09");
 });
