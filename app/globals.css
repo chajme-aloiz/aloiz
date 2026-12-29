@@ -1587,6 +1587,9 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .krmonth.subhead{margin-top:26px}
 .krrow{display:flex;gap:10px;width:100%;padding:18px 0;border:none;border-bottom:1px solid var(--line);background:none;text-align:start;color:var(--ink)}
 .krrow:last-child{border-bottom:none}
+.krrow:has(+ .krrow.same){border-bottom-color:transparent}
+.krrow.same{position:relative}
+.krrow.same::before{content:"";position:absolute;top:-1px;inset-inline:56px 0;height:1px;background:var(--line)}
 .krday{width:46px;flex:none}
 .krday b{display:block;font-size:28px;font-weight:300;line-height:1;letter-spacing:-.03em}
 .krday small{display:block;font-size:13px;color:var(--muted);margin-top:3px}
