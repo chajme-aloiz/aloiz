@@ -1841,11 +1841,13 @@ p.exwhat{margin:4px 0 0}
 .ttstrip i{position:absolute;top:0;bottom:0;pointer-events:none}
 .ttstrip i.ev{background:color-mix(in srgb,var(--rasp) 42%,transparent)}
 .ttrun{margin-top:18px}
-.ttsq.cur{color:var(--ink);border:1.5px solid color-mix(in srgb,var(--rasp) 45%,var(--card))}
+/* Odučené a běžící hodiny jantarově: hlavní barva schématu by splynula s pozadím (uživatel 29. 12.) */
+.ttsq.cur{color:var(--ink);border:2px solid var(--warn-ink)}
 .ttsq.cur b{font-weight:700}
-.ttsq.past{opacity:.5}
-.ttstrip i.done{background:color-mix(in srgb,var(--rasp) 16%,transparent);border-bottom:4px solid var(--rasp)}
-.ttstrip i.nowline{width:3px;margin-inline-start:-1.5px;border-radius:2px;background:var(--rasp)}
+.ttsq.past{color:var(--ink);background:color-mix(in srgb,var(--warn) 56%,var(--card))}
+.ttsq.gap.past{background:none;border-color:color-mix(in srgb,var(--warn) 60%,var(--card))}
+.ttstrip i.done{background:color-mix(in srgb,var(--warn) 56%,var(--card));border-bottom:4px solid var(--warn-ink)}
+.ttstrip i.nowline{width:3px;margin-inline-start:-1.5px;border-radius:2px;background:var(--warn-ink)}
 .ttstrip i.trip{background:color-mix(in srgb,var(--rasp) 16%,transparent)}
 .tttrip{display:flex;gap:10px;margin-top:12px}
 .tttrip > div{flex:1;min-width:0}
