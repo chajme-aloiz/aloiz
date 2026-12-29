@@ -62,8 +62,12 @@ test("cíl: s úroky dřív než bez nich, nedosažitelný je prázdný", () => 
   assert.equal(goalDay(A, moves, "2027-01-04", 200), "2027-01-04");
 });
 test("nápověda pro rodiče a částky", () => {
-  assert.equal(afterYear(A, 1000), 1677.69);
-  assert.equal(afterYear({...A, rate_period: "month", rate: 1}, 1000), 1126.83);
+  // 50 Kč týdně: 52 vkladů = 2600 + úroky; jednou za měsíc 12 vkladů
+  const W = {currency: "CZK", period: "week", pay_day: 5, rate: 3, rate_period: "week", cap: null};
+  const ideal = 50 * (1.03 ** 52 - 1) / 0.03, got = afterYear(W, 50, "2026-12-29");
+  assert.ok(Number.isInteger(got) && Math.abs(got - ideal) < 100, got + " / " + ideal);
+  assert.equal(afterYear({...W, rate: 0}, 50, "2026-12-29"), 2600);
+  assert.equal(afterYear({...W, rate: 0, period: "month", pay_day: 1}, 200, "2026-12-29"), 2400);
   assert.ok(vaultRate(A, 3) > 13.8);
   assert.equal(addMonths("2027-01-31", 1), "2027-02-28");
   assert.deepEqual(["1 250,50", "1250.5", "1,250", "1.250", "12,5", "٥٠", "0.5"].map(readAmount), [1250.5, 1250.5, 1250, 1250, 12.5, 50, .5]);
