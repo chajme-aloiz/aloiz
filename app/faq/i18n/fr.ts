@@ -257,7 +257,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Comment fonctionnent l’Argent de poche et la Banque de Papa ?",
     "a": [
-     "Dans **Modules**, ouvre **Argent de poche** et indique combien chaque enfant reçoit et quand. Le jour venu, je te le rappelle le matin et tu touches simplement Verser. L’enfant peut garder son argent à la Banque de Papa (tu peux changer le nom). C’est toi qui fixes les intérêts : ils sont calculés chaque jour sur le solde, versés chaque semaine ou chaque mois, puis rapportent à leur tour. Pour chaque objectif, je montre combien de temps il faudra.",
+     "Dans **Modules**, ouvre **Argent de poche** et indique combien chaque enfant reçoit et quand. Le jour venu, je te le rappelle le matin et tu touches simplement Verser. L’enfant peut garder son argent à la Banque de Papa. C’est toi qui fixes les intérêts : ils sont calculés chaque jour sur le solde, versés chaque semaine ou chaque mois, puis rapportent à leur tour. Pour chaque objectif, je montre combien de temps il faudra.",
      "Dans le Coffre, on peut bloquer de l’argent un certain temps avec plus d’intérêts. **Montrer à l’enfant** masque les boutons des parents pour que tu puisses lui passer le téléphone. L’argent est seulement noté, le vrai reste chez toi. L’**Argent de poche** est inclus à partir de la formule Famille."
     ]
    },
