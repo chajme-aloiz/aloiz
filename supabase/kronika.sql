@@ -57,9 +57,15 @@ create or replace function public.can_see_chronicle_file(eid text) returns boole
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.chronicle_entries e where e.id::text = eid and public.can_see_chronicle(e.chronicle_id))
 $$;
+-- Smí přihlášený zápis upravit a smazat? Svůj vždy, ve společné kronice každý dospělý s plným přístupem, který ji vidí.
+create or replace function public.can_edit_chronicle_entry(author uuid, cid uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.can_see_chronicle(cid) and (author = auth.uid()
+    or (public.my_role() = 'full' and exists (select 1 from public.chronicles c where c.id = cid and c.shared)))
+$$;
 create or replace function public.owns_chronicle_file(eid text) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.chronicle_entries e where e.id::text = eid and e.user_id = auth.uid())
+  select exists (select 1 from public.chronicle_entries e where e.id::text = eid and public.can_edit_chronicle_entry(e.user_id, e.chronicle_id))
 $$;
 
 -- Založí (když chybí) výchozí společnou kroniku rodiny a osobní deník přihlášeného
@@ -115,11 +121,11 @@ create policy "chronicle entries add" on public.chronicle_entries for insert to 
   with check (user_id = auth.uid() and public.can_see_chronicle(chronicle_id));
 drop policy if exists "chronicle entries change" on public.chronicle_entries;
 create policy "chronicle entries change" on public.chronicle_entries for update to authenticated
-  using (user_id = auth.uid() and public.can_see_chronicle(chronicle_id))
-  with check (user_id = auth.uid() and public.can_see_chronicle(chronicle_id));
+  using (public.can_edit_chronicle_entry(user_id, chronicle_id))
+  with check (public.can_edit_chronicle_entry(user_id, chronicle_id));
 drop policy if exists "chronicle entries delete" on public.chronicle_entries;
 create policy "chronicle entries delete" on public.chronicle_entries for delete to authenticated
-  using (user_id = auth.uid() and public.can_see_chronicle(chronicle_id));
+  using (public.can_edit_chronicle_entry(user_id, chronicle_id));
 revoke all on public.chronicle_entries from anon, authenticated;
 grant select, delete on public.chronicle_entries to authenticated;
 grant insert (id, chronicle_id, day, title, body, place, people, item_id, photos) on public.chronicle_entries to authenticated;
@@ -199,9 +205,9 @@ revoke execute on function public.hand_over_chronicles(uuid, uuid), public.relea
   public.chronicle_files_to_delete(uuid) from public, anon, authenticated;
 grant execute on function public.release_chronicles(uuid), public.chronicle_files_to_delete(uuid) to service_role;
 revoke execute on function public.chronicle_defaults(), public.can_see_chronicle(uuid), public.can_see_chronicle_file(text),
-  public.owns_chronicle_file(text), public.chronicle_only_mine(uuid) from public, anon;
+  public.can_edit_chronicle_entry(uuid, uuid), public.owns_chronicle_file(text), public.chronicle_only_mine(uuid) from public, anon;
 grant execute on function public.chronicle_defaults(), public.can_see_chronicle(uuid), public.can_see_chronicle_file(text),
-  public.owns_chronicle_file(text), public.chronicle_only_mine(uuid) to authenticated;
+  public.can_edit_chronicle_entry(uuid, uuid), public.owns_chronicle_file(text), public.chronicle_only_mine(uuid) to authenticated;
 
 -- ===== Noční záloha fotek =====
 -- Záloha (soukromý repozitář) sem napíše otisk jednorázového klíče a /api/backup/photos jí podle něj vydá odkazy na fotky.
