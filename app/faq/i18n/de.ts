@@ -257,7 +257,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Wie funktionieren Taschengeld und Papa-Bank?",
     "a": [
-     "Öffne unter **Module** das **Taschengeld** und stell beim Kind ein, wie viel es wann bekommt. Am Auszahlungstag erinnere ich dich morgens und du tippst nur auf Auszahlen. Das Kind kann Geld auf die Papa-Bank legen. Die Zinsen legst du fest: Sie werden täglich vom Kontostand berechnet, wöchentlich oder monatlich gutgeschrieben und dann mitverzinst. Bei jedem Sparziel zeige ich, wie lange es noch dauert.",
+     "Öffne unter **Module** das **Taschengeld** und stell beim Kind ein, wie viel es wann bekommt. Am Auszahlungstag erinnere ich dich morgens und du tippst nur auf Auszahlen. Du wählst, wo das Geld bleibt. **Auf die Hand**: Das Kind nimmt es mit. **Bei mir aufbewahrt**: Du hebst es auf und notierst, wofür du es herausgibst. **Papa-Bank**: Du hebst es auf und zahlst zusätzlich Zinsen. Die Zinsen legst du fest: Sie werden täglich vom Kontostand berechnet, wöchentlich oder monatlich gutgeschrieben und dann mitverzinst. Bei jedem Sparziel zeige ich, wie lange es noch dauert.",
      "Im Tresor lässt sich Geld eine Zeit lang zu höheren Zinsen einschließen. Mit **Dem Kind zeigen** verschwinden die Knöpfe für Eltern und du kannst dem Kind das Handy geben. Das Geld ist nur notiert, das echte bleibt bei dir. Das **Taschengeld** ist ab dem Tarif Familie enthalten."
     ]
    },

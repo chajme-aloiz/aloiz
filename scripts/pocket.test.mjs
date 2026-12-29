@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { accrued, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, interestSum, isPayday, nextPayday, openVaults, r2, readAmount, vaultRate } from "../lib/pocket.js";
+import { accrued, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, interestSum, isPayday, nextPayday, openVaults, pocketMode, r2, readAmount, vaultRate } from "../lib/pocket.js";
 
 // 4. 1. 2027 je pondělí
 const A = {amount: 100, period: "week", pay_day: 5, to_bank: 50, rate: 1, rate_period: "week", cap: null, pay_from: "2027-01-04", int_to: "2027-01-04", bank_on: true};
@@ -79,4 +79,17 @@ test("změna úroku a dne výplaty nikoho neošidí", () => {
   assert.equal(accrued({...A, bank_on: false}, [inn("2027-01-04", 700)], "2027-01-07"), 0);
   assert.equal(newPayFrom(A, [{key: "pay:2027-01-08", amount: 0}], "2027-01-10"), "2027-01-10");
   assert.equal(newPayFrom(A, [{key: "pay:2027-01-08", amount: 0}], "2027-01-16"), "2027-01-09");
+});
+
+test("tři způsoby, kde jsou peníze", () => {
+  assert.equal(pocketMode({bank_on: false, rate: 5}), "hand");
+  assert.equal(pocketMode({bank_on: true, rate: 0}), "stash");
+  assert.equal(pocketMode({bank_on: true, rate: "1.00"}), "bank");
+  // Schované peníze nic nevydělají a starý zápis jde smazat, dokud se z něj nepřipsal úrok
+  const a = {bank_on: true, rate: 0, rate_period: "week", int_to: "2027-01-11", period: "week", pay_day: 5};
+  const m = {id: "1", kind: "in", day: "2027-01-05", amount: 100};
+  assert.deepEqual(bankPosts(a, [m], "2027-02-10").add, []);
+  assert.equal(canDelete(a, [m], m), true);
+  assert.equal(canDelete(a, [m, {kind: "int", day: "2027-01-11", amount: 1}], m), false);
+  assert.equal(canDelete({...a, rate: 1}, [m], m), false);
 });
