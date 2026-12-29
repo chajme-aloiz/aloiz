@@ -1,7 +1,7 @@
 // Modul Rozvrh: pravidla (lib/timetable.js) a čtení odpovědí školních systémů.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectAbbr, subjectsOf, tableFromDays, ttDay, ttGaps, withGaps, ttHit, ttNow, ttStrip, weekKind, weekNo } from "../lib/timetable.js";
+import { bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectAbbr, subjectsOf, tableFromDays, ttDay, ttGaps, withGaps, ttHit, ttNow, ttStrip, weekKind, weekNo, ttParts, ttPick } from "../lib/timetable.js";
 import { parsePermanent, parseWeek } from "../lib/bakalari.ts";
 import { parseTimetable } from "../lib/skolaonline.ts";
 import { parseCards } from "../lib/edupage.ts";
@@ -191,4 +191,16 @@ test("volné hodiny: jen mezi vyučováním, podle zvonění i podle vynechanéh
   // Dvouhodinovka vcelku ani souběžné skupiny volno nedělají
   assert.deepEqual(ttGaps([{ n: "1", from: "08:00", to: "09:40", s: "Tv" }, ...l("3")], H), []);
   assert.deepEqual(ttStrip(withGaps(l("2", "4", "5"), H)).cells.map((c) => [c.a, c.g]), [["M", false], ["", true], ["M", false], ["M", false]]);
+});
+
+test("dva předměty v hodině: výběr jednoho, změna zpět a uložení", () => {
+  const both = { s: "ESP / OK", a: "ESP/OK", t: "" }, one = ttPick(both, "OK");
+  assert.deepEqual(one, { s: "OK", a: "OK", t: "", o: "ESP / OK", oa: "ESP/OK" });
+  assert.deepEqual(ttPick(one, ""), both);
+  assert.equal(ttPick(one, "ESP").s, "ESP");
+  assert.deepEqual(ttParts("Matematika"), []);
+  const [l] = cleanTable([], [{ d: 4, n: "4", w: 0, ...one }]).lessons;
+  assert.equal(l.s, "OK"); assert.equal(l.o, "ESP / OK");
+  // Ručně přepsaný předmět už k dvojici nepatří
+  assert.equal(cleanTable([], [{ d: 4, n: "4", ...one, s: "Hudba" }]).lessons[0].o, undefined);
 });
