@@ -85,8 +85,8 @@ export async function GET(req: Request) {
     return out;
   };
   const [pocketAccounts, pocketMoves, pocketGoals] = await Promise.all([
-    pocketOf("pocket_accounts", "child_id,currency,amount,period,pay_day,pay_from,bank_on,bank,to_bank,rate,rate_period,cap,created_at"),
-    pocketOf("pocket_moves", "child_id,day,kind,amount,cash,extra,rate,until,note"), pocketOf("pocket_goals", "child_id,name,amount,created_at")]);
+    pocketOf("pocket_accounts", "child_id,currency,amount,period,pay_day,pay_from,bank_on,bank,to_bank,to_stash,rate,rate_period,cap,created_at"),
+    pocketOf("pocket_moves", "child_id,day,kind,amount,stash,cash,extra,rate,until,note"), pocketOf("pocket_goals", "child_id,name,amount,created_at")]);
   const byMember = (l: { child_id: string }[]) => l.map(({ child_id, ...x }) => ({ member_id: child_id, ...x }));
 
   const data = {
