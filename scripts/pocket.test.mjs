@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { accrued, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, interestSum, isPayday, nextPayday, openVaults, pocketMode, r2, readAmount, vaultRate } from "../lib/pocket.js";
+import { accrued, addDays, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, interestSum, isPayday, nextPayday, openVaults, pocketMode, r2, readAmount, roundCur, vaultRate } from "../lib/pocket.js";
 
 // 4. 1. 2027 je pondělí
 const A = {amount: 100, period: "week", pay_day: 5, to_bank: 50, rate: 1, rate_period: "week", cap: null, pay_from: "2027-01-04", int_to: "2027-01-04", bank_on: true};
@@ -92,4 +92,26 @@ test("tři způsoby, kde jsou peníze", () => {
   assert.equal(canDelete(a, [m], m), true);
   assert.equal(canDelete(a, [m, {kind: "int", day: "2027-01-11", amount: 1}], m), false);
   assert.equal(canDelete({...a, rate: 1}, [m], m), false);
+});
+
+test("koruny jen celé, haléře se přenášejí do dalšího úroku", () => {
+  assert.equal(roundCur(10.49, "CZK"), 10); assert.equal(roundCur(10.5, "CZK"), 11); assert.equal(roundCur(10.495, "CZK"), 11);
+  assert.equal(roundCur(10.49, "EUR"), 10.49);
+  const K = {...A, currency: "CZK", amount: 0, to_bank: 0};
+  // 40 Kč při 1 % týdně = 40 haléřů: první týden nic, druhý (80 haléřů) koruna
+  const m = [{id: "1", kind: "in", day: "2027-01-04", amount: 40}];
+  assert.deepEqual(bankPosts(K, m, "2027-01-11"), {add: [], int_to: "2027-01-04"});
+  const two = bankPosts(K, m, "2027-01-18");
+  assert.equal(two.add[0].amount, 1); assert.equal(two.add[0].extra, -0.2); assert.equal(two.int_to, "2027-01-18");
+  // Připisování po týdnech dá totéž jako najednou a zůstatek je vždy celý
+  let list = [{id: "1", kind: "in", day: "2027-01-04", amount: 137}], acc = {...K};
+  for (let d = "2027-01-05"; d <= "2027-06-30"; d = addDays(d, 1)){ const p = bankPosts(acc, list, d); list = [...list, ...p.add]; acc = {...acc, int_to: p.int_to}; assert.ok(Number.isInteger(balance(list)), d); }
+  const once = bankPosts(K, [{id: "1", kind: "in", day: "2027-01-04", amount: 137}], "2027-06-30").add;
+  assert.deepEqual(list.slice(1), once);
+  // Výhled ukazuje totéž, co banka opravdu připíše (25 týdnů, 1 % složeně z 137)
+  assert.equal(forecast(K, [{id: "1", kind: "in", day: "2027-01-04", amount: 137}], "2027-01-04", 177).at(-1).bal, balance(list));
+  assert.ok(Math.abs(balance(list) - 137 * 1.01 ** 25) < 3, String(balance(list)));
+  // Trezor i staré haléře vyjdou na celé koruny
+  assert.equal(openVaults([{id: "v", kind: "lock", amount: -101, rate: 20.5, until: "2027-04-01"}], "CZK")[0].back, 122);
+  assert.equal(balance([{kind: "in", day: "2027-01-04", amount: 100.45}, ...bankPosts(K, [{id: "1", kind: "in", day: "2027-01-04", amount: 100.45}], "2027-01-11").add]) % 1, 0);
 });
