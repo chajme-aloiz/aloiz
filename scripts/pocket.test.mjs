@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { accrued, addDays, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, interestSum, isPayday, nextOpenPay, nextPayday, openVaults, openDays, pocketMode, r2, readAmount, roundCur, vaultRate } from "../lib/pocket.js";
+import { accrued, addDays, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, interestSum, isPayday, nextOpenPay, nextPayday, openVaults, openDays, payParts, r2, readAmount, roundCur, stashSum, toStash, vaultRate } from "../lib/pocket.js";
 
 // 4. 1. 2027 je pondělí
 const A = {amount: 100, period: "week", pay_day: 5, to_bank: 50, rate: 1, rate_period: "week", cap: null, pay_from: "2027-01-04", int_to: "2027-01-04", bank_on: true};
@@ -85,17 +85,36 @@ test("změna úroku a dne výplaty nikoho neošidí", () => {
   assert.equal(newPayFrom(A, [{key: "pay:2027-01-08", amount: 0}], "2027-01-16"), "2027-01-09");
 });
 
-test("tři způsoby, kde jsou peníze", () => {
-  assert.equal(pocketMode({bank_on: false, rate: 5}), "hand");
-  assert.equal(pocketMode({bank_on: true, rate: 0}), "stash");
-  assert.equal(pocketMode({bank_on: true, rate: "1.00"}), "bank");
-  // Schované peníze nic nevydělají a starý zápis jde smazat, dokud se z něj nepřipsal úrok
-  const a = {bank_on: true, rate: 0, rate_period: "week", int_to: "2027-01-11", period: "week", pay_day: 5};
-  const m = {id: "1", kind: "in", day: "2027-01-05", amount: 100};
-  assert.deepEqual(bankPosts(a, [m], "2027-02-10").add, []);
-  assert.equal(canDelete(a, [m], m), true);
-  assert.equal(canDelete(a, [m, {kind: "int", day: "2027-01-11", amount: 1}], m), false);
-  assert.equal(canDelete({...a, rate: 1}, [m], m), false);
+test("na ruku, do trezoru a do banky naráz", () => {
+  const K = {...A, currency: "CZK", amount: 100, to_bank: 30, to_stash: 20};
+  assert.deepEqual(payParts(K), {hand: 50, stash: 20, bank: 30});
+  assert.deepEqual(payParts({...K, bank_on: false}), {hand: 80, stash: 20, bank: 0});
+  assert.deepEqual(payParts({...K, amount: 40}), {hand: 0, stash: 10, bank: 30});
+  assert.deepEqual(payParts({amount: "50.00", bank_on: true, to_bank: "50.00"}), {hand: 0, stash: 0, bank: 50});
+  // Trezor nic nevydělá, banka ano
+  const pay = {id: "1", kind: "pay", day: "2027-01-04", amount: 1000, stash: 500, key: "pay:2027-01-01"};
+  assert.equal(bankPosts(K, [pay], "2027-01-11").add[0].amount, 10);
+  assert.equal(stashSum([pay]), 500);
+  // Přesun celkem nic nezmění a trezor nejde smazáním dostat pod nulu
+  const move = {id: "2", kind: "move", day: "2027-01-05", amount: 500, stash: -500};
+  assert.equal(balance([pay, move]) + stashSum([pay, move]), 1500);
+  assert.equal(canDelete(K, [pay, move], pay), false); assert.equal(canDelete(K, [pay, move], move), true);
+  // Vklad do trezoru jde smazat i po připsání úroku, vklad do banky ne
+  const late = {...K, int_to: "2027-01-11"};
+  assert.equal(canDelete(late, [{id: "3", kind: "in", day: "2027-01-05", amount: 0, stash: 50}], {kind: "in", day: "2027-01-05", amount: 0, stash: 50}), true);
+  assert.equal(canDelete(late, [{kind: "in", day: "2027-01-05", amount: 50}], {kind: "in", day: "2027-01-05", amount: 50}), false);
+  // Cíl počítá trezor i banku: 60 v trezoru, po 20 + 30 týdně
+  assert.equal(goalDay({...K, rate: 0}, [{kind: "in", day: "2027-01-04", amount: 0, stash: 60}], "2027-01-04", 160, {deposit: 30, toStash: 20, stash: 60}), "2027-01-15");
+});
+
+test("starý trezor (banka bez úroku) se jednou převede", () => {
+  const a = {bank_on: true, rate: 0, to_bank: 50, to_stash: 0, amount: 50}, m = [{id: "1", kind: "in", day: "2026-12-29", amount: 584}];
+  const g = toStash(a, m, "2026-12-30"), after = {...a, ...g.set}, list = [...m, ...g.add];
+  assert.equal(balance(list), 0); assert.equal(stashSum(list), 584);
+  assert.deepEqual(payParts(after), {hand: 0, stash: 50, bank: 0});
+  assert.equal(toStash(after, list, "2026-12-31"), null); assert.equal(toStash({...a, rate: 1}, m, "2026-12-30"), null);
+  assert.equal(toStash({bank_on: true, rate: 0}, m, "2026-12-30"), null);
+  assert.equal(canDelete(after, list, g.add[0]), false);
 });
 
 test("koruny jen celé, haléře se přenášejí do dalšího úroku", () => {
