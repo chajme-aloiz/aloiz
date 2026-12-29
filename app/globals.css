@@ -893,8 +893,7 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .economy label.f{margin-top:7px}
 .economy div.f{margin-top:11px}
 .economy .fl{margin-top:8px}
-.economy .fl>input,.economy .fl>textarea{padding-top:27px;padding-bottom:6px}
-.economy .fl>label.f{top:4px}
+.economy .fl>label.f{margin:0}
 .economy textarea{min-height:68px;line-height:1.3}
 .economy .editdlg{padding:16px}
 /* Kalendář: výběr člena uprostřed horní lišty, nadpis dne vrací na dnešek */
