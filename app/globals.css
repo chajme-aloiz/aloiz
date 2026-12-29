@@ -2019,3 +2019,7 @@ p.exwhat{margin:4px 0 0}
 .fields .whosel:has(>.curbtn) .selmenu{inset-inline:auto 0;width:max-content;min-width:100%;max-width:min(300px,calc(100vw - 48px))}
 .whosel:has(>.curbtn) .whoname{min-width:0;overflow-wrap:anywhere}
 .whosel:has(>.curbtn) .whoname b{font-weight:600}
+/* Výběr s popiskem uvnitř pole (Kapesné) */
+.fl.pick .selbtn{min-height:54px;padding:23px 12px 7px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.fl.pick .selbtn[aria-expanded="true"]{border-color:var(--muted)}
+.fl.pick .selbtn svg{margin-top:-16px}
