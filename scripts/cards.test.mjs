@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
-import { CARD_SHOPS, CODE_KINDS, cardColor, cardLike, cardName, printedCode, cardShop, cardSure, shopNames, cardWeb, cleanCode, cleanWeb, eanOk, guessKind, showCode } from "../lib/cards.js";
+import { CARD_SHOPS, CODE_KINDS, cardColor, cardLike, cardName, printedCode, shopInText, cardShop, cardSure, shopNames, cardWeb, cleanCode, cleanWeb, eanOk, guessKind, showCode } from "../lib/cards.js";
 import { cardSvg } from "../lib/card-code.js";
 import { readCard, setup } from "../lib/card-read.js";
 
@@ -26,6 +26,9 @@ test("obchod podle názvu", () => {
   assert.equal(printedCode("772000000000000019", "code128"), "772000000000000019"); assert.equal(printedCode("ABC-1", "qr"), "ABC-1");
   assert.equal(cardName("772000000000000019"), "Lidl Plus");
   const dm = "2400000000001" + "1000d5ca".repeat(20); assert.equal(printedCode(dm, "qr"), "2400000000001"); assert.equal(cardName(dm), "dm"); assert.ok(cardLike({ code: dm }));
+  const at = (...x) => x.map(([text, h]) => ({ text, h }));
+  assert.equal(shopInText(at(["dm zákaznická karta", 40], ["active beauty", 20])), "dm"); assert.equal(shopInText(at(["Karta Lidl Plus", 50], ["Kaufland", 20])), "Lidl Plus");
+  assert.equal(shopInText(at(["Your action is required", 40], ["DM me", 30])), ""); assert.equal(shopInText(at(["McDonald's", 30])), "McDonald's");
   assert.ok(cardSure("Lidl") && !cardSure("House of Burgers") && !cardSure("Kavárna"));
   assert.equal(cardWeb({ name: "A3 Sport" }), "a3sport.cz");
   assert.equal(cardWeb({ name: "Zverimex", web: "zverimex.cz" }), "zverimex.cz");
