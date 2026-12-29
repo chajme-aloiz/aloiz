@@ -1841,13 +1841,16 @@ p.exwhat{margin:4px 0 0}
 .ttstrip i{position:absolute;top:0;bottom:0;pointer-events:none}
 .ttstrip i.ev{background:color-mix(in srgb,var(--rasp) 42%,transparent)}
 .ttrun{margin-top:18px}
-/* Odučené a běžící hodiny jantarově: hlavní barva schématu by splynula s pozadím (uživatel 29. 12.) */
-.ttsq.cur{color:var(--ink);border:2px solid var(--warn-ink)}
+/* Odučené a běžící hodiny barvou dítěte (uživatel 29. 12.), sytě, ať nesplynou s pozadím; v noci tmavší kvůli světlému písmu */
+.ttrun{--p:72%}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ttrun{--p:44%}}
+:root[data-theme="dark"] .ttrun{--p:44%}
+.ttsq.cur{color:var(--ink);border:2px solid color-mix(in srgb,var(--c) 65%,var(--ink))}
 .ttsq.cur b{font-weight:700}
-.ttsq.past{color:var(--ink);background:color-mix(in srgb,var(--warn) 56%,var(--card))}
-.ttsq.gap.past{background:none;border-color:color-mix(in srgb,var(--warn) 60%,var(--card))}
-.ttstrip i.done{background:color-mix(in srgb,var(--warn) 56%,var(--card));border-bottom:4px solid var(--warn-ink)}
-.ttstrip i.nowline{width:3px;margin-inline-start:-1.5px;border-radius:2px;background:var(--warn-ink)}
+.ttsq.past{color:var(--ink);background:color-mix(in srgb,var(--c) var(--p),var(--card))}
+.ttsq.gap.past{background:none;border-color:color-mix(in srgb,var(--c) 70%,var(--card))}
+.ttstrip i.done{background:color-mix(in srgb,var(--c) var(--p),var(--card));border-bottom:4px solid color-mix(in srgb,var(--c) 65%,var(--ink))}
+.ttstrip i.nowline{width:3px;margin-inline-start:-1.5px;border-radius:2px;background:color-mix(in srgb,var(--c) 65%,var(--ink))}
 .ttstrip i.trip{background:color-mix(in srgb,var(--rasp) 16%,transparent)}
 .tttrip{display:flex;gap:10px;margin-top:12px}
 .tttrip > div{flex:1;min-width:0}
