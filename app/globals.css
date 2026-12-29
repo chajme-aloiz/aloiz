@@ -2015,3 +2015,7 @@ p.exwhat{margin:4px 0 0}
 .pmkey i.put{background:color-mix(in srgb,var(--muted) 38%,var(--card))}
 .pmkey i.int{background:var(--money-in)}
 .pmevery{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:20px;font-size:16px}
+/* Nabídka měn: zkratka a název, širší než pole v pravém sloupci */
+.fields .whosel:has(>.curbtn) .selmenu{inset-inline:auto 0;width:max-content;min-width:100%;max-width:min(300px,calc(100vw - 48px))}
+.whosel:has(>.curbtn) .whoname{min-width:0;overflow-wrap:anywhere}
+.whosel:has(>.curbtn) .whoname b{font-weight:600}
