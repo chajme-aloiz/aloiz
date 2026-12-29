@@ -1811,6 +1811,9 @@ p.exwhat{margin:4px 0 0}
 .planrow small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
 .planrow > .dtbtn{flex:none;width:142px;padding-inline:10px}
 /* ---------- Rozvrh ---------- */
+.ttkids{background:var(--card);border-radius:20px;overflow:hidden}
+.ttkids .carwatch{padding:11px 16px}
+.ttkids .carwatch[aria-pressed="true"]{background:color-mix(in srgb,var(--rasp) 8%,var(--card))}
 .ttkids .carwatch .dot{width:10px;height:10px;flex:none}
 .ttkids .carwatch[aria-pressed="true"] span{font-weight:600}
 .ttkids .carwatch[aria-pressed="false"] b{font-weight:400}
