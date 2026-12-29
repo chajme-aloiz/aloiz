@@ -257,8 +257,8 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Jak działają Kieszonkowe i Bank Taty?",
     "a": [
-     "W **Modułach** otwórz **Kieszonkowe** i ustaw, ile i kiedy dziecko dostaje. W dniu wypłaty rano ci o tym przypomnę, a ty tylko stukniesz Wypłać. Wybierasz, gdzie będą pieniądze. **Do ręki**: dziecko je zabiera. **Schowane u mnie**: trzymasz je i zapisujesz, na co je wydajesz. **Bank Taty**: trzymasz je i dodatkowo doliczasz odsetki. Odsetki ustalasz ty: liczą się codziennie od salda, dopisują co tydzień lub co miesiąc i dalej procentują. Przy każdym celu pokażę, za ile czasu dziecko na niego uzbiera.",
-     "W Sejfie można zamknąć pieniądze na jakiś czas na wyższy procent. **Pokaż dziecku** ukrywa przyciski dla rodziców, więc możesz podać mu telefon. Pieniądze są tylko zapisane, prawdziwe zostają u ciebie. **Kieszonkowe** jest dostępne od planu Rodzina."
+     "W **Modułach** otwórz **Kieszonkowe** i ustaw, ile i kiedy dziecko dostaje. W dniu wypłaty rano ci o tym przypomnę, a ty tylko stukniesz Wypłać. Wybierasz, gdzie będą pieniądze. **Do ręki**: dziecko je zabiera. **Do sejfu**: trzymasz je i zapisujesz, na co je wydajesz. **Do banku** (Bank Taty): trzymasz je i dodatkowo doliczasz odsetki. Odsetki ustalasz ty: liczą się codziennie od salda, dopisują co tydzień lub co miesiąc i dalej procentują. Przy każdym celu pokażę, za ile czasu dziecko na niego uzbiera.",
+     "W banku można zamknąć pieniądze na jakiś czas na wyższy procent (Lokata). **Pokaż dziecku** ukrywa przyciski dla rodziców, więc możesz podać mu telefon. Pieniądze są tylko zapisane, prawdziwe zostają u ciebie. **Kieszonkowe** jest dostępne od planu Rodzina."
     ]
    },
    {

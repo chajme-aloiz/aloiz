@@ -260,8 +260,8 @@ export const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Jak funguje Kapesné a Táta Banka?",
     "a": [
-     "V **Modulech** otevři **Kapesné** a u dítěte nastav, kolik a kdy dostává. V den výplaty to ráno připomenu a ty jen klepneš na Vyplatit. Vybereš, kde peníze budou. **Do ruky**: dítě si je vezme. **Schované u mě**: máš je u sebe a zapisuješ, za co je vydáš. **Táta Banka**: máš je u sebe a navíc je úročíš. Úrok určíš ty, počítá se každý den ze zůstatku, připisuje se týdně nebo měsíčně a dál se úročí. U přání, na které dítě šetří, ukážu, za jak dlouho na něj bude mít.",
-     "Do Trezoru jde peníze na čas zamknout za vyšší úrok. Přes **Ukázat dítěti** se skryjí tlačítka pro rodiče a telefon můžeš dítěti podat. Peníze jsou jen zapsané, opravdové zůstávají u tebe. **Kapesné** patří k tarifům od Zlaté klasiky."
+     "V **Modulech** otevři **Kapesné** a u dítěte nastav, kolik a kdy dostává. V den výplaty to ráno připomenu a ty jen klepneš na Vyplatit. Vybereš, kde peníze budou. **Na ruku**: dítě si je vezme. **Do trezoru**: máš je u sebe a zapisuješ, za co je vydáš. **Do banky** (Táta Banka): máš je u sebe a navíc je úročíš. Úrok určíš ty, počítá se každý den ze zůstatku, připisuje se týdně nebo měsíčně a dál se úročí. U přání, na které dítě šetří, ukážu, za jak dlouho na něj bude mít.",
+     "V bance jde peníze na čas zamknout za vyšší úrok (Termínovaný vklad). Přes **Ukázat dítěti** se skryjí tlačítka pro rodiče a telefon můžeš dítěti podat. Peníze jsou jen zapsané, opravdové zůstávají u tebe. **Kapesné** patří k tarifům od Zlaté klasiky."
     ]
    },
    {

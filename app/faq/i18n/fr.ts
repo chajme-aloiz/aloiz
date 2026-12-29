@@ -257,8 +257,8 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Comment fonctionnent l’Argent de poche et la Banque de Papa ?",
     "a": [
-     "Dans **Modules**, ouvre **Argent de poche** et indique combien chaque enfant reçoit et quand. Le jour venu, je te le rappelle le matin et tu touches simplement Verser. Tu choisis où sera l’argent. **En main** : l’enfant le prend. **Gardé chez moi** : tu le gardes et tu notes à quoi il sert. **Banque de Papa** : tu le gardes et tu verses en plus des intérêts. C’est toi qui fixes les intérêts : ils sont calculés chaque jour sur le solde, versés chaque semaine ou chaque mois, puis rapportent à leur tour. Pour chaque objectif, je montre combien de temps il faudra.",
-     "Dans le Coffre, on peut bloquer de l’argent un certain temps avec plus d’intérêts. **Montrer à l’enfant** masque les boutons des parents pour que tu puisses lui passer le téléphone. L’argent est seulement noté, le vrai reste chez toi. L’**Argent de poche** est inclus à partir de la formule Famille."
+     "Dans **Modules**, ouvre **Argent de poche** et indique combien chaque enfant reçoit et quand. Le jour venu, je te le rappelle le matin et tu touches simplement Verser. Tu choisis où sera l’argent. **En main** : l’enfant le prend. **Vers le coffre** : tu le gardes et tu notes à quoi il sert. **À la banque** (Banque de Papa) : tu le gardes et tu verses en plus des intérêts. C’est toi qui fixes les intérêts : ils sont calculés chaque jour sur le solde, versés chaque semaine ou chaque mois, puis rapportent à leur tour. Pour chaque objectif, je montre combien de temps il faudra.",
+     "À la banque, on peut bloquer de l’argent un certain temps avec plus d’intérêts (Dépôt à terme). **Montrer à l’enfant** masque les boutons des parents pour que tu puisses lui passer le téléphone. L’argent est seulement noté, le vrai reste chez toi. L’**Argent de poche** est inclus à partir de la formule Famille."
     ]
    },
    {

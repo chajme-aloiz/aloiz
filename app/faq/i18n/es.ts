@@ -257,8 +257,8 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "¿Cómo funcionan la Paga y el Banco de Papá?",
     "a": [
-     "En **Módulos** abre **Paga** y pon cuánto recibe cada niño y cuándo. El día de paga te lo recuerdo por la mañana y solo tocas Pagar. Tú eliges dónde estará el dinero. **En mano**: el niño se lo lleva. **Guardado conmigo**: lo guardas tú y anotas para qué se lo das. **Banco de Papá**: lo guardas tú y además pagas intereses. El interés lo decides tú: se calcula cada día según el saldo, se suma cada semana o cada mes y también genera intereses. En cada meta de ahorro te muestro cuánto falta para conseguirla.",
-     "En la Caja fuerte se puede guardar dinero un tiempo con un interés más alto. **Enseñar al niño** oculta los botones de los padres para que puedas dejarle el móvil. El dinero solo está anotado, el de verdad lo tienes tú. La **Paga** está incluida desde el plan Familia."
+     "En **Módulos** abre **Paga** y pon cuánto recibe cada niño y cuándo. El día de paga te lo recuerdo por la mañana y solo tocas Pagar. Tú eliges dónde estará el dinero. **En mano**: el niño se lo lleva. **A la caja fuerte**: lo guardas tú y anotas para qué se lo das. **Al banco** (Banco de Papá): lo guardas tú y además pagas intereses. El interés lo decides tú: se calcula cada día según el saldo, se suma cada semana o cada mes y también genera intereses. En cada meta de ahorro te muestro cuánto falta para conseguirla.",
+     "En el banco se puede bloquear dinero un tiempo con un interés más alto (Depósito a plazo). **Enseñar al niño** oculta los botones de los padres para que puedas dejarle el móvil. El dinero solo está anotado, el de verdad lo tienes tú. La **Paga** está incluida desde el plan Familia."
     ]
    },
    {
