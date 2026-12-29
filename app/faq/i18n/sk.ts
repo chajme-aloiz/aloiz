@@ -257,7 +257,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Ako funguje Vreckové a Tato Banka?",
     "a": [
-     "V **Moduloch** otvor **Vreckové** a pri dieťati nastav, koľko a kedy dostáva. V deň výplaty to ráno pripomeniem a ty len ťukneš na Vyplatiť. Dieťa si môže peniaze uložiť do Tato Banky (názov si zmeníš). Úrok určíš ty, počíta sa každý deň zo zostatku, pripisuje sa týždenne alebo mesačne a ďalej sa úročí. Pri želaní, na ktoré dieťa šetrí, ukážem, za ako dlho naň bude mať.",
+     "V **Moduloch** otvor **Vreckové** a pri dieťati nastav, koľko a kedy dostáva. V deň výplaty to ráno pripomeniem a ty len ťukneš na Vyplatiť. Dieťa si môže peniaze uložiť do Tato Banky. Úrok určíš ty, počíta sa každý deň zo zostatku, pripisuje sa týždenne alebo mesačne a ďalej sa úročí. Pri želaní, na ktoré dieťa šetrí, ukážem, za ako dlho naň bude mať.",
      "V Trezore sa dajú peniaze na čas zamknúť za vyšší úrok. Cez **Ukázať dieťaťu** sa skryjú tlačidlá pre rodičov a telefón môžeš dieťaťu podať. Peniaze sú len zapísané, skutočné zostávajú u teba. **Vreckové** patrí k tarifám od Zlatej klasiky."
     ]
    },

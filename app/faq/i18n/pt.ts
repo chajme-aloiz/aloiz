@@ -257,7 +257,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Como funcionam a Mesada e o Banco do Papai?",
     "a": [
-     "Em **Módulos**, abra **Mesada** e defina quanto cada criança recebe e quando. No dia do pagamento eu lembro você de manhã e é só tocar em Pagar. A criança pode guardar o dinheiro no Banco do Papai (dá para mudar o nome). Os juros quem define é você: são calculados todo dia sobre o saldo, creditados toda semana ou todo mês e depois também rendem. Em cada meta eu mostro quanto tempo falta.",
+     "Em **Módulos**, abra **Mesada** e defina quanto cada criança recebe e quando. No dia do pagamento eu lembro você de manhã e é só tocar em Pagar. A criança pode guardar o dinheiro no Banco do Papai. Os juros quem define é você: são calculados todo dia sobre o saldo, creditados toda semana ou todo mês e depois também rendem. Em cada meta eu mostro quanto tempo falta.",
      "No Cofre dá para trancar dinheiro por um tempo com juros maiores. **Mostrar para a criança** esconde os botões dos pais, para você poder entregar o celular. O dinheiro é só anotado, o de verdade fica com você. A **Mesada** está incluída a partir do plano Família."
     ]
    },
