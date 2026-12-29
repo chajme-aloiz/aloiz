@@ -1,7 +1,11 @@
+/* Malé nadpisy extra tučně (uživatel 29. 12.): vlastní písmo „Urbanist Head“, ať tučnější řez nezmění i všechna <b> v apce */
+@font-face{font-family:"Urbanist Head";font-weight:800;font-display:swap;src:url("./fonts/urbanist-800-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Urbanist Head";font-weight:800;font-display:swap;src:url("./fonts/urbanist-800-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{
   --paper:#F6F5F1; --card:#FFFFFF; --ink:#17171A; --muted:#6B6A66; --line:#E4E2DC; --soft:#EDEBE5;
   --rasp:#E6215C; --rasp-btn:#D41A52; --on-rasp:#FFFFFF; --warn:#D9A441; --warn-ink:#8A5A00; --money-in:#1E7A46; --money-out:#D41A52;
   --logo-dark:#1A1A1A; --brand:#E6215C; --alert:var(--rasp); --red:var(--alert);
+  --font-head:'Urbanist Head',var(--font);
   --font:'Urbanist','Noto Sans Arabic','Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -61,7 +65,7 @@ select:focus{border-color:var(--muted)}
 .top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
 .iconbtn{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;padding:0}
 .iconbtn.bare{border:none;background:transparent}
-.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.eyebrow{font-size:12px;font-family:var(--font-head);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .muted{color:var(--muted)}
 h1{font-weight:300;letter-spacing:-.04em;margin:0;text-wrap:balance}
 .big{font-size:64px;line-height:.95;letter-spacing:-.045em}
@@ -250,7 +254,7 @@ button.langsel{width:auto;flex:none;min-height:40px;padding-block:6px;padding-in
   background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236B6A66' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center}
 :lang(ar) h1,:lang(hi) h1{letter-spacing:0}
 /* Vietnamština: Urbanist nemá všechna písmena, celé rozhraní má jedno písmo; víc místa nad písmeny s dvojitou diakritikou */
-html:lang(vi),main:lang(vi){--font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-family:var(--font)}
+html:lang(vi),main:lang(vi){--font-head:var(--font); --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-family:var(--font)}
 :lang(vi) :is(h1,h2,.h){letter-spacing:-.01em;word-spacing:.08em;line-height:1.25}
 .login h1{font-size:40px;line-height:1.05;margin-top:36px}
 .login input[type=email]{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);padding:10px 0;font-size:17px;min-height:44px;border-radius:0}
@@ -922,7 +926,7 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 .trashrow:first-child{border-top:0}
 .trashrow .sub{font-size:13px}
 /* 1. 12.: jednotné nadpisy přehledů v barvě tlačítka Přidat */
-.subhead{color:var(--rasp);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.3;margin-top:30px}
+.subhead{color:var(--rasp);font-size:13px;font-family:var(--font-head);font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.3;margin-top:30px}
 .compact .subhead{font-size:12px;margin-top:20px}
 .subhead + .sec{margin-top:2px}
 .holcard .subhead,.todaycard .subhead{margin:0}
@@ -957,7 +961,7 @@ button.calday.away:hover .totoday{text-decoration:underline;text-underline-offse
 [dir=rtl] .pickmenu.up{transform-origin:bottom right}
 .pickmenu .whoitem{padding-block:6px;line-height:1.3}
 .pickmenu .whoname{min-width:0;overflow-wrap:anywhere}
-.pickhead{padding:10px 10px 4px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rasp)}
+.pickhead{padding:10px 10px 4px;font-size:12px;font-family:var(--font-head);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rasp)}
 /* Den a čas (lib/pick-date.js): pole vypadá jako ostatní, okno s kalendářem nebo hodinami je v barvách apky */
 .dtbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-variant-numeric:tabular-nums;text-align:start;cursor:pointer}
 .dtbtn .dtval{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1123,7 +1127,7 @@ html.today-sticky-on .todayview .datehead .dateright{opacity:0;pointer-events:no
 .wkhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-inline-end:8px}
 .wkhead .dlgttl{margin-top:2px}
 .wklist{overflow-y:auto;margin-top:8px;padding-inline-end:12px;-webkit-overflow-scrolling:touch}
-.wkday{margin-top:16px;padding-bottom:4px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rasp)}
+.wkday{margin-top:16px;padding-bottom:4px;font-size:12px;font-family:var(--font-head);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rasp)}
 .wkitem{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:start;cursor:pointer}
 .wkday+.wkitem{border-top:0}
 .wkitem:active{opacity:.7}
@@ -1190,7 +1194,7 @@ html.today-sticky-on .todayview .datehead .dateright{opacity:0;pointer-events:no
 .faqcats{margin-top:16px}
 .faqcats .chip{text-decoration:none;height:auto;min-height:36px;padding-block:6px}
 .faqcat{scroll-margin-top:16px}
-.faqcath{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rasp);margin:36px 0 4px}
+.faqcath{font-size:13px;font-family:var(--font-head);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rasp);margin:36px 0 4px}
 .faqitem{border-bottom:1px solid var(--line);scroll-margin-top:16px}
 .faqitem summary{list-style:none;cursor:pointer;padding:14px 0;padding-inline-end:28px;font-size:17px;font-weight:500;position:relative}
 .faqitem summary::-webkit-details-marker{display:none}
