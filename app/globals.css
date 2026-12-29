@@ -1689,7 +1689,7 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .krprim .krmember > svg{width:18px;height:18px;flex:none}
 .krmember input{width:22px;height:22px;margin:0;accent-color:var(--rasp-btn);flex:none}
 .month button{position:relative}
-.krribbon{position:absolute;top:0;inset-inline-end:5px;width:10px;height:13px;background:var(--rasp-btn);clip-path:polygon(0 0,100% 0,100% 100%,50% 69%,0 100%)}
+.krribbon{position:absolute;top:0;inset-inline-end:6px;width:8px;height:10px;background:var(--rasp-btn);clip-path:polygon(0 0,100% 0,100% 100%,50% 69%,0 100%)}
 .krcard{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px;border:none;border-radius:16px;background:var(--card);color:var(--ink);text-align:start}
 .krcard img,.krcard .kric{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:var(--soft)}
 .krcard .kric{display:flex;align-items:center;justify-content:center;color:var(--rasp)}
