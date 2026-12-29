@@ -156,7 +156,10 @@ export type FoundChron = { bookId: string; day: string; title: string; text: str
 export type KnownBook = { id: string; name: string; personal: boolean };
 /** Výdaj nebo příjem, který rodič sám napsal, bez dokladu (lib/expenses-server.ts) */
 export type FoundExpense = { income: boolean; amount: number; currency: string; name: string; day: string; cat: string; kid: string };
-export type Mod = "receipts" | "subs" | "car" | "chron" | "expenses";
+/** Moduly, které čtou samy v druhém kroku. */
+type ReadMod = "receipts" | "subs" | "car" | "chron" | "expenses";
+/** timetable = jen se pozná, že jde o školní rozvrh; tabulku čte modul Rozvrh (app/api/timetable) */
+export type Mod = ReadMod | "timetable";
 /** Kam zpráva patří, když to člověk v aplikaci vybral sám (Přidat, „Kam s tím?“) */
 export type Target = "chron" | "expenses" | "car" | "task";
 export const isTarget = (x: unknown): x is Target => x === "chron" || x === "expenses" || x === "car" || x === "task";
@@ -224,7 +227,7 @@ export const MAX_UNIONS = 14;
 // Pojistka už při sestavení (next build načte tento soubor): když nějaký modul přidá moc polí s null,
 // sestavení spadne dřív, než by se nasadila verze, ve které AI nic nepřečte (chyba 17. 12. 2026).
 {
-  for (const sch of [resultSchema(["receipts", "subs", "car", "chron", "expenses"]), ...Object.values(MOD_SCHEMA)]) {
+  for (const sch of [resultSchema(["receipts", "subs", "car", "chron", "expenses", "timetable"]), ...Object.values(MOD_SCHEMA)]) {
     const n = unionCount(z.toJSONSchema(sch));
     if (n > MAX_UNIONS) throw new Error(`AI schéma má ${n} polí s null (nejvýš ${MAX_UNIONS}). Nová pole dej jako "" nebo 0, ne nullable.`);
   }
@@ -285,7 +288,7 @@ Pravidla:
   - Když se mění nebo ruší něco, co mezi uloženými není, a nejde o novou akci, položku vůbec nevracej.
 - change: u "update" a "cancel" krátce co se mění (${ex('např. "Přesunuto z úterý na čtvrtek", "Zrušeno"', 'např. "Moved from Tuesday to Thursday", "Cancelled"')}), jinak "".
 - occurrence: když se změna nebo zrušení týká jen jednoho termínu opakované uložené akce (opakovani), datum toho termínu (YYYY-MM-DD). Jinak null. U "update" s occurrence je date nový termín.
-- Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.${mods.includes("receipts") ? RECEIPT_RULES : ""}${mods.includes("subs") ? SUB_RULES : ""}${cars ? carRules(cars) : ""}${mods.includes("chron") ? CHRON_RULES : ""}${mods.includes("expenses") ? EXPENSE_RULES : ""}${mods.length ? moreRule(mods) : ""}`;
+- Nevymýšlej nic, co ve zprávě není. Když tam nic takového není, vrať prázdný seznam.${mods.includes("receipts") ? RECEIPT_RULES : ""}${mods.includes("subs") ? SUB_RULES : ""}${cars ? carRules(cars) : ""}${mods.includes("chron") ? CHRON_RULES : ""}${mods.includes("expenses") ? EXPENSE_RULES : ""}${mods.includes("timetable") ? TIMETABLE_RULES : ""}${mods.length ? moreRule(mods) : ""}`;
 }
 
 const moreRule = (mods: Mod[]) => `${mods.includes("subs") ? `
@@ -294,13 +297,13 @@ Pole more: tato pole v této odpovědi NEVYPLŇUJEŠ, vyplní se v dalším krok
 
 /** Pokyny pro druhý krok: čte se jen jeden modul */
 const CHOSEN = "\nRodič v aplikaci sám vybral, kam zpráva patří, proto pravidla výše o tom, co sem nepatří, teď neplatí.";
-const CHOSEN_RULES: Partial<Record<Mod, string>> = {
+const CHOSEN_RULES: Partial<Record<ReadMod, string>> = {
   chron: `${CHOSEN} Zapiš ji do kroniky vždy, i když nejde o vzpomínku ani pokyn (třeba nemoc, útrata, plán nebo přeposlaný text). Do text dej celý text rodiče.`,
   expenses: `${CHOSEN} Vyplň do expenses každou útratu nebo příjem, který zpráva nebo její příloha uvádí, i z účtenky (jedna položka s celkovou částkou). Jen když v ní žádná částka není, vrať prázdný seznam.`,
   car: `${CHOSEN} Vyplň do car aspoň jednu položku, i když jde o tankování, mytí, parkování nebo jen poznámku k autu; když žádný druh nesedí, dej kind "jine". title vyplň vždy. Když rodič událost popisuje sám svými slovy a den neříká, date je dnešní datum.`,
 };
 
-function modPrompt(mod: Mod, lang: Lang, about: { cars?: KnownCar[]; kids: Kid[]; books: KnownBook[]; cats: { id: string; name: string }[] }, chosen = false): string {
+function modPrompt(mod: ReadMod, lang: Lang, about: { cars?: KnownCar[]; kids: Kid[]; books: KnownBook[]; cats: { id: string; name: string }[] }, chosen = false): string {
   const t = pragueToday();
   const rules = mod === "receipts" ? RECEIPT_RULES : mod === "subs" ? SUB_RULES : mod === "car" ? carRules(about.cars || [])
     : `\nČlenové rodiny (JSON): ${JSON.stringify(about.kids.map((k) => ({ id: k.id, jmeno: k.name, prezdivky: k.nicks || "", ...(k.self ? { ja: true } : {}), dospely: !!k.adult })))}` + (mod === "chron"
@@ -311,6 +314,11 @@ Dnešní datum: ${t.iso} (${t.weekday}). Jazyk výstupu: ${AI_LANG[lang]} (vlast
 Nevymýšlej nic, co ve zprávě není.${rules}${(chosen && CHOSEN_RULES[mod]) || ""}`;
 }
 
+const TIMETABLE_RULES = `
+Školní rozvrh hodin (název timetable v poli more):
+- Když je v příloze týdenní rozvrh vyučování (tabulka dnů a vyučovacích hodin s předměty nebo jejich zkratkami, např. Čj, Ma, Tv, Prv, často barevná, z Bakalářů, EduPage nebo z papíru, klidně jen výřez nebo bez nadpisu), napiš do more "timetable".
+- Z takového rozvrhu nedělej žádné položky v items, ani z předmětů, ani z časů hodin. Co je ve zprávě kromě rozvrhu (např. datum třídní schůzky), do items patří normálně.
+- Rozvrh hodin NENÍ: rozpis kroužků nebo tréninků, jídelníček, rozpis směn, program jedné akce ani suplování na jeden den.`;
 const CHRON_RULES = `
 Zápis do kroniky (pole chron):
 - Patří sem jen to, co píše rodič sám (poznámka rodiče, nebo je celá zpráva jeho vlastní text), ve dvou případech:
@@ -462,9 +470,9 @@ export async function extractItems(input: {
     }
     if (n > trial.maxTokens) throw new ExtractError("too_big", "Zkouška: " + n + " tokenů");
   }
-  const mods: Mod[] = [...(onReceipts ? ["receipts" as const] : []), ...(onSubs ? ["subs" as const] : []), ...(car ? ["car" as const] : []),
+  const mods: ReadMod[] = [...(onReceipts ? ["receipts" as const] : []), ...(onSubs ? ["subs" as const] : []), ...(car ? ["car" as const] : []),
     ...(chron ? ["chron" as const] : []), ...(expenses ? ["expenses" as const] : [])];
-  const parsedMod = async (mod: Mod, m: string) => {
+  const parsedMod = async (mod: ReadMod, m: string) => {
     const r = await anthropic().messages.parse({
       model: m, max_tokens: 8000,
       system: modPrompt(mod, lang, { cars: car?.cars, kids, books: chron?.books || [], cats: expenses?.cats || [] }, mod === direct),

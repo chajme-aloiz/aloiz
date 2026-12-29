@@ -51,10 +51,10 @@ export async function POST(req: Request) {
   ];
 
   after(async () => {
-    let n = 0, rc = 0, sb = 0, car = 0, kr = 0, ex = 0, blocked: string[] = [], u = "", duplicate = false, notificationUrl = "/", result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
+    let n = 0, rc = 0, sb = 0, car = 0, kr = 0, ex = 0, blocked: string[] = [], u = "", duplicate = false, timetable = false, notificationUrl = "/", result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
     try {
       const kind = pdfs.length ? "pdf" : images.length ? "foto" : body.kind === "hlas" ? "hlas" : "text";
-      const r = await ingest(db, profile as Profile, { text, note, images, pdfs: pdfs.map((p) => ({ data: p.data })), files, label, kind, target, again });
+      const r = await ingest(db, profile as Profile, { text, note, images, pdfs: pdfs.map((p) => ({ data: p.data })), files, label, kind, target, again, timetable: true });
       n = r.direct.length + r.updated.length + r.review.length;
       rc = r.receipts?.length || 0;
       duplicate = !!r.receiptDuplicates?.length;
@@ -65,18 +65,19 @@ export async function POST(req: Request) {
       blocked = r.blocked || [];
       notificationUrl = r.notificationUrl || "/";
       result = n || rc || sb || car || kr || ex ? "added" : (r.receiptDuplicates?.length || r.same.length) ? "same" : "none";
-      if (result === "none" && !target && !blocked.length && r.usage) u = againToken(profile.id, r.usage);
+      timetable = !!r.timetable;
+      if ((result === "none" || timetable) && !target && !blocked.length && r.usage) u = againToken(profile.id, r.usage);
     } catch (e) {
       result = e instanceof NoLojzikError ? "noLojzik" : "fail";
       console.error("share failed", e instanceof Error ? e.message : e);
     }
     // Otevřená aplikace ukáže výsledek; uložené záznamy se neoznamují push notifikací.
-    await broadcastNews([profile.id], { n, share: result, url: notificationUrl, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(kr ? { kr } : {}), ...(ex ? { ex } : {}), ...(blocked.length ? { blocked } : {}), ...(u ? { u } : {}), ...(duplicate ? { duplicate: true } : {}), ...(bg ? { bg: 1 } : {}) });
+    await broadcastNews([profile.id], { n, share: result, url: notificationUrl, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(kr ? { kr } : {}), ...(ex ? { ex } : {}), ...(blocked.length ? { blocked } : {}), ...(u ? { u } : {}), ...(duplicate ? { duplicate: true } : {}), ...(timetable ? { rz: 1 } : {}), ...(bg ? { bg: 1 } : {}) });
     // Po sdílení se aplikace zavře: když se nic neuložilo, jinak by se to rodič nedozvěděl (public/sw.js to v otevřené aplikaci neukáže)
-    if (body.shared === true && (["none", "fail", "noLojzik"].includes(result) || blocked.length) && pushConfigured()) {
+    if (body.shared === true && (["none", "fail", "noLojzik"].includes(result) || blocked.length || timetable) && pushConfigured()) {
       const lang = normLang(profile.lang), L = S[lang];
-      const line = blocked.length && result !== "fail" ? dictText(lang, blocked[0]) : result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
-      await sendToUser(db, profile.id, { title: line, body: label, tag: "share-fail", url: blocked.includes("ex.needOk") ? "/?vydaje=1" : "/" }).catch(() => 0);
+      const line = blocked.length && result !== "fail" ? dictText(lang, blocked[0]) : timetable ? dictText(lang, "tt.found") : result === "none" ? L.shareNone : result === "noLojzik" ? L.shareNoLojzik : L.shareFail;
+      await sendToUser(db, profile.id, { title: line, body: label, tag: "share-fail", url: timetable ? "/?go=timetable" : blocked.includes("ex.needOk") ? "/?vydaje=1" : "/" }).catch(() => 0);
     }
   });
   return Response.json({ ok: true }, { status: 202 });

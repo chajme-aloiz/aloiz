@@ -1,6 +1,7 @@
 // POST /api/timetable: modul Rozvrh (od tarifu Zlatá klasika). Aplikace rozvrhy čte přímo z tabulky timetables, zapisuje jen přes tuhle cestu.
 //   read    = přečíst rozvrh z fotky nebo PDF (1 Lojzík); jen vrátí tabulku k opravě, nic neuloží. Fotka se nikam neukládá.
 //             s bg čte na pozadí: odpoví hned číslem čtení, výsledek počká v úložišti (draft), i když se aplikace mezitím zavře
+//             again = rozvrh poznaný v Přidat: Lojzík za poznání platí i pro toto čtení (freeAgain)
 //   draft   = vyzvednout výsledek čtení na pozadí
 //   save    = uložit ruční nebo přečtený rozvrh
 //   bring   = co s sebou a zapnutí upozornění
@@ -13,7 +14,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { adminClient, emailAllowed, isAnon, userFromRequest } from "@/lib/supabase-server";
-import { NoLojzikError, measure, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
+import { NoLojzikError, freeAgain, freeModel, measure, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
 import { broadcastNews } from "@/lib/news";
 import { claimLink, releaseLink } from "@/lib/school-lock";
 import { kindOf } from "@/lib/link-health";
@@ -32,7 +33,8 @@ const Rows = z.array(z.record(z.string(), z.unknown())).max(200);
 const Grid = z.object({ cols: z.number().int().min(3).max(20), gaps: z.array(z.tuple([z.number().int().min(1).max(5), z.number().int().min(0).max(18), z.number().int().min(0).max(1)])).max(60), ink: z.array(z.string().regex(/^[01]{3,20}$/)).length(5) });
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("read"), images: z.array(z.object({ data: z.string().max(4_200_000), media_type: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]) })).max(3).default([]),
-    pdf: z.string().max(4_200_000).optional(), grid: Grid.optional().catch(undefined), bg: z.boolean().default(false) }),
+    pdf: z.string().max(4_200_000).optional(), grid: Grid.optional().catch(undefined), bg: z.boolean().default(false),
+    again: z.string().max(200).default("") }),
   z.object({ action: z.literal("draft"), id: z.string().uuid() }),
   z.object({ action: z.literal("save"), childId: Id, source: z.enum(["photo", "hand"]), hours: Rows, lessons: Rows, draft: z.string().uuid().optional() }),
   z.object({ action: z.literal("bring"), childId: Id, bring: z.record(z.string(), z.string()), notify: z.boolean() }),
@@ -148,7 +150,7 @@ async function draft(db: ReturnType<typeof adminClient>, userId: string, id: str
 }
 
 type ReadOut = { ok: true; hours: unknown[]; lessons: unknown[] } | { error: "failed" | "empty"; why?: string };
-async function read(db: ReturnType<typeof adminClient>, user: { id: string; email?: string | null }, b: { images: { data: string; media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif" }[]; pdf?: string; grid?: z.infer<typeof Grid>; bg: boolean }) {
+async function read(db: ReturnType<typeof adminClient>, user: { id: string; email?: string | null }, b: { images: { data: string; media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif" }[]; pdf?: string; grid?: z.infer<typeof Grid>; bg: boolean; again: string }) {
   if (!b.images.length && !b.pdf) return fail("bad_input", 400);
   // Kde jsou spojená políčka, je vidět z čar tabulky. Jen dny: pořadí sloupce by si AI pletla s číslem hodiny
   const joined = ["pondělí", "úterý", "středa", "čtvrtek", "pátek"].map((d, i) => [d, (b.grid?.gaps || []).filter((g) => g[0] === i + 1).length] as const).filter(([, n]) => n).map(([d, n]) => `${d} ${n}×`).join(", ");
@@ -157,10 +159,11 @@ async function read(db: ReturnType<typeof adminClient>, user: { id: string; emai
     ...b.images.map((im) => ({ type: "image" as const, source: { type: "base64" as const, ...im } })),
     { type: "text", text: "Přepiš tento rozvrh hodin." + (joined ? ` Podle čar tabulky jsou políčka přes dvě hodiny v těchto dnech: ${joined}. Najdi je.` : "") },
   ];
-  let model: string;
-  try { model = await needLojzik(db, user); }
-  catch (e) { if (e instanceof NoLojzikError) return fail("no_lojzik", 402); throw e; }
   const meter = newMeter(), client = new Anthropic({ maxRetries: 0 });
+  const paid = b.again ? await freeAgain(db, user.id, b.again, meter) : false;
+  let model: string;
+  try { model = await needLojzik(db, user).catch((e) => { if (paid) return freeModel(); throw e; }); }
+  catch (e) { if (e instanceof NoLojzikError) return fail("no_lojzik", 402); throw e; }
   const system = `Přepisuješ školní rozvrh hodin jednoho dítěte z fotky, snímku obrazovky nebo PDF do tabulky.
 - Nejdřív si ujasni, kde jsou dny a kde čísla hodin (dny bývají v řádcích, ale někdy ve sloupcích). Pak projdi každý den hodinu po hodině a hlídej, aby předmět zůstal ve správném sloupci, i když jsou před ním volné hodiny.
 - Prázdné políčko vynech, nic si nedomýšlej. Volnou hodinu, oběd, přestávku ani družinu nepiš.
@@ -194,7 +197,7 @@ async function read(db: ReturnType<typeof adminClient>, user: { id: string; emai
     return !got.found || !got.table.lessons.length ? { error: "empty" } : { ok: true, ...got.table };
   };
   // Lojzík až když je výsledek v bezpečí
-  const spend = async (out: ReadOut) => { if (!("error" in out && out.error === "failed")) await spendLojzik(db, user.id, { kind: "rozvrh", label: "Rozvrh", meter }); };
+  const spend = async (out: ReadOut) => { if (!("error" in out && out.error === "failed")) await spendLojzik(db, user.id, { kind: "rozvrh", label: "Rozvrh", meter, noBonus: paid }); };
   if (b.bg) {
     const id = randomUUID();
     after(async () => {

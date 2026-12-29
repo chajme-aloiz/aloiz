@@ -13,6 +13,8 @@ export const newsTopic = (userId: string) => "aloiz-news-" + userId;
 export async function broadcastNews(userIds: string[], payload: { n: number; url?: string; share?: string; bg?: number; rc?: number; sb?: number; car?: number; duplicate?: boolean;
   /** Zápisy do Kroniky, pohyby do Výdajů a proč se tam něco nezapsalo (klíče textů aplikace) */
   kr?: number; ex?: number; blocked?: string[];
+  /** V poslané fotce je školní rozvrh: aplikace ho pošle modulu Rozvrh */
+  rz?: number;
   /** Rozvrh z fotky dočtený na pozadí */
   tt?: number;
   /** Výpis z banky dočtený na pozadí: jen počty */
