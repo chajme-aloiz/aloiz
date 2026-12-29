@@ -9,6 +9,8 @@ import { CHRONICLE_TIER, chronicleFlags } from "@/lib/chronicle-server";
 import { expensesFor } from "@/lib/expenses-server";
 import { DOCS_TIER, hasDocs } from "@/lib/hlidac-server";
 import { TT_TIER, timetableFlags } from "@/lib/timetable-server";
+import { pocketFlags } from "@/lib/pocket-server";
+import { POCKET_TIER } from "@/lib/pocket.js";
 import { isAdmin } from "@/lib/link-health";
 import { isReviewer } from "@/lib/review";
 import { modulesOpenUntil } from "@/lib/open-modules";
@@ -52,6 +54,8 @@ export async function GET(req: Request) {
     ...(open || fullModules(user.email) || (q.plan?.tier || 0) >= DOCS_TIER ? { docs: true, docsAdd: true } : await hasDocs(db, user.id) ? { docs: true } : {}),
     // Rozvrh: od Zlaté klasiky (timetableAdd = smí měnit), uložený rozvrh zůstane ke čtení
     ...await timetableFlags(db, user.id, !!open || fullModules(user.email) || (q.plan?.tier || 0) >= TT_TIER),
+    // Kapesné a Táta Banka: tarif určuje POCKET_TIER v lib/pocket.js, uložené zůstane ke čtení
+    ...await pocketFlags(db, user.id, !!open || fullModules(user.email) || (q.plan?.tier || 0) >= POCKET_TIER),
     // Nákup tarifů: jen když je placení nastavené (GOOGLE_PLAY_SERVICE_ACCOUNT); tag = kód účtu pro Google Play
     ...(playConfigured() && !user.is_anonymous ? { shop: true, tag: accountTag(user.id) } : {}) };
   if (!new URL(req.url).searchParams.get("history")) return Response.json(base);

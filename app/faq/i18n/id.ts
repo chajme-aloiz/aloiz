@@ -254,6 +254,14 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kapesne",
+    "q": "Bagaimana cara kerja Uang saku dan Bank Ayah?",
+    "a": [
+     "Di **Modul**, buka **Uang saku** lalu atur berapa dan kapan anak menerimanya. Pada hari pembayaran aku ingatkan pagi harinya, kamu tinggal ketuk Bayar. Anak bisa menyimpan uang di Bank Ayah (namanya bisa diganti). Bunganya kamu yang tentukan: dihitung tiap hari dari saldo, ditambahkan tiap minggu atau bulan, lalu ikut berbunga. Untuk tiap target aku tunjukkan berapa lama lagi tercapai.",
+     "Di Brankas, uang bisa dikunci sementara dengan bunga lebih tinggi. **Tunjukkan ke anak** menyembunyikan tombol orang tua, jadi kamu bisa memberikan ponselnya. Uangnya hanya dicatat, yang asli tetap padamu. **Uang saku** tersedia mulai paket Keluarga."
+    ]
+   },
+   {
     "id": "zakaznicke-karty",
     "q": "Bisakah aku menyimpan kartu pelanggan toko di Aloiz?",
     "a": [
@@ -635,7 +643,7 @@ const FAQ: FaqCat[] = [
     "q": "Apakah Aloiz gratis?",
     "a": [
      "Ya. Yang gratis: kalender, tugas, daftar, keluarga dan berbagi, notifikasi, menghubungkan sekolah, kantin, email, WhatsApp, dan kalender, serta pengisian manual. Yang dibatasi hanya pemakaian kecerdasan buatan (Lojzík).",
-     "Paket berbayar mencakup modul **Struk** (semua paket) serta **Keuangan, Langganan, Mobil, Jurnal, Jadwal pelajaran, dan Pengingat masa berlaku** (mulai paket Keluarga)."
+     "Paket berbayar mencakup modul **Struk** (semua paket) serta **Keuangan, Langganan, Mobil, Jurnal, Uang saku, Jadwal pelajaran, dan Pengingat masa berlaku** (mulai paket Keluarga)."
     ]
    },
    {

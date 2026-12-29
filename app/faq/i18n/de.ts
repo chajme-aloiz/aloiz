@@ -254,6 +254,14 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kapesne",
+    "q": "Wie funktionieren Taschengeld und Papa-Bank?",
+    "a": [
+     "Öffne unter **Module** das **Taschengeld** und stell beim Kind ein, wie viel es wann bekommt. Am Auszahlungstag erinnere ich dich morgens und du tippst nur auf Auszahlen. Das Kind kann Geld auf die Papa-Bank legen (den Namen kannst du ändern). Die Zinsen legst du fest: Sie werden täglich vom Kontostand berechnet, wöchentlich oder monatlich gutgeschrieben und dann mitverzinst. Bei jedem Sparziel zeige ich, wie lange es noch dauert.",
+     "Im Tresor lässt sich Geld eine Zeit lang zu höheren Zinsen einschließen. Mit **Dem Kind zeigen** verschwinden die Knöpfe für Eltern und du kannst dem Kind das Handy geben. Das Geld ist nur notiert, das echte bleibt bei dir. Das **Taschengeld** ist ab dem Tarif Familie enthalten."
+    ]
+   },
+   {
     "id": "zakaznicke-karty",
     "q": "Kann ich Kundenkarten in Aloiz speichern?",
     "a": [
@@ -635,7 +643,7 @@ const FAQ: FaqCat[] = [
     "q": "Ist Aloiz kostenlos?",
     "a": [
      "Ja. Kostenlos sind Kalender, Aufgaben, Listen, Familie und Teilen, Benachrichtigungen, das Verbinden von Schulen, Kantinen, E-Mail, WhatsApp und Kalender, manuelle Eingabe. Begrenzt ist nur die Nutzung der künstlichen Intelligenz (Lojzíks).",
-     "Zu den kostenpflichtigen Tarifen gehören die Module **Kassenbons** (jeder Tarif) sowie **Ausgaben, Abos, Auto, Chronik, Stundenplan und Fristenwächter** (ab dem Tarif Familie)."
+     "Zu den kostenpflichtigen Tarifen gehören die Module **Kassenbons** (jeder Tarif) sowie **Ausgaben, Abos, Auto, Chronik, Taschengeld, Stundenplan und Fristenwächter** (ab dem Tarif Familie)."
     ]
    },
    {

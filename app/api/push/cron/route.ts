@@ -11,12 +11,13 @@ import { refreshSubscriptions } from "@/lib/play";
 import { rollAdvances } from "@/lib/subs-server";
 import { remindDocs } from "@/lib/hlidac-server";
 import { digestLines } from "@/lib/timetable-server";
+import { pocketLines } from "@/lib/pocket-server";
 import { syncDueCarRegistry } from "@/lib/car-registry";
 import { accessOf, familiesOf, kidsAsSeenBy, privateToOtherUser, seesMember, sharedKidsOf } from "@/lib/family";
 import { normLang } from "@/lib/i18n-server";
 import { remindLimits, remindStatements } from "@/lib/expenses-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
-import { addDays, dueNotes, localNow, snoozedNote, SNOOZE, type Item, type Kid, type Note, type Settings } from "@/lib/notify";
+import { addDays, dueNotes, LOCALE, localNow, snoozedNote, SNOOZE, type Item, type Kid, type Note, type Settings } from "@/lib/notify";
 import { dictText } from "@/lib/i18n-dict";
 import { doneTicket } from "@/lib/push-act";
 
@@ -99,7 +100,10 @@ export async function GET(req: Request) {
     // Souhrn je právě na řadě (ráno, večer): přidat rozvrh dětí
     const school = notes.some((n) => /^(morning|evening):/.test(n.key))
       ? { head: dictText(lang, "tt.title").toLocaleUpperCase(lang), ...await digestLines(db, seen.filter((k) => seesMember(acc, k.id)), userItems, lang, (p as { district?: string }).district || "") } : undefined;
-    notes = dueNotes(now, s, userItems, seen, 20, p.id, school);
+    // Kapesné vidí jen dospělí s plným přístupem, stejně jako v aplikaci
+    const pocket = notes.some((n) => n.key.startsWith("morning:")) && acc?.full !== false && fams.has(p.id)
+      ? await pocketLines(db, fams.get(p.id)!, seen, localNow(now, s.tz || "Europe/Prague").date, dictText(lang, "pm.title").toLocaleUpperCase(lang), LOCALE[lang]) : undefined;
+    notes = dueNotes(now, s, userItems, seen, 20, p.id, school, pocket);
     if (!notes.length) continue;
     // Zapsat do deníku; vrátí jen ty, které tam ještě nebyly
     const { data: fresh } = await db.from("notify_log")

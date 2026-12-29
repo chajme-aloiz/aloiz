@@ -257,6 +257,14 @@ export const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kapesne",
+    "q": "Jak funguje Kapesné a Táta Banka?",
+    "a": [
+     "V **Modulech** otevři **Kapesné** a u dítěte nastav, kolik a kdy dostává. V den výplaty to ráno připomenu a ty jen klepneš na Vyplatit. Dítě si může peníze uložit do Táta Banky (název si změníš). Úrok určíš ty, počítá se každý den ze zůstatku, připisuje se týdně nebo měsíčně a dál se úročí. U přání, na které dítě šetří, ukážu, za jak dlouho na něj bude mít.",
+     "Do Trezoru jde peníze na čas zamknout za vyšší úrok. Přes **Ukázat dítěti** se skryjí tlačítka pro rodiče a telefon můžeš dítěti podat. Peníze jsou jen zapsané, opravdové zůstávají u tebe. **Kapesné** patří k tarifům od Zlaté klasiky."
+    ]
+   },
+   {
     "id": "zakaznicke-karty",
     "q": "Můžu mít v Aloizovi zákaznické karty z obchodů?",
     "a": [
@@ -638,7 +646,7 @@ export const FAQ: FaqCat[] = [
     "q": "Je Aloiz zdarma?",
     "a": [
      "Ano. Zdarma je kalendář, úkoly, seznamy, rodina a sdílení, upozornění, připojení škol, jídelen, e-mailu, WhatsAppu a kalendáře, ruční zadávání. Omezené je jen používání umělé inteligence (Lojzíci).",
-     "Do placených tarifů patří moduly **Účtenky** (každý tarif) a **Výdaje, Předplatné, Auto, Kronika, Rozvrh a Hlídač termínů** (od Zlaté klasiky)."
+     "Do placených tarifů patří moduly **Účtenky** (každý tarif) a **Výdaje, Předplatné, Auto, Kronika, Kapesné, Rozvrh a Hlídač termínů** (od Zlaté klasiky)."
     ]
    },
    {

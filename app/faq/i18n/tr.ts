@@ -254,6 +254,14 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "kapesne",
+    "q": "Harçlık ve Baba Bankası nasıl çalışır?",
+    "a": [
+     "**Modüller** içinde **Harçlık**’ı aç ve çocuğun ne kadar, ne zaman alacağını ayarla. Ödeme günü sabah hatırlatırım, sen yalnızca Öde’ye dokunursun. Çocuk parasını Baba Bankası’nda tutabilir (adını değiştirebilirsin). Faizi sen belirlersin: her gün bakiyeden hesaplanır, haftalık ya da aylık eklenir ve o da faiz kazanır. Her hedef için ne kadar süre kaldığını gösteririm.",
+     "Kasa’da para bir süreliğine daha yüksek faizle kilitlenebilir. **Çocuğa göster** ebeveyn düğmelerini gizler, telefonu çocuğa verebilirsin. Para yalnızca yazılıdır, gerçeği sende kalır. **Harçlık**, Aile planından itibaren dahildir."
+    ]
+   },
+   {
     "id": "zakaznicke-karty",
     "q": "Mağaza kartlarımı Aloiz’de tutabilir miyim?",
     "a": [
@@ -635,7 +643,7 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz ücretsiz mi?",
     "a": [
      "Evet. Ücretsiz olanlar: takvim, görevler, listeler, aile ve paylaşım, bildirimler, okulların, yemekhanelerin, e-postanın, WhatsApp’ın ve takvimin bağlanması, elle giriş. Yalnızca yapay zekâ kullanımı (Lojzík’ler) sınırlıdır.",
-     "Ücretli planlara şu modüller dahildir: **Fişler** (her plan) ve **Giderler, Abonelikler, Araba, Günlük, Ders programı ve Süre takibi** (Aile planından itibaren)."
+     "Ücretli planlara şu modüller dahildir: **Fişler** (her plan) ve **Giderler, Abonelikler, Araba, Günlük, Harçlık, Ders programı ve Süre takibi** (Aile planından itibaren)."
     ]
    },
    {
