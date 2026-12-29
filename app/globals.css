@@ -1927,6 +1927,7 @@ p.exwhat{margin:4px 0 0}
 .ktoffer{margin-top:14px;padding:14px;border:1px solid var(--rasp);border-radius:14px;text-align:center}
 .ktoffer[hidden]{display:none}
 .ktoffer p{margin:0 0 10px;font-weight:600}
+.ktwhy{margin:12px 0 0;color:var(--rasp);font-weight:500;overflow-wrap:anywhere}
 .ktweb{display:flex;align-items:flex-start;gap:12px}
 .ktweb[hidden]{display:none}
 .ktweb > div{flex:1;min-width:0}
