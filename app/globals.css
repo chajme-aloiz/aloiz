@@ -2028,6 +2028,7 @@ p.exwhat{margin:4px 0 0}
 .fl.pick .selbtn svg{margin-top:-16px}
 /* Kapesné: kde jsou peníze (do ruky, schované, Táta Banka) */
 .pmwhere{margin:20px 0 0;font-size:16px}
+.pmcash{color:var(--ink);font-weight:700}
 .pmparts{display:grid;gap:12px;margin-top:10px}
 .pmparts small{display:block;margin:5px 2px 0;font-size:13px;line-height:1.35;color:var(--muted)}
 
