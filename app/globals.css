@@ -2022,3 +2022,12 @@ p.exwhat{margin:4px 0 0}
 .fl.pick .selbtn{min-height:54px;padding:23px 12px 7px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .fl.pick .selbtn[aria-expanded="true"]{border-color:var(--muted)}
 .fl.pick .selbtn svg{margin-top:-16px}
+/* Kapesné: kde jsou peníze (do ruky, schované, Táta Banka) */
+.pmmodes{display:grid;gap:8px;margin-top:20px}
+.pmwhere{font-size:16px}
+.pmmode{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;text-align:start;cursor:pointer}
+.pmmode[aria-checked="true"]{border-color:var(--rasp)}
+.pmmode>span{flex:1;min-width:0}
+.pmmode small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--muted)}
+.pmradio{flex:none;width:20px;height:20px;border:1.5px solid var(--muted);border-radius:50%}
+.pmmode[aria-checked="true"] .pmradio{border:6px solid var(--rasp-btn)}

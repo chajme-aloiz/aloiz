@@ -257,7 +257,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Come funzionano la Paghetta e la Banca di Papà?",
     "a": [
-     "In **Moduli** apri **Paghetta** e imposta quanto riceve ogni bambino e quando. Il giorno di paga te lo ricordo la mattina e tu tocchi solo Paga. Il bambino può tenere i soldi nella Banca di Papà. Gli interessi li decidi tu: si calcolano ogni giorno sul saldo, si accreditano ogni settimana o ogni mese e poi fruttano anche loro. Per ogni obiettivo mostro quanto tempo ci vorrà.",
+     "In **Moduli** apri **Paghetta** e imposta quanto riceve ogni bambino e quando. Il giorno di paga te lo ricordo la mattina e tu tocchi solo Paga. Scegli dove stanno i soldi. **In mano**: li prende il bambino. **Custoditi da me**: li tieni tu e annoti per cosa glieli dai. **Banca di Papà**: li tieni tu e in più paghi gli interessi. Gli interessi li decidi tu: si calcolano ogni giorno sul saldo, si accreditano ogni settimana o ogni mese e poi fruttano anche loro. Per ogni obiettivo mostro quanto tempo ci vorrà.",
      "In Cassaforte si possono bloccare i soldi per un po’ con interessi più alti. **Mostra al bambino** nasconde i pulsanti dei genitori, così puoi passargli il telefono. I soldi sono solo annotati, quelli veri restano a te. La **Paghetta** è inclusa dal piano Famiglia."
     ]
    },

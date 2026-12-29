@@ -257,7 +257,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Harçlık ve Baba Bankası nasıl çalışır?",
     "a": [
-     "**Modüller** içinde **Harçlık**’ı aç ve çocuğun ne kadar, ne zaman alacağını ayarla. Ödeme günü sabah hatırlatırım, sen yalnızca Öde’ye dokunursun. Çocuk parasını Baba Bankası’nda tutabilir. Faizi sen belirlersin: her gün bakiyeden hesaplanır, haftalık ya da aylık eklenir ve o da faiz kazanır. Her hedef için ne kadar süre kaldığını gösteririm.",
+     "**Modüller** içinde **Harçlık**’ı aç ve çocuğun ne kadar, ne zaman alacağını ayarla. Ödeme günü sabah hatırlatırım, sen yalnızca Öde’ye dokunursun. Paranın nerede duracağını sen seçersin. **Eline**: çocuk alır. **Bende saklı**: sende durur, ne için verdiğini yazarsın. **Baba Bankası**: sende durur, üstüne faiz de verirsin. Faizi sen belirlersin: her gün bakiyeden hesaplanır, haftalık ya da aylık eklenir ve o da faiz kazanır. Her hedef için ne kadar süre kaldığını gösteririm.",
      "Kasa’da para bir süreliğine daha yüksek faizle kilitlenebilir. **Çocuğa göster** ebeveyn düğmelerini gizler, telefonu çocuğa verebilirsin. Para yalnızca yazılıdır, gerçeği sende kalır. **Harçlık**, Aile planından itibaren dahildir."
     ]
    },

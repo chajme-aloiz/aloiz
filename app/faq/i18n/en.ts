@@ -257,7 +257,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "How do Pocket money and the Bank of Dad work?",
     "a": [
-     "In **Modules**, open **Pocket money** and set how much each child gets and when. I’ll remind you on the morning of payday and you just tap Pay. The child can keep money in the Bank of Dad. You choose the interest; it’s worked out daily from the balance, added weekly or monthly, and then earns interest too. For each thing your child is saving for, I’ll show how long it will take.",
+     "In **Modules**, open **Pocket money** and set how much each child gets and when. I’ll remind you on the morning of payday and you just tap Pay. You choose where the money goes. **In hand**: the child takes it. **Kept with me**: you hold it and note what it’s spent on. **Bank of Dad**: you hold it and pay interest too. You choose the interest; it’s worked out daily from the balance, added weekly or monthly, and then earns interest too. For each thing your child is saving for, I’ll show how long it will take.",
      "Money can be locked in the Vault for a while at higher interest. **Show to the child** hides the parents’ buttons so you can hand over the phone. The money is only recorded; the real cash stays with you. **Pocket money** is included from the Family plan up."
     ]
    },

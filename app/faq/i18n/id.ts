@@ -257,7 +257,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Bagaimana cara kerja Uang saku dan Bank Ayah?",
     "a": [
-     "Di **Modul**, buka **Uang saku** lalu atur berapa dan kapan anak menerimanya. Pada hari pembayaran aku ingatkan pagi harinya, kamu tinggal ketuk Bayar. Anak bisa menyimpan uang di Bank Ayah. Bunganya kamu yang tentukan: dihitung tiap hari dari saldo, ditambahkan tiap minggu atau bulan, lalu ikut berbunga. Untuk tiap target aku tunjukkan berapa lama lagi tercapai.",
+     "Di **Modul**, buka **Uang saku** lalu atur berapa dan kapan anak menerimanya. Pada hari pembayaran aku ingatkan pagi harinya, kamu tinggal ketuk Bayar. Kamu memilih di mana uangnya disimpan. **Langsung diberikan**: anak membawanya. **Kusimpan**: uang ada padamu dan kamu catat untuk apa diberikan. **Bank Ayah**: uang ada padamu dan kamu beri bunga. Bunganya kamu yang tentukan: dihitung tiap hari dari saldo, ditambahkan tiap minggu atau bulan, lalu ikut berbunga. Untuk tiap target aku tunjukkan berapa lama lagi tercapai.",
      "Di Brankas, uang bisa dikunci sementara dengan bunga lebih tinggi. **Tunjukkan ke anak** menyembunyikan tombol orang tua, jadi kamu bisa memberikan ponselnya. Uangnya hanya dicatat, yang asli tetap padamu. **Uang saku** tersedia mulai paket Keluarga."
     ]
    },
