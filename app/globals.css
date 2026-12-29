@@ -1252,6 +1252,8 @@ html.today-sticky-on .bgbar{inset-block-start:calc(max(24px,env(safe-area-inset-
 .kamdlg .thumbs{justify-content:center}
 .kamsaid{margin-top:12px;font-weight:500;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .kamdlg .kam{margin-top:20px}
+.kamkids{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.kamkid{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
 .quickdlg .btn svg{width:18px;height:18px}
 /* Rychlé menu jako seznam (12. 12.): menší řádky s ikonou vlevo */
 .qlist{display:flex;flex-direction:column;text-align:start;border-top:1px solid var(--line)}

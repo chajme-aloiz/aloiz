@@ -7,6 +7,7 @@ import { subsFor, saveSubs } from "@/lib/subs-server";
 import { carFor, familyCars, saveCarEntries } from "@/lib/cars";
 import { chronicleFor, saveChronEntries } from "@/lib/chronicle-server";
 import { expensesFor, hasConsent, ownCats, saveFound } from "@/lib/expenses-server";
+import { timetableFor } from "@/lib/timetable-server";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
 import { accessFor, namesOf, inScope, privateToOtherUser, scopeOf } from "@/lib/family";
@@ -44,7 +45,9 @@ export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; s
   chron?: { n: number; day: string };
   /** Napsané výdaje a příjmy uložené do Výdajů */
   expenses?: { n: number; month: string };
-  /** Zápis o přečtení (ai_usage), když se nic nenašlo */
+  /** V příloze je školní rozvrh hodin: přečte ho až modul Rozvrh, když aplikace ví, čí je */
+  timetable?: boolean;
+  /** Zápis o přečtení (ai_usage) */
   usage?: string;
   /** Proč se do Kroniky nebo Výdajů nezapsalo: klíče textů aplikace (tarif, souhlas, chyba) */
   blocked?: string[] };
@@ -73,6 +76,8 @@ type IngestInput = {
   target?: Target;
   /** „Kam s tím?“ po čtení, které nic nenašlo: jeho Lojzík platí i pro toto čtení (lib/lojzik.ts, freeAgain) */
   again?: string;
+  /** Poznat i školní rozvrh hodin (jen z aplikace, která ho pak pošle ke čtení modulu Rozvrh) */
+  timetable?: boolean;
 };
 
 export async function ingest(db: Db, profile: Profile, input: IngestInput): Promise<IngestResult> {
@@ -195,15 +200,18 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const consent = !!exp?.add && await hasConsent(db, profile.id);
   if (books === "plan") offered.push("chron");
   if (exp && !consent) offered.push("expenses");
+  const files = !!input.images?.length || !!input.pdfs?.length;
+  const ttAllowed = own && input.timetable && files ? await timetableFor(db, profile) : null;
+  if (ttAllowed !== null) offered.push("timetable");
+  let timetable = false;
   const chron = books && books !== "plan" ? { books: books.books, on: (r: FoundChron[]) => { chronFound = r; } } : undefined;
   const expenses = consent ? { cats: await ownCats(db, profile.id), on: (r: FoundExpense[]) => { spent = r; } } : undefined;
-  const offer = offered.length ? { mods: offered, on: (m: Mod[]) => { for (const x of m) blocked.push(x === "chron" ? "kr.plan" : exp?.add ? "ex.needOk" : "ex.plan"); } } : undefined;
+  const offer = offered.length ? { mods: offered, on: (m: Mod[]) => { for (const x of m) if (x === "timetable" && ttAllowed) timetable = true; else blocked.push(x === "timetable" ? "tt.needPlan" : x === "chron" ? "kr.plan" : exp?.add ? "ex.needOk" : "ex.plan"); } } : undefined;
   const target = own ? input.target : undefined;
   // Vybraný modul účet nemá nebo ještě nedal souhlas: nic se nečte ani nestrhne, aplikace řekne proč
   const cannot = target === "chron" && !chron ? (books === "plan" ? "kr.plan" : "kr.saveFail")
     : target === "expenses" && !consent ? (exp?.add ? "ex.needOk" : "ex.plan") : "";
   if (cannot) return { items: [], direct: [], review: [], same: [], updated: [], kids, blocked: [cannot] };
-  const files = !!input.images?.length || !!input.pdfs?.length;
   // Účtenka nebo faktura poslaná do Výdajů patří mezi účtenky a předplatné, Výdaje je počítají odtamtud
   const mods = !target ? { onReceipts, onSubs, car, chron, expenses, offer }
     : target === "chron" ? { chron } : target === "car" ? { car } : target === "expenses" ? { expenses, ...(files ? { onReceipts, onSubs } : {}) } : {};
@@ -226,7 +234,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     try { savedSpent = await saveFound(db, profile, spent); }
     catch (e) { failed = e; blocked.push("ex.saveFail"); console.error(e instanceof Error ? e.message : e); }
   }
-  const mine = { chron: savedChron, expenses: savedSpent, ...(blocked.length ? { blocked } : {}) };
+  const mine = { chron: savedChron, expenses: savedSpent, ...(blocked.length ? { blocked } : {}), ...(timetable ? { timetable } : {}) };
   // Nic jiného ve zprávě není a uložení selhalo: ať to jde zkusit znovu
   if (failed && !savedChron && !savedSpent && !items.length && !found.length && !foundSubs.length && !carFound.length) throw failed;
   const empty = { ...mine, items, direct: [], review: [], same: [], updated: [], kids, ...(usage ? { usage } : {}) };
@@ -328,7 +336,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     }
     const needsCheck = certainDirect.length < stored.length || updated.length > 0
       || rest.some((i) => i.action === "cancel" && byId.has(i.matchId));
-    return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, ...mine, needsCheck };
+    return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, ...mine, ...(usage ? { usage } : {}), needsCheck };
   }
 
   // Kde není poznat, pro koho to je, patří záznam tomu, kdo ho zadal („Já“)
@@ -357,7 +365,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
       if (r.error) throw new Error("approval inbox insert failed: " + r.error.message);
     }
   }
-  return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, ...mine };
+  return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, ...mine, ...(usage ? { usage } : {}) };
 }
 
 /** Značka ke kontrole: druh[@datum][:text] (stejně jako v aplikaci, lib/aloiz-app.js parseReview). */
