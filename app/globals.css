@@ -761,6 +761,9 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .fv-ppl{display:flex;flex-direction:column;gap:12px}
 .fv-p{display:flex;align-items:center;gap:12px}
 .fv-av{width:38px;height:38px;border-radius:19px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;flex:none}
+.fv-mods{display:grid;gap:14px}.fv-mods .fv-tag{justify-self:start}.fv-m+.fv-tag{margin-top:10px}
+.fv-m{display:flex;align-items:center;gap:12px}.fv-m svg{width:20px;height:20px}
+.fv-m b{display:block;font-weight:500;font-size:16px;line-height:1.25}.fv-m small{display:block;margin-top:2px;font-size:14px;line-height:1.3;color:var(--muted)}
 .fv-role{margin-inline-start:auto;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:3px 10px;text-align:end}
 .fv-week,.fv-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px;text-align:center;font-size:14px}
 .fv-cal{gap:4px;margin-top:0;font-size:13px}
