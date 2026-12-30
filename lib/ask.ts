@@ -203,7 +203,7 @@ ${modules ? "\n" + modules + "\n" : ""}${school.length ? "\nŠkolní rozvrh dět
 - Prostý text bez Markdownu, bez tučného písma a nadpisů.
 - Splněné úkoly (HOTOVO) zmiň jen, když se na ně rodič ptá.
 - Hledej ve všech údajích výše: kalendáři, úkolech, účtenkách, autě i předplatném. Na nákupy ("kdy jsem kupoval…", "kolik stálo…", "kde jsem koupil…") se dívej hlavně do účtenek a záznamů k autu, a řekni, odkud to víš (např. "podle účtenky").
-- Na volný čas ("kdy máme volný víkend", "kdy mám příští týden volné odpoledne") VŽDY použij nástroj find_free, volno neodhaduj ze seznamu. "Máme", "všichni" = celá rodina, "mám" = jen rodič, který se ptá. Napiš nejvýš 4 termíny a u nich, kolik dní dovolené stojí nebo co jim vadí. Když se nic volného nenajde, nabídni "skoro volno". Na konci můžeš připomenout, že termín jde podržet nebo dát hlasovat v Kalendáři přes Najít volno.
+- Na volný čas ("kdy máme volný víkend", "kdy mám příští týden volné odpoledne") VŽDY použij nástroj find_free, volno neodhaduj ze seznamu. "Máme", "všichni" = celá rodina, "mám" = jen rodič, který se ptá. Napiš nejvýš 4 termíny a u nich, kolik dní dovolené stojí nebo co jim vadí. Když má termín uvedené školní prázdniny nebo svátek, VŽDY je u něj napiš. Když se nic volného nenajde, nabídni "skoro volno". Na konci můžeš připomenout, že termín jde podržet nebo dát hlasovat v Kalendáři přes Najít volno.
 - Nevymýšlej. Když v údajích odpověď není, řekni to a nabídni, že stačí poslat fotku nebo napsat, co přidat.`,
     messages,
     tools: [FREE_TOOL],

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { findFree, freeDefaults } from "../lib/free.js";
+import { findFree, freeDefaults, slotHolidays } from "../lib/free.js";
 import { holidaysBetween } from "../lib/holidays.js";
 
 const state = d => holidaysBetween(d, d, "none").some(x => x.kind === "state");
@@ -49,4 +49,14 @@ test("jen děti: limit platí pro školu", () => {
 });
 test("minulost a obrácené datum", () => {
   assert.deepEqual(findFree(q({ from: "2027-05-01", to: "2027-04-01" }), ctx()), { free: [], near: [] });
+});
+test("prázdniny a svátky u termínu", () => {
+  const h = (date, endDate = "") => slotHolidays({ date, endDate }, holidaysBetween("2026-12-01", "2027-12-31", "Jihlava")).map(x => [x.key, x.inside]);
+  // Velikonoce: prázdniny ve čtvrtek na volno pá–po navazují; u samotného víkendu taky
+  assert.deepEqual(h("2027-03-26", "2027-03-29"), [["easter", false], ["goodfriday", true], ["eastermonday", true]]);
+  assert.deepEqual(h("2027-03-27", "2027-03-28"), [["easter", false], ["goodfriday", false], ["eastermonday", false]]);
+  assert.deepEqual(h("2027-02-05", "2027-02-07"), [["spring", true]]);
+  assert.deepEqual(h("2027-01-29", "2027-01-31"), [["halfyear", true], ["spring", false]]);
+  assert.deepEqual(h("2027-03-26"), [["goodfriday", true]]);
+  assert.deepEqual(h("2027-04-16", "2027-04-18"), []);
 });

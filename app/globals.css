@@ -2105,6 +2105,7 @@ html.applocked body>:not(.applock),html.applocked body>:not(.applock) *{visibili
 .freerow{align-items:center}
 .freerow > svg,.pollcard .annrow > svg{flex:none;color:var(--muted)}
 .annname .freehit{color:var(--ink)}
+.annname .freehol{color:var(--rasp)}
 .qrow.freeact{min-height:54px;padding-block:7px;text-align:start}
 .qrow.freeact .annname{font-weight:500}
 .holdrow > .time,.holdrow .ttl{opacity:.7}

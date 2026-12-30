@@ -2,10 +2,10 @@
 // Hledá stejně jako aplikace (lib/free.js). O soukromé akci jiného člena se ven dostane jen to, že má něco, nikdy název.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type Anthropic from "@anthropic-ai/sdk";
-import { FREE_KINDS, FREE_PARTS, findFree, freeDefaults, takesTime } from "./free.js";
+import { FREE_KINDS, FREE_PARTS, findFree, freeDefaults, slotHolidays, takesTime } from "./free.js";
 import { accessFor, inScope, memberIds, privateToOtherUser, scopeOf, seesMember, type Scope } from "./family";
 import { addDays, expand, type Item } from "./notify";
-import { holidaysBetween } from "./holidays.js";
+import { familyHolidays, holidayName, holidaysBetween, memberDistrict } from "./holidays.js";
 import { freeName } from "./timetable-server";
 import { ttDay } from "./timetable.js";
 import { selfIdOf } from "./self-name";
@@ -111,11 +111,15 @@ export async function runFreeTool(db: SupabaseClient, userId: string, named: { i
         return { id: k.id, off: (d: string) => !!name(d), school: (d: string) => { if (!tt) return null; const t = ttDay(tt, d, name(d)); return t.from && t.to ? [t.from, t.to] : null; } };
       }),
     });
+    const sel = kids.filter((k) => !adults.has(k.id) && ids.includes(k.id)), kidsH = (sel.length ? sel : kids.filter((k) => !adults.has(k.id))).map((k) => ({ name: k.name, district: memberDistrict(base, k.district || "") }));
+    type Hol = { key: string; kind: string; date: string; endDate: string; who?: string };
+    const hols = (czech ? familyHolidays(addDays(q.from, -8), addDays(q.to, 40), base, kidsH) : []) as Hol[];
     const nameOf = new Map(named.map((k) => [k.id, k.name]));
     const wd = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString("cs-CZ", { weekday: "short", timeZone: "UTC" }) + " " + d;
     type Slot = { date: string; endDate: string; time: string; endTime: string; days: number; vac: number; school: number; hits: Busy[] };
     const line = (s: Slot) => [wd(s.date) + (s.endDate ? " až " + wd(s.endDate) : ""), s.time ? s.time + "–" + s.endTime : "", s.days > 1 ? s.days + " dní" : "",
       ["long", "days"].includes(q.kind) && adults.size ? "dovolená: " + s.vac : "", s.school ? "děti zmeškají dní školy: " + s.school : "",
+      ...(slotHolidays(s, hols) as Hol[]).map((h) => (h.kind === "state" ? "svátek: " : "školní prázdniny: ") + holidayName(h.key, lang) + (h.who ? " (" + h.who + ")" : "") + " " + h.date + (h.endDate ? " až " + h.endDate : "")),
       ...s.hits.map((b) => "VADÍ: " + (b.title || "má něco (soukromé)") + (b.ids ? " (" + b.ids.map((id) => nameOf.get(id)).filter(Boolean).join(", ") + ")" : "") + " " + wd(b.date) + " " + b.time)].filter(Boolean).join(" | ");
     return { content: `Hledáno od ${q.from} do ${q.to} pro: ${ids.map((id) => nameOf.get(id)).join(", ")}.\nVolno:\n${(free.free as Slot[]).slice(0, 8).map(line).join("\n") || "(nic)"}\nSkoro volno:\n${(free.near as Slot[]).slice(0, 6).map(line).join("\n") || "(nic)"}` };
   } catch (e) {
