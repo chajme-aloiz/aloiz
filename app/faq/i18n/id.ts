@@ -291,7 +291,7 @@ const FAQ: FaqCat[] = [
     "id": "narozeniny",
     "q": "Bagaimana cara menambahkan ulang tahun dan hari jadi?",
     "a": [
-     "Buka **Kalender**, ketuk judulnya, lalu pilih **Edit ulang tahun dan hari jadi**, atau **Ulang tahun dari kontak** untuk memuatnya dari file kontak. Aku mengingatkanmu setiap tahun, dan kalau tahunnya diisi, aku tampilkan juga jumlah tahunnya. Kamu bisa mengelompokkan hari-hari itu dan memilih apakah grupnya dilihat keluarga atau hanya kamu. Ini gratis."
+     "Buka **Kalender**, ketuk judulnya, lalu pilih **Edit ulang tahun dan hari jadi**, atau **Ulang tahun dari kontak** untuk memuatnya dari file kontak. Aku mengingatkanmu setiap tahun, dan kalau tahunnya diisi, aku tampilkan juga jumlah tahunnya. Kamu bisa mengelompokkan hari-hari itu dan memilih apakah grupnya dilihat keluarga atau hanya kamu. Ini gratis. Untuk tiap orang kamu bisa menyalakan **Ingatkan soal hadiah**, lalu aku buatkan tugas beberapa hari sebelumnya; catat ide hadiah sepanjang tahun. Tambahkan tanggal lahir anak di pengaturan keluarga."
     ]
    },
    {

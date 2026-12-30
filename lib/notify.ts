@@ -256,10 +256,11 @@ function dayText(date: string, today: string, lang: Lang) {
 
 /** Připomínka jednoho záznamu. */
 function itemNote(it: Item & { occ: string }, key: string, body: string, kids: Map<string, string>, lang: Lang): Note {
-  const kid = whoOf(it, kids);
+  // Dárek: jméno je v názvu, komu záznam patří se nepíše
+  const kid = it.kind === "gift" ? "" : whoOf(it, kids);
   return withAct({
     key, body,
-    title: (kid ? kid + ": " : "") + typePrefix(it.type, lang) + it.title + amountOf(it, lang),
+    title: (kid ? kid + ": " : "") + (it.kind === "gift" ? "" : typePrefix(it.type, lang)) + it.title + amountOf(it, lang),
     tag: "item-" + it.id + "-" + it.occ,
   }, { kind: "i", item: it.id, occ: it.occ, task: it.type !== "udalost" });
 }
@@ -345,7 +346,9 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
     for (const lead of leadsFor(it, s)) {
       const fire = zonedMs(it.due_date, it.due_time || "00:00", tz) - lead * 60000;
       if (fire > t || t - fire >= windowMin * 60000) continue;
-      const when = dayCode(it.due_date, lang) + " · " + (it.due_time ? it.due_time + " · " + leadText(lead, lang) : dayText(it.due_date, local.date, lang));
+      // Termín dárku je den před oslavou, v upozornění je den oslavy
+      const day = it.kind === "gift" ? addDays(it.due_date, 1) : it.due_date;
+      const when = dayCode(day, lang) + " · " + (it.due_time ? it.due_time + " · " + leadText(lead, lang) : dayText(day, local.date, lang));
       // Čas je v klíči, aby se po přesunutí na jinou hodinu téhož dne připomnělo znovu
       notes.push(itemNote(it, `item:${it.id}:${it.occ}:${lead}:${it.due_time}`, when, kids, lang));
     }
