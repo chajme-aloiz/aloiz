@@ -291,7 +291,7 @@ const FAQ: FaqCat[] = [
     "id": "narozeniny",
     "q": "Jak dodać urodziny i rocznice?",
     "a": [
-     "Otwórz **Kalendarz**, stuknij nagłówek i wybierz **Edytuj urodziny i rocznice** albo **Urodziny z kontaktów**, żeby wczytać je z pliku z kontaktami. Przypomnę o nich co roku, a jeśli podasz rok, pokażę też liczbę lat. Dni możesz łączyć w grupy i wybrać, czy grupę widzi rodzina, czy tylko ty. To nic nie kosztuje."
+     "Otwórz **Kalendarz**, stuknij nagłówek i wybierz **Edytuj urodziny i rocznice** albo **Urodziny z kontaktów**, żeby wczytać je z pliku z kontaktami. Przypomnę o nich co roku, a jeśli podasz rok, pokażę też liczbę lat. Dni możesz łączyć w grupy i wybrać, czy grupę widzi rodzina, czy tylko ty. To nic nie kosztuje. Przy każdej osobie możesz włączyć **Przypomnij o prezencie**, a kilka dni wcześniej utworzę zadanie; pomysły na prezent zapisuj przez cały rok. Dzieciom dodaj datę urodzenia w ustawieniach rodziny."
     ]
    },
    {

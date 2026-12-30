@@ -291,7 +291,7 @@ const FAQ: FaqCat[] = [
     "id": "narozeniny",
     "q": "How do I add birthdays and anniversaries?",
     "a": [
-     "Open **Calendar**, tap the heading and choose **Edit birthdays and anniversaries**, or **Birthdays from contacts** to load them from a contacts file. I’ll remind you every year, and if you fill in the year, I’ll show the number of years too. You can put days into groups and choose whether the family sees a group or only you. It’s free."
+     "Open **Calendar**, tap the heading and choose **Edit birthdays and anniversaries**, or **Birthdays from contacts** to load them from a contacts file. I’ll remind you every year, and if you fill in the year, I’ll show the number of years too. You can put days into groups and choose whether the family sees a group or only you. It’s free. For each person you can turn on **Gift reminder** and I’ll create a task a few days ahead; jot down gift ideas during the year. Add your children’s dates of birth in the family settings."
     ]
    },
    {

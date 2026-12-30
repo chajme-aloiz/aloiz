@@ -124,3 +124,14 @@ test("moving the item to a new time the same day produces a new reminder", () =>
   assert.notEqual(at("04:57", "2025-01-15T03:57:00Z"), at("07:37", "2025-01-15T06:37:00Z"));
   assert.equal(at("04:57", "2025-01-15T03:57:00Z"), at("04:57", "2025-01-15T04:00:00Z"));
 });
+
+test("dárek: 14 a 3 dny před oslavou v 9:00, s datem oslavy a bez slova Úkol; po odškrtnutí ticho", () => {
+  const gift = { id: "g", user_id: "u", remind_user_id: "u", child_id: "c", type: "ukol", kind: "gift", title: "Dárek: Babička", due_date: "2024-01-28", end_date: "2024-01-28",
+    due_time: "", place: "", done: false, repeat_rule: "yearly", repeat_until: "", skip_dates: [], done_dates: [], remind: "18180,2340", is_private: true };
+  const at = (iso, it = gift) => dueNotes(new Date(iso), { ...settings, morning_on: false }, [it], [{ id: "c", name: "Petr" }], 20, "u").filter((n) => n.key.startsWith("item:"));
+  const [n] = at("2025-01-15T08:05:00Z"); // oslava 29. 1.
+  assert.equal(n.title, "Dárek: Babička"); assert.match(n.body, /29\.\s?1\./);
+  assert.equal(at("2025-01-26T08:05:00Z").length, 1);
+  assert.equal(at("2025-01-20T08:05:00Z").length, 0);
+  assert.equal(at("2025-01-26T08:05:00Z", { ...gift, done_dates: ["2025-01-28"] }).length, 0);
+});

@@ -291,7 +291,7 @@ const FAQ: FaqCat[] = [
     "id": "narozeniny",
     "q": "Come aggiungo compleanni e anniversari?",
     "a": [
-     "Apri **Calendario**, tocca il titolo e scegli **Modifica compleanni e anniversari**, oppure **Compleanni dai contatti** per caricarli da un file di contatti. Te li ricordo ogni anno e, se inserisci l’anno, mostro anche quanti anni sono. Puoi mettere i giorni in gruppi e scegliere se un gruppo lo vede la famiglia o solo tu. È gratis."
+     "Apri **Calendario**, tocca il titolo e scegli **Modifica compleanni e anniversari**, oppure **Compleanni dai contatti** per caricarli da un file di contatti. Te li ricordo ogni anno e, se inserisci l’anno, mostro anche quanti anni sono. Puoi mettere i giorni in gruppi e scegliere se un gruppo lo vede la famiglia o solo tu. È gratis. Per ogni persona puoi attivare **Ricorda il regalo** e qualche giorno prima creo un’attività; durante l’anno annota le idee regalo. Aggiungi la data di nascita dei figli nelle impostazioni della famiglia."
     ]
    },
    {

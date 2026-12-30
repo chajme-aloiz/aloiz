@@ -2084,3 +2084,15 @@ html.kbup .toast{bottom:calc(var(--kb,0px) + 80px)}
 .applock .lockmsg{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:320px;min-height:150px}
 html.applocked,html.applocked body{overflow:hidden}
 html.applocked body>:not(.applock),html.applocked body>:not(.applock) *{visibility:hidden!important}
+/* Dárky k narozeninám (30. 12.) */
+.giftfield{margin-top:8px}
+.giftlab{display:inline-flex;align-items:center;gap:10px}
+.giftlab svg{flex:none;color:var(--rasp)}
+.anngift{display:inline-flex;margin-inline-start:8px;color:var(--rasp);vertical-align:-3px}
+.anngift svg{width:16px;height:16px}
+.giftadd{display:flex;align-items:center;gap:10px;margin-top:10px}
+.giftadd .fl{flex:1;min-width:0}
+.giftadd .btn{flex:none}
+.giftidea{display:flex;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid var(--line)}
+.giftidea span{flex:1;min-width:0;overflow-wrap:anywhere}
+.giftbtn{flex:none;padding-inline:16px}
