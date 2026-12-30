@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   const db = adminClient();
 
   // 1) Najít rodiče: hlavní e-mail účtu, nebo další adresa zapsaná v nastavení
-  let { data: profile } = await db.from("profiles").select("*").ilike("email", from).maybeSingle();
+  let { data: profile } = await db.from("profiles").select("*").ilike("email", from.replace(/[\\%_]/g, "\\$&")).limit(1).maybeSingle();
   if (!profile) {
     const r = await db.from("profiles").select("*").contains("sender_emails", [from]).limit(1).maybeSingle();
     profile = r.data;

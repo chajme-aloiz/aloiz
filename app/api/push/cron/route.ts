@@ -14,6 +14,7 @@ import { digestLines } from "@/lib/timetable-server";
 import { pocketLines } from "@/lib/pocket-server";
 import { syncDueCarRegistry } from "@/lib/car-registry";
 import { accessOf, familiesOf, kidsAsSeenBy, privateToOtherUser, seesMember, sharedKidsOf } from "@/lib/family";
+import { allRows, rowsIn } from "@/lib/rows";
 import { normLang } from "@/lib/i18n-server";
 import { remindLimits, remindStatements } from "@/lib/expenses-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
@@ -37,10 +38,9 @@ export async function GET(req: Request) {
   // Výdaje: překročený měsíční limit připomenout v podvečer, nejvýš jednou za měsíc a kategorii
   if (!quick && clock >= "18:00" && clock < "18:05") after(() => remindLimits(db, localNow(new Date(), "Europe/Prague").date).then((n) => { if (n) console.log("expense limits", n); }, (e) => console.error("expense limits failed", e)));
 
-  const { data: subs, error } = await db.from("push_subs").select("endpoint,p256dh,auth,user_id");
-  if (error) return Response.json({ ok: false, error: error.message }, { status: 500 });
+  const subs = await allRows<{ endpoint: string; p256dh: string; auth: string; user_id: string }>((a, b) => db.from("push_subs").select("endpoint,p256dh,auth,user_id").order("endpoint").range(a, b));
   const byUser = new Map<string, { endpoint: string; p256dh: string; auth: string }[]>();
-  for (const s of subs || []) { if (!byUser.has(s.user_id)) byUser.set(s.user_id, []); byUser.get(s.user_id)!.push(s); }
+  for (const s of subs) { if (!byUser.has(s.user_id)) byUser.set(s.user_id, []); byUser.get(s.user_id)!.push(s); }
   const ids = [...byUser.keys()];
   if (!ids.length) return Response.json({ ok: true, users: 0, sent: 0 });
 
@@ -54,18 +54,17 @@ export async function GET(req: Request) {
   const sharedIds = [...new Set([...shared.values()].flat())];
   type K = Kid & { user_id: string; family_id?: string };
   type I = Item & { user_id: string; family_id?: string };
-  const [{ data: profiles }, kidsF, itemsF, kidsU, itemsU, kidsS, itemsS] = await Promise.all([
-    db.from("profiles").select("*").in("id", ids),
-    famIds.length ? db.from("children").select("*").in("family_id", famIds) : Promise.resolve({ data: [] }),
-    famIds.length ? db.from("items").select("*").in("family_id", famIds) : Promise.resolve({ data: [] }),
-    soloIds.length ? db.from("children").select("*").in("user_id", soloIds) : Promise.resolve({ data: [] }),
-    soloIds.length ? db.from("items").select("*").in("user_id", soloIds) : Promise.resolve({ data: [] }),
-    sharedIds.length ? db.from("children").select("*").in("id", sharedIds) : Promise.resolve({ data: [] }),
-    sharedIds.length ? db.from("items").select("*").in("child_id", sharedIds) : Promise.resolve({ data: [] }),
+  // Po stránkách a po částech: jeden dotaz vydá nejvýš 1000 řádků, od pár desítek rodin by se upozornění ztrácela
+  const load = <T,>(table: string, col: string, list: string[]) => rowsIn<T>(list, (part, a, b) => db.from(table).select("*").in(col, part).order("id").range(a, b));
+  const [profiles, kidsF, itemsF, kidsU, itemsU, kidsS, itemsS] = await Promise.all([
+    load<Settings & { id: string }>("profiles", "id", ids),
+    load<K>("children", "family_id", famIds), load<I>("items", "family_id", famIds),
+    load<K>("children", "user_id", soloIds), load<I>("items", "user_id", soloIds),
+    load<K>("children", "id", sharedIds), load<I>("items", "child_id", sharedIds),
   ]);
   const uniq = <T extends { id: string }>(l: T[]) => [...new Map(l.map((x) => [x.id, x])).values()];
-  const kids = uniq([...((kidsF.data || []) as K[]), ...((kidsU.data || []) as K[]), ...((kidsS.data || []) as K[])]);
-  const items = uniq([...((itemsF.data || []) as I[]), ...((itemsU.data || []) as I[]), ...((itemsS.data || []) as I[])]);
+  const kids = uniq([...kidsF, ...kidsU, ...kidsS]);
+  const items = uniq([...itemsF, ...itemsU, ...itemsS]);
   const owner = (r: { user_id: string; family_id?: string }) => (r.family_id && famIds.includes(r.family_id) ? r.family_id : r.user_id);
   const kidOf = (k: K, key: string) => owner(k) === key || !!shared.get(key)?.includes(k.id);
   const itemOf = (i: I, key: string) => owner(i) === key || [i.child_id, ...(i.also_ids || [])].some((id) => !!id && !!shared.get(key)?.includes(id));
@@ -75,8 +74,8 @@ export async function GET(req: Request) {
     .like("key", SNOOZE + "%").lte("sent_at", now.toISOString()).select("user_id,key");
   if (wokenErr) console.error("snoozed failed", wokenErr.message);
   let sent = 0;
-  for (const p of profiles || []) {
-    const s = p as Settings & { id: string };
+  for (const p of profiles) {
+    const s = p;
     const key = keyOf(p.id);
     // Chůva nebo babička s přístupem jen k vybraným dětem dostává jen jejich věci
     const acc = access.get(p.id);

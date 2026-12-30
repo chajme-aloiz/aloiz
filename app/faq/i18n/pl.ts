@@ -600,6 +600,7 @@ const FAQ: FaqCat[] = [
     "q": "Czy moje zdjęcia i e-maile są zaszyfrowane?",
     "a": [
      "Tak. Oryginalny tekst e-maili i wiadomości, twoje notatki, zdjęcia i PDF-y przechowujemy tylko zaszyfrowane kluczem, który powstaje na twoim urządzeniu i nigdy go nie opuszcza. Nikt inny ich nie otworzy, nawet my. Wydarzenia i zadania nie są zaszyfrowane, aby można je było udostępniać rodzinie, wysyłać w powiadomieniach i do kalendarza.",
+     "Wyjątek: dokumentów w modułach Paragony, Subskrypcje i Samochód nie szyfrujemy kluczem z urządzenia i przechowujemy je, dopóki ich nie usuniesz, żeby mogła je otworzyć także rodzina.",
      "Uwaga: jeśli wyczyścisz dane przeglądarki albo zmienisz telefon, starych źródeł już nie otworzysz. Wpisy z nich zostaną."
     ]
    },
@@ -678,7 +679,7 @@ const FAQ: FaqCat[] = [
     "id": "tarify",
     "q": "Jakie są płatne plany?",
     "a": [
-     "Plany kupisz w aplikacji Aloiz z Google Play w **Ustawieniach > Lojzíki** (sprzedaż ruszy **pod koniec grudnia 2026 r.**). Plan obowiązuje potem wszędzie, gdzie zalogujesz się tym samym kontem, także w przeglądarce i na iPhonie.",
+     "Plany kupisz w aplikacji Aloiz z Google Play w **Ustawieniach > Lojzíki**. Plan obowiązuje potem wszędzie, gdzie zalogujesz się tym samym kontem, także w przeglądarce i na iPhonie.",
      "- **Za darmo**: 0 CZK, 4 Lojzíki miesięcznie",
      "- **Standard**: 49 CZK miesięcznie lub 490 CZK rocznie, 25 Lojzíków miesięcznie (tylko dla ciebie)",
      "- **Rodzina**: 89 CZK miesięcznie lub 890 CZK rocznie, 50 Lojzíków miesięcznie (dla całej rodziny)",

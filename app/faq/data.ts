@@ -603,6 +603,7 @@ export const FAQ: FaqCat[] = [
     "q": "Jsou moje fotky a e-maily zašifrované?",
     "a": [
      "Ano. Původní text e-mailů a zpráv, tvoje poznámky, fotky a PDF ukládáme jen zašifrované klíčem, který vznikne ve tvém zařízení a nikdy ho neopustí. Neotevře je nikdo jiný, ani my. Události a úkoly zašifrované nejsou, aby šly sdílet s rodinou, posílat v upozorněních a do kalendáře.",
+     "Výjimka: doklady v modulech Účtenky, Předplatné a Auto klíčem v zařízení nešifrujeme a necháváme je uložené, dokud je nesmažeš, aby je mohla otevřít i rodina.",
      "Pozor: když vymažeš data prohlížeče nebo změníš telefon, staré zdroje už neotevřeš. Záznamy z nich zůstanou."
     ]
    },
@@ -681,7 +682,7 @@ export const FAQ: FaqCat[] = [
     "id": "tarify",
     "q": "Jaké jsou placené tarify?",
     "a": [
-     "Tarify si koupíš v aplikaci Aloiz z Google Play v **Nastavení > Lojzíci** (prodej spouštíme **koncem prosince 2026**). Tarif pak platí všude, kde se přihlásíš stejným účtem, i na webu a na iPhonu.",
+     "Tarify si koupíš v aplikaci Aloiz z Google Play v **Nastavení > Lojzíci**. Tarif pak platí všude, kde se přihlásíš stejným účtem, i na webu a na iPhonu.",
      "- **Zdarma**: 0 Kč, 4 Lojzíky měsíčně",
      "- **Pohodinda**: 49 Kč měsíčně nebo 490 Kč ročně, 25 Lojzíků měsíčně (jen pro tebe)",
      "- **Zlatá klasika**: 89 Kč měsíčně nebo 890 Kč ročně, 50 Lojzíků měsíčně (pro celou rodinu)",

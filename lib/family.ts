@@ -2,6 +2,7 @@
 // Když databáze rodiny ještě nezná (nespuštěné rodina.sql), funguje vše po staru podle user_id.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { selfIdOf, withMe } from "@/lib/self-name";
+import { rowsIn } from "@/lib/rows";
 import type { Lang } from "@/lib/i18n-server";
 
 /** shared: společné děti s jinou domácností (střídavá péče), jejich položky patří k datům účtu. */
@@ -22,11 +23,11 @@ export async function sharedKidsOf(db: SupabaseClient, familyIds: string[]) {
   if (!familyIds.length) return map;
   const add = (f: string, c: string) => { const l = map.get(f) || []; if (!l.includes(c)) l.push(c); map.set(f, l); };
   const [inc, out] = await Promise.all([
-    db.from("child_shares").select("child_id,family_id").in("family_id", familyIds),
-    db.from("child_shares").select("child_id,children!inner(family_id)").in("children.family_id", familyIds),
+    rowsIn<{ child_id: string; family_id: string }>(familyIds, (ids, a, b) => db.from("child_shares").select("child_id,family_id").in("family_id", ids).order("child_id").order("family_id").range(a, b)).catch(() => []),
+    rowsIn<{ child_id: string; children: { family_id: string } | { family_id: string }[] }>(familyIds, (ids, a, b) => db.from("child_shares").select("child_id,children!inner(family_id)").in("children.family_id", ids).order("child_id").order("family_id").range(a, b)).catch(() => []),
   ]);
-  for (const r of inc.error ? [] : inc.data || []) add(r.family_id, r.child_id);
-  for (const r of (out.error ? [] : out.data || []) as { child_id: string; children: { family_id: string } | { family_id: string }[] }[]) {
+  for (const r of inc) add(r.family_id, r.child_id);
+  for (const r of out) {
     const c = Array.isArray(r.children) ? r.children[0] : r.children;
     if (c?.family_id) add(c.family_id, r.child_id);
   }
@@ -44,9 +45,8 @@ export function inScope<Q>(q: Q, s: Scope, col: "id" | "child_id"): Q {
 export async function familiesOf(db: SupabaseClient, userIds: string[]) {
   const map = new Map<string, string>();
   if (!userIds.length) return map;
-  const { data, error } = await db.from("family_members").select("user_id,family_id").in("user_id", userIds);
-  if (error) return map;
-  for (const r of data || []) map.set(r.user_id, r.family_id);
+  const data = await rowsIn<{ user_id: string; family_id: string }>(userIds, (ids, a, b) => db.from("family_members").select("user_id,family_id").in("user_id", ids).order("user_id").range(a, b)).catch(() => []);
+  for (const r of data) map.set(r.user_id, r.family_id);
   return map;
 }
 
@@ -74,9 +74,8 @@ const FULL: Access = { full: true, kids: [], self: "" };
 export async function accessOf(db: SupabaseClient, userIds: string[]) {
   const map = new Map<string, Access>();
   if (!userIds.length) return map;
-  const { data, error } = await db.from("family_members").select("user_id,role,kids,self_child_id").in("user_id", userIds);
-  if (error) return map;
-  for (const r of data || []) map.set(r.user_id, { full: r.role !== "read", kids: r.role === "read" ? r.kids || [] : [], self: r.self_child_id || "" });
+  const data = await rowsIn<{ user_id: string; role: string; kids: string[] | null; self_child_id: string | null }>(userIds, (ids, a, b) => db.from("family_members").select("user_id,role,kids,self_child_id").in("user_id", ids).order("user_id").range(a, b)).catch(() => []);
+  for (const r of data) map.set(r.user_id, { full: r.role !== "read", kids: r.role === "read" ? r.kids || [] : [], self: r.self_child_id || "" });
   return map;
 }
 export const accessFor = async (db: SupabaseClient, userId: string) => (await accessOf(db, [userId])).get(userId) || FULL;

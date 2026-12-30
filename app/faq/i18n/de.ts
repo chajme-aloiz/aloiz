@@ -600,6 +600,7 @@ const FAQ: FaqCat[] = [
     "q": "Sind meine Fotos und E-Mails verschlüsselt?",
     "a": [
      "Ja. Den ursprünglichen Text von E-Mails und Nachrichten, deine Notizen, Fotos und PDFs speichern wir nur verschlüsselt mit einem Schlüssel, der auf deinem Gerät entsteht und es nie verlässt. Niemand sonst kann sie öffnen, auch wir nicht. Termine und Aufgaben sind nicht verschlüsselt, damit sie sich mit der Familie teilen, in Benachrichtigungen senden und in den Kalender übernehmen lassen.",
+     "Ausnahme: Dokumente in den Modulen Kassenbons, Abos und Auto verschlüsseln wir nicht mit dem Schlüssel im Gerät und bewahren sie auf, bis du sie löschst, damit auch deine Familie sie öffnen kann.",
      "Achtung: Wenn du die Browserdaten löschst oder das Handy wechselst, kannst du alte Quellen nicht mehr öffnen. Die Einträge daraus bleiben."
     ]
    },
@@ -678,7 +679,7 @@ const FAQ: FaqCat[] = [
     "id": "tarify",
     "q": "Welche kostenpflichtigen Tarife gibt es?",
     "a": [
-     "Tarife kaufst du in der Aloiz-App aus Google Play unter **Einstellungen > Lojzíks** (der Verkauf startet **Ende Dezember 2026**). Der Tarif gilt dann überall, wo du dich mit demselben Konto anmeldest, auch im Web und auf dem iPhone.",
+     "Tarife kaufst du in der Aloiz-App aus Google Play unter **Einstellungen > Lojzíks**. Der Tarif gilt dann überall, wo du dich mit demselben Konto anmeldest, auch im Web und auf dem iPhone.",
      "- **Kostenlos**: 0 CZK, 4 Lojzíks im Monat",
      "- **Standard**: 49 CZK im Monat oder 490 CZK im Jahr, 25 Lojzíks im Monat (nur für dich)",
      "- **Familie**: 89 CZK im Monat oder 890 CZK im Jahr, 50 Lojzíks im Monat (für die ganze Familie)",

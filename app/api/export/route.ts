@@ -5,6 +5,7 @@ import { accessFor, kidsAsSeenBy, inScope, privateToOtherUser, scopeOf, seesMemb
 import { exportChronicles } from "@/lib/chronicle-server";
 import { exportExpenses } from "@/lib/expenses-server";
 import { normLang } from "@/lib/i18n-server";
+import { allRows } from "@/lib/rows";
 import { isHealth } from "@/lib/hlidac.js";
 
 const DAYS = 7; // jak dlouho platí odkazy na stažení fotek a PDF
@@ -16,11 +17,11 @@ export async function GET(req: Request) {
   const db = adminClient();
   const scope = await scopeOf(db, user.id);
 
-  const [{ data: profile }, { data: kids }, { data: items }, { data: sources }, inbox, adults, fb, askHistory] = await Promise.all([
+  const [{ data: profile }, { data: kids }, items, sources, inbox, adults, fb, askHistory] = await Promise.all([
     db.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     inScope(db.from("children").select("*"), scope, "id").order("created_at"),
-    inScope(db.from("items").select("*"), scope, "child_id").order("created_ms"),
-    db.from("sources").select("*").eq(scope.col, scope.val).order("created_at"),
+    allRows<Record<string, any>>((a, b) => inScope(db.from("items").select("*"), scope, "child_id").order("created_ms").order("id").range(a, b)),
+    allRows<Record<string, any>>((a, b) => db.from("sources").select("*").eq(scope.col, scope.val).order("created_at").order("id").range(a, b)),
     db.from("inbox").select("source,items,created_at").eq("user_id", user.id),
     scope.col === "family_id" ? db.from("family_members").select("display_name,joined_at").eq("family_id", scope.val) : Promise.resolve({ data: [] }),
     db.from("feedback").select("kind,message,created_at").eq("user_id", user.id),
@@ -35,13 +36,13 @@ export async function GET(req: Request) {
   const schools = await db.from("school_links").select("system,school_name,school_url,username,student_name,child_id,last_sync,created_at").eq("user_id", user.id);
   const p = (profile || {}) as Record<string, unknown>;
   const members = await kidsAsSeenBy(db, user.id, (kids || []) as { id: string; name: string }[], normLang(p.lang));
-  const visibleItems = (items || []).filter((i) => !privateToOtherUser(i, user.id));
-  const privateSourceIds = new Set((items || []).filter((i) => privateToOtherUser(i, user.id)).map((i) => i.source_id).filter(Boolean));
+  const visibleItems = items.filter((i) => !privateToOtherUser(i, user.id));
+  const privateSourceIds = new Set(items.filter((i) => privateToOtherUser(i, user.id)).map((i) => i.source_id).filter(Boolean));
 
   // Fotky a PDF: odkazy na stažení platí jen pár dní, proto je u nich uvedeno datum
   const until = new Date(Date.now() + DAYS * 86400 * 1000).toISOString();
   const outSources = [];
-  for (const s of sources || []) {
+  for (const s of sources) {
     if (privateSourceIds.has(s.id)) continue;
     // Zašifrovaný zdroj (lib/source-seal.ts): server ho přečíst neumí, otevře ho jen aplikace v zařízení uživatele
     if (s.enc) {
@@ -65,6 +66,16 @@ export async function GET(req: Request) {
   // Hlídač termínů: jen lidem s plným přístupem, stejně jako v aplikaci. Bez tabulky family_docs prostě prázdné.
   const role = scope.col === "family_id" ? (await db.from("family_members").select("role").eq("user_id", user.id).maybeSingle()).data?.role || "full" : "full";
   const docs = role === "full" ? await db.from("family_docs").select("*").eq(scope.col, scope.val).order("valid_until") : null;
+
+  // Účtenky, Předplatné a Auto: jen lidem s plným přístupem, bez tabulek prostě prázdné. Smazané záznamy v Koši a vlastní nákupy z Google Play.
+  type R = Record<string, any>;
+  const familyRows = async (table: string) => role !== "full" ? [] : allRows<R>((a, b) => db.from(table).select("*").eq(scope.col, scope.val).order("id").range(a, b))
+    .catch((e) => { console.error("export " + table, (e as Error).message); return [] as R[]; });
+  const [receipts, subs, cars, carLog, trash, purchases] = await Promise.all([
+    familyRows("receipts"), familyRows("subs"), familyRows("cars"), familyRows("car_log"), familyRows("trash"),
+    db.from("purchases").select("product_id,kind,state,expires_at,auto_renew,order_id,created_at").eq("user_id", user.id).then((r) => r.data || []),
+  ]);
+  const plain = (l: R[]) => l.map(({ user_id: _u, family_id: _f, ...x }) => x);
 
   // Rozvrhy dětí (bez tabulky timetables prostě prázdné)
   const access = await accessFor(db, user.id);
@@ -116,6 +127,9 @@ export async function GET(req: Request) {
     timetables: (timetables.data || []).map(({ child_id, ...x }) => ({ member_id: child_id, ...x })),
     loyalty_cards: (cards.data || []).map((c) => ({ name: c.name, code: c.code, format: c.format, web: c.web || "", created_at: c.created_at })),
     pocket_money: { accounts: byMember(pocketAccounts), moves: byMember(pocketMoves), goals: byMember(pocketGoals) },
+    receipts: plain(receipts), subscriptions: plain(subs), cars: plain(cars), car_log: plain(carLog),
+    trash: trash.filter((x) => !privateToOtherUser(x.item || {}, user.id) && !(x.item?.is_private && x.user_id !== user.id)).map((x) => ({ deleted_at: x.deleted_at, item: x.item })),
+    google_play_purchases: purchases,
     waiting_for_review: inbox.data || [],
     ask_history: askHistory.data || [],
     school_links: schools.error ? [] : (schools.data || []).map((x) => ({ system: x.system, school: x.school_name, school_url: x.school_url, username: x.username, student: x.student_name, member_id: x.child_id, last_sync: x.last_sync, linked: x.created_at })),

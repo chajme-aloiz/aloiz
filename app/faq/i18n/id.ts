@@ -600,6 +600,7 @@ const FAQ: FaqCat[] = [
     "q": "Apakah foto dan email-ku dienkripsi?",
     "a": [
      "Ya. Teks asli email dan pesan, catatanmu, foto, dan PDF hanya kami simpan dalam bentuk terenkripsi dengan kunci yang dibuat di perangkatmu dan tidak pernah meninggalkannya. Tidak ada orang lain yang bisa membukanya, kami pun tidak. Acara dan tugas tidak dienkripsi supaya bisa dibagikan ke keluarga serta dikirim ke notifikasi dan kalendermu.",
+     "Pengecualian: dokumen di modul Struk, Langganan, dan Mobil tidak kami enkripsi dengan kunci di perangkat dan tetap tersimpan sampai kamu menghapusnya, supaya keluargamu juga bisa membukanya.",
      "Perhatian: kalau kamu menghapus data browser atau mengganti ponsel, sumber lama tidak bisa dibuka lagi. Catatan darinya tetap ada."
     ]
    },
@@ -678,7 +679,7 @@ const FAQ: FaqCat[] = [
     "id": "tarify",
     "q": "Apa saja paket berbayarnya?",
     "a": [
-     "Paket dibeli di aplikasi Aloiz dari Google Play di **Setelan > Lojzík** (penjualan dimulai **akhir Desember 2026**). Setelah itu paketnya berlaku di mana pun kamu masuk dengan akun yang sama, termasuk di web dan iPhone.",
+     "Paket dibeli di aplikasi Aloiz dari Google Play di **Setelan > Lojzík**. Setelah itu paketnya berlaku di mana pun kamu masuk dengan akun yang sama, termasuk di web dan iPhone.",
      "- **Gratis**: 0 CZK, 4 Lojzík per bulan",
      "- **Standar**: 49 CZK per bulan atau 490 CZK per tahun, 25 Lojzík per bulan (hanya untukmu)",
      "- **Keluarga**: 89 CZK per bulan atau 890 CZK per tahun, 50 Lojzík per bulan (untuk seluruh keluarga)",

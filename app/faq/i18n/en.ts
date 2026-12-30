@@ -600,6 +600,7 @@ const FAQ: FaqCat[] = [
     "q": "Are my photos and emails encrypted?",
     "a": [
      "Yes. We store the original text of emails and messages, your notes, photos and PDFs only encrypted with a key that is created on your device and never leaves it. Nobody else can open them, not even us. Events and tasks aren’t encrypted, so that they can be shared with your family, sent in notifications and to your calendar.",
+     "Exception: documents in the Receipts, Subscriptions and Car modules are not encrypted with the device key and stay stored until you delete them, so that your family can open them too.",
      "Note: if you clear your browser data or change your phone, you won’t be able to open old sources. The entries from them stay."
     ]
    },
@@ -678,7 +679,7 @@ const FAQ: FaqCat[] = [
     "id": "tarify",
     "q": "What are the paid plans?",
     "a": [
-     "You buy plans in the Aloiz app from Google Play in **Settings > Lojzíks** (sales start at the **end of December 2026**). The plan then applies everywhere you sign in with the same account, including on the web and on iPhone.",
+     "You buy plans in the Aloiz app from Google Play in **Settings > Lojzíks**. The plan then applies everywhere you sign in with the same account, including on the web and on iPhone.",
      "- **Free**: CZK 0, 4 Lojzíks per month",
      "- **Standard**: CZK 49 per month or CZK 490 per year, 25 Lojzíks per month (just for you)",
      "- **Family**: CZK 89 per month or CZK 890 per year, 50 Lojzíks per month (for the whole family)",
