@@ -124,7 +124,7 @@ export function Letaky() {
       {have.map((s: { id: string; name: string; list: Deal[] }) => (
         <div key={s.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "10px 0", marginTop: 12, borderTop: "1px solid var(--line)", fontSize: 15 }}>
           <span>{s.name} <span style={{ color: "var(--muted)" }}>· akcí {s.list.length}, do {day(s.list.reduce((m, d) => (d.valid_to > m ? d.valid_to : m), ""))}</span></span>
-          <button type="button" style={pill} disabled={!!busy} onClick={() => remove(s.id)}>{sure === s.id ? "Opravdu smazat" : "Smazat"}</button>
+          <button type="button" style={{ ...pill, color: "var(--del)", fontWeight: 700 }} disabled={!!busy} onClick={() => remove(s.id)}>{sure === s.id ? "Opravdu smazat" : "Smazat"}</button>
         </div>
       ))}
     </div>
