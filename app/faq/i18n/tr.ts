@@ -684,7 +684,7 @@ const FAQ: FaqCat[] = [
     "id": "lojzici",
     "q": "Lojzík’ler nedir?",
     "a": [
-     "Bir Lojzík, yapay zekânın bir kullanımıdır: bir fotoğrafın, belgenin, metnin, sesli mesajın veya e-postanın okunması ya da bir sorunun yanıtlanması. **Her ay 4 Lojzík** ücretsiz alırsın. Kullanılmayan aylık Lojzík’ler ay sonunda sona erer. Kaç tane kaldığını ve yapay zekânın neler üzerinde çalıştığını Ayarlar > Lojzík’ler’de görürsün."
+     "Bir Lojzík, yapay zekânın bir kullanımıdır: bir fotoğrafın, belgenin, metnin, sesli mesajın veya e-postanın okunması ya da bir sorunun yanıtlanması. **Her ay 4 Lojzík** ücretsiz alırsın. Kullanılmayan aylık Lojzík’ler ay sonunda sona erer. Kaç tane kaldığını ve yapay zekânın neler üzerinde çalıştığını Ayarlar > Planlar ve Lojzík’ler’de görürsün."
     ]
    },
    {
@@ -698,14 +698,14 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Lojzík’lerim biterse ne olur?",
     "a": [
-     "Aloiz yapay zekâ olmadan çalışmaya devam eder: diğer her şey çalışır, yalnızca yeni kayıtları elle eklersin. İletilen e-postalar okunmadan Arşiv’e kaydedilir, okul mesajları bekler. Yeni Lojzík’ler bir sonraki ayın başında gelir. **Ayarlar > Lojzík’ler** bölümünden (Google Play’deki Aloiz uygulamasında) ek Lojzík de alabilir ya da daha üst bir plana geçebilirsin."
+     "Aloiz yapay zekâ olmadan çalışmaya devam eder: diğer her şey çalışır, yalnızca yeni kayıtları elle eklersin. İletilen e-postalar okunmadan Arşiv’e kaydedilir, okul mesajları bekler. Yeni Lojzík’ler bir sonraki ayın başında gelir. **Ayarlar > Planlar ve Lojzík’ler** bölümünden (Google Play’deki Aloiz uygulamasında) ek Lojzík de alabilir ya da daha üst bir plana geçebilirsin."
     ]
    },
    {
     "id": "tarify",
     "q": "Ücretli planlar neler?",
     "a": [
-     "Planları Google Play’deki Aloiz uygulamasında **Ayarlar > Lojzík’ler** bölümünden satın alırsın. Plan, aynı hesapla giriş yaptığın her yerde, web’de ve iPhone’da da geçerli olur.",
+     "Planları Google Play’deki Aloiz uygulamasında **Ayarlar > Planlar ve Lojzík’ler** bölümünden satın alırsın. Plan, aynı hesapla giriş yaptığın her yerde, web’de ve iPhone’da da geçerli olur.",
      "- **Ücretsiz**: 0 CZK, ayda 4 Lojzík",
      "- **Standart**: aylık 49 CZK veya yıllık 490 CZK, ayda 25 Lojzík (yalnızca senin için)",
      "- **Aile**: aylık 89 CZK veya yıllık 890 CZK, ayda 50 Lojzík (tüm aile için)",
@@ -734,7 +734,7 @@ const FAQ: FaqCat[] = [
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Nasıl ödenir ve aboneliği nasıl iptal ederim?",
     "a": [
-     "Google Play üzerinden. Abonelik sen iptal edene kadar **otomatik olarak yenilenir** (aylık her ay, yıllık her yıl). İstediğin zaman Google Play > Ödemeler ve abonelikler bölümünden iptal edebilirsin. Planın ödenen dönemin sonuna kadar geçerli kalır, ardından Ücretsiz’e geçersin ve verilerini kaybetmezsin. Başka bir plana **Ayarlar > Lojzík’ler** bölümünden geçebilirsin; zaten ödenmiş dönemin kalanı hesaba katılır."
+     "Google Play üzerinden. Abonelik sen iptal edene kadar **otomatik olarak yenilenir** (aylık her ay, yıllık her yıl). İstediğin zaman Google Play > Ödemeler ve abonelikler bölümünden iptal edebilirsin. Planın ödenen dönemin sonuna kadar geçerli kalır, ardından Ücretsiz’e geçersin ve verilerini kaybetmezsin. Başka bir plana **Ayarlar > Planlar ve Lojzík’ler** bölümünden geçebilirsin; zaten ödenmiş dönemin kalanı hesaba katılır."
     ]
    },
    {

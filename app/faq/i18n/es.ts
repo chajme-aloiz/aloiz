@@ -684,7 +684,7 @@ const FAQ: FaqCat[] = [
     "id": "lojzici",
     "q": "¿Qué son los Lojzíks?",
     "a": [
-     "Un Lojzík es un uso de la IA: leer una foto, un documento, un texto, un audio o un correo, o responder a una pregunta. Gratis recibes **4 Lojzíks cada mes**. Los Lojzíks mensuales que no uses caducan a final de mes. Cuántos te quedan y en qué ha trabajado la IA lo ves en Ajustes > Lojzíks."
+     "Un Lojzík es un uso de la IA: leer una foto, un documento, un texto, un audio o un correo, o responder a una pregunta. Gratis recibes **4 Lojzíks cada mes**. Los Lojzíks mensuales que no uses caducan a final de mes. Cuántos te quedan y en qué ha trabajado la IA lo ves en Ajustes > Planes y Lojzíks."
     ]
    },
    {
@@ -698,14 +698,14 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "¿Qué pasa si me quedo sin Lojzíks?",
     "a": [
-     "Aloiz sigue funcionando sin IA: todo lo demás va bien, solo añades las entradas nuevas a mano. Los correos reenviados se guardan en el Archivo sin leer y los mensajes del colegio esperan. Los Lojzíks nuevos llegan a principios del mes siguiente. También puedes comprar más o pasarte a un plan superior en **Ajustes > Lojzíks** (en la app Aloiz de Google Play)."
+     "Aloiz sigue funcionando sin IA: todo lo demás va bien, solo añades las entradas nuevas a mano. Los correos reenviados se guardan en el Archivo sin leer y los mensajes del colegio esperan. Los Lojzíks nuevos llegan a principios del mes siguiente. También puedes comprar más o pasarte a un plan superior en **Ajustes > Planes y Lojzíks** (en la app Aloiz de Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "¿Cuáles son los planes de pago?",
     "a": [
-     "Los planes se compran en la app Aloiz de Google Play en **Ajustes > Lojzíks**. Después el plan vale en todos los sitios donde inicies sesión con la misma cuenta, también en la web y en iPhone.",
+     "Los planes se compran en la app Aloiz de Google Play en **Ajustes > Planes y Lojzíks**. Después el plan vale en todos los sitios donde inicies sesión con la misma cuenta, también en la web y en iPhone.",
      "- **Gratis**: 0 CZK, 4 Lojzíks al mes",
      "- **Estándar**: 49 CZK al mes o 490 CZK al año, 25 Lojzíks al mes (solo para ti)",
      "- **Familia**: 89 CZK al mes o 890 CZK al año, 50 Lojzíks al mes (para toda la familia)",
@@ -734,7 +734,7 @@ const FAQ: FaqCat[] = [
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "¿Cómo se paga y cómo cancelo la suscripción?",
     "a": [
-     "A través de Google Play. La suscripción **se renueva automáticamente** (la mensual cada mes, la anual cada año) hasta que la canceles. Puedes cancelarla cuando quieras en Google Play > Pagos y suscripciones. El plan sigue vigente hasta el final del periodo pagado y después pasas a Gratis sin perder tus datos. Puedes cambiar de plan en **Ajustes > Lojzíks**; se tiene en cuenta lo que quede del periodo ya pagado."
+     "A través de Google Play. La suscripción **se renueva automáticamente** (la mensual cada mes, la anual cada año) hasta que la canceles. Puedes cancelarla cuando quieras en Google Play > Pagos y suscripciones. El plan sigue vigente hasta el final del periodo pagado y después pasas a Gratis sin perder tus datos. Puedes cambiar de plan en **Ajustes > Planes y Lojzíks**; se tiene en cuenta lo que quede del periodo ya pagado."
     ]
    },
    {

@@ -684,7 +684,7 @@ const FAQ: FaqCat[] = [
     "id": "lojzici",
     "q": "Czym są Lojzíki?",
     "a": [
-     "Lojzík to jedno użycie AI: przeczytanie zdjęcia, dokumentu, tekstu, głosówki lub e-maila albo odpowiedź na pytanie. Za darmo dostajesz **4 Lojzíki co miesiąc**. Niewykorzystane miesięczne Lojzíki przepadają na koniec miesiąca. Ile ci zostało i nad czym pracowała AI, widzisz w Ustawieniach > Lojzíki."
+     "Lojzík to jedno użycie AI: przeczytanie zdjęcia, dokumentu, tekstu, głosówki lub e-maila albo odpowiedź na pytanie. Za darmo dostajesz **4 Lojzíki co miesiąc**. Niewykorzystane miesięczne Lojzíki przepadają na koniec miesiąca. Ile ci zostało i nad czym pracowała AI, widzisz w Ustawieniach > Plany i Lojzíki."
     ]
    },
    {
@@ -698,14 +698,14 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Co się stanie, gdy skończą mi się Lojzíki?",
     "a": [
-     "Aloiz działa dalej bez AI: wszystko inne działa, tylko nowe wpisy dodajesz ręcznie. Przekazane e-maile zapiszą się w Archiwum bez odczytania, a wiadomości ze szkoły poczekają. Nowe Lojzíki przyjdą na początku kolejnego miesiąca. Możesz też dokupić Lojzíki albo przejść na wyższy plan w **Ustawieniach > Lojzíki** (w aplikacji Aloiz z Google Play)."
+     "Aloiz działa dalej bez AI: wszystko inne działa, tylko nowe wpisy dodajesz ręcznie. Przekazane e-maile zapiszą się w Archiwum bez odczytania, a wiadomości ze szkoły poczekają. Nowe Lojzíki przyjdą na początku kolejnego miesiąca. Możesz też dokupić Lojzíki albo przejść na wyższy plan w **Ustawieniach > Plany i Lojzíki** (w aplikacji Aloiz z Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Jakie są płatne plany?",
     "a": [
-     "Plany kupisz w aplikacji Aloiz z Google Play w **Ustawieniach > Lojzíki**. Plan obowiązuje potem wszędzie, gdzie zalogujesz się tym samym kontem, także w przeglądarce i na iPhonie.",
+     "Plany kupisz w aplikacji Aloiz z Google Play w **Ustawieniach > Plany i Lojzíki**. Plan obowiązuje potem wszędzie, gdzie zalogujesz się tym samym kontem, także w przeglądarce i na iPhonie.",
      "- **Za darmo**: 0 CZK, 4 Lojzíki miesięcznie",
      "- **Standard**: 49 CZK miesięcznie lub 490 CZK rocznie, 25 Lojzíków miesięcznie (tylko dla ciebie)",
      "- **Rodzina**: 89 CZK miesięcznie lub 890 CZK rocznie, 50 Lojzíków miesięcznie (dla całej rodziny)",
@@ -734,7 +734,7 @@ const FAQ: FaqCat[] = [
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Jak się płaci i jak anulować subskrypcję?",
     "a": [
-     "Przez Google Play. Subskrypcja **odnawia się automatycznie** (miesięczna co miesiąc, roczna co rok), dopóki jej nie anulujesz. Anulować możesz w każdej chwili w Google Play > Płatności i subskrypcje. Plan obowiązuje wtedy do końca opłaconego okresu, potem przechodzisz na plan Za darmo i nie tracisz danych. Na inny plan przejdziesz w **Ustawieniach > Lojzíki**, reszta już opłaconego okresu zostanie zaliczona."
+     "Przez Google Play. Subskrypcja **odnawia się automatycznie** (miesięczna co miesiąc, roczna co rok), dopóki jej nie anulujesz. Anulować możesz w każdej chwili w Google Play > Płatności i subskrypcje. Plan obowiązuje wtedy do końca opłaconego okresu, potem przechodzisz na plan Za darmo i nie tracisz danych. Na inny plan przejdziesz w **Ustawieniach > Plany i Lojzíki**, reszta już opłaconego okresu zostanie zaliczona."
     ]
    },
    {

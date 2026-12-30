@@ -684,7 +684,7 @@ const FAQ: FaqCat[] = [
     "id": "lojzici",
     "q": "Que sont les Lojzíks ?",
     "a": [
-     "Un Lojzík, c’est une utilisation de l’IA : la lecture d’une photo, d’un document, d’un texte, d’un message vocal ou d’un e-mail, ou la réponse à une question. Tu reçois gratuitement **4 Lojzíks chaque mois**. Les Lojzíks mensuels non utilisés expirent à la fin du mois. Combien il t’en reste et sur quoi l’IA a travaillé, tu le vois dans Réglages > Lojzíks."
+     "Un Lojzík, c’est une utilisation de l’IA : la lecture d’une photo, d’un document, d’un texte, d’un message vocal ou d’un e-mail, ou la réponse à une question. Tu reçois gratuitement **4 Lojzíks chaque mois**. Les Lojzíks mensuels non utilisés expirent à la fin du mois. Combien il t’en reste et sur quoi l’IA a travaillé, tu le vois dans Réglages > Formules et Lojzíks."
     ]
    },
    {
@@ -698,14 +698,14 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Que se passe-t-il si je n’ai plus de Lojzíks ?",
     "a": [
-     "Aloiz continue sans IA : tout le reste fonctionne, tu ajoutes simplement les nouvelles entrées à la main. Les e-mails transférés sont enregistrés dans les Archives sans être lus et les messages de l’école attendent. Les nouveaux Lojzíks arrivent au début du mois suivant. Tu peux aussi en acheter ou passer à une formule supérieure dans **Réglages > Lojzíks** (dans l’application Aloiz de Google Play)."
+     "Aloiz continue sans IA : tout le reste fonctionne, tu ajoutes simplement les nouvelles entrées à la main. Les e-mails transférés sont enregistrés dans les Archives sans être lus et les messages de l’école attendent. Les nouveaux Lojzíks arrivent au début du mois suivant. Tu peux aussi en acheter ou passer à une formule supérieure dans **Réglages > Formules et Lojzíks** (dans l’application Aloiz de Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Quelles sont les formules payantes ?",
     "a": [
-     "Les formules s’achètent dans l’application Aloiz de Google Play, dans **Réglages > Lojzíks**. La formule vaut ensuite partout où tu te connectes avec le même compte, y compris sur le web et sur iPhone.",
+     "Les formules s’achètent dans l’application Aloiz de Google Play, dans **Réglages > Formules et Lojzíks**. La formule vaut ensuite partout où tu te connectes avec le même compte, y compris sur le web et sur iPhone.",
      "- **Gratuit** : 0 CZK, 4 Lojzíks par mois",
      "- **Standard** : 49 CZK par mois ou 490 CZK par an, 25 Lojzíks par mois (juste pour toi)",
      "- **Famille** : 89 CZK par mois ou 890 CZK par an, 50 Lojzíks par mois (pour toute la famille)",
@@ -734,7 +734,7 @@ const FAQ: FaqCat[] = [
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Comment payer et comment résilier un abonnement ?",
     "a": [
-     "Via Google Play. L’abonnement **se renouvelle automatiquement** (le mensuel chaque mois, l’annuel chaque année) jusqu’à ce que tu le résilies. Tu peux le résilier à tout moment dans Google Play > Paiements et abonnements. Ta formule reste active jusqu’à la fin de la période payée, puis tu passes à Gratuit sans perdre tes données. Tu peux changer de formule dans **Réglages > Lojzíks** ; le reste de la période déjà payée est pris en compte."
+     "Via Google Play. L’abonnement **se renouvelle automatiquement** (le mensuel chaque mois, l’annuel chaque année) jusqu’à ce que tu le résilies. Tu peux le résilier à tout moment dans Google Play > Paiements et abonnements. Ta formule reste active jusqu’à la fin de la période payée, puis tu passes à Gratuit sans perdre tes données. Tu peux changer de formule dans **Réglages > Formules et Lojzíks** ; le reste de la période déjà payée est pris en compte."
     ]
    },
    {

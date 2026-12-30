@@ -684,7 +684,7 @@ const FAQ: FaqCat[] = [
     "id": "lojzici",
     "q": "Was sind Lojzíks?",
     "a": [
-     "Ein Lojzík ist eine Nutzung der KI: das Lesen eines Fotos, Dokuments, Textes, einer Sprachnachricht oder E-Mail oder die Antwort auf eine Frage. Kostenlos bekommst du **4 Lojzíks jeden Monat**. Nicht genutzte Monats-Lojzíks verfallen am Monatsende. Wie viele du noch hast und woran die KI gearbeitet hat, siehst du unter Einstellungen > Lojzíks."
+     "Ein Lojzík ist eine Nutzung der KI: das Lesen eines Fotos, Dokuments, Textes, einer Sprachnachricht oder E-Mail oder die Antwort auf eine Frage. Kostenlos bekommst du **4 Lojzíks jeden Monat**. Nicht genutzte Monats-Lojzíks verfallen am Monatsende. Wie viele du noch hast und woran die KI gearbeitet hat, siehst du unter Einstellungen > Tarife und Lojzíks."
     ]
    },
    {
@@ -698,14 +698,14 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Was passiert, wenn mir die Lojzíks ausgehen?",
     "a": [
-     "Aloiz läuft ohne KI weiter: Alles andere funktioniert, nur neue Einträge fügst du von Hand hinzu. Weitergeleitete E-Mails werden ungelesen im Archiv gespeichert und Schulnachrichten warten. Neue Lojzíks kommen zu Beginn des nächsten Monats. Du kannst auch welche dazukaufen oder in einen höheren Tarif wechseln, unter **Einstellungen > Lojzíks** (in der Aloiz-App aus Google Play)."
+     "Aloiz läuft ohne KI weiter: Alles andere funktioniert, nur neue Einträge fügst du von Hand hinzu. Weitergeleitete E-Mails werden ungelesen im Archiv gespeichert und Schulnachrichten warten. Neue Lojzíks kommen zu Beginn des nächsten Monats. Du kannst auch welche dazukaufen oder in einen höheren Tarif wechseln, unter **Einstellungen > Tarife und Lojzíks** (in der Aloiz-App aus Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Welche kostenpflichtigen Tarife gibt es?",
     "a": [
-     "Tarife kaufst du in der Aloiz-App aus Google Play unter **Einstellungen > Lojzíks**. Der Tarif gilt dann überall, wo du dich mit demselben Konto anmeldest, auch im Web und auf dem iPhone.",
+     "Tarife kaufst du in der Aloiz-App aus Google Play unter **Einstellungen > Tarife und Lojzíks**. Der Tarif gilt dann überall, wo du dich mit demselben Konto anmeldest, auch im Web und auf dem iPhone.",
      "- **Kostenlos**: 0 CZK, 4 Lojzíks im Monat",
      "- **Standard**: 49 CZK im Monat oder 490 CZK im Jahr, 25 Lojzíks im Monat (nur für dich)",
      "- **Familie**: 89 CZK im Monat oder 890 CZK im Jahr, 50 Lojzíks im Monat (für die ganze Familie)",
@@ -734,7 +734,7 @@ const FAQ: FaqCat[] = [
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Wie bezahle ich und wie kündige ich ein Abo?",
     "a": [
-     "Über Google Play. Das Abo **verlängert sich automatisch** (monatlich jeden Monat, jährlich jedes Jahr), bis du es kündigst. Kündigen kannst du jederzeit in Google Play > Zahlungen und Abos. Dein Tarif gilt dann bis zum Ende des bezahlten Zeitraums, danach wechselst du zu Kostenlos und verlierst keine Daten. In einen anderen Tarif wechselst du unter **Einstellungen > Lojzíks**, der Rest des bereits bezahlten Zeitraums wird angerechnet."
+     "Über Google Play. Das Abo **verlängert sich automatisch** (monatlich jeden Monat, jährlich jedes Jahr), bis du es kündigst. Kündigen kannst du jederzeit in Google Play > Zahlungen und Abos. Dein Tarif gilt dann bis zum Ende des bezahlten Zeitraums, danach wechselst du zu Kostenlos und verlierst keine Daten. In einen anderen Tarif wechselst du unter **Einstellungen > Tarife und Lojzíks**, der Rest des bereits bezahlten Zeitraums wird angerechnet."
     ]
    },
    {

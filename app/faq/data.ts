@@ -687,7 +687,7 @@ export const FAQ: FaqCat[] = [
     "id": "lojzici",
     "q": "Co jsou Lojzíci?",
     "a": [
-     "Lojzík je jedno použití AI: přečtení fotky, dokumentu, textu, hlasovky či e-mailu, nebo odpověď na dotaz. Zdarma dostaneš **4 Lojzíky každý měsíc**. Nevyužité měsíční Lojzíky na konci měsíce propadají. Kolik ti zbývá a na čem AI pracovala, vidíš v Nastavení > Lojzíci."
+     "Lojzík je jedno použití AI: přečtení fotky, dokumentu, textu, hlasovky či e-mailu, nebo odpověď na dotaz. Zdarma dostaneš **4 Lojzíky každý měsíc**. Nevyužité měsíční Lojzíky na konci měsíce propadají. Kolik ti zbývá a na čem AI pracovala, vidíš v Nastavení > Tarify a Lojzíci."
     ]
    },
    {
@@ -701,14 +701,14 @@ export const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Co se stane, když mi Lojzíci dojdou?",
     "a": [
-     "Aloiz běží dál bez AI: všechno ostatní funguje, jen nové záznamy přidáváš ručně. Přeposlané e-maily se uloží do Archivu bez přečtení a školní zprávy počkají. Noví Lojzíci přijdou na začátku dalšího měsíce. Můžeš si je také dokoupit nebo přejít na vyšší tarif v **Nastavení > Lojzíci** (v aplikaci Aloiz z Google Play)."
+     "Aloiz běží dál bez AI: všechno ostatní funguje, jen nové záznamy přidáváš ručně. Přeposlané e-maily se uloží do Archivu bez přečtení a školní zprávy počkají. Noví Lojzíci přijdou na začátku dalšího měsíce. Můžeš si je také dokoupit nebo přejít na vyšší tarif v **Nastavení > Tarify a Lojzíci** (v aplikaci Aloiz z Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Jaké jsou placené tarify?",
     "a": [
-     "Tarify si koupíš v aplikaci Aloiz z Google Play v **Nastavení > Lojzíci**. Tarif pak platí všude, kde se přihlásíš stejným účtem, i na webu a na iPhonu.",
+     "Tarify si koupíš v aplikaci Aloiz z Google Play v **Nastavení > Tarify a Lojzíci**. Tarif pak platí všude, kde se přihlásíš stejným účtem, i na webu a na iPhonu.",
      "- **Zdarma**: 0 Kč, 4 Lojzíky měsíčně",
      "- **Pohodinda**: 49 Kč měsíčně nebo 490 Kč ročně, 25 Lojzíků měsíčně (jen pro tebe)",
      "- **Zlatá klasika**: 89 Kč měsíčně nebo 890 Kč ročně, 50 Lojzíků měsíčně (pro celou rodinu)",
@@ -737,7 +737,7 @@ export const FAQ: FaqCat[] = [
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Jak se platí a jak předplatné zruším?",
     "a": [
-     "Přes Google Play. Předplatné se **samo obnovuje** (měsíční každý měsíc, roční každý rok), dokud ho nezrušíš. Zrušit jde kdykoli v Google Play > Platby a předplatné. Tarif ti pak platí do konce zaplaceného období, potom přejdeš na Zdarma a o data nepřijdeš. Přejít na jiný tarif jde v **Nastavení > Lojzíci**, zbytek už zaplaceného období se započítá."
+     "Přes Google Play. Předplatné se **samo obnovuje** (měsíční každý měsíc, roční každý rok), dokud ho nezrušíš. Zrušit jde kdykoli v Google Play > Platby a předplatné. Tarif ti pak platí do konce zaplaceného období, potom přejdeš na Zdarma a o data nepřijdeš. Přejít na jiný tarif jde v **Nastavení > Tarify a Lojzíci**, zbytek už zaplaceného období se započítá."
     ]
    },
    {
