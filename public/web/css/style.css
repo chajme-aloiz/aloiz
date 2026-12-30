@@ -233,7 +233,7 @@ main{position:relative;overflow-x:clip}
 @media(max-width:760px){.family{grid-template-columns:1fr}.ring{order:0;width:calc(100% + var(--r) - var(--e));border-width:2px}.ring .p2{left:19%}.out{bottom:-11%}}
 @media(min-width:761px) and (max-width:1000px){.ring .p2{left:22%}}
 
-/* moduly: seznam vlevo, ukázka vybraného v kruhu */
+/* moduly: seznam vlevo, snímky vybraného vpravo před kruhem, js je drží u otevřeného řádku */
 .mods{padding-top:var(--gap)}
 .mods .lead{margin-top:clamp(18px,2.4vw,32px)}
 .test[hidden]{display:none}
@@ -242,36 +242,26 @@ main{position:relative;overflow-x:clip}
 .mods summary{min-height:64px;font-weight:300;font-size:clamp(1.75rem,2.7vw,2.4rem);letter-spacing:-.035em;line-height:1.1}
 .mods summary small{margin-left:.7em;font-size:1rem;font-weight:500;letter-spacing:0;color:var(--muted);white-space:nowrap}
 .mods details>p{padding-bottom:26px}
-.vi{border:2px solid var(--rasp);border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;padding:0 15% 0 17%}
-.vi b{font-weight:300;font-size:clamp(1.5rem,2.6vw,2.25rem);letter-spacing:-.035em;line-height:1.1;margin-bottom:.6em}
-.vi li{display:flex;gap:12px;padding:7px 0;line-height:1.25;font-weight:600}
-.vi small{display:block;font-size:.9375rem;font-weight:500;color:var(--muted)}
-.vi li>i{flex:none;width:14px;height:14px;margin-top:3px;border-radius:50%;background:var(--rasp)}
-.vi .todo>i{background:none;border:2px solid var(--ink)}
-.vi .done>i{background:var(--ink)}
-.vi .done span{text-decoration:line-through;text-decoration-thickness:1px}
-.vi .done small{display:inline-block;width:100%;text-decoration:none}
-.vi .kid>i{background:var(--green)}.vi .blue>i{background:#7C93C9}
-.bars li{display:block;padding:0 0 14px}
-.bars small{float:right}
-.bars li::after{content:"";display:block;clear:both;height:8px;width:var(--w);margin-top:5px;border-radius:4px;background:var(--rasp)}
-.vi .diary{padding:0;font-family:STIX,serif;font-size:clamp(1.25rem,1.9vw,1.625rem);line-height:1.35}
-.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(9px,1.2vw,17px) 0;justify-items:center}
-.mcal i{width:7px;height:7px;margin:4px;border-radius:50%;background:#B9B7B0}
-.mcal .kid,.mcal .blue,.mcal .me{width:15px;height:15px;margin:0;background:var(--green)}
-.mcal .blue,.who .blue::before{background:#7C93C9}.mcal .me,.who .me::before{background:var(--rasp)}
-.vi .who{display:flex;gap:18px;padding:0;margin-top:20px}
-.who span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;background:var(--green)}
+.vi{position:relative;display:flex;justify-content:center;gap:14px;margin:0 0 40px}
+.vi::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(100%,440px);aspect-ratio:1;translate:-50% -50%;border:2px solid var(--rasp);border-radius:50%}
+.vi .shot{flex:0 1 auto;width:min(62%,250px);border-radius:22px}
+.vi.duo .shot{width:min(48%,230px)}
 @media(min-width:901px){
-  .mlist{--k:min(43vw,600px);min-height:var(--k)}
-  .mods details{width:calc(100% - min(43vw,600px) - clamp(32px,5vw,80px) + var(--r) - var(--e))}
-  .vi{position:absolute;top:0;right:calc(var(--e) - var(--r));width:var(--k);border-width:3px;padding:0 calc(var(--k)*.14) 0 calc(var(--k)*.17);font-size:clamp(1.0625rem,1.45vw,1.3125rem)}
-  .vi small{font-size:.86em}
-  .vi b{font-size:clamp(2rem,3.2vw,2.9rem)}
-  .vi .diary{font-size:clamp(1.5rem,2.3vw,2.1rem)}
-  .mcal{gap:clamp(12px,1.7vw,24px) 0}
+  .mlist{--k:min(43vw,600px);min-height:calc(var(--k)*1.08)}
+  .mods details{width:calc(100% - var(--k) - clamp(32px,5vw,80px) + var(--r) - var(--e))}
+  .vi{position:absolute;top:var(--t,0px);right:calc(var(--e) - var(--r));width:var(--k);height:calc(var(--k)*1.08);margin:0;align-items:center;gap:clamp(14px,1.6vw,24px)}
+  .vi::before{width:100%;border-width:3px}
+  .vi .shot{width:52%;border-radius:28px}
+  .vi.duo .shot{width:44%}
 }
-@media(max-width:900px){.vi{width:min(100%,420px);margin:0 0 34px auto;padding:0 14% 0 17%}.mods summary small{display:block;margin:4px 0 0}}
+@media(max-width:900px){.mods summary small{display:block;margin:4px 0 0}}
+@media(max-width:560px){
+  .vi{margin-top:14px}
+  .vi .shot{width:66%}
+  .vi.duo{display:block}
+  .vi.duo .shot{width:62%}
+  .vi.duo .shot+.shot{position:relative;margin:-52% 0 0 auto}
+}
 
 /* soukromí: zavřený a otevřený kruh */
 .privacy{margin-top:var(--gap);padding-block:clamp(72px,9vw,136px);background:var(--paper)}

@@ -34,8 +34,14 @@
   arrows.forEach(b => b.addEventListener("click", () => cards.scrollBy({left: b.dataset.d * mark(), behavior: calm.matches ? "auto" : "smooth"})));
   cards.addEventListener("scroll", mark, {passive: true}); addEventListener("resize", mark); mark();
 
-  // Moduly: na počítači je vždycky jeden otevřený, jinak by kruh zmizel
-  $(".mcal").innerHTML = Array.from({length: 32}, (_, n) => n ? `<i class="${{8: "kid", 10: "blue", 14: "kid", 16: "me", 17: "kid", 21: "blue", 24: "me"}[n] || ""}"></i>` : "<span></span>").join("");
+  // Moduly: na počítači je vždycky jeden otevřený a snímky stojí vedle něj
+  const list = $(".mlist"), place = () => {
+    const d = $(".mods details[open]"), v = d && d.querySelector(".vi"); if (!v || innerWidth <= 900) return;
+    const mid = d.offsetTop + d.offsetHeight / 2 - v.offsetHeight / 2;
+    v.style.setProperty("--t", Math.round(Math.max(0, Math.min(mid, list.offsetHeight - v.offsetHeight))) + "px");
+  };
+  for (const d of $$(".mods details")) d.addEventListener("toggle", place);
+  addEventListener("resize", place); document.fonts.ready.then(place);
   for (const s of $$(".mods summary")) s.addEventListener("click", e => { if (s.parentNode.open && innerWidth > 900) e.preventDefault(); });
   if (new Date() < new Date(2027, 0, 6)) $(".test").hidden = false;
 
