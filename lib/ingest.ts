@@ -21,6 +21,7 @@ import { ownPersonal } from "@/lib/mail-who.js";
 import { announceNew, broadcastNews } from "@/lib/news";
 import { checkSize } from "@/lib/msg-limits";
 import { sealKeys, sealSource } from "@/lib/source-seal";
+import { markAuthor } from "@/lib/item-author";
 
 type Db = ReturnType<typeof adminClient>;
 export type SourceFile = { data: Buffer; type: string; name: string };
@@ -398,8 +399,10 @@ async function applyUpdate(db: Db, i: Found, row: Row, userId: string, label: st
     const a = plan.add;
     const r = await db.from("items").insert(toRow({ ...i, ...a, id: i.id, type: row.type === "donest" ? "ukol" : row.type, repeat: "", until: "" }, userId, label, sourceId, now, untitled));
     if (r.error) { console.error("ingest add failed", r.error.message); return false; }
+    if (plan.patch || plan.skip) await markAuthor(db, row.id as string, userId, "edited");
     return i.id;
   }
+  if (plan.patch || plan.skip) await markAuthor(db, row.id as string, userId, "edited");
   return row.id as string;
 }
 
