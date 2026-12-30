@@ -684,7 +684,7 @@ const FAQ: FaqCat[] = [
     "id": "lojzici",
     "q": "Apa itu Lojzík?",
     "a": [
-     "Satu Lojzík adalah satu kali pemakaian AI: membaca foto, dokumen, teks, pesan suara, atau email, atau menjawab pertanyaan. Kamu mendapat **4 Lojzík setiap bulan** gratis. Lojzík bulanan yang tidak terpakai hangus di akhir bulan. Sisa Lojzík dan apa yang dikerjakan AI bisa dilihat di Setelan > Lojzík."
+     "Satu Lojzík adalah satu kali pemakaian AI: membaca foto, dokumen, teks, pesan suara, atau email, atau menjawab pertanyaan. Kamu mendapat **4 Lojzík setiap bulan** gratis. Lojzík bulanan yang tidak terpakai hangus di akhir bulan. Sisa Lojzík dan apa yang dikerjakan AI bisa dilihat di Setelan > Paket dan Lojzík."
     ]
    },
    {
@@ -698,14 +698,14 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Apa yang terjadi kalau Lojzík-ku habis?",
     "a": [
-     "Aloiz tetap berjalan tanpa AI: selebihnya berfungsi, hanya saja catatan baru kamu tambahkan secara manual. Email yang diteruskan disimpan ke Arsip tanpa dibaca, dan pesan sekolah menunggu. Lojzík baru datang di awal bulan berikutnya. Kamu juga bisa membeli tambahan atau pindah ke paket yang lebih tinggi di **Setelan > Lojzík** (di aplikasi Aloiz dari Google Play)."
+     "Aloiz tetap berjalan tanpa AI: selebihnya berfungsi, hanya saja catatan baru kamu tambahkan secara manual. Email yang diteruskan disimpan ke Arsip tanpa dibaca, dan pesan sekolah menunggu. Lojzík baru datang di awal bulan berikutnya. Kamu juga bisa membeli tambahan atau pindah ke paket yang lebih tinggi di **Setelan > Paket dan Lojzík** (di aplikasi Aloiz dari Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Apa saja paket berbayarnya?",
     "a": [
-     "Paket dibeli di aplikasi Aloiz dari Google Play di **Setelan > Lojzík**. Setelah itu paketnya berlaku di mana pun kamu masuk dengan akun yang sama, termasuk di web dan iPhone.",
+     "Paket dibeli di aplikasi Aloiz dari Google Play di **Setelan > Paket dan Lojzík**. Setelah itu paketnya berlaku di mana pun kamu masuk dengan akun yang sama, termasuk di web dan iPhone.",
      "- **Gratis**: 0 CZK, 4 Lojzík per bulan",
      "- **Standar**: 49 CZK per bulan atau 490 CZK per tahun, 25 Lojzík per bulan (hanya untukmu)",
      "- **Keluarga**: 89 CZK per bulan atau 890 CZK per tahun, 50 Lojzík per bulan (untuk seluruh keluarga)",
@@ -734,7 +734,7 @@ const FAQ: FaqCat[] = [
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Bagaimana cara membayar dan cara membatalkan langganan?",
     "a": [
-     "Lewat Google Play. Langganan **diperpanjang otomatis** (yang bulanan setiap bulan, yang tahunan setiap tahun) sampai kamu membatalkannya. Kamu bisa membatalkannya kapan saja di Google Play > Pembayaran & langganan. Setelah itu paketmu tetap aktif sampai akhir periode yang sudah dibayar, lalu kamu pindah ke Gratis dan datamu tetap ada. Kamu bisa pindah paket di **Setelan > Lojzík**; sisa periode yang sudah dibayar ikut diperhitungkan."
+     "Lewat Google Play. Langganan **diperpanjang otomatis** (yang bulanan setiap bulan, yang tahunan setiap tahun) sampai kamu membatalkannya. Kamu bisa membatalkannya kapan saja di Google Play > Pembayaran & langganan. Setelah itu paketmu tetap aktif sampai akhir periode yang sudah dibayar, lalu kamu pindah ke Gratis dan datamu tetap ada. Kamu bisa pindah paket di **Setelan > Paket dan Lojzík**; sisa periode yang sudah dibayar ikut diperhitungkan."
     ]
    },
    {

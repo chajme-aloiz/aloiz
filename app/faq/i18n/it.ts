@@ -684,7 +684,7 @@ const FAQ: FaqCat[] = [
     "id": "lojzici",
     "q": "Cosa sono i Lojzík?",
     "a": [
-     "Un Lojzík è un uso dell’IA: la lettura di una foto, un documento, un testo, un vocale o un’email, oppure la risposta a una domanda. Gratis ricevi **4 Lojzík ogni mese**. I Lojzík mensili non usati scadono a fine mese. Quanti te ne restano e su cosa ha lavorato l’IA lo vedi in Impostazioni > Lojzík."
+     "Un Lojzík è un uso dell’IA: la lettura di una foto, un documento, un testo, un vocale o un’email, oppure la risposta a una domanda. Gratis ricevi **4 Lojzík ogni mese**. I Lojzík mensili non usati scadono a fine mese. Quanti te ne restano e su cosa ha lavorato l’IA lo vedi in Impostazioni > Piani e Lojzík."
     ]
    },
    {
@@ -698,14 +698,14 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Cosa succede se finisco i Lojzík?",
     "a": [
-     "Aloiz continua senza IA: tutto il resto funziona, aggiungi solo le nuove voci a mano. Le email inoltrate vengono salvate nell’Archivio senza essere lette e i messaggi della scuola aspettano. I nuovi Lojzík arrivano all’inizio del mese successivo. Puoi anche acquistarne altri o passare a un piano superiore in **Impostazioni > Lojzík** (nell’app Aloiz da Google Play)."
+     "Aloiz continua senza IA: tutto il resto funziona, aggiungi solo le nuove voci a mano. Le email inoltrate vengono salvate nell’Archivio senza essere lette e i messaggi della scuola aspettano. I nuovi Lojzík arrivano all’inizio del mese successivo. Puoi anche acquistarne altri o passare a un piano superiore in **Impostazioni > Piani e Lojzík** (nell’app Aloiz da Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Quali sono i piani a pagamento?",
     "a": [
-     "I piani si acquistano nell’app Aloiz da Google Play in **Impostazioni > Lojzík**. Il piano vale poi ovunque accedi con lo stesso account, anche sul web e su iPhone.",
+     "I piani si acquistano nell’app Aloiz da Google Play in **Impostazioni > Piani e Lojzík**. Il piano vale poi ovunque accedi con lo stesso account, anche sul web e su iPhone.",
      "- **Gratis**: 0 CZK, 4 Lojzík al mese",
      "- **Standard**: 49 CZK al mese o 490 CZK all’anno, 25 Lojzík al mese (solo per te)",
      "- **Famiglia**: 89 CZK al mese o 890 CZK all’anno, 50 Lojzík al mese (per tutta la famiglia)",
@@ -734,7 +734,7 @@ const FAQ: FaqCat[] = [
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Come si paga e come disdico l’abbonamento?",
     "a": [
-     "Tramite Google Play. L’abbonamento **si rinnova automaticamente** (quello mensile ogni mese, quello annuale ogni anno) finché non lo disdici. Puoi disdirlo in qualsiasi momento in Google Play > Pagamenti e abbonamenti. Il piano resta valido fino alla fine del periodo pagato, poi passi a Gratis e non perdi i dati. Puoi passare a un altro piano in **Impostazioni > Lojzík**; il resto del periodo già pagato viene conteggiato."
+     "Tramite Google Play. L’abbonamento **si rinnova automaticamente** (quello mensile ogni mese, quello annuale ogni anno) finché non lo disdici. Puoi disdirlo in qualsiasi momento in Google Play > Pagamenti e abbonamenti. Il piano resta valido fino alla fine del periodo pagato, poi passi a Gratis e non perdi i dati. Puoi passare a un altro piano in **Impostazioni > Piani e Lojzík**; il resto del periodo già pagato viene conteggiato."
     ]
    },
    {

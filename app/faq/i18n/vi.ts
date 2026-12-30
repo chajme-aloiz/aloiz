@@ -684,7 +684,7 @@ const FAQ: FaqCat[] = [
     "id": "lojzici",
     "q": "Lojzík là gì?",
     "a": [
-     "Lojzík là một lần dùng AI: đọc ảnh, tài liệu, văn bản, tin nhắn thoại hoặc email, hoặc trả lời một câu hỏi. Bạn được tặng **4 Lojzík mỗi tháng**. Lojzík hằng tháng không dùng hết sẽ mất vào cuối tháng. Bạn xem còn bao nhiêu và AI đã làm gì trong Cài đặt > Lojzík."
+     "Lojzík là một lần dùng AI: đọc ảnh, tài liệu, văn bản, tin nhắn thoại hoặc email, hoặc trả lời một câu hỏi. Bạn được tặng **4 Lojzík mỗi tháng**. Lojzík hằng tháng không dùng hết sẽ mất vào cuối tháng. Bạn xem còn bao nhiêu và AI đã làm gì trong Cài đặt > Các gói và Lojzík."
     ]
    },
    {
@@ -698,14 +698,14 @@ const FAQ: FaqCat[] = [
     "id": "co-se-stane-kdyz-mi-lojzici",
     "q": "Khi tôi hết Lojzík thì sao?",
     "a": [
-     "Aloiz vẫn chạy nhưng không có AI: mọi thứ khác vẫn hoạt động, chỉ có mục mới là bạn tự nhập. Email chuyển tiếp được lưu vào Lưu trữ mà không đọc, và tin nhắn của trường sẽ chờ. Lojzík mới có vào đầu tháng sau. Bạn cũng có thể mua thêm hoặc chuyển lên gói cao hơn trong **Cài đặt > Lojzík** (trong ứng dụng Aloiz từ Google Play)."
+     "Aloiz vẫn chạy nhưng không có AI: mọi thứ khác vẫn hoạt động, chỉ có mục mới là bạn tự nhập. Email chuyển tiếp được lưu vào Lưu trữ mà không đọc, và tin nhắn của trường sẽ chờ. Lojzík mới có vào đầu tháng sau. Bạn cũng có thể mua thêm hoặc chuyển lên gói cao hơn trong **Cài đặt > Các gói và Lojzík** (trong ứng dụng Aloiz từ Google Play)."
     ]
    },
    {
     "id": "tarify",
     "q": "Có những gói trả phí nào?",
     "a": [
-     "Bạn mua gói trong ứng dụng Aloiz từ Google Play, ở **Cài đặt > Lojzík**. Sau đó gói có hiệu lực ở mọi nơi bạn đăng nhập bằng cùng tài khoản, kể cả trên web và iPhone.",
+     "Bạn mua gói trong ứng dụng Aloiz từ Google Play, ở **Cài đặt > Các gói và Lojzík**. Sau đó gói có hiệu lực ở mọi nơi bạn đăng nhập bằng cùng tài khoản, kể cả trên web và iPhone.",
      "- **Miễn phí**: 0 CZK, 4 Lojzík mỗi tháng",
      "- **Tiêu chuẩn**: 49 CZK mỗi tháng hoặc 490 CZK mỗi năm, 25 Lojzík mỗi tháng (chỉ cho bạn)",
      "- **Gia đình**: 89 CZK mỗi tháng hoặc 890 CZK mỗi năm, 50 Lojzík mỗi tháng (cho cả gia đình)",
@@ -734,7 +734,7 @@ const FAQ: FaqCat[] = [
     "id": "jak-se-plati-a-jak-predplatne",
     "q": "Thanh toán thế nào và làm sao để hủy gói đăng ký?",
     "a": [
-     "Qua Google Play. Gói đăng ký **tự động gia hạn** (gói tháng vào mỗi tháng, gói năm vào mỗi năm) cho đến khi bạn hủy. Bạn hủy bất cứ lúc nào trong Google Play > Thanh toán và gói thuê bao. Khi đó gói còn hiệu lực đến hết thời gian đã trả tiền, sau đó bạn chuyển về Miễn phí và dữ liệu vẫn còn. Bạn đổi sang gói khác trong **Cài đặt > Lojzík**; phần thời gian đã trả tiền còn lại sẽ được tính vào."
+     "Qua Google Play. Gói đăng ký **tự động gia hạn** (gói tháng vào mỗi tháng, gói năm vào mỗi năm) cho đến khi bạn hủy. Bạn hủy bất cứ lúc nào trong Google Play > Thanh toán và gói thuê bao. Khi đó gói còn hiệu lực đến hết thời gian đã trả tiền, sau đó bạn chuyển về Miễn phí và dữ liệu vẫn còn. Bạn đổi sang gói khác trong **Cài đặt > Các gói và Lojzík**; phần thời gian đã trả tiền còn lại sẽ được tính vào."
     ]
    },
    {
