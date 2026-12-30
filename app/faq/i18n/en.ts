@@ -268,7 +268,8 @@ const FAQ: FaqCat[] = [
     "q": "How do Pocket money and the Bank of Dad work?",
     "a": [
      "In **Modules**, open **Pocket money** and set how much each child gets and when. I’ll remind you on the morning of payday and you just tap Pay. You choose where the money goes. **In hand**: the child takes it. **Into the vault**: you hold it and note what it’s spent on. **Into the bank** (Bank of Dad): you hold it and pay interest too. You choose the interest; it’s worked out daily from the balance, added weekly or monthly, and then earns interest too. For each thing your child is saving for, I’ll show how long it will take.",
-     "In the bank, money can be locked for a while at higher interest (Term deposit). **Show to the child** hides the parents’ buttons so you can hand over the phone. The money is only recorded; the real cash stays with you. **Pocket money** is included from the Family plan up."
+     "In the bank, money can be locked for a while at higher interest (Term deposit). **Show to the child** hides the parents’ buttons so you can hand over the phone. The money is only recorded; the real cash stays with you. **Pocket money** is included from the Family plan up.",
+     "You can also add **Chores for a reward**. Your child does the chore, you tap Done and the reward is added to the next pocket money, or you pay it right away. With the **Link for your child** they can check their savings, goals and chores on their own phone, without an account. You can cancel the link at any time."
     ]
    },
    {
@@ -284,7 +285,8 @@ const FAQ: FaqCat[] = [
     "q": "What can the Expiry tracker do?",
     "a": [
      "In **Modules**, open **Expiry tracker** and enter when an ID card, passport or driving licence expires, or when it’s time for a check-up, the dentist or a vaccination. It works for children and adults. I’ll prepare a task for you in good time. I can also read the date from a photo of the document (1 Lojzík); I don’t save the photo or the document number.",
-     "I only save health dates with your consent, which you can withdraw at any time. A babysitter or grandparent with read-only access can’t see the tracker. **Expiry tracker** is included from the Family plan up."
+     "I only save health dates with your consent, which you can withdraw at any time. A babysitter or grandparent with read-only access can’t see the tracker. **Expiry tracker** is included from the Family plan up.",
+     "I also track household dates: home insurance, boiler service, chimney sweep and inspections. When you tick the task off, I ask about the next date."
     ]
    },
    {

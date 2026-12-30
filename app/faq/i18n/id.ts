@@ -268,7 +268,8 @@ const FAQ: FaqCat[] = [
     "q": "Bagaimana cara kerja Uang saku dan Bank Ayah?",
     "a": [
      "Di **Modul**, buka **Uang saku** lalu atur berapa dan kapan anak menerimanya. Pada hari pembayaran aku ingatkan pagi harinya, kamu tinggal ketuk Bayar. Kamu memilih di mana uangnya disimpan. **Langsung diberikan**: anak membawanya. **Ke brankas**: uang ada padamu dan kamu catat untuk apa diberikan. **Ke bank** (Bank Ayah): uang ada padamu dan kamu beri bunga. Bunganya kamu yang tentukan: dihitung tiap hari dari saldo, ditambahkan tiap minggu atau bulan, lalu ikut berbunga. Untuk tiap target aku tunjukkan berapa lama lagi tercapai.",
-     "Di bank, uang bisa dikunci sementara dengan bunga lebih tinggi (Deposito berjangka). **Tunjukkan ke anak** menyembunyikan tombol orang tua, jadi kamu bisa memberikan ponselnya. Uangnya hanya dicatat, yang asli tetap padamu. **Uang saku** tersedia mulai paket Keluarga."
+     "Di bank, uang bisa dikunci sementara dengan bunga lebih tinggi (Deposito berjangka). **Tunjukkan ke anak** menyembunyikan tombol orang tua, jadi kamu bisa memberikan ponselnya. Uangnya hanya dicatat, yang asli tetap padamu. **Uang saku** tersedia mulai paket Keluarga.",
+     "Kamu juga bisa menambahkan **Tugas berhadiah**. Anak mengerjakan tugas, kamu ketuk Selesai, lalu hadiahnya ditambahkan ke uang saku berikutnya, atau langsung kamu bayar. Lewat **Tautan untuk anak**, anak bisa melihat tabungan, target, dan tugasnya di ponselnya sendiri tanpa akun. Tautan bisa dibatalkan kapan saja."
     ]
    },
    {
@@ -284,7 +285,8 @@ const FAQ: FaqCat[] = [
     "q": "Apa yang bisa dilakukan Pengingat masa berlaku?",
     "a": [
      "Di **Modul**, buka **Pengingat masa berlaku** dan tulis sampai kapan KTP, paspor, atau SIM berlaku, atau kapan waktunya periksa kesehatan, ke dokter gigi, atau vaksin. Bisa untuk anak dan orang dewasa. Aku akan menyiapkan tugas untukmu tepat waktu. Aku juga bisa membaca tanggalnya dari foto dokumen (1 Lojzík); foto dan nomor dokumen tidak kusimpan.",
-     "Tanggal kesehatan hanya kusimpan dengan persetujuanmu, yang bisa kamu cabut kapan saja. Pengasuh atau nenek dengan akses hanya baca tidak melihat modul ini. **Pengingat masa berlaku** tersedia mulai paket Keluarga."
+     "Tanggal kesehatan hanya kusimpan dengan persetujuanmu, yang bisa kamu cabut kapan saja. Pengasuh atau nenek dengan akses hanya baca tidak melihat modul ini. **Pengingat masa berlaku** tersedia mulai paket Keluarga.",
+     "Aku juga memantau tenggat rumah: asuransi rumah, servis pemanas air, pembersihan cerobong, dan pemeriksaan. Saat kamu mencentang tugasnya, kutanyakan tanggal berikutnya."
     ]
    },
    {

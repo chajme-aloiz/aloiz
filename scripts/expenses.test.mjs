@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, askGroups, isUnsorted, asideOf, compareTo, pick, realCat, liveCat, lostCat, nowCat, nowLimits } from "../lib/expenses.js";
+import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, askGroups, isUnsorted, asideOf, compareTo, pick, realCat, liveCat, lostCat, nowCat, nowLimits, limitNews } from "../lib/expenses.js";
 import { payDays, mergePlan, subTask, sameSub } from "../lib/subs.js";
 import { guessSub } from "../lib/subs.js";
 import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson, hintCat } from "../lib/bank-csv.js";
@@ -406,4 +406,12 @@ test("zpráva pro příjemce napoví kategorii, z výpisu zbude jen ta", () => {
   const {rows} = readStatement(csv);
   assert.deepEqual(rows.map(r => r.hint), ["kids", undefined, undefined]);
   assert.ok(!JSON.stringify(rows).includes("PATEK"));
+});
+
+test("limit: blíží se od 80 %, překročený až nad ním, každá zpráva jednou za měsíc", () => {
+  const by = {food: 1000, fun: 500, kids: 200, car: 300}, m = "2026-12", out = {food: 800, fun: 501, kids: 200, car: 239};
+  assert.deepEqual(limitNews({by}, out, m), {over: ["fun"], near: ["food", "kids"]});
+  assert.deepEqual(limitNews({by, near: {food: m, kids: "2026-11"}, told: {fun: m}}, out, m), {over: [], near: ["kids"]});
+  // Po překročení se už o blížení nepíše, ani když se pak útrata sníží
+  assert.deepEqual(limitNews({by, told: {food: m}}, {food: 900}, m), {over: [], near: []});
 });

@@ -271,7 +271,8 @@ export const FAQ: FaqCat[] = [
     "q": "Jak funguje Kapesné a Táta Banka?",
     "a": [
      "V **Modulech** otevři **Kapesné** a u dítěte nastav, kolik a kdy dostává. V den výplaty to ráno připomenu a ty jen klepneš na Vyplatit. Vybereš, kde peníze budou. **Na ruku**: dítě si je vezme. **Do trezoru**: máš je u sebe a zapisuješ, za co je vydáš. **Do banky** (Táta Banka): máš je u sebe a navíc je úročíš. Úrok určíš ty, počítá se každý den ze zůstatku, připisuje se týdně nebo měsíčně a dál se úročí. U přání, na které dítě šetří, ukážu, za jak dlouho na něj bude mít.",
-     "V bance jde peníze na čas zamknout za vyšší úrok (Termínovaný vklad). Přes **Ukázat dítěti** se skryjí tlačítka pro rodiče a telefon můžeš dítěti podat. Peníze jsou jen zapsané, opravdové zůstávají u tebe. **Kapesné** patří k tarifům od Zlaté klasiky."
+     "V bance jde peníze na čas zamknout za vyšší úrok (Termínovaný vklad). Přes **Ukázat dítěti** se skryjí tlačítka pro rodiče a telefon můžeš dítěti podat. Peníze jsou jen zapsané, opravdové zůstávají u tebe. **Kapesné** patří k tarifům od Zlaté klasiky.",
+     "Můžeš přidat i **Práce za odměnu**. Dítě práci udělá, ty klepneš na Hotovo a odměna se přidá k příštímu kapesnému, nebo ji vyplatíš hned. A přes **Odkaz pro dítě** se dítě podívá na svoje úspory, cíle a práce na svém telefonu, bez účtu. Odkaz můžeš kdykoli zrušit."
     ]
    },
    {
@@ -287,7 +288,8 @@ export const FAQ: FaqCat[] = [
     "q": "Co umí Hlídač termínů?",
     "a": [
      "V **Modulech** otevři **Hlídač termínů** a zapiš, do kdy platí občanka, pas nebo řidičák, případně kdy je čas na prohlídku, zubaře nebo očkování. Jde to u dětí i u dospělých. Včas ti z toho připravím úkol. Datum umím přečíst i z fotky dokladu (1 Lojzík), fotku ani číslo dokladu neuložím.",
-     "Zdravotní termíny ukládám jen s tvým souhlasem, který můžeš kdykoli odvolat. Chůva a babička s přístupem ke čtení Hlídač nevidí. **Hlídač termínů** patří k tarifům od Zlaté klasiky."
+     "Zdravotní termíny ukládám jen s tvým souhlasem, který můžeš kdykoli odvolat. Chůva a babička s přístupem ke čtení Hlídač nevidí. **Hlídač termínů** patří k tarifům od Zlaté klasiky.",
+     "Pohlídám i termíny domácnosti: pojištění domu, servis kotle, kominíka a revize. Když úkol odškrtneš, zeptám se na další termín."
     ]
    },
    {

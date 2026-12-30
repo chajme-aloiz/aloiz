@@ -6,7 +6,7 @@ import type { SchoolLink } from "@/lib/school-sync";
 import * as bk from "@/lib/bakalari";
 import * as ep from "@/lib/edupage";
 import * as so from "@/lib/skolaonline";
-import type { TtDays, TtTable } from "@/lib/bakalari";
+import type { TtDays, TtTable, TtWork } from "@/lib/bakalari";
 import { open, seal } from "@/lib/secret-box";
 import { accessFor, inScope, kidsAsSeenBy, scopeOf, seesMember } from "@/lib/family";
 import { fullModules, paidPlan } from "@/lib/lojzik";
@@ -17,7 +17,7 @@ import { sendToUser, pushConfigured } from "@/lib/push";
 import { addDays, localNow } from "@/lib/notify";
 import { docOwner } from "@/lib/hlidac.js";
 import { holidayName, holidaysBetween, isDistrict, memberDistrict } from "@/lib/holidays.js";
-import { bringOn, cleanTable, dayShift, mondayOf, splitDoubles, tableFromDays, ttDay } from "@/lib/timetable.js";
+import { bringOn, cleanTable, cleanWork, dayShift, mondayOf, splitDoubles, tableFromDays, ttDay, workOn } from "@/lib/timetable.js";
 
 /** Od kterého tarifu je modul Rozvrh (2 = Zlatá klasika) */
 export const TT_TIER = 2;
@@ -28,6 +28,7 @@ const TZ = "Europe/Prague";
 export type Timetable = {
   child_id: string; source: string; link_id: string | null; student: string; hours: TtTable["hours"]; lessons: TtTable["lessons"];
   days: TtDays; bring: Record<string, string>; notify: boolean; synced_at: string | null; updated_at: string;
+  work?: TtWork[]; notes?: TtWork[]; // písemky a úkoly (rozvrh-ukoly.sql)
 };
 
 /** Smí účet rozvrh zakládat a měnit? */
@@ -60,7 +61,8 @@ export async function timetableFlags(db: SupabaseClient, userId: string, paid: b
 
 // ---------- stažení ze školy ----------
 type Student = { id: string; name: string };
-type Pull = { students: Student[]; get: (studentId: string) => Promise<{ days: TtDays; table: TtTable | null }> };
+type Pull = { students: Student[]; get: (studentId: string) => Promise<{ days: TtDays; table: TtTable | null }>;
+  work?: (st: Student) => Promise<TtWork[]> }; // work = písemky a úkoly; Škola OnLine je v rozhraní pro aplikace nemá popsané
 
 /** Přihlásí se k propojení (zamčenému přes claimLink) a vrátí žáky účtu a funkci na stažení rozvrhu. */
 async function openLink(db: SupabaseClient, link: SchoolLink, today: string): Promise<Pull> {
@@ -73,7 +75,8 @@ async function openLink(db: SupabaseClient, link: SchoolLink, today: string): Pr
     const tok = await bk.refresh(link.school_url, secret);
     await keep(tok.refresh);
     // Účet Bakalářů patří vždy jednomu žákovi
-    return { students: [{ id: "", name: link.student_name }], get: () => bk.timetable(link.school_url, tok.access, [monday, addDays(monday, 7)]) };
+    return { students: [{ id: "", name: link.student_name }], get: () => bk.timetable(link.school_url, tok.access, [monday, addDays(monday, 7)]),
+      work: async () => bk.parseHomeworks(await bk.homeworks(link.school_url, tok.access, addDays(today, -14), addDays(today, 30))) };
   }
   if (link.system === "skolaonline") {
     const tok = await so.refresh(secret);
@@ -90,7 +93,8 @@ async function openLink(db: SupabaseClient, link: SchoolLink, today: string): Pr
     await keep(JSON.stringify({ ...saved, jar }));
   }
   const at = h;
-  return { students: at.book.students, get: async (id) => ({ days: await ep.timetable(jar, sub, at.user.gsechash, id, monday, addDays(monday, 13), at.book), table: null }) };
+  return { students: at.book.students, get: async (id) => ({ days: await ep.timetable(jar, sub, at.user.gsechash, id, monday, addDays(monday, 13), at.book), table: null }),
+    work: async (st) => ep.parseWork((await ep.timeline(jar, sub, addDays(today, -30)).catch(() => null)) || at.items, at.book, st) };
 }
 
 /** Nový stav rozvrhu po stažení; null = škola nic neposlala */
@@ -101,10 +105,19 @@ function merge(old: Pick<Timetable, "hours" | "lessons"> | null, got: { days: Tt
   return next.lessons.length || Object.keys(days).length ? { ...next, days } : null;
 }
 
+/** Písemky a úkoly k hodinám. Chyba tu nesmí shodit rozvrh: zůstane, co bylo. Bez sloupce work (nespuštěné rozvrh-ukoly.sql) se nic neděje. */
+async function saveWork(db: SupabaseClient, childId: string, pull: Pull, st: Student, today: string) {
+  if (!pull.work) return;
+  try {
+    const r = await db.from("timetables").update({ work: cleanWork(await pull.work(st), today) }).eq("child_id", childId);
+    if (r.error && !["42703", "PGRST204"].includes(r.error.code)) throw new Error(r.error.message);
+  } catch (e) { console.error("timetable work failed", e instanceof Error ? e.message : e); }
+}
+
 export type PullResult = { ok: true } | { students: Student[] } | { error: "empty" };
 /** První stažení rozvrhu dítěte (propojení už je zamčené). Když není jasné, který žák to je, vrátí jejich seznam. */
 export async function pullTimetable(db: SupabaseClient, link: SchoolLink, kid: Kid, student: string | null, bring: (subjects: Pick<Timetable, "lessons" | "days">) => Record<string, string>): Promise<PullResult> {
-  const pull = await openLink(db, link, localNow(new Date(), TZ).date);
+  const today = localNow(new Date(), TZ).date, pull = await openLink(db, link, today);
   let st = pull.students.length === 1 ? pull.students[0] : pull.students.find((s) => s.id === student);
   if (!st && pull.students.length) {
     const match = pull.students.filter((s) => docOwner(s.name, [{ id: kid.id, name: kid.name, nicks: kid.nicks || "" }]));
@@ -119,6 +132,7 @@ export async function pullTimetable(db: SupabaseClient, link: SchoolLink, kid: K
   const r = await db.from("timetables").upsert({ child_id: kid.id, source: "school", link_id: link.id, student: st.id, ...next,
     bring: { ...bring(next), ...((old?.bring as Record<string, string>) || {}) }, synced_at: now, updated_at: now });
   if (r.error) throw new Error("timetable save failed: " + r.error.message);
+  await saveWork(db, kid.id, pull, st, today);
   return { ok: true };
 }
 
@@ -140,6 +154,7 @@ export async function syncTimetables(db: SupabaseClient, linkId: string) {
     const r = await db.from("timetables").update({ ...next, synced_at: new Date().toISOString() }).eq("child_id", tt.child_id);
     if (r.error) { console.error("timetable update failed", r.error.message); continue; }
     n++;
+    await saveWork(db, tt.child_id, pull, pull.students.find((s) => s.id === st) || { id: st, name: link.student_name }, local.date);
     if (tt.notify) await tellShift(db, tt, next.days, local).catch((e) => console.error("timetable push failed", e instanceof Error ? e.message : e));
   }
   return n;
@@ -197,8 +212,9 @@ export async function digestLines(db: SupabaseClient, kids: Kid[], items: SickIt
       return ["· " + k.name + ": " + (d.from ? d.from + "–" + d.to : dictText(lang, "tt.free"))];
     }
     if (!d.from) return [];
+    const work = workOn(tt, day).map((w) => dictText(lang, w.k === "test" ? "tt.test" : "tt.hw") + (w.s ? ": " + w.s : "")).join(", ");
     const things = bringOn(tt, d).map((x) => x.what).join(", ");
-    return ["· " + k.name + ": " + d.from + "–" + d.to + (things ? " · " + things : "")];
+    return ["· " + k.name + ": " + d.from + "–" + d.to + (things ? " · " + things : "") + (work ? " · " + work : "")];
   });
   return { morning: (day: string) => row(day, true), evening: (day: string) => row(day, false) };
 }
@@ -216,7 +232,8 @@ export async function timetableLines(db: SupabaseClient, userId: string, nameOf:
     if (!d.lessons.length && !d.off) continue;
     const l = d.lessons.map((x) => (x.n ? x.n + ". " : "") + x.from + " " + x.s + (x.c === "x" ? " ODPADÁ" : x.c === "c" ? " změna" : ""));
     const things = bringOn(tt, d).map((x) => x.s + ": " + x.what);
-    out.push([date, nameOf.get(tt.child_id), d.off ? "volno (" + d.off + ")" : d.from ? "vyučování " + d.from + "–" + d.to : "bez vyučování", l.join(", "), things.length ? "s sebou " + things.join(", ") : ""].filter(Boolean).join(" | "));
+    out.push([date, nameOf.get(tt.child_id), d.off ? "volno (" + d.off + ")" : d.from ? "vyučování " + d.from + "–" + d.to : "bez vyučování", l.join(", "), things.length ? "s sebou " + things.join(", ") : "",
+      workOn(tt, date).map((w) => (w.k === "test" ? "písemka " : "domácí úkol ") + [w.s, w.x].filter(Boolean).join(": ")).join("; ")].filter(Boolean).join(" | "));
   }
   return out;
 }
