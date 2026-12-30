@@ -269,7 +269,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "V **Moduloch** otvor **Vreckové** a pri dieťati nastav, koľko a kedy dostáva. V deň výplaty to ráno pripomeniem a ty len ťukneš na Vyplatiť. Vyberieš, kde peniaze budú. **Na ruku**: dieťa si ich vezme. **Do trezoru**: máš ich u seba a zapisuješ, za čo ich vydáš. **Do banky** (Tato Banka): máš ich u seba a navyše ich úročíš. Úrok určíš ty, počíta sa každý deň zo zostatku, pripisuje sa týždenne alebo mesačne a ďalej sa úročí. Pri želaní, na ktoré dieťa šetrí, ukážem, za ako dlho naň bude mať.",
      "V banke sa dajú peniaze na čas zamknúť za vyšší úrok (Termínovaný vklad). Cez **Ukázať dieťaťu** sa skryjú tlačidlá pre rodičov a telefón môžeš dieťaťu podať. Peniaze sú len zapísané, skutočné zostávajú u teba. **Vreckové** patrí k tarifám od Zlatej klasiky.",
-     "Môžeš pridať aj **Prácu za odmenu**. Dieťa prácu urobí, ty klepneš na Hotovo a odmena sa pridá k najbližšiemu vreckovému, alebo ju vyplatíš hneď. A cez **Odkaz pre dieťa** si dieťa pozrie svoje úspory, ciele a prácu na svojom telefóne, bez účtu. Odkaz môžeš kedykoľvek zrušiť."
+     "Môžeš pridať aj **Odmenu za prácu**. Dieťa prácu urobí, ty klepneš na Hotovo a odmena sa pridá k najbližšiemu vreckovému, alebo ju vyplatíš hneď. A cez **Odkaz pre dieťa** si dieťa pozrie svoje úspory, ciele a prácu na svojom telefóne, bez účtu. Odkaz môžeš kedykoľvek zrušiť."
     ]
    },
    {

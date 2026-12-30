@@ -269,7 +269,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "**Modüller** içinde **Harçlık**’ı aç ve çocuğun ne kadar, ne zaman alacağını ayarla. Ödeme günü sabah hatırlatırım, sen yalnızca Öde’ye dokunursun. Paranın nerede duracağını sen seçersin. **Eline**: çocuk alır. **Kasaya**: sende durur, ne için verdiğini yazarsın. **Bankaya** (Baba Bankası): sende durur, üstüne faiz de verirsin. Faizi sen belirlersin: her gün bakiyeden hesaplanır, haftalık ya da aylık eklenir ve o da faiz kazanır. Her hedef için ne kadar süre kaldığını gösteririm.",
      "Bankada para bir süreliğine daha yüksek faizle kilitlenebilir (Vadeli hesap). **Çocuğa göster** ebeveyn düğmelerini gizler, telefonu çocuğa verebilirsin. Para yalnızca yazılıdır, gerçeği sende kalır. **Harçlık**, Aile planından itibaren dahildir.",
-     "**Ödüllü işler** de ekleyebilirsin. Çocuk işi yapar, sen Tamam’a dokunursun ve ödül bir sonraki harçlığa eklenir ya da hemen ödersin. **Çocuk için bağlantı** ile çocuk birikimini, hedeflerini ve işlerini kendi telefonunda, hesap olmadan görür. Bağlantıyı istediğin zaman iptal edebilirsin."
+     "**İş karşılığı ödül** de ekleyebilirsin. Çocuk işi yapar, sen Tamam’a dokunursun ve ödül bir sonraki harçlığa eklenir ya da hemen ödersin. **Çocuk için bağlantı** ile çocuk birikimini, hedeflerini ve işlerini kendi telefonunda, hesap olmadan görür. Bağlantıyı istediğin zaman iptal edebilirsin."
     ]
    },
    {

@@ -269,7 +269,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Em **Módulos**, abra **Mesada** e defina quanto cada criança recebe e quando. No dia do pagamento eu lembro você de manhã e é só tocar em Pagar. Você escolhe onde o dinheiro fica. **Na mão**: a criança leva. **Para o cofre**: você guarda e anota para que entregou. **No banco** (Banco do Papai): você guarda e ainda paga juros. Os juros quem define é você: são calculados todo dia sobre o saldo, creditados toda semana ou todo mês e depois também rendem. Em cada meta eu mostro quanto tempo falta.",
      "No banco dá para trancar dinheiro por um tempo com juros maiores (Depósito a prazo). **Mostrar para a criança** esconde os botões dos pais, para você poder entregar o celular. O dinheiro é só anotado, o de verdade fica com você. A **Mesada** está incluída a partir do plano Família.",
-     "Você também pode adicionar **Tarefas com recompensa**. A criança faz a tarefa, você toca em Feito e a recompensa entra na próxima mesada, ou você paga na hora. Com o **Link para a criança** ela vê as economias, metas e tarefas no próprio celular, sem conta. Você pode cancelar o link quando quiser."
+     "Você também pode adicionar **Recompensa por tarefas**. A criança faz a tarefa, você toca em Feito e a recompensa entra na próxima mesada, ou você paga na hora. Com o **Link para a criança** ela vê as economias, metas e tarefas no próprio celular, sem conta. Você pode cancelar o link quando quiser."
     ]
    },
    {

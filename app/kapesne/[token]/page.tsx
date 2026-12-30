@@ -81,12 +81,12 @@ function Body({ k, T, lang }: { k: NonNullable<Awaited<ReturnType<typeof load>>>
           <span className="exbar in" role="progressbar" aria-label={g.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={g.pct}><i style={{ width: g.pct + "%" }} /></span>
           {g.got ? <p className="pmearn">{T("pm.got")}</p> : g.day ? <p className="pmeta"><b>{T("pm.eta", within(g.day))}</b></p> : null}
         </section>))}</div></> : null}
-      {k.vaults.length ? <><h2 className="subhead">{T("pm.vault")}</h2><div className="pmlist">{k.vaults.map((x: { id: string; amount: number; back: number; until: string }) => (
-        <section className="card pmgoal" key={x.id}><div className="pmgoalh"><b>{M(x.amount)}</b></div><p className="pmeta">{T("pm.vaultGet", M(x.back), day(x.until))}</p></section>))}</div></> : null}
       {k.chores.length || k.jobs.length ? <><h2 className="subhead">{T("pm.work")}</h2>
         {k.chores.map((c) => <div className="exrow" key={c.id}><span className="exmain"><span>{c.name}</span>{c.repeat ? null : <small>{T("pm.once")}</small>}</span><span className="exnum in" dir="ltr">+{M(Number(c.amount))}</span></div>)}
         {k.jobs.length ? <section className="card pmbox"><p className="pmearn">{T("pm.jobsWait", M(k.jobSum))}</p>
           {k.jobs.map((j: { id: string; name: string; day: string; amount: number }) => <div className="exrow" key={j.id}><span className="exmain"><span>{j.name}</span><small>{day(j.day)}</small></span><span className="exnum in" dir="ltr">+{M(j.amount)}</span></div>)}</section> : null}</> : null}
+      {k.vaults.length ? <><h2 className="subhead">{T("pm.vault")}</h2><div className="pmlist">{k.vaults.map((x: { id: string; amount: number; back: number; until: string }) => (
+        <section className="card pmgoal" key={x.id}><div className="pmgoalh"><b>{M(x.amount)}</b></div><p className="pmeta">{T("pm.vaultGet", M(x.back), day(x.until))}</p></section>))}</div></> : null}
     </div>
   );
 }

@@ -269,7 +269,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Öffne unter **Module** das **Taschengeld** und stell beim Kind ein, wie viel es wann bekommt. Am Auszahlungstag erinnere ich dich morgens und du tippst nur auf Auszahlen. Du wählst, wo das Geld bleibt. **Auf die Hand**: Das Kind nimmt es mit. **In den Tresor**: Du hebst es auf und notierst, wofür du es herausgibst. **Auf die Bank** (Papa-Bank): Du hebst es auf und zahlst zusätzlich Zinsen. Die Zinsen legst du fest: Sie werden täglich vom Kontostand berechnet, wöchentlich oder monatlich gutgeschrieben und dann mitverzinst. Bei jedem Sparziel zeige ich, wie lange es noch dauert.",
      "Auf der Bank lässt sich Geld eine Zeit lang zu höheren Zinsen einschließen (Festgeld). Mit **Dem Kind zeigen** verschwinden die Knöpfe für Eltern und du kannst dem Kind das Handy geben. Das Geld ist nur notiert, das echte bleibt bei dir. Das **Taschengeld** ist ab dem Tarif Familie enthalten.",
-     "Du kannst auch **Arbeiten für Belohnung** anlegen. Dein Kind erledigt die Arbeit, du tippst auf Erledigt und die Belohnung kommt zum nächsten Taschengeld, oder du zahlst sie sofort aus. Über den **Link für dein Kind** sieht es seine Ersparnisse, Ziele und Arbeiten auf dem eigenen Handy, ohne Konto. Den Link kannst du jederzeit aufheben."
+     "Du kannst auch **Belohnung für Arbeiten** anlegen. Dein Kind erledigt die Arbeit, du tippst auf Erledigt und die Belohnung kommt zum nächsten Taschengeld, oder du zahlst sie sofort aus. Über den **Link für dein Kind** sieht es seine Ersparnisse, Ziele und Arbeiten auf dem eigenen Handy, ohne Konto. Den Link kannst du jederzeit aufheben."
     ]
    },
    {
