@@ -2061,6 +2061,9 @@ button.pmgoalh[aria-expanded="true"] > svg{transform:rotate(180deg)}
 /* Otevřená klávesnice (kbPlace v lib/aloiz-app.js): hlavní tlačítko a hlášky jsou nad ní, --kb = kolik obrazovky zakrývá */
 html.kbup .fab{bottom:calc(var(--kb,0px) + 12px)}
 html.kbup .app{padding-bottom:calc(var(--kb,0px) + 100px)}
+/* Okno s polem: nahoru pod horní okraj, ne na střed, ať je vidět i Uložit (prohlížeč má nad klávesnicí ještě vlastní lištu) */
+html.kb .dlgwrap{align-items:flex-start;padding-top:calc(var(--kbtop,0px) + max(12px,env(safe-area-inset-top)));padding-bottom:calc(var(--kb,0px) + 12px)}
+html.kb .dlg{max-height:100%;overflow-y:auto}
 html.kb .toast{bottom:calc(var(--kb,0px) + 16px)}
 html.kbup .toast{bottom:calc(var(--kb,0px) + 80px)}
 
