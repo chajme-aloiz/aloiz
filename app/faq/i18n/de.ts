@@ -238,6 +238,16 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "vydaje",
+    "q": "Was können Ausgaben, Kassenbons und Abos?",
+    "a": [
+     "Öffne in den **Modulen** die **Ausgaben**. An einem Ort siehst du, was in die Familie hereinkam, was hinausging und wofür. Den Kontoauszug lädst du als CSV oder PDF hoch, mit der Bank wird nichts verbunden.",
+     "- **Kassenbons**: Fotografiere einen Bon oder leite ihn weiter. Aloiz liest ihn (1 Lojzík), speichert ihn und erinnert dich, bevor die Garantie endet.",
+     "- **Abos**: was du zahlst, wann die nächste Zahlung fällig ist und wann du kündigen kannst. Auch Abschläge für Energie gehören hierher.",
+     "**Kassenbons** gibt es in jedem bezahlten Tarif, **Ausgaben** und **Abos** ab dem Tarif Familie."
+    ]
+   },
+   {
     "id": "auto",
     "q": "Was kann das Modul Auto?",
     "a": [
