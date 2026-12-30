@@ -273,6 +273,21 @@ export const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "hlidac-terminu",
+    "q": "Co umí Hlídač termínů?",
+    "a": [
+     "V **Modulech** otevři **Hlídač termínů** a zapiš, do kdy platí občanka, pas nebo řidičák, případně kdy je čas na prohlídku, zubaře nebo očkování. Jde to u dětí i u dospělých. Včas ti z toho připravím úkol. Datum umím přečíst i z fotky dokladu (1 Lojzík), fotku ani číslo dokladu neuložím.",
+     "Zdravotní termíny ukládám jen s tvým souhlasem, který můžeš kdykoli odvolat. Chůva a babička s přístupem ke čtení Hlídač nevidí. **Hlídač termínů** patří k tarifům od Zlaté klasiky."
+    ]
+   },
+   {
+    "id": "narozeniny",
+    "q": "Jak přidám narozeniny a výročí?",
+    "a": [
+     "Otevři **Kalendář**, klepni na nadpis a vyber **Upravit narozeniny a výročí**, nebo **Narozeniny z kontaktů** a načti je ze souboru s kontakty. Každý rok je připomenu, a když vyplníš rok, ukážu i počet let. Dny můžeš dát do skupin a u skupiny vybrat, jestli ji uvidí rodina, nebo jen ty. Je to zdarma."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Jak vidím jen věci jednoho dítěte?",
     "a": [
@@ -647,7 +662,8 @@ export const FAQ: FaqCat[] = [
     "q": "Je Aloiz zdarma?",
     "a": [
      "Ano. Zdarma je kalendář, úkoly, seznamy, rodina a sdílení, upozornění, připojení škol, jídelen, e-mailu, WhatsAppu a kalendáře, ruční zadávání. Omezené je jen používání umělé inteligence (Lojzíci).",
-     "Do placených tarifů patří moduly **Účtenky** (každý tarif) a **Výdaje, Předplatné, Auto, Kronika, Kapesné, Rozvrh a Hlídač termínů** (od Zlaté klasiky)."
+     "Do placených tarifů patří moduly **Účtenky** (každý tarif) a **Výdaje, Předplatné, Auto, Kronika, Kapesné, Rozvrh a Hlídač termínů** (od Zlaté klasiky).",
+     "Zdarma jsou i **Zákaznické karty** a **narozeniny a výročí**."
     ]
    },
    {

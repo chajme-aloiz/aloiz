@@ -270,6 +270,21 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "hlidac-terminu",
+    "q": "Cosa fa il Controllo scadenze?",
+    "a": [
+     "Nei **Moduli** apri **Controllo scadenze** e scrivi fino a quando valgono la carta d’identità, il passaporto o la patente, oppure quando è ora di un controllo, del dentista o di un vaccino. Vale per bambini e adulti. Ti preparo un’attività per tempo. Posso anche leggere la data da una foto del documento (1 Lojzík); non salvo né la foto né il numero del documento.",
+     "Salvo le scadenze sanitarie solo con il tuo consenso, che puoi revocare quando vuoi. Una babysitter o una nonna con accesso in sola lettura non vede questo modulo. **Controllo scadenze** è incluso dal piano Famiglia."
+    ]
+   },
+   {
+    "id": "narozeniny",
+    "q": "Come aggiungo compleanni e anniversari?",
+    "a": [
+     "Apri **Calendario**, tocca il titolo e scegli **Modifica compleanni e anniversari**, oppure **Compleanni dai contatti** per caricarli da un file di contatti. Te li ricordo ogni anno e, se inserisci l’anno, mostro anche quanti anni sono. Puoi mettere i giorni in gruppi e scegliere se un gruppo lo vede la famiglia o solo tu. È gratis."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Come vedo solo le cose di un figlio?",
     "a": [
@@ -644,7 +659,8 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz è gratis?",
     "a": [
      "Sì. Sono gratis: calendario, attività, elenchi, famiglia e condivisione, notifiche, collegamento di scuole, mense, email, WhatsApp e calendario, inserimento manuale. È limitato solo l’uso dell’intelligenza artificiale (Lojzík).",
-     "I piani a pagamento comprendono i moduli **Scontrini** (ogni piano) e **Spese, Abbonamenti, Auto, Diario, Paghetta, Orario scolastico e Controllo scadenze** (dal piano Famiglia)."
+     "I piani a pagamento comprendono i moduli **Scontrini** (ogni piano) e **Spese, Abbonamenti, Auto, Diario, Paghetta, Orario scolastico e Controllo scadenze** (dal piano Famiglia).",
+     "Sono gratis anche le **Carte fedeltà** e i **compleanni e anniversari**."
     ]
    },
    {

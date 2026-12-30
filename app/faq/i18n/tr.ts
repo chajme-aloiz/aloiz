@@ -270,6 +270,21 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "hlidac-terminu",
+    "q": "Süre takibi ne yapar?",
+    "a": [
+     "**Modüller** içinde **Süre takibi**ni aç ve kimlik, pasaport ya da ehliyetin ne zamana kadar geçerli olduğunu veya kontrol, diş hekimi ya da aşı zamanını yaz. Çocuklar ve yetişkinler için çalışır. Zamanında senin için bir görev hazırlarım. Tarihi belgenin fotoğrafından da okuyabilirim (1 Lojzík); fotoğrafı ve belge numarasını kaydetmem.",
+     "Sağlık tarihlerini yalnızca onayınla kaydederim, onayını istediğin zaman geri çekebilirsin. Salt okunur erişimi olan bakıcı veya büyükanne bu modülü görmez. **Süre takibi** Aile planından itibaren dahildir."
+    ]
+   },
+   {
+    "id": "narozeniny",
+    "q": "Doğum günlerini ve yıl dönümlerini nasıl eklerim?",
+    "a": [
+     "**Takvim**i aç, başlığa dokun ve **Doğum günlerini ve yıl dönümlerini düzenle**yi ya da kişi dosyasından yüklemek için **Kişilerden doğum günleri**ni seç. Her yıl hatırlatırım, yılı yazarsan kaç yıl olduğunu da gösteririm. Günleri gruplara ayırabilir, bir grubu ailenin mi yoksa yalnızca senin mi göreceğini seçebilirsin. Ücretsizdir."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Yalnızca bir çocuğun şeylerini nasıl görürüm?",
     "a": [
@@ -644,7 +659,8 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz ücretsiz mi?",
     "a": [
      "Evet. Ücretsiz olanlar: takvim, görevler, listeler, aile ve paylaşım, bildirimler, okulların, yemekhanelerin, e-postanın, WhatsApp’ın ve takvimin bağlanması, elle giriş. Yalnızca yapay zekâ kullanımı (Lojzík’ler) sınırlıdır.",
-     "Ücretli planlara şu modüller dahildir: **Fişler** (her plan) ve **Giderler, Abonelikler, Araba, Günlük, Harçlık, Ders programı ve Süre takibi** (Aile planından itibaren)."
+     "Ücretli planlara şu modüller dahildir: **Fişler** (her plan) ve **Giderler, Abonelikler, Araba, Günlük, Harçlık, Ders programı ve Süre takibi** (Aile planından itibaren).",
+     "**Mağaza kartları** ile **doğum günleri ve yıl dönümleri** de ücretsizdir."
     ]
    },
    {

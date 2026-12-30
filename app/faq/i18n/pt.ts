@@ -270,6 +270,21 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "hlidac-terminu",
+    "q": "O que o Controle de validade faz?",
+    "a": [
+     "Em **Módulos**, abra **Controle de validade** e anote até quando valem a identidade, o passaporte ou a carteira de motorista, ou quando é hora do check-up, do dentista ou da vacina. Funciona para crianças e adultos. Preparo uma tarefa para você com antecedência. Também posso ler a data de uma foto do documento (1 Lojzík); não guardo a foto nem o número do documento.",
+     "Só guardo datas de saúde com o seu consentimento, que você pode retirar quando quiser. Uma babá ou avó com acesso somente leitura não vê este módulo. **Controle de validade** faz parte dos planos a partir do Família."
+    ]
+   },
+   {
+    "id": "narozeniny",
+    "q": "Como adiciono aniversários e datas especiais?",
+    "a": [
+     "Abra **Calendário**, toque no título e escolha **Editar aniversários e datas especiais**, ou **Aniversários dos contatos** para carregá-los de um arquivo de contatos. Lembro você todo ano e, se você informar o ano, mostro também quantos anos são. Você pode organizar os dias em grupos e escolher se um grupo é visto pela família ou só por você. É grátis."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Como vejo só as coisas de uma criança?",
     "a": [
@@ -644,7 +659,8 @@ const FAQ: FaqCat[] = [
     "q": "O Aloiz é grátis?",
     "a": [
      "Sim. São grátis: calendário, tarefas, listas, família e compartilhamento, notificações, conexão com escolas, cantinas, e-mail, WhatsApp e calendário, cadastro manual. Só o uso da inteligência artificial (Lojzíks) é limitado.",
-     "Os planos pagos incluem os módulos **Notas fiscais** (todos os planos) e **Gastos, Assinaturas, Carro, Diário, Mesada, Horário escolar e Controle de validade** (a partir do plano Família)."
+     "Os planos pagos incluem os módulos **Notas fiscais** (todos os planos) e **Gastos, Assinaturas, Carro, Diário, Mesada, Horário escolar e Controle de validade** (a partir do plano Família).",
+     "Também são grátis os **Cartões de fidelidade** e os **aniversários e datas especiais**."
     ]
    },
    {

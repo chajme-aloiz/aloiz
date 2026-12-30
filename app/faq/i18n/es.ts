@@ -270,6 +270,21 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "hlidac-terminu",
+    "q": "¿Qué puede hacer el Control de caducidad?",
+    "a": [
+     "En **Módulos**, abre **Control de caducidad** y anota hasta cuándo valen el DNI, el pasaporte o el carné de conducir, o cuándo toca revisión, dentista o vacuna. Sirve para niños y adultos. Te prepararé una tarea con tiempo. También puedo leer la fecha de una foto del documento (1 Lojzík); no guardo la foto ni el número del documento.",
+     "Solo guardo fechas de salud con tu consentimiento, que puedes retirar cuando quieras. Una canguro o una abuela con acceso de solo lectura no ve este módulo. **Control de caducidad** está incluido desde el plan Familia."
+    ]
+   },
+   {
+    "id": "narozeniny",
+    "q": "¿Cómo añado cumpleaños y aniversarios?",
+    "a": [
+     "Abre **Calendario**, toca el título y elige **Editar cumpleaños y aniversarios**, o **Cumpleaños de los contactos** para cargarlos de un archivo de contactos. Te los recordaré cada año y, si indicas el año, mostraré también cuántos se cumplen. Puedes agrupar los días y elegir si un grupo lo ve la familia o solo tú. Es gratis."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "¿Cómo veo solo las cosas de un hijo?",
     "a": [
@@ -644,7 +659,8 @@ const FAQ: FaqCat[] = [
     "q": "¿Aloiz es gratis?",
     "a": [
      "Sí. Son gratis: calendario, tareas, listas, familia y compartir, avisos, conexión de colegios, comedores, correo, WhatsApp y calendario, y la introducción manual. Solo está limitado el uso de la inteligencia artificial (Lojzíks).",
-     "Los planes de pago incluyen los módulos **Tickets** (todos los planes) y **Gastos, Suscripciones, Coche, Diario, Paga, Horario escolar y Control de caducidad** (desde el plan Familia)."
+     "Los planes de pago incluyen los módulos **Tickets** (todos los planes) y **Gastos, Suscripciones, Coche, Diario, Paga, Horario escolar y Control de caducidad** (desde el plan Familia).",
+     "También son gratis las **Tarjetas de cliente** y los **cumpleaños y aniversarios**."
     ]
    },
    {

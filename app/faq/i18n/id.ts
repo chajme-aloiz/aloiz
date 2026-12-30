@@ -270,6 +270,21 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "hlidac-terminu",
+    "q": "Apa yang bisa dilakukan Pengingat masa berlaku?",
+    "a": [
+     "Di **Modul**, buka **Pengingat masa berlaku** dan tulis sampai kapan KTP, paspor, atau SIM berlaku, atau kapan waktunya periksa kesehatan, ke dokter gigi, atau vaksin. Bisa untuk anak dan orang dewasa. Aku akan menyiapkan tugas untukmu tepat waktu. Aku juga bisa membaca tanggalnya dari foto dokumen (1 Lojzík); foto dan nomor dokumen tidak kusimpan.",
+     "Tanggal kesehatan hanya kusimpan dengan persetujuanmu, yang bisa kamu cabut kapan saja. Pengasuh atau nenek dengan akses hanya baca tidak melihat modul ini. **Pengingat masa berlaku** tersedia mulai paket Keluarga."
+    ]
+   },
+   {
+    "id": "narozeniny",
+    "q": "Bagaimana cara menambahkan ulang tahun dan hari jadi?",
+    "a": [
+     "Buka **Kalender**, ketuk judulnya, lalu pilih **Edit ulang tahun dan hari jadi**, atau **Ulang tahun dari kontak** untuk memuatnya dari file kontak. Aku mengingatkanmu setiap tahun, dan kalau tahunnya diisi, aku tampilkan juga jumlah tahunnya. Kamu bisa mengelompokkan hari-hari itu dan memilih apakah grupnya dilihat keluarga atau hanya kamu. Ini gratis."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Bagaimana cara melihat hal-hal milik satu anak saja?",
     "a": [
@@ -644,7 +659,8 @@ const FAQ: FaqCat[] = [
     "q": "Apakah Aloiz gratis?",
     "a": [
      "Ya. Yang gratis: kalender, tugas, daftar, keluarga dan berbagi, notifikasi, menghubungkan sekolah, kantin, email, WhatsApp, dan kalender, serta pengisian manual. Yang dibatasi hanya pemakaian kecerdasan buatan (Lojzík).",
-     "Paket berbayar mencakup modul **Struk** (semua paket) serta **Keuangan, Langganan, Mobil, Jurnal, Uang saku, Jadwal pelajaran, dan Pengingat masa berlaku** (mulai paket Keluarga)."
+     "Paket berbayar mencakup modul **Struk** (semua paket) serta **Keuangan, Langganan, Mobil, Jurnal, Uang saku, Jadwal pelajaran, dan Pengingat masa berlaku** (mulai paket Keluarga).",
+     "**Kartu pelanggan** serta **ulang tahun dan hari jadi** juga gratis."
     ]
    },
    {

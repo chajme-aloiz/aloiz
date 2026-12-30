@@ -270,6 +270,21 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "hlidac-terminu",
+    "q": "Co potrafi Strażnik terminów?",
+    "a": [
+     "W **Modułach** otwórz **Strażnik terminów** i wpisz, do kiedy ważny jest dowód, paszport lub prawo jazdy albo kiedy pora na badania, dentystę lub szczepienie. Działa to dla dzieci i dorosłych. W porę przygotuję z tego zadanie. Datę mogę też odczytać ze zdjęcia dokumentu (1 Lojzík), nie zapisuję zdjęcia ani numeru dokumentu.",
+     "Terminy zdrowotne zapisuję tylko za twoją zgodą, którą możesz wycofać w każdej chwili. Opiekunka i babcia z dostępem tylko do odczytu nie widzą Strażnika. **Strażnik terminów** należy do planów od planu Rodzina."
+    ]
+   },
+   {
+    "id": "narozeniny",
+    "q": "Jak dodać urodziny i rocznice?",
+    "a": [
+     "Otwórz **Kalendarz**, stuknij nagłówek i wybierz **Edytuj urodziny i rocznice** albo **Urodziny z kontaktów**, żeby wczytać je z pliku z kontaktami. Przypomnę o nich co roku, a jeśli podasz rok, pokażę też liczbę lat. Dni możesz łączyć w grupy i wybrać, czy grupę widzi rodzina, czy tylko ty. To nic nie kosztuje."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Jak zobaczyć tylko rzeczy jednego dziecka?",
     "a": [
@@ -644,7 +659,8 @@ const FAQ: FaqCat[] = [
     "q": "Czy Aloiz jest za darmo?",
     "a": [
      "Tak. Za darmo są: kalendarz, zadania, listy, rodzina i udostępnianie, powiadomienia, łączenie szkół, stołówek, e-maila, WhatsAppa i kalendarza, ręczne wpisywanie. Ograniczone jest tylko korzystanie ze sztucznej inteligencji (Lojzíki).",
-     "Do płatnych planów należą moduły **Paragony** (każdy plan) oraz **Wydatki, Subskrypcje, Samochód, Kronika, Kieszonkowe, Plan lekcji i Strażnik terminów** (od planu Rodzina)."
+     "Do płatnych planów należą moduły **Paragony** (każdy plan) oraz **Wydatki, Subskrypcje, Samochód, Kronika, Kieszonkowe, Plan lekcji i Strażnik terminów** (od planu Rodzina).",
+     "Za darmo są też **Karty lojalnościowe** oraz **urodziny i rocznice**."
     ]
    },
    {

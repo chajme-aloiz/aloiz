@@ -270,6 +270,21 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "hlidac-terminu",
+    "q": "What can the Expiry tracker do?",
+    "a": [
+     "In **Modules**, open **Expiry tracker** and enter when an ID card, passport or driving licence expires, or when it’s time for a check-up, the dentist or a vaccination. It works for children and adults. I’ll prepare a task for you in good time. I can also read the date from a photo of the document (1 Lojzík); I don’t save the photo or the document number.",
+     "I only save health dates with your consent, which you can withdraw at any time. A babysitter or grandparent with read-only access can’t see the tracker. **Expiry tracker** is included from the Family plan up."
+    ]
+   },
+   {
+    "id": "narozeniny",
+    "q": "How do I add birthdays and anniversaries?",
+    "a": [
+     "Open **Calendar**, tap the heading and choose **Edit birthdays and anniversaries**, or **Birthdays from contacts** to load them from a contacts file. I’ll remind you every year, and if you fill in the year, I’ll show the number of years too. You can put days into groups and choose whether the family sees a group or only you. It’s free."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "How do I see only one child’s things?",
     "a": [
@@ -644,7 +659,8 @@ const FAQ: FaqCat[] = [
     "q": "Is Aloiz free?",
     "a": [
      "Yes. These are free: calendar, tasks, lists, family and sharing, notifications, connecting schools, canteens, email, WhatsApp and calendar, manual entry. Only the use of artificial intelligence (Lojzíks) is limited.",
-     "Paid plans include the modules **Receipts** (every plan) and **Expenses, Subscriptions, Car, Journal, Pocket money, Timetable and Expiry tracker** (from the Family plan up)."
+     "Paid plans include the modules **Receipts** (every plan) and **Expenses, Subscriptions, Car, Journal, Pocket money, Timetable and Expiry tracker** (from the Family plan up).",
+     "**Loyalty cards** and **birthdays and anniversaries** are free too."
     ]
    },
    {

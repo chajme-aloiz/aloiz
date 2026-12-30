@@ -270,6 +270,21 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "hlidac-terminu",
+    "q": "Theo dõi hạn giấy tờ làm được gì?",
+    "a": [
+     "Trong **Mô-đun**, mở **Theo dõi hạn giấy tờ** và ghi căn cước, hộ chiếu hoặc bằng lái còn hạn đến khi nào, hoặc khi nào đến lúc khám sức khỏe, đi nha sĩ hay tiêm chủng. Dùng được cho cả trẻ em và người lớn. Tôi sẽ chuẩn bị sẵn việc cần làm cho bạn kịp lúc. Tôi cũng có thể đọc ngày từ ảnh giấy tờ (1 Lojzík); tôi không lưu ảnh và số giấy tờ.",
+     "Tôi chỉ lưu các mốc sức khỏe khi bạn đồng ý, và bạn có thể rút lại bất cứ lúc nào. Người trông trẻ hoặc bà chỉ có quyền xem sẽ không thấy mô-đun này. **Theo dõi hạn giấy tờ** có từ gói Gia đình."
+    ]
+   },
+   {
+    "id": "narozeniny",
+    "q": "Làm sao để thêm sinh nhật và ngày kỷ niệm?",
+    "a": [
+     "Mở **Lịch**, chạm vào tiêu đề và chọn **Sửa sinh nhật và ngày kỷ niệm**, hoặc **Sinh nhật từ danh bạ** để nhập từ tệp danh bạ. Tôi sẽ nhắc bạn mỗi năm, và nếu bạn điền năm, tôi hiện cả số năm. Bạn có thể xếp các ngày vào nhóm và chọn nhóm đó cả nhà thấy hay chỉ mình bạn. Miễn phí."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Làm sao để chỉ xem việc của một bé?",
     "a": [
@@ -644,7 +659,8 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz có miễn phí không?",
     "a": [
      "Có. Những thứ miễn phí: lịch, việc cần làm, danh sách, gia đình và chia sẻ, thông báo, kết nối trường học, căng tin, email, WhatsApp và lịch, nhập tay. Chỉ việc dùng trí tuệ nhân tạo (Lojzík) là có giới hạn.",
-     "Các gói trả phí gồm mô-đun **Hóa đơn** (mọi gói) và **Chi tiêu, Gói đăng ký, Ô tô, Nhật ký, Tiền tiêu vặt, Thời khóa biểu và Theo dõi hạn giấy tờ** (từ gói Gia đình)."
+     "Các gói trả phí gồm mô-đun **Hóa đơn** (mọi gói) và **Chi tiêu, Gói đăng ký, Ô tô, Nhật ký, Tiền tiêu vặt, Thời khóa biểu và Theo dõi hạn giấy tờ** (từ gói Gia đình).",
+     "**Thẻ khách hàng** và **sinh nhật, ngày kỷ niệm** cũng miễn phí."
     ]
    },
    {
