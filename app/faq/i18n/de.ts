@@ -270,6 +270,21 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "hlidac-terminu",
+    "q": "Was kann der Fristenwächter?",
+    "a": [
+     "Öffne in den **Modulen** den **Fristenwächter** und trage ein, wie lange Ausweis, Reisepass oder Führerschein gelten oder wann es Zeit für Vorsorge, Zahnarzt oder Impfung ist. Das geht für Kinder und Erwachsene. Ich lege dir rechtzeitig eine Aufgabe an. Das Datum kann ich auch von einem Foto des Dokuments lesen (1 Lojzík), Foto und Dokumentnummer speichere ich nicht.",
+     "Gesundheitstermine speichere ich nur mit deiner Einwilligung, die du jederzeit widerrufen kannst. Babysitter und Großeltern mit Lesezugriff sehen den Fristenwächter nicht. Der **Fristenwächter** gehört zu den Tarifen ab Familie."
+    ]
+   },
+   {
+    "id": "narozeniny",
+    "q": "Wie füge ich Geburtstage und Jahrestage hinzu?",
+    "a": [
+     "Öffne den **Kalender**, tippe auf die Überschrift und wähle **Geburtstage und Jahrestage bearbeiten** oder **Geburtstage aus Kontakten**, um sie aus einer Kontaktdatei zu laden. Ich erinnere dich jedes Jahr daran, und wenn du das Jahr einträgst, zeige ich auch die Anzahl der Jahre. Du kannst Tage in Gruppen ordnen und wählen, ob die Familie eine Gruppe sieht oder nur du. Das ist kostenlos."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Wie sehe ich nur die Sachen eines Kindes?",
     "a": [
@@ -644,7 +659,8 @@ const FAQ: FaqCat[] = [
     "q": "Ist Aloiz kostenlos?",
     "a": [
      "Ja. Kostenlos sind Kalender, Aufgaben, Listen, Familie und Teilen, Benachrichtigungen, das Verbinden von Schulen, Kantinen, E-Mail, WhatsApp und Kalender, manuelle Eingabe. Begrenzt ist nur die Nutzung der künstlichen Intelligenz (Lojzíks).",
-     "Zu den kostenpflichtigen Tarifen gehören die Module **Kassenbons** (jeder Tarif) sowie **Ausgaben, Abos, Auto, Chronik, Taschengeld, Stundenplan und Fristenwächter** (ab dem Tarif Familie)."
+     "Zu den kostenpflichtigen Tarifen gehören die Module **Kassenbons** (jeder Tarif) sowie **Ausgaben, Abos, Auto, Chronik, Taschengeld, Stundenplan und Fristenwächter** (ab dem Tarif Familie).",
+     "Kostenlos sind auch **Kundenkarten** sowie **Geburtstage und Jahrestage**."
     ]
    },
    {

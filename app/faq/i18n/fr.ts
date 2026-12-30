@@ -270,6 +270,21 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "hlidac-terminu",
+    "q": "Que fait le Suivi des échéances ?",
+    "a": [
+     "Dans les **Modules**, ouvre **Suivi des échéances** et note jusqu’à quand sont valables la carte d’identité, le passeport ou le permis, ou quand penser à un bilan, au dentiste ou à un vaccin. Ça marche pour les enfants et les adultes. Je te prépare une tâche à temps. Je peux aussi lire la date sur une photo du document (1 Lojzík) ; je n’enregistre ni la photo ni le numéro du document.",
+     "Je n’enregistre les échéances de santé qu’avec ton accord, que tu peux retirer à tout moment. Une nounou ou une grand-mère en lecture seule ne voit pas ce module. **Suivi des échéances** est inclus à partir de la formule Famille."
+    ]
+   },
+   {
+    "id": "narozeniny",
+    "q": "Comment ajouter des anniversaires et des dates à fêter ?",
+    "a": [
+     "Ouvre **Calendrier**, touche le titre et choisis **Modifier les anniversaires et dates**, ou **Anniversaires des contacts** pour les charger depuis un fichier de contacts. Je te les rappelle chaque année et, si tu indiques l’année, j’affiche aussi le nombre d’années. Tu peux ranger les dates en groupes et choisir si un groupe est visible par la famille ou par toi seul. C’est gratuit."
+    ]
+   },
+   {
     "id": "jak-vidim-jen-veci-jednoho-ditete",
     "q": "Comment voir seulement les affaires d’un enfant ?",
     "a": [
@@ -644,7 +659,8 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz est-il gratuit ?",
     "a": [
      "Oui. Sont gratuits : calendrier, tâches, listes, famille et partage, notifications, connexion des écoles, cantines, e-mail, WhatsApp et calendrier, saisie manuelle. Seule l’utilisation de l’intelligence artificielle (Lojzíks) est limitée.",
-     "Les formules payantes comprennent les modules **Tickets de caisse** (toutes les formules) et **Dépenses, Abonnements, Voiture, Journal, Argent de poche, Emploi du temps et Suivi des échéances** (à partir de la formule Famille)."
+     "Les formules payantes comprennent les modules **Tickets de caisse** (toutes les formules) et **Dépenses, Abonnements, Voiture, Journal, Argent de poche, Emploi du temps et Suivi des échéances** (à partir de la formule Famille).",
+     "Les **Cartes de fidélité** et les **anniversaires et dates à fêter** sont gratuits aussi."
     ]
    },
    {
