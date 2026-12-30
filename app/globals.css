@@ -685,6 +685,11 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .packrow small{display:block;font-size:13px;color:var(--muted);margin-top:2px;text-decoration:none}
 .packadd{display:flex;gap:8px;margin-top:8px}
 .packadd input{flex:1}
+.shoptips small{display:block;margin:14px 0 6px;font-size:13px;color:var(--muted)}
+.shoptips .shoptipsrow{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}
+.shoptips small + .shoptipsrow{padding-top:0}
+.shoptips .chiplink{display:inline-flex;align-items:center;gap:4px;min-height:36px;font-size:14px;border-radius:18px}
+.shoptips .chiplink svg{width:14px;height:14px;color:var(--rasp)}
 .packdone{text-align:center;padding:18px 0 4px;font-size:15px;color:var(--muted)}
 /* Prázdniny a svátky */
 .holcard{background:var(--card);border-radius:20px;padding:16px 20px;margin-top:28px}
@@ -1934,6 +1939,17 @@ p.exwhat{margin:4px 0 0}
 .ttsub{flex:1;min-width:0}
 .ttsub b{font-size:16px;font-weight:500}
 .ttsub small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
+button.ttrow{width:100%;border-inline:0;border-top:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.ttrow.has{border-bottom:0}
+.ttwork{display:block;width:100%;padding:8px 0;border:0;background:none;color:inherit;font:inherit;font-size:14px;line-height:1.35;text-align:start;overflow-wrap:anywhere}
+button.ttwork{cursor:pointer}
+.ttwork b{font-weight:600}
+.ttwork b.ttest{color:var(--alert)}
+.ttwork span{display:block;color:var(--muted)}
+.ttlist .ttwork{padding:0 14px 10px 56px;border-bottom:1px solid var(--line)}
+[dir="rtl"] .ttlist .ttwork{padding:0 56px 10px 14px}
+.ttlist .ttwork:last-child{border-bottom:0}
+.ttworkadd{margin-top:12px}
 .ttrow.now .ttn,.ttrow.now .ttsub b{color:var(--rasp);font-weight:600}
 .ttrow.off b{color:var(--muted);text-decoration:line-through}
 .ttrow.off small,.ttrow.chg .ttsub small{color:var(--alert)}

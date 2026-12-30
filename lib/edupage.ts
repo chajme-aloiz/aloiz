@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { lookup } from "node:dns/promises";
-import type { TtDays } from "@/lib/bakalari";
+import type { TtDays, TtWork } from "@/lib/bakalari";
 
 const TIMEOUT = 15000;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
@@ -356,4 +356,20 @@ export async function timetable(jar: Jar, sub: string, gsechash: string, student
   const j = rpcParse(text), r = (j?.r || null) as { ttitems?: EpCard[]; error?: unknown } | null;
   if (!r || !Array.isArray(r.ttitems)) throw new EduPageError("timetable: no items (" + Object.keys(r || j || {}).slice(0, 6).join(",") + ")", "changed");
   return parseCards(r.ttitems, book);
+}
+
+/** Domácí úkoly a písemky z časové osy. Den je v „cas_udalosti“ (u úkolu termín odevzdání), předmět v datech pod číslem. */
+const EP_WORK: Record<string, "test" | "hw"> = { homework: "hw", etesthw: "hw", bexam: "test", sexam: "test", oexam: "test", rexam: "test", pexam: "test", testing: "test" };
+export function parseWork(items: EpItem[], book: EpBook, student: { id: string; name: string }): TtWork[] {
+  const out: TtWork[] = [];
+  for (const i of items) {
+    const k = EP_WORK[i.typ || ""];
+    if (!k || !i.timelineid || String(i.removed || "0") === "1") continue;
+    // Víc dětí v jednom účtu: jen to, co je výslovně pro tohle dítě, ať se úkol neukáže u sourozence
+    if (book.students.length > 1 && !(i.user_meno || "").includes(student.name)) continue;
+    const x = itemData(i), subj = String(x.predmetid ?? x.subjectid ?? ""), when = [i.cas_udalosti, x.date, x.datum].map((v) => String(v || "").slice(0, 10)).find((v) => /^\d{4}-\d{2}-\d{2}$/.test(v)) || "";
+    const text = [x.nazov, x.popis, i.text].map((v) => (typeof v === "string" ? v.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "")).filter(Boolean);
+    if (when) out.push({ id: "ep:" + i.timelineid, k, d: when, s: book.subjects[subj] || "", a: book.shorts?.[subj] || "", x: [...new Set(text)].join(" · ").slice(0, 300) });
+  }
+  return out;
 }

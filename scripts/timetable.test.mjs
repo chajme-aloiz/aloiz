@@ -1,7 +1,7 @@
 // Modul Rozvrh: pravidla (lib/timetable.js) a čtení odpovědí školních systémů.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectAbbr, subjectsOf, tableFromDays, ttDay, ttGaps, withGaps, ttHit, ttNow, ttStrip, weekKind, weekNo, ttParts, ttPick } from "../lib/timetable.js";
+import { bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectAbbr, subjectsOf, tableFromDays, ttDay, ttGaps, cleanWork, placeWork, workOn, withGaps, ttHit, ttNow, ttStrip, weekKind, weekNo, ttParts, ttPick } from "../lib/timetable.js";
 import { parsePermanent, parseWeek } from "../lib/bakalari.ts";
 import { parseTimetable } from "../lib/skolaonline.ts";
 import { parseCards } from "../lib/edupage.ts";
@@ -203,4 +203,15 @@ test("dva předměty v hodině: výběr jednoho, změna zpět a uložení", () =
   assert.equal(l.s, "OK"); assert.equal(l.o, "ESP / OK");
   // Ručně přepsaný předmět už k dvojici nepatří
   assert.equal(cleanTable([], [{ d: 4, n: "4", ...one, s: "Hudba" }]).lessons[0].o, undefined);
+});
+
+test("písemky a domácí úkoly: úklid, den a hodina, ke které patří", () => {
+  const w = (o) => ({ id: "a", k: "hw", d: "2027-01-05", s: "Matematika", x: "str. 12", ...o });
+  assert.deepEqual(cleanWork([w({ k: "test", n: "03" }), w({ x: "nové" }), w({ id: "b", d: "2027-13-01" }), w({ id: "c", d: "2026-01-01" }), w({ id: "d", s: "", x: "" })], "2027-01-04"),
+    [w({ x: "nové" })]);
+  const lessons = [{ n: "1", s: "Matematika", a: "M" }, { n: "2", s: "Český jazyk", a: "Čj", c: "x" }, { n: "3", s: "Matematika", a: "M" }];
+  const { at, rest } = placeWork([w({}), w({ id: "2", n: "3" }), w({ id: "3", s: "", a: "m" }), w({ id: "4", s: "Český jazyk" }), w({ id: "5", s: "", n: "1" })], lessons);
+  assert.deepEqual(at.map((l) => l.map((y) => y.id)), [["a", "3", "5"], [], ["2"]]);
+  assert.deepEqual(rest.map((y) => y.id), ["4"]);
+  assert.deepEqual(workOn({ work: [w({})], notes: [w({ id: "n" }), w({ id: "z", d: "2027-01-06" })] }, "2027-01-05").map((y) => [y.id, !!y.hand]), [["a", false], ["n", true]]);
 });
