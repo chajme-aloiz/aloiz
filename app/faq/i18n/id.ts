@@ -269,7 +269,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Di **Modul**, buka **Uang saku** lalu atur berapa dan kapan anak menerimanya. Pada hari pembayaran aku ingatkan pagi harinya, kamu tinggal ketuk Bayar. Kamu memilih di mana uangnya disimpan. **Langsung diberikan**: anak membawanya. **Ke brankas**: uang ada padamu dan kamu catat untuk apa diberikan. **Ke bank** (Bank Ayah): uang ada padamu dan kamu beri bunga. Bunganya kamu yang tentukan: dihitung tiap hari dari saldo, ditambahkan tiap minggu atau bulan, lalu ikut berbunga. Untuk tiap target aku tunjukkan berapa lama lagi tercapai.",
      "Di bank, uang bisa dikunci sementara dengan bunga lebih tinggi (Deposito berjangka). **Tunjukkan ke anak** menyembunyikan tombol orang tua, jadi kamu bisa memberikan ponselnya. Uangnya hanya dicatat, yang asli tetap padamu. **Uang saku** tersedia mulai paket Keluarga.",
-     "Kamu juga bisa menambahkan **Tugas berhadiah**. Anak mengerjakan tugas, kamu ketuk Selesai, lalu hadiahnya ditambahkan ke uang saku berikutnya, atau langsung kamu bayar. Lewat **Tautan untuk anak**, anak bisa melihat tabungan, target, dan tugasnya di ponselnya sendiri tanpa akun. Tautan bisa dibatalkan kapan saja."
+     "Kamu juga bisa menambahkan **Hadiah untuk tugas**. Anak mengerjakan tugas, kamu ketuk Selesai, lalu hadiahnya ditambahkan ke uang saku berikutnya, atau langsung kamu bayar. Lewat **Tautan untuk anak**, anak bisa melihat tabungan, target, dan tugasnya di ponselnya sendiri tanpa akun. Tautan bisa dibatalkan kapan saja."
     ]
    },
    {

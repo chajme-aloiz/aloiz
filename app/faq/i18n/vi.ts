@@ -269,7 +269,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Trong **Mô-đun**, mở **Tiền tiêu vặt** và đặt con nhận bao nhiêu, khi nào. Đến ngày phát tiền mình nhắc bạn vào buổi sáng, bạn chỉ cần chạm Phát tiền. Bạn chọn tiền để ở đâu. **Đưa tận tay**: con cầm luôn. **Vào két sắt**: bạn giữ và ghi lại đã đưa để làm gì. **Vào ngân hàng** (Ngân hàng Bố): bạn giữ và còn trả lãi. Mức lãi do bạn quyết định: tính mỗi ngày theo số dư, cộng hằng tuần hoặc hằng tháng rồi tiếp tục sinh lãi. Với mỗi mục tiêu, mình cho thấy còn bao lâu nữa.",
      "Ở ngân hàng có thể khóa tiền một thời gian với lãi cao hơn (Tiền gửi có kỳ hạn). **Cho con xem** ẩn các nút dành cho bố mẹ để bạn đưa điện thoại cho con. Tiền chỉ được ghi lại, tiền thật bạn giữ. **Tiền tiêu vặt** có từ gói Gia đình.",
-     "Bạn cũng có thể thêm **Việc nhà có thưởng**. Con làm việc, bạn chạm Xong và tiền thưởng được cộng vào lần tiền tiêu vặt tới, hoặc bạn trả ngay. Với **Liên kết cho con**, con xem được tiền tiết kiệm, mục tiêu và việc nhà trên điện thoại của mình mà không cần tài khoản. Bạn có thể hủy liên kết bất cứ lúc nào."
+     "Bạn cũng có thể thêm **Thưởng cho việc nhà**. Con làm việc, bạn chạm Xong và tiền thưởng được cộng vào lần tiền tiêu vặt tới, hoặc bạn trả ngay. Với **Liên kết cho con**, con xem được tiền tiết kiệm, mục tiêu và việc nhà trên điện thoại của mình mà không cần tài khoản. Bạn có thể hủy liên kết bất cứ lúc nào."
     ]
    },
    {
