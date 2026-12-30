@@ -268,7 +268,8 @@ const FAQ: FaqCat[] = [
     "q": "Come funzionano la Paghetta e la Banca di Papà?",
     "a": [
      "In **Moduli** apri **Paghetta** e imposta quanto riceve ogni bambino e quando. Il giorno di paga te lo ricordo la mattina e tu tocchi solo Paga. Scegli dove stanno i soldi. **In mano**: li prende il bambino. **In cassaforte**: li tieni tu e annoti per cosa glieli dai. **In banca** (Banca di Papà): li tieni tu e in più paghi gli interessi. Gli interessi li decidi tu: si calcolano ogni giorno sul saldo, si accreditano ogni settimana o ogni mese e poi fruttano anche loro. Per ogni obiettivo mostro quanto tempo ci vorrà.",
-     "In banca si possono bloccare i soldi per un po’ con interessi più alti (Deposito vincolato). **Mostra al bambino** nasconde i pulsanti dei genitori, così puoi passargli il telefono. I soldi sono solo annotati, quelli veri restano a te. La **Paghetta** è inclusa dal piano Famiglia."
+     "In banca si possono bloccare i soldi per un po’ con interessi più alti (Deposito vincolato). **Mostra al bambino** nasconde i pulsanti dei genitori, così puoi passargli il telefono. I soldi sono solo annotati, quelli veri restano a te. La **Paghetta** è inclusa dal piano Famiglia.",
+     "Puoi aggiungere anche **Lavoretti con ricompensa**. Tuo figlio fa il lavoretto, tu tocchi Fatto e la ricompensa si aggiunge alla prossima paghetta, oppure la paghi subito. Con il **Link per tuo figlio** può vedere risparmi, obiettivi e lavoretti sul suo telefono, senza account. Puoi annullare il link in ogni momento."
     ]
    },
    {
@@ -284,7 +285,8 @@ const FAQ: FaqCat[] = [
     "q": "Cosa fa il Controllo scadenze?",
     "a": [
      "Nei **Moduli** apri **Controllo scadenze** e scrivi fino a quando valgono la carta d’identità, il passaporto o la patente, oppure quando è ora di un controllo, del dentista o di un vaccino. Vale per bambini e adulti. Ti preparo un’attività per tempo. Posso anche leggere la data da una foto del documento (1 Lojzík); non salvo né la foto né il numero del documento.",
-     "Salvo le scadenze sanitarie solo con il tuo consenso, che puoi revocare quando vuoi. Una babysitter o una nonna con accesso in sola lettura non vede questo modulo. **Controllo scadenze** è incluso dal piano Famiglia."
+     "Salvo le scadenze sanitarie solo con il tuo consenso, che puoi revocare quando vuoi. Una babysitter o una nonna con accesso in sola lettura non vede questo modulo. **Controllo scadenze** è incluso dal piano Famiglia.",
+     "Tengo d’occhio anche le scadenze di casa: assicurazione, manutenzione della caldaia, spazzacamino e controlli. Quando spunti l’attività, ti chiedo la prossima data."
     ]
    },
    {

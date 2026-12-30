@@ -268,7 +268,8 @@ const FAQ: FaqCat[] = [
     "q": "Ako funguje Vreckové a Tato Banka?",
     "a": [
      "V **Moduloch** otvor **Vreckové** a pri dieťati nastav, koľko a kedy dostáva. V deň výplaty to ráno pripomeniem a ty len ťukneš na Vyplatiť. Vyberieš, kde peniaze budú. **Na ruku**: dieťa si ich vezme. **Do trezoru**: máš ich u seba a zapisuješ, za čo ich vydáš. **Do banky** (Tato Banka): máš ich u seba a navyše ich úročíš. Úrok určíš ty, počíta sa každý deň zo zostatku, pripisuje sa týždenne alebo mesačne a ďalej sa úročí. Pri želaní, na ktoré dieťa šetrí, ukážem, za ako dlho naň bude mať.",
-     "V banke sa dajú peniaze na čas zamknúť za vyšší úrok (Termínovaný vklad). Cez **Ukázať dieťaťu** sa skryjú tlačidlá pre rodičov a telefón môžeš dieťaťu podať. Peniaze sú len zapísané, skutočné zostávajú u teba. **Vreckové** patrí k tarifám od Zlatej klasiky."
+     "V banke sa dajú peniaze na čas zamknúť za vyšší úrok (Termínovaný vklad). Cez **Ukázať dieťaťu** sa skryjú tlačidlá pre rodičov a telefón môžeš dieťaťu podať. Peniaze sú len zapísané, skutočné zostávajú u teba. **Vreckové** patrí k tarifám od Zlatej klasiky.",
+     "Môžeš pridať aj **Prácu za odmenu**. Dieťa prácu urobí, ty klepneš na Hotovo a odmena sa pridá k najbližšiemu vreckovému, alebo ju vyplatíš hneď. A cez **Odkaz pre dieťa** si dieťa pozrie svoje úspory, ciele a prácu na svojom telefóne, bez účtu. Odkaz môžeš kedykoľvek zrušiť."
     ]
    },
    {
@@ -284,7 +285,8 @@ const FAQ: FaqCat[] = [
     "q": "Čo vie Strážca termínov?",
     "a": [
      "V **Moduloch** otvor **Strážca termínov** a zapíš, dokedy platí občiansky preukaz, pas alebo vodičák, prípadne kedy je čas na prehliadku, zubára alebo očkovanie. Ide to pri deťoch aj dospelých. Včas ti z toho pripravím úlohu. Dátum viem prečítať aj z fotky dokladu (1 Lojzík), fotku ani číslo dokladu neuložím.",
-     "Zdravotné termíny ukladám len s tvojím súhlasom, ktorý môžeš kedykoľvek odvolať. Opatrovateľka a babička s prístupom na čítanie Strážcu nevidia. **Strážca termínov** patrí k tarifom od Zlatej klasiky."
+     "Zdravotné termíny ukladám len s tvojím súhlasom, ktorý môžeš kedykoľvek odvolať. Opatrovateľka a babička s prístupom na čítanie Strážcu nevidia. **Strážca termínov** patrí k tarifom od Zlatej klasiky.",
+     "Postrážim aj termíny domácnosti: poistenie domu, servis kotla, kominára a revízie. Keď úlohu odškrtneš, opýtam sa na ďalší termín."
     ]
    },
    {

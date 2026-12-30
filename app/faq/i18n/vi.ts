@@ -268,7 +268,8 @@ const FAQ: FaqCat[] = [
     "q": "Tiền tiêu vặt và Ngân hàng Bố hoạt động thế nào?",
     "a": [
      "Trong **Mô-đun**, mở **Tiền tiêu vặt** và đặt con nhận bao nhiêu, khi nào. Đến ngày phát tiền mình nhắc bạn vào buổi sáng, bạn chỉ cần chạm Phát tiền. Bạn chọn tiền để ở đâu. **Đưa tận tay**: con cầm luôn. **Vào két sắt**: bạn giữ và ghi lại đã đưa để làm gì. **Vào ngân hàng** (Ngân hàng Bố): bạn giữ và còn trả lãi. Mức lãi do bạn quyết định: tính mỗi ngày theo số dư, cộng hằng tuần hoặc hằng tháng rồi tiếp tục sinh lãi. Với mỗi mục tiêu, mình cho thấy còn bao lâu nữa.",
-     "Ở ngân hàng có thể khóa tiền một thời gian với lãi cao hơn (Tiền gửi có kỳ hạn). **Cho con xem** ẩn các nút dành cho bố mẹ để bạn đưa điện thoại cho con. Tiền chỉ được ghi lại, tiền thật bạn giữ. **Tiền tiêu vặt** có từ gói Gia đình."
+     "Ở ngân hàng có thể khóa tiền một thời gian với lãi cao hơn (Tiền gửi có kỳ hạn). **Cho con xem** ẩn các nút dành cho bố mẹ để bạn đưa điện thoại cho con. Tiền chỉ được ghi lại, tiền thật bạn giữ. **Tiền tiêu vặt** có từ gói Gia đình.",
+     "Bạn cũng có thể thêm **Việc nhà có thưởng**. Con làm việc, bạn chạm Xong và tiền thưởng được cộng vào lần tiền tiêu vặt tới, hoặc bạn trả ngay. Với **Liên kết cho con**, con xem được tiền tiết kiệm, mục tiêu và việc nhà trên điện thoại của mình mà không cần tài khoản. Bạn có thể hủy liên kết bất cứ lúc nào."
     ]
    },
    {
@@ -284,7 +285,8 @@ const FAQ: FaqCat[] = [
     "q": "Theo dõi hạn giấy tờ làm được gì?",
     "a": [
      "Trong **Mô-đun**, mở **Theo dõi hạn giấy tờ** và ghi căn cước, hộ chiếu hoặc bằng lái còn hạn đến khi nào, hoặc khi nào đến lúc khám sức khỏe, đi nha sĩ hay tiêm chủng. Dùng được cho cả trẻ em và người lớn. Tôi sẽ chuẩn bị sẵn việc cần làm cho bạn kịp lúc. Tôi cũng có thể đọc ngày từ ảnh giấy tờ (1 Lojzík); tôi không lưu ảnh và số giấy tờ.",
-     "Tôi chỉ lưu các mốc sức khỏe khi bạn đồng ý, và bạn có thể rút lại bất cứ lúc nào. Người trông trẻ hoặc bà chỉ có quyền xem sẽ không thấy mô-đun này. **Theo dõi hạn giấy tờ** có từ gói Gia đình."
+     "Tôi chỉ lưu các mốc sức khỏe khi bạn đồng ý, và bạn có thể rút lại bất cứ lúc nào. Người trông trẻ hoặc bà chỉ có quyền xem sẽ không thấy mô-đun này. **Theo dõi hạn giấy tờ** có từ gói Gia đình.",
+     "Mình cũng theo dõi các hạn của nhà cửa: bảo hiểm nhà, bảo dưỡng nồi hơi, vệ sinh ống khói và các đợt kiểm tra. Khi bạn đánh dấu xong việc, mình sẽ hỏi ngày tiếp theo."
     ]
    },
    {

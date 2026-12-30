@@ -5,7 +5,7 @@ import { dueDays } from "@/lib/pocket.js";
 import { money } from "@/lib/pay.js";
 import type { SchoolLines } from "@/lib/notify";
 
-export const POCKET_TABLES = ["pocket_accounts", "pocket_moves", "pocket_goals"] as const;
+export const POCKET_TABLES = ["pocket_accounts", "pocket_moves", "pocket_goals", "pocket_chores"] as const;
 /** Tabulka ještě není (SQL nespuštěné) */
 const missing = (e: { code?: string } | null) => e?.code === "42P01" || e?.code === "PGRST205";
 

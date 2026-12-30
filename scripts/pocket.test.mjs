@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { accrued, addDays, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, goalPath, interestSum, isPayday, nextOpenPay, nextPayday, openVaults, openDays, payParts, r2, readAmount, roundCur, stashSum, toStash, vaultRate } from "../lib/pocket.js";
+import { accrued, addDays, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, goalPath, interestSum, jobSum, kidView, openJobs, withBonus, isPayday, nextOpenPay, nextPayday, openVaults, openDays, payParts, r2, readAmount, roundCur, stashSum, toStash, vaultRate } from "../lib/pocket.js";
 
 // 4. 1. 2027 je pondělí
 const A = {amount: 100, period: "week", pay_day: 5, to_bank: 50, rate: 1, rate_period: "week", cap: null, pay_from: "2027-01-04", int_to: "2027-01-04", bank_on: true};
@@ -162,4 +162,28 @@ test("výplata jedním ťuknutím: prošlé, jinak nejbližší, a ne dvakrát h
   // Kapesné vyplacené předem se ve výhledu nepočítá podruhé
   assert.equal(forecast({...K, rate: 0, int_to: "2027-01-06"}, early.map(m => ({...m, amount: 50})), "2027-01-06", 10, {deposit: 50}).at(-1).bal, 150);
   assert.equal(newPayFrom(K, early, "2027-01-06"), "2027-01-09");
+});
+
+test("práce za odměnu: čekají, zaplatí je výplata, po jejím smazání zase čekají", () => {
+  const j = (id, extra, day = "2027-01-05") => ({id, kind: "job", day, amount: 0, cash: 0, extra, note: "Nádobí"});
+  const jobs = [j("b", 20, "2027-01-06"), j("a", 30)];
+  assert.deepEqual(openJobs(jobs).map(m => m.id), ["a", "b"]);
+  assert.equal(jobSum(openJobs(jobs)), 50);
+  assert.equal(balance(jobs), 0); assert.equal(interestSum(jobs), 0); assert.equal(stashSum(jobs), 0);
+  assert.deepEqual(openJobs([...jobs, {kind: "pay", day: "2027-01-08", jobs: ["a"]}]).map(m => m.id), ["b"]);
+  assert.deepEqual(withBonus({hand: 20, stash: 0, bank: 80}, 50), {hand: 20, stash: 0, bank: 130});
+  assert.deepEqual(withBonus({hand: 0, stash: 0, bank: 0}, 50), {hand: 50, stash: 0, bank: 0});
+  assert.equal(canDelete({...A, currency: "CZK"}, [], {kind: "reward", day: "2027-01-08", amount: 0, stash: 0, cash: 20}), true);
+  assert.equal(canDelete(A, [], j("a", 30)), false);
+  // Odměny vyplacené bokem neblokují nejbližší kapesné
+  assert.deepEqual(openDays({...A, pay_from: "2027-01-04"}, [{kind: "reward", day: "2027-01-05"}], "2027-01-05"), ["2027-01-08"]);
+});
+
+test("odkaz pro dítě: stejná čísla jako v aplikaci", () => {
+  const a = {...A, currency: "CZK", to_stash: 0}, moves = [inn("2027-01-04", 1000), {id: "j", kind: "job", day: "2027-01-05", extra: 15, note: "Tráva"}];
+  const k = kidView(a, moves, [{id: "g", name: "Kolo", amount: 2000}, {id: "h", name: "Míč", amount: 300}], "2027-01-12");
+  assert.equal(k.bank, 1010); assert.equal(k.earned, 10); assert.equal(k.jobSum, 15);
+  assert.equal(k.goals[1].got, true); assert.equal(k.goals[0].pct, 50); assert.ok(k.goals[0].day > "2027-01-12");
+  assert.equal(k.next, "2027-01-15");
+  assert.equal(moves.length, 2);
 });

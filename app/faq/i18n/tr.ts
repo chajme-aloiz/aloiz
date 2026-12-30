@@ -268,7 +268,8 @@ const FAQ: FaqCat[] = [
     "q": "Harçlık ve Baba Bankası nasıl çalışır?",
     "a": [
      "**Modüller** içinde **Harçlık**’ı aç ve çocuğun ne kadar, ne zaman alacağını ayarla. Ödeme günü sabah hatırlatırım, sen yalnızca Öde’ye dokunursun. Paranın nerede duracağını sen seçersin. **Eline**: çocuk alır. **Kasaya**: sende durur, ne için verdiğini yazarsın. **Bankaya** (Baba Bankası): sende durur, üstüne faiz de verirsin. Faizi sen belirlersin: her gün bakiyeden hesaplanır, haftalık ya da aylık eklenir ve o da faiz kazanır. Her hedef için ne kadar süre kaldığını gösteririm.",
-     "Bankada para bir süreliğine daha yüksek faizle kilitlenebilir (Vadeli hesap). **Çocuğa göster** ebeveyn düğmelerini gizler, telefonu çocuğa verebilirsin. Para yalnızca yazılıdır, gerçeği sende kalır. **Harçlık**, Aile planından itibaren dahildir."
+     "Bankada para bir süreliğine daha yüksek faizle kilitlenebilir (Vadeli hesap). **Çocuğa göster** ebeveyn düğmelerini gizler, telefonu çocuğa verebilirsin. Para yalnızca yazılıdır, gerçeği sende kalır. **Harçlık**, Aile planından itibaren dahildir.",
+     "**Ödüllü işler** de ekleyebilirsin. Çocuk işi yapar, sen Tamam’a dokunursun ve ödül bir sonraki harçlığa eklenir ya da hemen ödersin. **Çocuk için bağlantı** ile çocuk birikimini, hedeflerini ve işlerini kendi telefonunda, hesap olmadan görür. Bağlantıyı istediğin zaman iptal edebilirsin."
     ]
    },
    {
@@ -284,7 +285,8 @@ const FAQ: FaqCat[] = [
     "q": "Süre takibi ne yapar?",
     "a": [
      "**Modüller** içinde **Süre takibi**ni aç ve kimlik, pasaport ya da ehliyetin ne zamana kadar geçerli olduğunu veya kontrol, diş hekimi ya da aşı zamanını yaz. Çocuklar ve yetişkinler için çalışır. Zamanında senin için bir görev hazırlarım. Tarihi belgenin fotoğrafından da okuyabilirim (1 Lojzík); fotoğrafı ve belge numarasını kaydetmem.",
-     "Sağlık tarihlerini yalnızca onayınla kaydederim, onayını istediğin zaman geri çekebilirsin. Salt okunur erişimi olan bakıcı veya büyükanne bu modülü görmez. **Süre takibi** Aile planından itibaren dahildir."
+     "Sağlık tarihlerini yalnızca onayınla kaydederim, onayını istediğin zaman geri çekebilirsin. Salt okunur erişimi olan bakıcı veya büyükanne bu modülü görmez. **Süre takibi** Aile planından itibaren dahildir.",
+     "Ev tarihlerini de takip ederim: konut sigortası, kombi bakımı, baca temizliği ve kontroller. Görevi işaretlediğinde bir sonraki tarihi sorarım."
     ]
    },
    {

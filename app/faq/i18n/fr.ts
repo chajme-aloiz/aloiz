@@ -268,7 +268,8 @@ const FAQ: FaqCat[] = [
     "q": "Comment fonctionnent l’Argent de poche et la Banque de Papa ?",
     "a": [
      "Dans **Modules**, ouvre **Argent de poche** et indique combien chaque enfant reçoit et quand. Le jour venu, je te le rappelle le matin et tu touches simplement Verser. Tu choisis où sera l’argent. **En main** : l’enfant le prend. **Vers le coffre** : tu le gardes et tu notes à quoi il sert. **À la banque** (Banque de Papa) : tu le gardes et tu verses en plus des intérêts. C’est toi qui fixes les intérêts : ils sont calculés chaque jour sur le solde, versés chaque semaine ou chaque mois, puis rapportent à leur tour. Pour chaque objectif, je montre combien de temps il faudra.",
-     "À la banque, on peut bloquer de l’argent un certain temps avec plus d’intérêts (Dépôt à terme). **Montrer à l’enfant** masque les boutons des parents pour que tu puisses lui passer le téléphone. L’argent est seulement noté, le vrai reste chez toi. L’**Argent de poche** est inclus à partir de la formule Famille."
+     "À la banque, on peut bloquer de l’argent un certain temps avec plus d’intérêts (Dépôt à terme). **Montrer à l’enfant** masque les boutons des parents pour que tu puisses lui passer le téléphone. L’argent est seulement noté, le vrai reste chez toi. L’**Argent de poche** est inclus à partir de la formule Famille.",
+     "Tu peux aussi ajouter des **Tâches récompensées**. Ton enfant fait la tâche, tu touches Fait et la récompense s’ajoute au prochain argent de poche, ou tu la paies tout de suite. Avec le **Lien pour ton enfant**, il voit ses économies, ses objectifs et ses tâches sur son téléphone, sans compte. Tu peux annuler le lien à tout moment."
     ]
    },
    {
@@ -284,7 +285,8 @@ const FAQ: FaqCat[] = [
     "q": "Que fait le Suivi des échéances ?",
     "a": [
      "Dans les **Modules**, ouvre **Suivi des échéances** et note jusqu’à quand sont valables la carte d’identité, le passeport ou le permis, ou quand penser à un bilan, au dentiste ou à un vaccin. Ça marche pour les enfants et les adultes. Je te prépare une tâche à temps. Je peux aussi lire la date sur une photo du document (1 Lojzík) ; je n’enregistre ni la photo ni le numéro du document.",
-     "Je n’enregistre les échéances de santé qu’avec ton accord, que tu peux retirer à tout moment. Une nounou ou une grand-mère en lecture seule ne voit pas ce module. **Suivi des échéances** est inclus à partir de la formule Famille."
+     "Je n’enregistre les échéances de santé qu’avec ton accord, que tu peux retirer à tout moment. Une nounou ou une grand-mère en lecture seule ne voit pas ce module. **Suivi des échéances** est inclus à partir de la formule Famille.",
+     "Je suis aussi les échéances de la maison : assurance, entretien de la chaudière, ramonage et contrôles. Quand tu coches la tâche, je te demande la prochaine date."
     ]
    },
    {
