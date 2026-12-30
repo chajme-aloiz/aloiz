@@ -2051,3 +2051,11 @@ html.kbup .toast{bottom:calc(var(--kb,0px) + 80px)}
 .anndate{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr) minmax(0,1fr);gap:0 10px}
 .annsteps{margin:0;padding-inline-start:20px;line-height:1.5}
 .annsteps li + li{margin-top:8px}
+.annchips{margin-top:16px}
+.annchips .chip small{font-size:12px;opacity:.6}
+.annseen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;font-size:14px;color:var(--muted)}
+.annseen > span{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.annseen > span svg{flex:none}
+.annbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.anngroups{max-height:50vh;overflow:auto}
+.anngroups .annname{text-align:start}
