@@ -98,6 +98,8 @@ export async function GET(req: Request) {
   const [pocketAccounts, pocketMoves, pocketGoals] = await Promise.all([
     pocketOf("pocket_accounts", "child_id,currency,amount,period,pay_day,pay_from,bank_on,bank,to_bank,to_stash,rate,rate_period,cap,created_at"),
     pocketOf("pocket_moves", "child_id,day,kind,amount,stash,cash,extra,rate,until,note"), pocketOf("pocket_goals", "child_id,name,amount,created_at")]);
+  // Hlasování o termínu (bez tabulky polls prostě prázdné); kód hosta z prohlížeče se nevypisuje
+  const polls = role === "full" ? await db.from("polls").select("title,options,picked,created_at,poll_votes(name,answers,updated_at)").eq(scope.col, scope.val).order("created_at") : null;
   const byMember = (l: { child_id: string }[]) => l.map(({ child_id, ...x }) => ({ member_id: child_id, ...x }));
 
   const data = {
@@ -126,6 +128,7 @@ export async function GET(req: Request) {
     documents: (docs?.data || []).map((d) => ({ member_id: d.child_id, kind: d.kind, name: d.title, ...(isHealth(d) ? { due: d.valid_until, age: d.age || null } : { valid_until: d.valid_until }), remind_months_before: d.remind_months, created_at: d.created_at })),
     timetables: (timetables.data || []).map(({ child_id, ...x }) => ({ member_id: child_id, ...x })),
     loyalty_cards: (cards.data || []).map((c) => ({ name: c.name, code: c.code, format: c.format, web: c.web || "", created_at: c.created_at })),
+    date_polls: polls?.data || [],
     pocket_money: { accounts: byMember(pocketAccounts), moves: byMember(pocketMoves), goals: byMember(pocketGoals) },
     receipts: plain(receipts), subscriptions: plain(subs), cars: plain(cars), car_log: plain(carLog),
     trash: trash.filter((x) => !privateToOtherUser(x.item || {}, user.id) && !(x.item?.is_private && x.user_id !== user.id)).map((x) => ({ deleted_at: x.deleted_at, item: x.item })),
