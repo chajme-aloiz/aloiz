@@ -3,7 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fullModules, paidPlan } from "@/lib/lojzik";
 import { modulesOpen } from "@/lib/open-modules";
-import { DOC_REMIND, docNamed, docTask, docTaskKey, docTaskMade, isHealth } from "@/lib/hlidac.js";
+import { DOC_REMIND, docNamed, docTask, docTaskKey, docTaskMade, isCycle, isHouse } from "@/lib/hlidac.js";
 import { addMonthsIso } from "@/lib/car.js";
 import { normLang, numDate } from "@/lib/i18n-server";
 import { dictText } from "@/lib/i18n-dict";
@@ -58,11 +58,11 @@ async function makeTask(db: SupabaseClient, d: Doc, date: string) {
   // Nejdřív značka u dokladu (jen když ji mezitím nezapsala aplikace), pak úkol: nikdy nevzniknou dva
   const mark = await db.from("family_docs").update({ task: key }).eq("id", d.id).eq("task", d.task).eq("valid_until", d.valid_until).select("id");
   if (mark.error || !mark.data?.length) return false;
-  const care = isHealth(d);
+  const care = isCycle(d), house = isHouse(d);
   const what = care ? (docNamed(d) ? d.title : dictText(lang, "hl.k." + d.kind)) : docNamed(d) ? dictText(lang, "hl.t.other", d.title) : dictText(lang, "hl.t." + d.kind);
   const ins = await db.from("items").insert({
-    id, user_id: d.user_id, child_id: who, type: "ukol", title: (what + (who === d.child_id ? "" : " (" + kid.data.name + ")")).slice(0, 140),
-    note: dictText(lang, care ? "hl.h.note" : "hl.t.note", numDate(d.valid_until, lang)), due_date: date, end_date: date, due_time: "", end_time: "", place: "", done: false,
+    id, user_id: d.user_id, child_id: who, type: "ukol", title: (what + (who === d.child_id || house ? "" : " (" + kid.data.name + ")")).slice(0, 140),
+    note: dictText(lang, house ? "hl.d.note" : care ? "hl.h.note" : "hl.t.note", numDate(d.valid_until, lang)), due_date: date, end_date: date, due_time: "", end_time: "", place: "", done: false,
     source: dictText(lang, "hl.title"), skip_dates: [], created_ms: Date.now(), parent_id: "", source_id: null, repeat_rule: "", repeat_until: "",
   }, { defaultToNull: false });
   if (!ins.error) return true;
