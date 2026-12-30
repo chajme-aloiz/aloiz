@@ -40,6 +40,7 @@ const CAL_NAME: Record<string, { events: string; tasks: string }> = {
   fr: { events: "Événements", tasks: "À faire" }, it: { events: "Eventi", tasks: "Da fare" }, pt: { events: "Eventos", tasks: "Tarefas" },
   tr: { events: "Etkinlikler", tasks: "Yapılacaklar" }, ar: { events: "الأحداث", tasks: "المهام" },
   hi: { events: "कार्यक्रम", tasks: "काम" }, id: { events: "Acara", tasks: "Tugas" }, vi: { events: "Sự kiện", tasks: "Việc cần làm" },
+  uk: { events: "Події", tasks: "Завдання" },
 };
 // Úkol má v názvu zaškrtávací políčko, ať se pozná od události i ve společném kalendáři
 const TASK_MARK = "☐ ";

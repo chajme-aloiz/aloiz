@@ -256,6 +256,9 @@ button.langsel{width:auto;flex:none;min-height:40px;padding-block:6px;padding-in
 /* Vietnamština: Urbanist nemá všechna písmena, celé rozhraní má jedno písmo; víc místa nad písmeny s dvojitou diakritikou */
 html:lang(vi),main:lang(vi){--font-head:var(--font); --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-family:var(--font)}
 :lang(vi) :is(h1,h2,.h){letter-spacing:-.01em;word-spacing:.08em;line-height:1.25}
+/* Ukrajinština: Urbanist nemá azbuku; Manrope je širší, nadpisy proto o chlup těsněji */
+html:lang(uk),main:lang(uk){--font-head:var(--font); --font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;font-family:var(--font)}
+:lang(uk) :is(h1,h2,.h){letter-spacing:-.025em;line-height:1.2}
 .login h1{font-size:40px;line-height:1.05;margin-top:36px}
 .login input[type=email]{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);padding:10px 0;font-size:17px;min-height:44px;border-radius:0}
 .teaser{display:flex;align-items:center;gap:16px;width:100%;margin-top:28px;padding-block:12px;padding-inline:12px 18px;border:none;border-radius:22px;background:var(--card);color:var(--ink);text-align:start;cursor:pointer;
@@ -1758,7 +1761,7 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .extiles .wide{grid-column:1/-1;padding-block:9px;text-align:center}
 .extiles small{color:var(--muted);font-size:14px}
 .extiles b{display:block;font-size:21px;font-weight:600;overflow-wrap:anywhere}
-html:is([lang="id"],[lang="vi"]) .extiles button b{font-size:16px} /* miliony se jinak lámou uprostřed čísla */
+html:is([lang="id"],[lang="vi"],[lang="uk"]) .extiles button b{font-size:16px} /* miliony se jinak lámou uprostřed čísla */
 .extiles .wide b{font-size:27px;font-weight:300;letter-spacing:-.03em}
 .extiles .plus{color:var(--money-in)}
 .extiles .minus{color:var(--money-out)}
@@ -2067,6 +2070,7 @@ button.pmgoalh[aria-expanded="true"] > svg{transform:rotate(180deg)}
 .pmgoal.tap{cursor:pointer}
 .pmgraph{margin-top:14px;padding-top:2px;border-top:1px solid var(--line);cursor:auto}
 .pmgoalh b{flex:1 0 35%;min-width:0;font-weight:600;overflow-wrap:anywhere}
+html:lang(uk) .pmgoalh{flex-wrap:wrap;row-gap:4px} html:lang(uk) .pmgoalh b{flex:1 1 auto;overflow-wrap:break-word}
 .pmgoalh b svg{width:16px;height:16px;margin-inline-end:7px;vertical-align:-2px}
 .pmgoalh .exnum{font-size:14px;font-weight:500}
 .pmgoal .exbar{height:8px;margin-top:10px;border-radius:4px}

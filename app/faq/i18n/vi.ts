@@ -41,7 +41,7 @@ const FAQ: FaqCat[] = [
      "- **Kỳ nghỉ của trường và ngày lễ** theo quận/huyện của con bạn (Séc và Slovakia).",
      "- **Hỏi Aloiz**: “Khi nào Lan lại học bơi?”, “Tuần này tôi phải trả những khoản nào?” (cả bằng giọng nói hoặc qua WhatsApp).",
      "- Hoạt động **cả khi không có mạng** (hiển thị trạng thái gần nhất, gửi các thay đổi sau).",
-     "- Nói 14 thứ tiếng."
+     "- Nói 15 thứ tiếng."
     ]
    },
    {

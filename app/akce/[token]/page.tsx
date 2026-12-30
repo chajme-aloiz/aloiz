@@ -11,7 +11,7 @@ import { LOGO } from "@/lib/logo";
 
 export const dynamic = "force-dynamic";
 
-const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-BR", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN", id: "id-ID", vi: "vi-VN" };
+const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-BR", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN", id: "id-ID", vi: "vi-VN", uk: "uk-UA" };
 
 /** Jazyk stránky: volba z Aloize (cookie), jinak jazyk prohlížeče, jinak angličtina. */
 async function pageLang(): Promise<Lang> {

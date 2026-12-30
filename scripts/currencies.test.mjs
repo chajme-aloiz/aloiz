@@ -14,7 +14,7 @@ test("výchozí měna podle země telefonu, jinak podle jazyka", () => {
 test("seznam má každou měnu jednou a známý kód", () => {
   const known = new Set(Intl.supportedValuesOf("currency"));
   for (const c of CURS){ assert.ok(known.has(c), c); assert.ok(curUnit(c) > 0); }
-  for (const l of ["cs","en","sk","pl","de","es","fr","it","pt","tr","ar","hi","id","vi"]){
+  for (const l of ["cs","en","sk","pl","de","es","fr","it","pt","tr","ar","hi","id","vi","uk"]){
     const list = curList(["CZK", curGuess(l), "CZK"], l).filter(Boolean);
     assert.equal(list.length, CURS.length); assert.equal(new Set(list.map(x => x[0])).size, CURS.length);
     assert.ok(list.every(x => x[1]), l);
