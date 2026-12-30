@@ -19,7 +19,7 @@ import { normLang } from "@/lib/i18n-server";
 import { fullModules, paidPlan, needLojzik, newMeter, measure, spendLojzik } from "@/lib/lojzik";
 import { isMasked, outlineText } from "@/lib/bank-plan.js";
 import { SUB_SOURCE } from "@/lib/subs.js";
-import { EX_ALL, EX_CATS, EX_INS, EX_KEEP, EX_MAX, OWN_CAT, OWN_MAX, OWN_NAME, askGroups, isIncome, asideOf, liveCat, lostCat, knownShop, compareTo, mergeMoves, monthRange, nowCat, nowLimits, pick, shopKey, sortMove, subCat, subPayments, sums } from "@/lib/expenses.js";
+import { EX_ALL, EX_CATS, EX_INS, EX_KEEP, EX_MAX, OWN_CAT, OWN_MAX, OWN_NAME, askGroups, isIncome, asideOf, limitNews, liveCat, lostCat, knownShop, compareTo, mergeMoves, monthRange, nowCat, nowLimits, pick, shopKey, sortMove, subCat, subPayments, sums } from "@/lib/expenses.js";
 
 type User = { id: string; email?: string | null; is_anonymous?: boolean };
 export type Rules = Record<string, { c: string; ai?: boolean }>;
@@ -86,7 +86,7 @@ export async function giveConsent(db: SupabaseClient, userId: string) {
 }
 
 // Měsíční limity jsou jeden zašifrovaný řádek v expense_rules s klíčem limit:<rodina>. told = v kterém měsíci se už připomnělo překročení.
-type Limits = { cur: string; by: Record<string, number>; told?: Record<string, string> };
+type Limits = { cur: string; by: Record<string, number>; told?: Record<string, string>; near?: Record<string, string> };
 const limitKey = (family: string) => "limit:" + family;
 const readLimits = (r: { id: string; data: string }): Limits | null => { try { const l = JSON.parse(open(r.data, bind(r.id))) as Limits; return { ...l, by: nowLimits(l.by) as Record<string, number> }; } catch { console.error("expense limits unreadable", r.id); return null; } };
 async function loadLimits(db: SupabaseClient, family: string) {
@@ -104,7 +104,7 @@ export async function saveLimits(db: SupabaseClient, user: User, l: z.infer<type
   const r = await db.from("expense_rules").insert({ id, user_id: user.id, family_id: family, key: limitKey(family), data: seal(JSON.stringify(l), bind(id)) });
   if (r.error) throw fail("limits", r.error);
 }
-/** Jednou denně: překročený limit připomene dospělým, kteří modul používají, nejvýš jednou za měsíc a kategorii. Bez částek, upozornění vidí i cizí oči. */
+/** Jednou denně: překročený limit, i ten, ze kterého zbývá pětina a míň, připomene dospělým, kteří modul používají, nejvýš jednou za měsíc a kategorii. Bez částek, upozornění vidí i cizí oči. */
 export async function remindLimits(db: SupabaseClient, today: string) {
   const rows = await all<{ id: string; user_id: string; family_id: string; data: string }>("limits", (a, b) => db.from("expense_rules").select("id,user_id,family_id,data").like("key", "limit:%").order("id").range(a, b), true);
   const month = today.slice(0, 7);
@@ -117,17 +117,17 @@ export async function remindLimits(db: SupabaseClient, today: string) {
     const { from, to } = monthRange(month), book = await loadBook(db, row.family_id);
     const list = (await moves(db, row.user_id, row.family_id, from, to, book)).filter((m) => m.day.startsWith(month) && !m.priv);
     const by = ((sums(list) as Record<string, { by: Record<string, number> }>)[l.cur] || { by: {} }).by;
-    const over = Object.keys(l.by).filter((c) => (by[c] || 0) > l.by[c] && l.told?.[c] !== month);
-    if (!over.length) continue;
+    const { over, near } = limitNews(l, by, month);
+    if (!over.length && !near.length) continue;
     // Nejdřív zapsat, pak poslat: radši nic než každý den znovu
-    const upd = await db.from("expense_rules").update({ data: seal(JSON.stringify({ ...l, told: { ...l.told, ...Object.fromEntries(over.map((c) => [c, month])) } }), bind(row.id)) }).eq("id", row.id);
+    const upd = await db.from("expense_rules").update({ data: seal(JSON.stringify({ ...l, told: { ...l.told, ...Object.fromEntries(over.map((c) => [c, month])) }, near: { ...l.near, ...Object.fromEntries(near.map((c) => [c, month])) } }), bind(row.id)) }).eq("id", row.id);
     if (upd.error) throw fail("limits", upd.error);
     const mem = await db.from("family_members").select("user_id,role").eq("family_id", row.family_id);
     const ids = [...new Set([row.user_id, ...(mem.data || []).filter((m) => (m.role || "full") === "full").map((m) => String(m.user_id))])];
     for (const id of ids) {
       if (!(await hasConsent(db, id))) continue;
       const p = await db.from("profiles").select("lang").eq("id", id).maybeSingle(), lang = normLang(p.data?.lang);
-      sent += await sendToUser(db, id, { title: dictText(lang, "ex.title"), body: dictText(lang, "ex.limitPush", over.map((c) => book.cats.find((x) => x.id === c)?.name || book.names[c] || dictText(lang, "ex.cat." + c)).join(", ")), tag: "limit", url: "/" });
+      sent += await sendToUser(db, id, { title: dictText(lang, "ex.title"), body: ([["ex.limitPush", over], ["ex.limitNear", near]] as [string, string[]][]).filter(([, c]) => c.length).map(([key, cs]) => dictText(lang, key, cs.map((c) => book.cats.find((x) => x.id === c)?.name || book.names[c] || dictText(lang, "ex.cat." + c)).join(", "))).join("\n"), tag: "limit", url: "/" });
     }
   } catch (e) { console.error("expense limit failed", (e as Error).message); }
   return sent;
