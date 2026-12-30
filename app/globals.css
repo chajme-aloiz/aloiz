@@ -210,6 +210,7 @@ label.f .info svg{display:block}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 .note{font-size:13px;color:var(--muted);line-height:1.45}
+.authorline{margin:18px 0 0;overflow-wrap:anywhere}
 .pill{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:10px;background:var(--soft);color:var(--muted)}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .links a,.links button{font-size:13px;color:var(--ink);background:var(--soft);border:none;border-radius:14px;padding:6px 12px;text-decoration:none}

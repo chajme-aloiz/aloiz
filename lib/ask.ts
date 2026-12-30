@@ -49,6 +49,7 @@ Když si nejsi jistý, zvol "add".`,
 
 // Sloupce položky, které AI k odpovědi nepotřebuje
 const HIDDEN = new Set(["id", "user_id", "family_id", "child_id", "also_ids", "source_id", "parent_id", "is_private", "created_ms", "created_at", "updated_at",
+  "edited_by", "edited_at", "done_by", "done_at", "remind_user_id",
   "skip_dates", "remind", "pay", "kind", "handler_id", "type", "title", "due_date", "due_time", "place", "note", "done", "repeat_rule", "repeat_until", "source", "occ"]);
 
 function payText(p: unknown) {

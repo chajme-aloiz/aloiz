@@ -5,6 +5,7 @@ import { adminClient, isAnon, registerOnly, userFromRequest } from "@/lib/supaba
 import { accessFor, inScope, privateToOtherUser, scopeOf } from "@/lib/family";
 import { addDays, parseSnooze, snoozeKey } from "@/lib/notify";
 import { readDoneTicket } from "@/lib/push-act";
+import { markAuthor } from "@/lib/item-author";
 import { isRepeat } from "@/lib/repeat.js";
 
 const bad = (error: string, status = 400) => Response.json({ error }, { status });
@@ -32,6 +33,7 @@ async function markDone(token: unknown) {
   } else patch.done = true;
   const up = await db.from("items").update(patch).eq("id", it.id);
   if (up.error) { console.error("push done", up.error.message); return bad("db", 500); }
+  if (patch.done && !it.done) await markAuthor(db, it.id, t.u, "done");
   return Response.json({ ok: true });
 }
 
