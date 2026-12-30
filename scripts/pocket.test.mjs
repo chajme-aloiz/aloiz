@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { accrued, addDays, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, interestSum, isPayday, nextOpenPay, nextPayday, openVaults, openDays, payParts, r2, readAmount, roundCur, stashSum, toStash, vaultRate } from "../lib/pocket.js";
+import { accrued, addDays, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, goalPath, interestSum, isPayday, nextOpenPay, nextPayday, openVaults, openDays, payParts, r2, readAmount, roundCur, stashSum, toStash, vaultRate } from "../lib/pocket.js";
 
 // 4. 1. 2027 je pondělí
 const A = {amount: 100, period: "week", pay_day: 5, to_bank: 50, rate: 1, rate_period: "week", cap: null, pay_from: "2027-01-04", int_to: "2027-01-04", bank_on: true};
@@ -60,6 +60,16 @@ test("cíl: s úroky dřív než bez nich, nedosažitelný je prázdný", () => 
   assert.ok(w && w < n, w);
   assert.equal(goalDay({...A, rate: 0}, moves, "2027-01-04", 1500), "");
   assert.equal(goalDay(A, moves, "2027-01-04", 200), "2027-01-04");
+});
+test("graf cíle končí v den, kdy dítě našetří, a sčítá banku i trezor", () => {
+  const moves = [inn("2027-01-04", 300), {kind: "in", day: "2027-01-04", amount: 0, stash: 100}], o = {deposit: 50, toStash: 20, stash: 100}, td = "2027-01-04";
+  const w = goalDay(A, moves, td, 1500, o), g = goalPath(A, moves, td, w, o), end = g.at(-1), weeks = g.length / 7 | 0;
+  assert.deepEqual(g[0], {day: td, put: 400, int: 0});
+  assert.equal(end.day, w); assert.ok(end.put + end.int >= 1500 && end.int > 0); assert.ok(g.at(-2).put + g.at(-2).int < 1500);
+  assert.ok(Math.abs(end.put - 400 - 70 * weeks) <= 70, end.put + "");
+  // Zamčené peníze se přičtou, až se odemknou
+  const lock = [...moves, {id: "l", kind: "lock", day: td, amount: -200, rate: 10, until: "2027-02-04"}], l = goalPath(A, lock, td, "2027-02-04", o);
+  assert.equal(l[0].put, 200); assert.ok(l.at(-1).put - l.at(-2).put >= 200 && l.at(-1).int - l.at(-2).int >= 20);
 });
 test("nápověda pro rodiče a částky", () => {
   // 50 Kč týdně: 52 vkladů = 2600 + úroky; jednou za měsíc 12 vkladů
