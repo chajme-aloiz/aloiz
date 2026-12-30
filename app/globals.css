@@ -242,7 +242,6 @@ label.f .info svg{display:block}
 @keyframes cal-p{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 .toplink{display:flex;align-items:center;gap:2px;color:var(--muted);font-size:16px;min-height:40px}
 .monthnav{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
-.danger{color:#B3261E}
 .prep{background:var(--card);border-radius:20px;padding:16px 20px;margin-top:28px}
 .prep .row{padding:10px 0}
 .tag{font-size:12px;color:var(--muted)}
@@ -417,8 +416,7 @@ button.optbtn,.optmain{width:100%;font:inherit;font-size:16px;color:var(--ink);t
 .leadcustom .pickbtn{width:auto;flex:none;padding-inline:10px;border-radius:10px}
 .nopt .leadpick{flex:none;align-items:flex-end}
 .nopt .leadcustom input[type=number],.nopt .leadcustom .pickbtn{border:1px solid var(--line);min-height:40px}
-/* Ikonka koše v tlačítkách, která mažou: malinová jako hlavní tlačítko */
-.btn .ico-trash{color:var(--alert);flex:none;margin-inline-start:-4px}
+.btn .ico-trash{flex:none;margin-inline-start:-4px}
 .btn.small{gap:8px}
 /* Pole, kam se píše: tenká linka kolem dokola, ať je jasné, kam psát */
 textarea,input[type=text],input[type=email],input[type=number],input[type=search],input[type=tel],input[type=url],input[type=password]{
@@ -2122,3 +2120,11 @@ html.applocked body>:not(.applock),html.applocked body>:not(.applock) *{visibili
 .pollseg button[aria-pressed="true"]{background:var(--rasp-btn);color:var(--on-rasp)}
 .pollwho{margin:10px 0 0;overflow-wrap:anywhere}
 .pollin{width:100%;min-height:48px;margin-top:8px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+/* Tlačítka Smazat: vždy tučně růžová bez ohledu na barevné schéma (uživatel 30. 12.). S ikonou koše to platí samo, bez ikony přidat třídu danger.
+   Koš v hlavní nabídce a v Archivu jen otevírá obrazovku, ten se nemění. Schémata --del nepřepisují. */
+:root{--del:#E6215C; --del-btn:#D41A52}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--del:#F0447A}}
+:root[data-theme="dark"]{--del:#F0447A}
+.btn.danger,.btn:has(> .ico-trash),.iconbtn:has(> .ico-trash),.qrow:has(> .ico-trash),.titledd .whoitem:has(> .ico-trash){color:var(--del);font-weight:700}
+.btn .ico-trash,.iconbtn.iconbtn .ico-trash,.qrow .ico-trash,.titledd .whoitem .ico-trash{color:var(--del);stroke:currentColor;stroke-width:2.1}
+.btn.primary.danger{background:var(--del-btn);color:#fff;box-shadow:0 10px 30px color-mix(in srgb,var(--del-btn) 25%,transparent)}

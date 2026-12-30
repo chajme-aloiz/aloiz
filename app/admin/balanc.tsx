@@ -149,7 +149,7 @@ export function Balanc() {
         <button type="submit" className="btn small primary" disabled={busy}>{busy ? "Ukládám…" : "Uložit"}</button>
         <button type="button" className="btn small ghost" disabled={busy} onClick={() => open(null)}>Zrušit</button>
         {draft.id && (
-          <button type="button" className="btn small ghost" disabled={busy} style={{ marginInlineStart: "auto", color: RED }}
+          <button type="button" className="btn small ghost danger" disabled={busy} style={{ marginInlineStart: "auto" }}
             onClick={() => (sure ? send("?id=" + draft.id, { method: "DELETE" }) : setSure(true))}>{sure ? "Opravdu smazat?" : "Smazat"}</button>
         )}
       </div>
