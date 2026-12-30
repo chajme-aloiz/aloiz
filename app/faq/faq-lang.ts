@@ -15,8 +15,9 @@ import ar from "./i18n/ar";
 import hi from "./i18n/hi";
 import id from "./i18n/id";
 import vi from "./i18n/vi";
+import uk from "./i18n/uk";
 
-export const FAQS: Record<Lang, FaqCat[]> = { cs, en, sk, pl, de, es, fr, it, pt, tr, ar, hi, id, vi };
+export const FAQS: Record<Lang, FaqCat[]> = { cs, en, sk, pl, de, es, fr, it, pt, tr, ar, hi, id, vi, uk };
 
 export type FaqUi = {
   title: string; desc: string; back: string; lead: string;
@@ -39,4 +40,5 @@ export const FAQ_UI: Record<Lang, FaqUi> = {
   hi: { title: "अक्सर पूछे जाने वाले सवाल", desc: "Aloiz कैसे काम करता है: एंट्री जोड़ना और हटाना, सूचियाँ, कैलेंडर, ईमेल और चैट जोड़ना, परिवार, डेटा और प्राइवेसी, Lojzík और कीमतें।", back: "← Aloiz पर वापस", lead: "Aloiz कैसे काम करता है, क्या कर सकता है, डेटा कैसे संभालता है और क्या मुफ़्त है।", ph: "सवालों में खोजो, जैसे हटाना, कैलेंडर, Lojzík", search: "सवालों में खोजो", cats: "श्रेणियाँ", none: "“{q}” के लिए मुझे कुछ नहीं मिला। कोई और शब्द आज़माओ या हमें लिखो।", endH: "जवाब नहीं मिला?", endPre: "हमें लिखो:", endPost: "या ऐप में ≡ मेनू खोलकर लिफ़ाफ़े „मुझसे संपर्क करें“ पर टैप करो। हम हर संदेश पढ़ते हैं।", privacy: "प्राइवेसी नीति", terms: "उपयोग की शर्तें" },
   id: { title: "Tanya jawab", desc: "Cara kerja Aloiz: menambah dan menghapus catatan, daftar, menghubungkan kalender, email, dan obrolan, keluarga, data dan privasi, Lojzík, dan harga.", back: "← Kembali ke Aloiz", lead: "Cara kerja Aloiz, apa yang bisa dilakukannya, bagaimana datamu dijaga, dan apa saja yang gratis.", ph: "Cari pertanyaan, mis. hapus, kalender, Lojzík", search: "Cari pertanyaan", cats: "Kategori", none: "Aku tidak menemukan apa pun untuk “{q}”. Coba kata lain, atau tulis kepada kami.", endH: "Belum menemukan jawabannya?", endPre: "Tulis kepada kami di", endPost: "atau di aplikasi, buka menu ≡ lalu ketuk amplop Hubungi aku. Setiap pesan kami baca.", privacy: "Kebijakan privasi", terms: "Ketentuan penggunaan" },
   vi: { title: "Câu hỏi thường gặp", desc: "Aloiz hoạt động thế nào: thêm và xóa mục, danh sách, kết nối lịch, email và trò chuyện, gia đình, dữ liệu và quyền riêng tư, Lojzík và giá.", back: "← Quay lại Aloiz", lead: "Aloiz hoạt động thế nào, làm được gì, giữ gìn dữ liệu ra sao và những gì miễn phí.", ph: "Tìm trong câu hỏi, vd. xóa, lịch, Lojzík", search: "Tìm trong câu hỏi", cats: "Danh mục", none: "Mình không tìm thấy gì cho “{q}”. Bạn thử từ khác hoặc viết cho chúng mình nhé.", endH: "Chưa thấy câu trả lời?", endPre: "Viết cho chúng mình đến", endPost: "hoặc trong ứng dụng, mở menu ≡ rồi nhấn vào phong bì Liên hệ với mình. Chúng mình đọc mọi tin nhắn.", privacy: "Quyền riêng tư", terms: "Điều khoản sử dụng" },
+  uk: { title: "Часті запитання", desc: "Як працює Aloiz: додавання й видалення записів, списки, підключення календаря, пошти й чатів, родина, дані й приватність, Лойзики та ціна.", back: "← Назад до Aloiz", lead: "Як працює Aloiz, що він уміє, як береже дані й що безкоштовно.", ph: "Пошук у запитаннях, напр. видалити, календар, Лойзики", search: "Пошук у запитаннях", cats: "Категорії", none: "За запитом «{q}» нічого не знайдено. Спробуй інше слово або напиши нам.", endH: "Не знайшлося відповіді?", endPre: "Напиши нам на", endPost: "або в застосунку: меню ≡, а потім конверт «Напиши мені». Ми читаємо кожне повідомлення.", privacy: "Приватність", terms: "Умови користування" },
 };

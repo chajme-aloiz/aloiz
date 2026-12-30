@@ -10,7 +10,7 @@ test("oddělení podle názvu, i s množstvím, skloňováním a upřesněním",
   for (const [n, a] of Object.entries(cs)) assert.equal(aisleOf(n, "cs"), a, n);
   const more = [["toilet paper", "en", "home"], ["orange juice", "en", "drinks"], ["ice cream", "en", "frozen"], ["peanut butter", "en", "pantry"], ["jus d’orange", "fr", "drinks"], ["pommes de terre", "fr", "produce"], ["pan de molde", "es", "bakery"],
     ["Hackfleisch", "de", "meat"], ["papier toaletowy", "pl", "home"], ["masło", "pl", "dairy"], ["sữa chua", "vi", "dairy"], ["sữa tắm", "vi", "home"], ["दूध", "hi", "dairy"], ["الحليب", "ar", "dairy"], ["diş macunu", "tr", "home"], ["susu", "id", "dairy"],
-    ["mlieko", "sk", "dairy"], ["sýr", "sk", "dairy"], ["milk", "de", "dairy"], ["carta igienica", "it", "home"], ["pão de queijo", "pt", "frozen"], ["alışveriş", "tr", "other"]];
+    ["mlieko", "sk", "dairy"], ["sýr", "sk", "dairy"], ["milk", "de", "dairy"], ["carta igienica", "it", "home"], ["pão de queijo", "pt", "frozen"], ["alışveriş", "tr", "other"], ["молока 2 л", "uk", "dairy"], ["М'ясо", "uk", "meat"], ["огірок", "uk", "produce"], ["кава з молоком", "uk", "drinks"], ["туалетний папір", "uk", "home"], ["шоколадне морозиво", "uk", "frozen"], ["зошити", "uk", "other"], ["кисломолочний сир", "uk", "dairy"], ["сирники", "uk", "other"], ["соняшникова олія", "uk", "pantry"]];
   for (const [n, l, a] of more) assert.equal(aisleOf(n, l), a, l + " " + n);
 });
 
