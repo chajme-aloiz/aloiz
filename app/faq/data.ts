@@ -241,6 +241,16 @@ export const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "vydaje",
+    "q": "Co umí Výdaje, Účtenky a Předplatné?",
+    "a": [
+     "V **Modulech** otevři **Výdaje**. Na jednom místě vidíš, kolik do rodiny přišlo, kolik odešlo a za co. Výpis z banky nahraješ v CSV nebo PDF, k bance se nic nepřipojuje.",
+     "- **Účtenky**: účtenku vyfotíš nebo přepošleš, Aloiz ji přečte (1 Lojzík), uloží a před koncem záruky ti připomene.",
+     "- **Předplatné**: kolik platíš, kdy je další platba a kdy smlouvu zrušit. Patří sem i zálohy na energie.",
+     "**Účtenky** má každý placený tarif, **Výdaje** a **Předplatné** jsou od Zlaté klasiky."
+    ]
+   },
+   {
     "id": "auto",
     "q": "Co umí modul Auto?",
     "a": [

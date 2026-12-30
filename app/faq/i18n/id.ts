@@ -238,6 +238,16 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "vydaje",
+    "q": "Apa yang bisa dilakukan Keuangan, Struk, dan Langganan?",
+    "a": [
+     "Di **Modul**, buka **Keuangan**. Di satu tempat kamu melihat berapa yang masuk ke keluarga, berapa yang keluar, dan untuk apa. Rekening koran diunggah dalam CSV atau PDF; tidak ada yang terhubung ke bank.",
+     "- **Struk**: foto atau teruskan struk, lalu Aloiz membacanya (1 Lojzík), menyimpannya, dan mengingatkanmu sebelum garansi habis.",
+     "- **Langganan**: berapa yang kamu bayar, kapan pembayaran berikutnya, dan kapan harus berhenti. Tagihan energi juga masuk di sini.",
+     "**Struk** ada di setiap paket berbayar; **Keuangan** dan **Langganan** mulai paket Keluarga."
+    ]
+   },
+   {
     "id": "auto",
     "q": "Apa yang bisa dilakukan modul Mobil?",
     "a": [

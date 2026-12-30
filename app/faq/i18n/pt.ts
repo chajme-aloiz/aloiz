@@ -238,6 +238,16 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "vydaje",
+    "q": "O que fazem Gastos, Notas fiscais e Assinaturas?",
+    "a": [
+     "Em **Módulos**, abra **Gastos**. Em um só lugar você vê quanto entrou na família, quanto saiu e com o quê. Você envia o extrato do banco em CSV ou PDF; nada é conectado ao banco.",
+     "- **Notas fiscais**: fotografe ou encaminhe uma nota e o Aloiz a lê (1 Lojzík), guarda e avisa você antes de a garantia acabar.",
+     "- **Assinaturas**: quanto você paga, quando é o próximo pagamento e quando cancelar. As contas de energia também ficam aqui.",
+     "**Notas fiscais** está em todos os planos pagos; **Gastos** e **Assinaturas**, a partir do plano Família."
+    ]
+   },
+   {
     "id": "auto",
     "q": "O que o módulo Carro faz?",
     "a": [

@@ -238,6 +238,16 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "vydaje",
+    "q": "Cosa fanno Spese, Scontrini e Abbonamenti?",
+    "a": [
+     "Nei **Moduli** apri **Spese**. In un solo posto vedi quanto è entrato in famiglia, quanto è uscito e per cosa. Carichi l’estratto conto in CSV o PDF; niente viene collegato alla banca.",
+     "- **Scontrini**: fotografa o inoltra uno scontrino e Aloiz lo legge (1 Lojzík), lo salva e ti avvisa prima che scada la garanzia.",
+     "- **Abbonamenti**: quanto paghi, quando scade il prossimo pagamento e quando disdire. Qui vanno anche le bollette dell’energia.",
+     "**Scontrini** è in ogni piano a pagamento; **Spese** e **Abbonamenti** dal piano Famiglia."
+    ]
+   },
+   {
     "id": "auto",
     "q": "Cosa fa il modulo Auto?",
     "a": [
