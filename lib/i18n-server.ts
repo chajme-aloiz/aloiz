@@ -1,16 +1,16 @@
 // Texty, které vznikají na serveru: upozornění, kalendář k odběru, přeposlané e-maily, pokyn pro AI.
-export const LANG_CODES = ["cs", "en", "sk", "pl", "de", "es", "fr", "it", "pt", "tr", "ar", "hi", "id", "vi"] as const;
+export const LANG_CODES = ["cs", "en", "sk", "pl", "de", "es", "fr", "it", "pt", "tr", "ar", "hi", "id", "vi", "uk"] as const;
 export type Lang = (typeof LANG_CODES)[number];
 // Čínština (zh) byla zrušena 8. 12. 2026: kdo ji měl, dostane angličtinu
 export const normLang = (s: unknown): Lang => (LANG_CODES as readonly string[]).includes(String(s)) ? (s as Lang) : s === "zh" ? "en" : "cs";
 /** Jazyky psané zprava doleva */
 export const isRtl = (l: Lang) => l === "ar";
 
-const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-BR", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN", id: "id-ID", vi: "vi-VN" };
+const LOCALES: Record<Lang, string> = { cs: "cs-CZ", en: "en-GB", sk: "sk-SK", pl: "pl-PL", de: "de-DE", es: "es-ES", fr: "fr-FR", it: "it-IT", pt: "pt-BR", tr: "tr-TR", ar: "ar-u-nu-latn", hi: "hi-IN", id: "id-ID", vi: "vi-VN", uk: "uk-UA" };
 /** Název jazyka pro pokyn AI */
 export const AI_LANG: Record<Lang, string> = {
   cs: "čeština", en: "English", sk: "slovenčina", pl: "polski", de: "Deutsch", es: "español", fr: "français",
-  it: "italiano", pt: "português do Brasil", tr: "Türkçe", ar: "العربية (Modern Standard Arabic)", hi: "हिन्दी (Hindi, Devanagari script)", id: "Bahasa Indonesia (informal, kamu)", vi: "Tiếng Việt (friendly, bạn)",
+  it: "italiano", pt: "português do Brasil", tr: "Türkçe", ar: "العربية (Modern Standard Arabic)", hi: "हिन्दी (Hindi, Devanagari script)", id: "Bahasa Indonesia (informal, kamu)", vi: "Tiếng Việt (friendly, bạn)", uk: "українська (неформально, на «ти»)",
 };
 
 type Unit = "day" | "week";
@@ -33,6 +33,12 @@ type Pack = {
 const csPl = (n: number, one: string, few: string, many: string) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
 const plPl = (n: number, one: string, few: string, many: string) => {
   if (n === 1) return one; const a = n % 10, b = n % 100;
+  return a >= 2 && a <= 4 && !(b >= 12 && b <= 14) ? few : many;
+};
+// Ukrajinské tvary podle počtu: 1, 21, 31 … / 2–4, 22–24 … / ostatní
+const ukPl = (n: number, one: string, few: string, many: string) => {
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return one;
   return a >= 2 && a <= 4 && !(b >= 12 && b <= 14) ? few : many;
 };
 // Arabské tvary podle počtu: 1, 2, 3–10, 11 a víc
@@ -292,6 +298,24 @@ export const S: Record<Lang, Pack> = {
     shareFail: "Mình chưa đọc được, bạn thử lại nhé.", shareNoLojzik: "Bạn đã hết Lojzík nên mình không đọc được mục này.",
     newFound: (n) => "Mình tìm thấy " + n + " mục. Bạn xem và duyệt những mục bạn cần nhé.",
   },
+  uk: {
+    bring: "Принести: ", todayL: "Сьогодні: ", prepTomorrow: "Підготувати на завтра: ", tomorrowL: "Завтра: ", prep: "Підготувати: ",
+    morning: "Що на тебе чекає сьогодні", evening: "Що на тебе чекає завтра", task: "Завдання: ",
+    evH: "ПОДІЇ", taskH: "ЗАВДАННЯ", tmrH: "ЗАВТРА",
+    now: "Зараз", inMin: (n) => "За " + n + " хв",
+    inHours: (h, m) => m ? "За " + h + " год " + m + " хв" : h === 1 ? "За годину" : "За " + h + " год",
+    inUnits: (n, u) => u === "week" ? (n === 1 ? "За тиждень" : "За " + n + " " + ukPl(n, "тиждень", "тижні", "тижнів")) : (n === 1 ? "Завтра" : "За " + n + " " + ukPl(n, "день", "дні", "днів")),
+    today: "Сьогодні", tomorrow: "Завтра",
+    testTitle: "Aloiz: пробне сповіщення", testBody: "Так виглядатиме ранковий огляд:\n", testEmpty: "Працює. На сьогодні й завтра поки нічого немає.",
+    subject: "Тема: ", email: "лист: ", noSubject: "без теми", untitled: "Без назви",
+    assignTask: (who) => who + " передає тобі завдання", assignEvent: (who) => who + " передає тобі подію", someone: "Хтось із родини",
+    handleYou: (who) => who + " просить тебе цим зайнятися", handleTook: (who) => who + " це зробить",
+    pending: (ev) => "Завтра " + ev + ": ще не все зроблено", week: "Твій тиждень", more: (n) => "+ ще " + n,
+    newSaved: (n) => "Збережено " + n + " " + ukPl(n, "запис", "записи", "записів") + ", глянь на них.",
+    shareAdded: (n) => "Додано " + n + " " + ukPl(n, "запис", "записи", "записів"), shareSame: "Це вже збережено в Aloiz.", shareNone: "Тут нічого не знайдено.",
+    shareFail: "Не вдалося це прочитати, спробуй ще раз.", shareNoLojzik: "Лойзики закінчилися, цього я вже не прочитаю.",
+    newFound: (n) => "Знайдено " + n + " " + ukPl(n, "запис", "записи", "записів") + ", глянь і схвали, що хочеш.",
+  },
 };
 
 /** „Pondělí 3. 12.“, „Monday 3 Dec“ … pro datum YYYY-MM-DD */
@@ -312,6 +336,7 @@ export const RC: Record<Lang, RcPack> = {
   hi: { saved: (n) => n > 1 ? "मैंने " + n + " रसीदें सेव कीं" : "मैंने रसीद सेव की", head: (n) => n > 1 ? "रसीदें सेव हुईं:" : "रसीद सेव हुई:", task: (w) => "वारंटी खत्म हो रही है: " + w, until: (d) => d + " तक वारंटी", purchase: "खरीदारी" },
   id: { saved: (n) => n > 1 ? "Aku menyimpan " + n + " struk" : "Aku menyimpan struknya", head: () => "Struk tersimpan:", task: (w) => "Garansi habis: " + w, until: (d) => "garansi sampai " + d, purchase: "pembelian" },
   vi: { saved: (n) => n > 1 ? "Mình đã lưu " + n + " hóa đơn" : "Mình đã lưu hóa đơn", head: () => "Hóa đơn đã lưu:", task: (w) => "Hết bảo hành: " + w, until: (d) => "bảo hành đến " + d, purchase: "mua hàng" },
+  uk: { saved: (n) => n > 1 ? "Збережено " + n + " " + ukPl(n, "чек", "чеки", "чеків") : "Чек збережено", head: (n) => n > 1 ? "Чеки збережено:" : "Чек збережено:", task: (w) => "Закінчується гарантія: " + w, until: (d) => "гарантія до " + d, purchase: "покупка" },
 };
 /** Datum (YYYY-MM-DD) číslem podle jazyka, např. 15. 12. 2026 / 15/12/2026 */
 export function numDate(date: string, lang: Lang) {
@@ -527,6 +552,18 @@ export const WA: Record<Lang, WaPack> = {
     heard: "Mình nghe được:", voiceEmpty: "Mình không nghe rõ tin nhắn thoại. Bạn thử lại hoặc viết ra nhé.", voiceSource: "WhatsApp, tin nhắn thoại",
     updated: "Đã cập nhật trong lịch:", same: "Đã có trong lịch của bạn nên mình không thêm nữa:", cancelled: "Đã hủy:", noLojzik: "Bạn đã hết Lojzík nên tháng này mình không đọc tin nhắn bằng AI được nữa. Đầu tháng sau sẽ có lại. Trong lúc đó bạn có thể nhập tay trong ứng dụng.",
   },
+  uk: {
+    saved: "Збережено:", review: "Чекає на перевірку в застосунку:", nothing: "Тут немає нічого, що варто зберегти. Надішли зображення, документ, текст або голосове чи запитай, наприклад: «Коли в Емми наступна фізкультура?»",
+    unknown: "Привіт, це Aloiz. Цього номера я ще не знаю. Підключи його в застосунку: Налаштування > WhatsApp.",
+    linked: "Готово, WhatsApp підключено до Aloiz. Надішли мені зображення, документ, текст або голосове, і я зроблю з них події та завдання. Можеш також запитати, наприклад: «Що мені треба оплатити цього тижня?»",
+    badCode: "Цього коду я не знаю, або він уже недійсний. В Aloiz відкрий Налаштування > WhatsApp і ще раз натисни «Підключити WhatsApp».",
+    voice: "Голосових повідомлень я поки не вмію слухати. Напиши, будь ласка, можна й надиктувати через мікрофон на клавіатурі.",
+    unsupported: "Цього я не вмію прочитати. Надішли зображення, документ, текст або голосове.",
+    tooBig: "Файл завеликий. Надішли, будь ласка, менше фото або PDF.",
+    error: "Щось пішло не так, спробуй, будь ласка, трохи згодом.", source: "WhatsApp",
+    heard: "Я почув:", voiceEmpty: "Не вдалося розібрати голосове. Спробуй, будь ласка, ще раз або напиши.", voiceSource: "WhatsApp, голосове повідомлення",
+    updated: "Змінено в календарі:", same: "Уже є в календарі, тому вдруге не додано:", cancelled: "Скасувати:", noLojzik: "Лойзики закінчилися, тому цього місяця я вже не прочитаю повідомлень через ШІ. На початку наступного місяця вони знову з’являться. А поки можеш записувати вручну в застосунку.",
+  },
 };
 
 /** Odpovědi Aloize v Messengeru: stejné jako ve WhatsAppu, jen texty o připojení a zdroji */
@@ -615,6 +652,12 @@ const MS: Record<Lang, MsTexts> = {
     linked: "Xong, Messenger đã kết nối với Aloiz. Bạn chuyển tiếp cho mình tin nhắn, ảnh, tài liệu hoặc tin nhắn thoại, mình sẽ biến chúng thành sự kiện và việc cần làm. Bạn cũng có thể hỏi, ví dụ “Tuần này tôi phải trả những khoản nào?”",
     badCode: "Mình không nhận ra mã này hoặc mã đã hết hạn. Trong Aloiz, bạn mở Cài đặt > WhatsApp và Messenger rồi gửi cho mình mã mới.",
     source: "Messenger", voiceSource: "Messenger, tin nhắn thoại",
+  },
+  uk: {
+    unknown: "Привіт, це Aloiz. Цього акаунта в Messenger я ще не знаю. Підключи його в застосунку: Налаштування > WhatsApp і Messenger, і надішли мені код, який там побачиш.",
+    linked: "Готово, Messenger підключено до Aloiz. Перешли мені повідомлення, зображення, документ або голосове, і я зроблю з них події та завдання. Можеш також запитати, наприклад: «Що мені треба оплатити цього тижня?»",
+    badCode: "Цього коду я не знаю, або він уже недійсний. В Aloiz відкрий Налаштування > WhatsApp і Messenger і надішли мені новий код.",
+    source: "Messenger", voiceSource: "Messenger, голосове повідомлення",
   },
 };
 export function msPack(lang: Lang): WaPack {
@@ -707,6 +750,12 @@ const TG: Record<Lang, MsTexts> = {
     badCode: "Mình không nhận ra mã này hoặc mã đã hết hạn. Trong Aloiz, bạn mở Cài đặt rồi nhấn Kết nối Telegram lần nữa.",
     source: "Telegram", voiceSource: "Telegram, tin nhắn thoại",
   },
+  uk: {
+    unknown: "Привіт, це Aloiz. Цього акаунта в Telegram я ще не знаю. Підключи його в застосунку Aloiz: Налаштування > Підключити Telegram.",
+    linked: "Готово, Telegram підключено до Aloiz. Перешли мені повідомлення, зображення, документ або голосове, і я зроблю з них події та завдання. Можеш також запитати, наприклад: «Що мені треба оплатити цього тижня?»",
+    badCode: "Цього коду я не знаю, або він уже недійсний. В Aloiz відкрий Налаштування і ще раз натисни «Підключити Telegram».",
+    source: "Telegram", voiceSource: "Telegram, голосове повідомлення",
+  },
 };
 export function tgPack(lang: Lang): WaPack {
   return { ...WA[lang], ...TG[lang] };
@@ -714,6 +763,6 @@ export function tgPack(lang: Lang): WaPack {
 
 /** Jazyk pro neznámé číslo podle předvolby, jinak angličtina */
 export function langFromPhone(phone: string): Lang {
-  const p: [string, Lang][] = [["420", "cs"], ["421", "sk"], ["48", "pl"], ["49", "de"], ["43", "de"], ["34", "es"], ["33", "fr"], ["39", "it"], ["351", "pt"], ["55", "pt"], ["90", "tr"], ["966", "ar"], ["971", "ar"], ["20", "ar"], ["212", "ar"], ["91", "hi"], ["62", "id"], ["84", "vi"]];
+  const p: [string, Lang][] = [["420", "cs"], ["421", "sk"], ["48", "pl"], ["49", "de"], ["43", "de"], ["34", "es"], ["33", "fr"], ["39", "it"], ["351", "pt"], ["55", "pt"], ["90", "tr"], ["966", "ar"], ["971", "ar"], ["20", "ar"], ["212", "ar"], ["91", "hi"], ["62", "id"], ["84", "vi"], ["380", "uk"]];
   return p.find(([pre]) => phone.startsWith(pre))?.[1] || "en";
 }

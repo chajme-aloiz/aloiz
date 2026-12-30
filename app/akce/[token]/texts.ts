@@ -63,4 +63,8 @@ export const SHARE: Record<Lang, ShareTexts> = {
     addCal: "Thêm vào lịch", google: "Google Lịch", ics: "iPhone, Outlook", live: "Khi sự kiện thay đổi, bạn luôn thấy bản mới nhất ở đây.",
     gone: "Sự kiện này không còn được chia sẻ", goneText: "Liên kết đã bị tắt hoặc sự kiện đã bị xóa. Bạn hỏi lại người đã gửi nhé.",
     made: "Được chia sẻ từ Aloiz, nơi gia đình giữ mọi việc ở trường của các con tại cùng một nơi.", tryIt: "Dùng thử Aloiz" },
+  uk: { eyebrow: "Спільна подія", allDay: "Увесь день", weekly: "Щотижня", rep: { daily: "Щодня", biweekly: "Раз на 2 тижні", monthly: "Щомісяця", monthwd: "Щомісяця", yearly: "Щороку" }, until: (d) => "до " + d, place: "Де", bring: "Що взяти й що зробити", note: "Примітка",
+    addCal: "Додати в календар", google: "Google Календар", ics: "iPhone, Outlook", live: "Якщо подія зміниться, тут завжди буде актуальна версія.",
+    gone: "Цією подією більше не діляться", goneText: "Посилання вимкнено або подію видалено. Запитай того, хто тобі його надіслав.",
+    made: "Надіслано з Aloiz, де родина має шкільне життя дітей в одному місці.", tryIt: "Спробувати Aloiz" },
 };
