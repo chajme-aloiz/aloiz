@@ -348,7 +348,7 @@ const FAQ: FaqCat[] = [
     "id": "co-aloiz-ze-skoly-stahuje",
     "q": "Čo Aloiz zo školy sťahuje?",
     "a": [
-     "Správy od školy a akcie zo školského kalendára (pri Twigsee príspevky z nástenky a akcie škôlky). Nesťahuje známky, domáce úlohy ani písomky."
+     "Správy od školy a akcie zo školského kalendára (pri Twigsee príspevky z nástenky a akcie škôlky). Známky nesťahuje. Domáce úlohy z Bakalárov a EduPage, pri EduPage aj písomky, ukazuje pri hodinách v module **Rozvrh**."
     ]
    },
    {

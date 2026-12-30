@@ -348,7 +348,7 @@ const FAQ: FaqCat[] = [
     "id": "co-aloiz-ze-skoly-stahuje",
     "q": "Cosa scarica Aloiz dalla scuola?",
     "a": [
-     "I messaggi della scuola e gli eventi del calendario scolastico (per Twigsee i post della bacheca e gli eventi dell’asilo). Non scarica voti, compiti né verifiche."
+     "I messaggi della scuola e gli eventi del calendario scolastico (per Twigsee i post della bacheca e gli eventi dell’asilo). Non scarica i voti. I compiti da Bakaláři ed EduPage, e da EduPage anche le verifiche, li mostra accanto alle lezioni nel modulo **Orario scolastico**."
     ]
    },
    {

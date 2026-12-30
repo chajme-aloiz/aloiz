@@ -348,7 +348,7 @@ const FAQ: FaqCat[] = [
     "id": "co-aloiz-ze-skoly-stahuje",
     "q": "Aloiz okuldan neleri indirir?",
     "a": [
-     "Okulun mesajlarını ve okul takvimindeki etkinlikleri (Twigsee’de panodaki gönderileri ve anaokulu etkinliklerini). Notları, ödevleri ve sınavları indirmez."
+     "Okulun mesajlarını ve okul takvimindeki etkinlikleri (Twigsee’de panodaki gönderileri ve anaokulu etkinliklerini). Notları indirmez. Bakaláři ve EduPage ödevlerini, EduPage’den sınavları da **Ders programı** modülünde derslerin yanında gösterir."
     ]
    },
    {

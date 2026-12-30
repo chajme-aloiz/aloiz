@@ -348,7 +348,7 @@ const FAQ: FaqCat[] = [
     "id": "co-aloiz-ze-skoly-stahuje",
     "q": "Que télécharge Aloiz depuis l’école ?",
     "a": [
-     "Les messages de l’école et les événements du calendrier scolaire (pour Twigsee, les publications du tableau d’affichage et les événements de la crèche). Il ne télécharge ni notes, ni devoirs, ni contrôles."
+     "Les messages de l’école et les événements du calendrier scolaire (pour Twigsee, les publications du tableau d’affichage et les événements de la crèche). Il ne télécharge pas les notes. Les devoirs de Bakaláři et d’EduPage, et les contrôles d’EduPage, s’affichent à côté des cours dans le module **Emploi du temps**."
     ]
    },
    {

@@ -351,7 +351,7 @@ export const FAQ: FaqCat[] = [
     "id": "co-aloiz-ze-skoly-stahuje",
     "q": "Co Aloiz ze školy stahuje?",
     "a": [
-     "Zprávy od školy a akce ze školního kalendáře (u Twigsee příspěvky z nástěnky a akce školky). Nestahuje známky, domácí úkoly ani písemky."
+     "Zprávy od školy a akce ze školního kalendáře (u Twigsee příspěvky z nástěnky a akce školky). Známky nestahuje. Domácí úkoly z Bakalářů a EduPage, u EduPage i písemky, ukazuje u hodin v modulu **Rozvrh**."
     ]
    },
    {

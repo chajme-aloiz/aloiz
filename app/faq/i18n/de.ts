@@ -348,7 +348,7 @@ const FAQ: FaqCat[] = [
     "id": "co-aloiz-ze-skoly-stahuje",
     "q": "Was lädt Aloiz von der Schule herunter?",
     "a": [
-     "Nachrichten der Schule und Termine aus dem Schulkalender (bei Twigsee Beiträge von der Pinnwand und Termine der Kita). Noten, Hausaufgaben und Klassenarbeiten lädt er nicht herunter."
+     "Nachrichten der Schule und Termine aus dem Schulkalender (bei Twigsee Beiträge von der Pinnwand und Termine der Kita). Noten lädt er nicht herunter. Hausaufgaben aus Bakaláři und EduPage, bei EduPage auch Klassenarbeiten, zeigt er bei den Stunden im Modul **Stundenplan**."
     ]
    },
    {

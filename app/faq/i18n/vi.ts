@@ -348,7 +348,7 @@ const FAQ: FaqCat[] = [
     "id": "co-aloiz-ze-skoly-stahuje",
     "q": "Aloiz tải những gì từ trường?",
     "a": [
-     "Tin nhắn của trường và sự kiện từ lịch của trường (với Twigsee là bài đăng trên bảng tin và sự kiện của trường mẫu giáo). Aloiz không tải điểm số, bài tập về nhà hay bài kiểm tra."
+     "Tin nhắn của trường và sự kiện từ lịch của trường (với Twigsee là bài đăng trên bảng tin và sự kiện của trường mẫu giáo). Aloiz không tải điểm số. Bài tập về nhà từ Bakaláři và EduPage, cùng bài kiểm tra từ EduPage, được hiển thị cạnh tiết học trong mô-đun **Thời khóa biểu**."
     ]
    },
    {

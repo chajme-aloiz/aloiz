@@ -348,7 +348,7 @@ const FAQ: FaqCat[] = [
     "id": "co-aloiz-ze-skoly-stahuje",
     "q": "Apa yang diunduh Aloiz dari sekolah?",
     "a": [
-     "Pesan dari sekolah dan acara dari kalender sekolah (untuk Twigsee, pengumuman di papan dan acara TK). Nilai, PR, dan ulangan tidak diunduh."
+     "Pesan dari sekolah dan acara dari kalender sekolah (untuk Twigsee, pengumuman di papan dan acara TK). Nilai tidak diunduh. PR dari Bakaláři dan EduPage, serta ulangan dari EduPage, ditampilkan di samping jam pelajaran di modul **Jadwal pelajaran**."
     ]
    },
    {
