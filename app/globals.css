@@ -588,9 +588,10 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 .navpair.trio .navcard span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ddrow{margin-top:16px}
 .taskshead{margin-top:12px;align-items:center}
-/* Hlavní nadpis modulu tučně v barvě schématu (uživatel 30. 12.) */
-.taskshead h1.h,.taskshead .titlehead .h{color:var(--rasp);font-family:var(--font-head);font-weight:800;letter-spacing:-.02em}
-:lang(ar) .taskshead h1.h,:lang(ar) .taskshead .titlehead .h,:lang(hi) .taskshead h1.h,:lang(hi) .taskshead .titlehead .h{letter-spacing:0}
+/* Hlavní nadpis modulu i podobrazovek (Upravit auto, Dálniční známka…) tučně v barvě schématu, všude v aplikaci (uživatel 30. 12.) */
+.app h1.h,.app h1.krcalh,.taskshead .titlehead .h{color:var(--rasp);font-family:var(--font-head);font-weight:800;letter-spacing:-.02em}
+.app h1.h:is(:lang(ar),:lang(hi)),.app h1.krcalh:is(:lang(ar),:lang(hi)),.taskshead .titlehead .h:is(:lang(ar),:lang(hi)){letter-spacing:0}
+.app h1.h{overflow-wrap:break-word;min-width:0}
 .taskshead .whodd{align-self:center;margin-bottom:0}
 .taskshead .dateright{align-self:center;margin-bottom:0}
 .subhead + .sec > .dayhead:first-child{margin-top:10px}
