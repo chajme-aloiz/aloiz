@@ -235,6 +235,11 @@ main{position:relative;overflow-x:clip}
 
 /* moduly: seznam vlevo, snímky vybraného vpravo před kruhem, js je drží u otevřeného řádku */
 .mods{padding-top:var(--gap)}
+.mods h2 span{white-space:nowrap}
+/* písmena a, z z loga */
+.lg{position:relative;font-weight:inherit}
+.lg em{position:absolute;opacity:0;font-style:normal}
+.lg svg{height:.545em;width:auto;margin:0 .02em;overflow:visible;fill:none;stroke:var(--rasp);stroke-width:13;vertical-align:baseline}
 .mods .lead{margin-top:clamp(18px,2.4vw,32px)}
 .test[hidden]{display:none}
 .test{color:#B31343;font-weight:600}
