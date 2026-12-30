@@ -2,6 +2,7 @@
 import { adminClient } from "@/lib/supabase-server";
 import { normLang } from "@/lib/i18n-server";
 import { accessFor, kidsAsSeenBy, inScope, scopeOf, seesMember } from "@/lib/family";
+import { dictText } from "@/lib/i18n-dict";
 import { allRows } from "@/lib/rows";
 import { icsWhen } from "@/lib/span.js";
 import { familyHolidays, holidayName, memberDistrict } from "@/lib/holidays.js";
@@ -93,7 +94,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
         lines.push(it.due_time ? "EXDATE;TZID=Europe/Prague:" + compact(s) + "T" + it.due_time.replace(":", "") + "00" : "EXDATE;VALUE=DATE:" + compact(s));
       }
     }
-    lines.push(fold("SUMMARY:" + esc(prefix + (kid ? kid + ": " : "") + it.title)));
+    // Podržený termín (Najít volno) je v odebíraném kalendáři předběžný
+    const hold = ev && it.kind === "hold";
+    lines.push(fold("SUMMARY:" + esc(prefix + (kid ? kid + ": " : "") + it.title + (hold ? " (" + dictText(lang, "free.low") + ")" : ""))));
+    if (hold) lines.push("STATUS:TENTATIVE");
     if (it.place) lines.push(fold("LOCATION:" + esc(it.place)));
     if (it.note) lines.push(fold("DESCRIPTION:" + esc(it.note)));
     // Připomínka: podle položky, jinak u akce s časem podle nastavení (výchozí hodinu předem), u celodenních večer předtím (18:00)

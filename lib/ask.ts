@@ -12,6 +12,7 @@ import { addDays, expand, localNow, type Item } from "./notify";
 import { ruleCs } from "./repeat.js";
 import { timetableLines } from "./timetable-server";
 import { advPlan } from "./subs.js";
+import { FREE_TOOL, runFreeTool } from "./free-server";
 
 let client: Anthropic | null = null;
 const anthropic = () => (client ||= new Anthropic());
@@ -32,7 +33,7 @@ export async function intentOf(text: string, meter?: Meter): Promise<Intent> {
       model: fast,
       max_tokens: 200,
       system: `Rodič píše nebo namlouvá zprávu do aplikace Aloiz (rodinný kalendář a úkoly). Rozhodni, co chce:
-- "question": ptá se na něco, co už v kalendáři, úkolech, účtenkách, autě, předplatném nebo školním rozvrhu je (kdy, kde, co, kolik, co zaplatit, co zabalit, kdy jsem co kupoval, kdy byl servis, jestli něco má...).
+- "question": ptá se na něco, co už v kalendáři, úkolech, účtenkách, autě, předplatném nebo školním rozvrhu je (kdy, kde, co, kolik, co zaplatit, co zabalit, kdy jsem co kupoval, kdy byl servis, jestli něco má...), nebo chce najít volný termín (např. "najdi nám volný víkend v březnu", "kdy máme všichni čas").
 - "add": sděluje nebo vkládá novou informaci k uložení (akce, termín, úkol, věc k donesení, přeposlaná zpráva ze školy), chce něco zapsat či připomenout, zapsat vzpomínku do kroniky nebo deníku, vypráví, co s rodinou zažil (např. "dnes Kubík poprvé jel sám na kole"), nebo píše, co utratil či dostal (např. "dnes výdaj 128 Kč kafe", "kafe 65").
 Když si nejsi jistý, zvol "add".`,
       messages: [{ role: "user", content: s }],
@@ -84,7 +85,7 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
       i.occ ? i.occ + " (" + wd(i.occ) + ")" : "bez data",
       i.due_time || "",
       [i.child_id, ...(i.also_ids || [])].map((id) => nameOf.get(id || "")).filter(Boolean).join(", ") || "nepřiřazeno",
-      i.type === "udalost" ? "událost" : "úkol",
+      i.type === "udalost" ? (i.kind === "hold" ? "předběžně podržený termín (ještě není jistý)" : "událost") : "úkol",
       i.title,
       i.place ? "místo: " + i.place : "",
       (i as Record<string, unknown>).note ? "pozn.: " + String((i as Record<string, unknown>).note).slice(0, 200) : "",
@@ -180,7 +181,14 @@ export async function answerQuestion(db: SupabaseClient, profile: { id: string; 
   const school = await timetableLines(db, profile.id, new Map(kids.map((k) => [k.id, k.name])), today, lang, prof?.district || "").catch((e) => { console.error("ask timetable failed", e instanceof Error ? e.message : e); return []; });
   const weekday = new Date(today + "T12:00:00Z").toLocaleDateString("cs-CZ", { weekday: "long", timeZone: "UTC" });
   const use = model || process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
-  const res = await anthropic().messages.create({
+  const messages: Anthropic.MessageParam[] = [
+    ...history.flatMap((turn) => [
+      { role: "user" as const, content: turn.question.slice(0, 2000) },
+      { role: "assistant" as const, content: turn.answer.slice(0, 10000) },
+    ]),
+    { role: "user", content: question.slice(0, 2000) },
+  ];
+  const params: Anthropic.MessageCreateParamsNonStreaming = {
     model: use,
     max_tokens: 2000,
     system: `Jsi Aloiz, pomocník rodin s kalendářem a úkoly. Rodič se ptá na svůj rodinný kalendář, úkoly, účtenky, auto, předplatné nebo rozvrh dětí. Odpověz jen podle údajů níže.
@@ -195,17 +203,25 @@ ${modules ? "\n" + modules + "\n" : ""}${school.length ? "\nŠkolní rozvrh dět
 - Prostý text bez Markdownu, bez tučného písma a nadpisů.
 - Splněné úkoly (HOTOVO) zmiň jen, když se na ně rodič ptá.
 - Hledej ve všech údajích výše: kalendáři, úkolech, účtenkách, autě i předplatném. Na nákupy ("kdy jsem kupoval…", "kolik stálo…", "kde jsem koupil…") se dívej hlavně do účtenek a záznamů k autu, a řekni, odkud to víš (např. "podle účtenky").
+- Na volný čas ("kdy máme volný víkend", "kdy mám příští týden volné odpoledne") VŽDY použij nástroj find_free, volno neodhaduj ze seznamu. "Máme", "všichni" = celá rodina, "mám" = jen rodič, který se ptá. Napiš nejvýš 4 termíny a u nich, kolik dní dovolené stojí nebo co jim vadí. Když se nic volného nenajde, nabídni "skoro volno". Na konci můžeš připomenout, že termín jde podržet nebo dát hlasovat v Kalendáři přes Najít volno.
 - Nevymýšlej. Když v údajích odpověď není, řekni to a nabídni, že stačí poslat fotku nebo napsat, co přidat.`,
-    messages: [
-      ...history.flatMap((turn) => [
-        { role: "user" as const, content: turn.question.slice(0, 2000) },
-        { role: "assistant" as const, content: turn.answer.slice(0, 10000) },
-      ]),
-      { role: "user", content: question.slice(0, 2000) },
-    ],
+    messages,
+    tools: [FREE_TOOL],
     output_config: { effort: "low" },
-  });
+  };
+  let res = await anthropic().messages.create(params);
   measure(meter, use, res.usage);
+  // Volné termíny počítá apka sama (lib/free.js), AI jen řekne, co hledat, a výsledek napíše větou
+  for (let n = 0; n < 3 && res.stop_reason === "tool_use"; n++) {
+    messages.push({ role: "assistant", content: res.content });
+    const results: Anthropic.ToolResultBlockParam[] = [];
+    for (const b of res.content) if (b.type === "tool_use")
+      results.push({ type: "tool_result", tool_use_id: b.id, ...(await runFreeTool(db, profile.id, kids, localNow(new Date(), tz), lang, b.input)) });
+    messages.push({ role: "user", content: results });
+    // Po posledním kole už jen odpověď
+    res = await anthropic().messages.create({ ...params, tool_choice: { type: n < 2 ? "auto" : "none" } });
+    measure(meter, use, res.usage);
+  }
   const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
   return text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "");
 }

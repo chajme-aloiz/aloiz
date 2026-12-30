@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageLang } from "@/lib/page-lang";
+import { dictText } from "@/lib/i18n-dict";
 import { isRtl } from "@/lib/i18n-server";
 import { PRIVACY } from "./texts";
 import { PRIVACY_MORE } from "./extra";
@@ -53,6 +54,7 @@ export default async function Soukromi() {
       <h2 style={s.h2}>{m.keepH}</h2>
       <p>{m.keep}</p>
       <p>{m.askHistory}</p>
+      <p>{dictText(lang, "poll.privacy")}</p>
 
       <h2 style={s.h2}>{m.exportH}</h2>
       <p>{m.export}</p>

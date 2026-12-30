@@ -141,6 +141,11 @@ function maintenance(db: ReturnType<typeof adminClient>, clock: string) {
     after(() => dailyHealthCheck(db).then((r) => { if (r.red) console.log("link health", r); }, (e) => console.error("link health failed", e)));
     // Předplatná z Google Play: obnovení, zrušení, vrácení peněz (stav u Googlu)
     after(() => refreshSubscriptions(db).then((r) => console.log("play refresh", r), (e) => console.error("play refresh failed", e)));
+    // Hlasování o termínu: po 90 dnech smazat i se jmény hostů, jak slibuje stránka hlasování. Bez SQL hlasovani.sql tabulka chybí.
+    after(async () => {
+      const { error } = await db.from("polls").delete().lt("created_at", new Date(Date.now() - 90 * 86400_000).toISOString());
+      if (error && !/PGRST205|42P01/.test(error.code || "")) console.error("polls cleanup failed", error.message);
+    });
     // Nákupy zrušených účtů (user_id null) nejdéle 3 roky, jak slibuje Ochrana soukromí (uživatel 16. 12.)
     after(async () => {
       const limit = new Date(Date.now() - 3 * 365.25 * 86400_000).toISOString();
