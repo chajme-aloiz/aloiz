@@ -575,7 +575,7 @@ $$;
 create or replace function public.can_see_member(cid text) returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce((select m.role = 'full' or cardinality(m.kids) = 0
-      or (cid is not null and (cid = any(m.kids) or cid = m.self_child_id))
+      or (cid is not null and (cid = any(m.kids) or coalesce(cid = m.self_child_id, false)))
     from public.family_members m where m.user_id = auth.uid()), true)
 $$;
 

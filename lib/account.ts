@@ -13,8 +13,10 @@ export async function deleteAccount(db: SupabaseClient, user: { id: string }): P
   const keep = new Set<string>();
   const family = (await familiesOf(db, [user.id])).get(user.id);
   if (family) {
-    const { data: others } = await db.from("family_members").select("user_id").eq("family_id", family).neq("user_id", user.id).limit(1);
-    const heir = others?.[0]?.user_id as string | undefined;
+    // Jen dospělý s plným přístupem: chůvě nebo babičce s přístupem ke čtení se cizí rodina nepředává
+    const { data: others, error: othersErr } = await db.from("family_members").select("*").eq("family_id", family).neq("user_id", user.id).order("joined_at");
+    if (othersErr) { console.error("account family failed", othersErr.message); return false; }
+    const heir = (others || []).find((m) => (m.role || "full") === "full")?.user_id as string | undefined;
     if (heir) {
       for (const table of ["children", "items", "sources"]) {
         const r = await db.from(table).update({ user_id: heir }).eq("user_id", user.id).eq("family_id", family);

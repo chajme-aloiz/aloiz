@@ -2,6 +2,7 @@
 import { adminClient } from "@/lib/supabase-server";
 import { normLang } from "@/lib/i18n-server";
 import { accessFor, kidsAsSeenBy, inScope, scopeOf, seesMember } from "@/lib/family";
+import { allRows } from "@/lib/rows";
 import { icsWhen } from "@/lib/span.js";
 import { familyHolidays, holidayName, memberDistrict } from "@/lib/holidays.js";
 import { isRepeat, rrule } from "@/lib/repeat.js";
@@ -54,12 +55,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
   if (!profile) return new Response("not found", { status: 404 });
 
   const scope = await scopeOf(db, profile.id);
-  const [{ data: kids }, { data: all }, acc] = await Promise.all([
+  const [{ data: kids }, all, acc] = await Promise.all([
     inScope(db.from("children").select("*"), scope, "id"),
-    inScope(db.from("items").select("*"), scope, "child_id").neq("due_date", ""),
+    allRows<Row & { is_private?: boolean }>((a, b) => inScope(db.from("items").select("*"), scope, "child_id").neq("due_date", "").order("id").range(a, b)),
     accessFor(db, profile.id),
   ]);
-  const items = (all || []).filter((i) => !i.is_private && seesMember(acc, i.child_id, i.also_ids));
+  const items = all.filter((i) => !i.is_private && seesMember(acc, i.child_id, i.also_ids));
   const lang = normLang(profile.lang);
   const name = new Map((await kidsAsSeenBy(db, profile.id, (kids || []) as { id: string; name: string }[], lang)).map((k) => [k.id, k.name]));
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";

@@ -35,9 +35,9 @@
       "chosenIconUrl": "https://aloiz.vercel.app/icon-512.png"
     },
     {
-      "name": "Agenda",
-      "shortName": "Agenda",
-      "url": "/?go=agenda",
+      "name": "Kalend\u00e1\u0159",
+      "shortName": "Kalend\u00e1\u0159",
+      "url": "/?go=calendar",
       "chosenIconUrl": "https://aloiz.vercel.app/icon-512.png"
     },
     {

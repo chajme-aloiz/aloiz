@@ -600,6 +600,7 @@ const FAQ: FaqCat[] = [
     "q": "Mes photos et e-mails sont-ils chiffrés ?",
     "a": [
      "Oui. Le texte d’origine des e-mails et messages, tes notes, les photos et les PDF sont stockés uniquement chiffrés avec une clé créée sur ton appareil et qui ne le quitte jamais. Personne d’autre ne peut les ouvrir, pas même nous. Les événements et tâches ne sont pas chiffrés, pour pouvoir être partagés avec la famille, envoyés dans les notifications et dans le calendrier.",
+     "Exception : les documents des modules Tickets de caisse, Abonnements et Voiture ne sont pas chiffrés avec la clé de l’appareil et sont conservés jusqu’à ce que tu les supprimes, afin que ta famille puisse aussi les ouvrir.",
      "Attention : si tu effaces les données du navigateur ou changes de téléphone, tu ne pourras plus ouvrir les anciennes sources. Les éléments qui en sont issus restent."
     ]
    },
@@ -678,7 +679,7 @@ const FAQ: FaqCat[] = [
     "id": "tarify",
     "q": "Quelles sont les formules payantes ?",
     "a": [
-     "Les formules s’achètent dans l’application Aloiz de Google Play, dans **Réglages > Lojzíks** (la vente démarre **fin décembre 2026**). La formule vaut ensuite partout où tu te connectes avec le même compte, y compris sur le web et sur iPhone.",
+     "Les formules s’achètent dans l’application Aloiz de Google Play, dans **Réglages > Lojzíks**. La formule vaut ensuite partout où tu te connectes avec le même compte, y compris sur le web et sur iPhone.",
      "- **Gratuit** : 0 CZK, 4 Lojzíks par mois",
      "- **Standard** : 49 CZK par mois ou 490 CZK par an, 25 Lojzíks par mois (juste pour toi)",
      "- **Famille** : 89 CZK par mois ou 890 CZK par an, 50 Lojzíks par mois (pour toute la famille)",

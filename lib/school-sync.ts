@@ -4,6 +4,7 @@
 import { adminClient, emailAllowed } from "@/lib/supabase-server";
 import { ingest, type Profile } from "@/lib/ingest";
 import { NoLojzikError } from "@/lib/lojzik";
+import { allRows } from "@/lib/rows";
 import { open, seal } from "@/lib/secret-box";
 import { claimLink, releaseLink } from "@/lib/school-lock";
 import { syncTimetables } from "@/lib/timetable-server";
@@ -399,8 +400,9 @@ async function syncTw(db: Db, link: SchoolLink, profile: Profile): Promise<SyncR
 type Msg = { key: string; ev: boolean; date: string; title: string; text: string };
 
 async function seenKeys(db: Db, linkId: string) {
-  const { data } = await db.from("school_seen").select("key").eq("link_id", linkId);
-  return new Set((data || []).map((r) => r.key as string));
+  // Po stránkách: za školní rok je klíčů přes 1000 a chybějící by se přečetly (a zaplatily) znovu
+  const data = await allRows<{ key: string }>((a, b) => db.from("school_seen").select("key").eq("link_id", linkId).order("key").range(a, b));
+  return new Set(data.map((r) => r.key));
 }
 
 /** Od kdy stahovat zprávy: od dne, do kterého jsou přečtené (den rezerva), aspoň týden zpět, nejvýš MAX_BACK_DAYS.

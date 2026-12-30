@@ -600,6 +600,7 @@ const FAQ: FaqCat[] = [
     "q": "Ảnh và email của tôi có được mã hóa không?",
     "a": [
      "Có. Nội dung gốc của email và tin nhắn, ghi chú của bạn, ảnh và PDF, chúng mình chỉ lưu ở dạng mã hóa bằng khóa được tạo trên thiết bị của bạn và không bao giờ rời khỏi đó. Không ai khác mở được, kể cả chúng mình. Sự kiện và việc cần làm không được mã hóa, để có thể chia sẻ với gia đình, gửi trong thông báo và vào lịch của bạn.",
+     "Ngoại lệ: giấy tờ trong các mô-đun Hóa đơn, Gói đăng ký và Ô tô không được mã hóa bằng khóa trên thiết bị và được lưu cho đến khi bạn xóa, để gia đình bạn cũng mở được.",
      "Lưu ý: nếu bạn xóa dữ liệu trình duyệt hoặc đổi điện thoại, bạn sẽ không mở được các nguồn cũ. Các mục lấy từ đó vẫn còn."
     ]
    },
@@ -678,7 +679,7 @@ const FAQ: FaqCat[] = [
     "id": "tarify",
     "q": "Có những gói trả phí nào?",
     "a": [
-     "Bạn mua gói trong ứng dụng Aloiz từ Google Play, ở **Cài đặt > Lojzík** (bắt đầu bán vào **cuối tháng 12 năm 2026**). Sau đó gói có hiệu lực ở mọi nơi bạn đăng nhập bằng cùng tài khoản, kể cả trên web và iPhone.",
+     "Bạn mua gói trong ứng dụng Aloiz từ Google Play, ở **Cài đặt > Lojzík**. Sau đó gói có hiệu lực ở mọi nơi bạn đăng nhập bằng cùng tài khoản, kể cả trên web và iPhone.",
      "- **Miễn phí**: 0 CZK, 4 Lojzík mỗi tháng",
      "- **Tiêu chuẩn**: 49 CZK mỗi tháng hoặc 490 CZK mỗi năm, 25 Lojzík mỗi tháng (chỉ cho bạn)",
      "- **Gia đình**: 89 CZK mỗi tháng hoặc 890 CZK mỗi năm, 50 Lojzík mỗi tháng (cho cả gia đình)",

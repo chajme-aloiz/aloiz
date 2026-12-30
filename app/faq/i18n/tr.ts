@@ -600,6 +600,7 @@ const FAQ: FaqCat[] = [
     "q": "Fotoğraflarım ve e-postalarım şifreli mi?",
     "a": [
      "Evet. E-postaların ve mesajların orijinal metnini, notlarını, fotoğrafları ve PDF’leri yalnızca senin cihazında oluşan ve onu hiç terk etmeyen bir anahtarla şifrelenmiş olarak saklarız. Başka hiç kimse, biz bile açamayız. Etkinlikler ve görevler şifrelenmez; böylece aileyle paylaşılabilir, bildirimlerde ve takvime gönderilebilir.",
+     "İstisna: Fişler, Abonelikler ve Araba modüllerindeki belgeleri cihazdaki anahtarla şifrelemeyiz ve ailen de açabilsin diye sen silene kadar saklarız.",
      "Dikkat: tarayıcı verilerini silersen veya telefon değiştirirsen eski kaynakları artık açamazsın. Onlardan oluşan kayıtlar kalır."
     ]
    },
@@ -678,7 +679,7 @@ const FAQ: FaqCat[] = [
     "id": "tarify",
     "q": "Ücretli planlar neler?",
     "a": [
-     "Planları Google Play’deki Aloiz uygulamasında **Ayarlar > Lojzík’ler** bölümünden satın alırsın (satış **Aralık 2026 sonunda** başlıyor). Plan, aynı hesapla giriş yaptığın her yerde, web’de ve iPhone’da da geçerli olur.",
+     "Planları Google Play’deki Aloiz uygulamasında **Ayarlar > Lojzík’ler** bölümünden satın alırsın. Plan, aynı hesapla giriş yaptığın her yerde, web’de ve iPhone’da da geçerli olur.",
      "- **Ücretsiz**: 0 CZK, ayda 4 Lojzík",
      "- **Standart**: aylık 49 CZK veya yıllık 490 CZK, ayda 25 Lojzík (yalnızca senin için)",
      "- **Aile**: aylık 89 CZK veya yıllık 890 CZK, ayda 50 Lojzík (tüm aile için)",

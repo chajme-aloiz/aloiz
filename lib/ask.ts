@@ -7,6 +7,7 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AI_LANG, type Lang } from "./i18n-server";
 import { kidsAsSeenBy, inScope, privateToOtherUser, scopeOf } from "./family";
+import { allRows } from "./rows";
 import { addDays, expand, localNow, type Item } from "./notify";
 import { ruleCs } from "./repeat.js";
 import { timetableLines } from "./timetable-server";
@@ -62,7 +63,7 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
   const scope = await scopeOf(db, userId);
   const [{ data: kidRows }, { data: itemRows }] = await Promise.all([
     inScope(db.from("children").select("id,name,nicks"), scope, "id"),
-    inScope(db.from("items").select("*"), scope, "child_id").limit(3000),
+    allRows<Record<string, unknown>>((a, b) => inScope(db.from("items").select("*"), scope, "child_id").order("id").range(a, b)).then((data) => ({ data })),
   ]);
   const kids = await kidsAsSeenBy(db, userId, (kidRows || []) as { id: string; name: string; nicks?: string }[], lang);
   const nameOf = new Map(kids.map((k) => [k.id, k.name]));

@@ -600,6 +600,7 @@ const FAQ: FaqCat[] = [
     "q": "Le mie foto e le mie email sono cifrate?",
     "a": [
      "Sì. Il testo originale di email e messaggi, le tue note, le foto e i PDF li conserviamo solo cifrati con una chiave che nasce sul tuo dispositivo e non lo lascia mai. Nessun altro può aprirli, nemmeno noi. Eventi e attività non sono cifrati, così si possono condividere con la famiglia, inviare nelle notifiche e nel calendario.",
+     "Eccezione: i documenti nei moduli Scontrini, Abbonamenti e Auto non vengono cifrati con la chiave del dispositivo e restano salvati finché non li elimini, così anche la tua famiglia può aprirli.",
      "Attenzione: se cancelli i dati del browser o cambi telefono, non potrai più aprire le vecchie fonti. Le voci ricavate restano."
     ]
    },
@@ -678,7 +679,7 @@ const FAQ: FaqCat[] = [
     "id": "tarify",
     "q": "Quali sono i piani a pagamento?",
     "a": [
-     "I piani si acquistano nell’app Aloiz da Google Play in **Impostazioni > Lojzík** (la vendita parte a **fine dicembre 2026**). Il piano vale poi ovunque accedi con lo stesso account, anche sul web e su iPhone.",
+     "I piani si acquistano nell’app Aloiz da Google Play in **Impostazioni > Lojzík**. Il piano vale poi ovunque accedi con lo stesso account, anche sul web e su iPhone.",
      "- **Gratis**: 0 CZK, 4 Lojzík al mese",
      "- **Standard**: 49 CZK al mese o 490 CZK all’anno, 25 Lojzík al mese (solo per te)",
      "- **Famiglia**: 89 CZK al mese o 890 CZK all’anno, 50 Lojzík al mese (per tutta la famiglia)",
