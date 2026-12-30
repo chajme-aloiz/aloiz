@@ -1991,6 +1991,12 @@ p.exwhat{margin:4px 0 0}
 .pmbank .ktbtns .btn{width:100%;padding-inline:8px}
 .pmlist{display:grid;gap:10px;margin-top:12px}
 .pmgoalh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:17px}
+button.pmgoalh{width:100%;padding:0;border:0;background:none;color:inherit;font-family:inherit;text-align:start;cursor:pointer}
+button.pmgoalh .exnum{margin-inline-start:auto}
+button.pmgoalh > svg{flex:none;align-self:center;margin-inline-start:-4px;color:var(--muted);transition:transform .2s}
+button.pmgoalh[aria-expanded="true"] > svg{transform:rotate(180deg)}
+.pmgoal.tap{cursor:pointer}
+.pmgraph{margin-top:14px;padding-top:2px;border-top:1px solid var(--line);cursor:auto}
 .pmgoalh b{min-width:0;font-weight:600;overflow-wrap:anywhere}
 .pmgoalh b svg{width:16px;height:16px;margin-inline-end:7px;vertical-align:-2px}
 .pmgoalh .exnum{font-size:14px;font-weight:500}
