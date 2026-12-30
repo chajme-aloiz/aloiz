@@ -588,9 +588,13 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 .navpair.trio .navcard span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ddrow{margin-top:16px}
 .taskshead{margin-top:12px;align-items:center}
-/* Hlavní nadpis modulu i podobrazovek (Upravit auto, Dálniční známka…) tučně v barvě schématu, všude v aplikaci (uživatel 30. 12.) */
-.app h1.h,.app h1.krcalh,.taskshead .titlehead .h{color:var(--rasp);font-family:var(--font-head);font-weight:800;letter-spacing:-.02em}
-.app h1.h:is(:lang(ar),:lang(hi)),.app h1.krcalh:is(:lang(ar),:lang(hi)),.taskshead .titlehead .h:is(:lang(ar),:lang(hi)){letter-spacing:0}
+/* Velké nadpisy modulů i podobrazovek: větší, netučné, v barvě schématu (uživatel 30. 12., návrh B). Na úzkém telefonu se zmenší. */
+.app h1.h,.app h1.krcalh,.taskshead .titlehead .h{color:var(--rasp);font-size:clamp(30px,calc(20vw - 34px),40px);font-weight:400;letter-spacing:-.035em}
+.compact .app h1.h,.compact .app h1.krcalh,.compact .taskshead .titlehead .h{font-size:clamp(28px,8.5vw,33px)}
+:is(.app h1.h,.app h1.krcalh,.taskshead .titlehead .h):is(:lang(ar),:lang(hi)){letter-spacing:0}
+:is(.app h1.h,.app h1.krcalh,.taskshead .titlehead .h):lang(vi){letter-spacing:-.01em}
+/* Dlouhý název vedle výběru člena (Calendario, Kalendarz…) se na užším telefonu nesmí překrýt s výběrem */
+@media (max-width:374px){:root:not(.compact) .taskshead:has(.whodd) .titlehead:not(:lang(cs),:lang(sk)) .h{font-size:clamp(25px,calc(20vw - 39px),40px)}}
 .app h1.h{overflow-wrap:break-word;min-width:0}
 .taskshead .whodd{align-self:center;margin-bottom:0}
 .taskshead .dateright{align-self:center;margin-bottom:0}
