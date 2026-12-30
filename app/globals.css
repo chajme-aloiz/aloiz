@@ -2073,3 +2073,9 @@ html.kbup .toast{bottom:calc(var(--kb,0px) + 80px)}
 .annsteps li + li{margin-top:8px}
 .anngroups{max-height:50vh;overflow:auto}
 .anngroups .annname{text-align:start}
+/* Zámek celé aplikace: neprůhledná vrstva nade vším, zbytek stránky není vidět ani dostupný klávesnicí */
+.applock{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;background:var(--paper);color:var(--ink)}
+.applock p{margin:0}
+.applock .lockmsg{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:320px;min-height:150px}
+html.applocked,html.applocked body{overflow:hidden}
+html.applocked body>:not(.applock),html.applocked body>:not(.applock) *{visibility:hidden!important}
