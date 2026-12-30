@@ -6,6 +6,7 @@
 //   save    = uložit ruční nebo přečtený rozvrh
 //   bring   = co s sebou a zapnutí upozornění
 //   school  = stáhnout ze školního propojení toho, kdo je přihlášený (bez Lojzíka)
+//   note    = zapsat, upravit nebo smazat (del) písemku či domácí úkol u hodiny
 //   refresh = stáhnout znovu
 //   delete  = smazat, move = převést na druhého člena při spojení dvou členů do jednoho
 import { randomUUID } from "node:crypto";
@@ -20,7 +21,7 @@ import { claimLink, releaseLink } from "@/lib/school-lock";
 import { kindOf } from "@/lib/link-health";
 import type { SchoolLink } from "@/lib/school-sync";
 import { TT_SYSTEMS, editableKid, pullTimetable, syncTimetables, timetableFor } from "@/lib/timetable-server";
-import { bringGuess, cleanBring, cleanTable, fillGaps, readCells, readRows, subjectKey, subjectsOf } from "@/lib/timetable.js";
+import { bringGuess, cleanBring, cleanTable, cleanWork, fillGaps, readCells, readRows, subjectKey, subjectsOf } from "@/lib/timetable.js";
 import { normLang } from "@/lib/i18n-server";
 import { dictText } from "@/lib/i18n-dict";
 
@@ -39,6 +40,8 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("save"), childId: Id, source: z.enum(["photo", "hand"]), hours: Rows, lessons: Rows, draft: z.string().uuid().optional() }),
   z.object({ action: z.literal("bring"), childId: Id, bring: z.record(z.string(), z.string()), notify: z.boolean() }),
   z.object({ action: z.literal("school"), childId: Id, linkId: z.string().uuid(), student: z.string().max(80).nullable().default(null) }),
+  z.object({ action: z.literal("note"), childId: Id, del: z.boolean().default(false),
+    note: z.object({ id: z.string().min(1).max(80), k: z.enum(["test", "hw"]), d: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), s: z.string().max(80), a: z.string().max(12).default(""), n: z.string().max(3).default(""), x: z.string().max(300) }) }),
   z.object({ action: z.literal("refresh"), childId: Id }),
   z.object({ action: z.literal("delete"), childId: Id }),
   z.object({ action: z.literal("move"), childId: Id, to: Id }),
@@ -84,11 +87,22 @@ export async function POST(req: Request) {
     const r = await db.from("timetables").upsert({ child_id: b.childId, source: b.source, link_id: null, student: "", ...table, days: {}, synced_at: null, updated_at: now,
       bring: old ? keepBring(old.bring || {}, table.lessons) : guess(table) }).select("*").single();
     if (r.error) return fail("failed", 500);
+    // Rozvrh už není ze školy, úkoly stažené odtud by se neobnovovaly
+    await db.from("timetables").update({ work: [] }).eq("child_id", b.childId);
     if (b.draft) await drafts(db).remove([draftPath(user.id, b.draft)]);
     return Response.json({ ok: true, row: r.data });
   }
   if (b.action === "bring") {
     const r = await db.from("timetables").update({ bring: cleanBring(b.bring), notify: b.notify, updated_at: now }).eq("child_id", b.childId).select("*").maybeSingle();
+    return r.error || !r.data ? fail("failed", 500) : Response.json({ ok: true, row: r.data });
+  }
+
+  if (b.action === "note") {
+    const { data: tt } = await db.from("timetables").select("*").eq("child_id", b.childId).maybeSingle();
+    if (!tt) return fail("not_found", 404);
+    if (!("notes" in tt)) return fail("sql", 500);
+    const rest = ((tt.notes || []) as { id: string }[]).filter((x) => x.id !== b.note.id);
+    const r = await db.from("timetables").update({ notes: cleanWork(b.del ? rest : [...rest, b.note], now.slice(0, 10)) }).eq("child_id", b.childId).select("*").maybeSingle();
     return r.error || !r.data ? fail("failed", 500) : Response.json({ ok: true, row: r.data });
   }
 

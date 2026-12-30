@@ -144,7 +144,7 @@ async function api<T>(base: string, access: string, path: string, init: { method
 type Named = { Id?: string; Abbrev?: string; Name?: string };
 export type BkUser = { FullName?: string; UserType?: string; Class?: Named; Students?: { FullName?: string; Class?: Named }[]; SchoolOrganizationName?: string };
 export type BkMessage = { Id: string; Title?: string; Text?: string; SentDate?: string; Sender?: Named; Attachments?: unknown[] };
-export type BkHomework = { ID: string; DateStart?: string; DateEnd?: string; Content?: string; Notice?: string; Done?: boolean; Closed?: boolean; Finished?: boolean; Subject?: Named };
+export type BkHomework = { ID: string; DateStart?: string; DateEnd?: string; Content?: string; Notice?: string; Done?: boolean; Closed?: boolean; Finished?: boolean; Hour?: number; Subject?: Named };
 export type BkEvent = { Id: string; Title?: string; Description?: string; Note?: string; EventType?: Named; DateChanged?: string;
   Times?: { WholeDay?: boolean; StartTime?: string; EndTime?: string }[] };
 
@@ -290,3 +290,10 @@ export async function timetable(base: string, access: string, mondays: string[])
   const perm = await api<BkTable>(base, access, "/timetable/permanent").catch((e) => { if (e instanceof BakalariAuthError) throw e; return null; });
   return { days, table: perm ? parsePermanent(perm) : null };
 }
+
+/** Písemka nebo domácí úkol u hodiny (lib/timetable.js, cleanWork) */
+export type TtWork = { id: string; k: "test" | "hw"; d: string; s: string; a?: string; n?: string; x: string };
+/** Nesplněné domácí úkoly podle dne odevzdání. Písemky Bakaláři v rozhraní pro aplikace nemají. */
+export const parseHomeworks = (list: BkHomework[]): TtWork[] => list.filter((h) => h.ID && !h.Done && !h.Finished).map((h) => ({
+  id: "bk:" + h.ID, k: "hw", d: String(h.DateEnd || "").slice(0, 10), s: (h.Subject?.Name || h.Subject?.Abbrev || "").trim(), a: (h.Subject?.Abbrev || "").trim(),
+  x: htmlToText(h.Content || "").replace(/\s+/g, " ").trim().slice(0, 300) }));

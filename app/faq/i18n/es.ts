@@ -268,7 +268,8 @@ const FAQ: FaqCat[] = [
     "q": "¿Cómo funcionan la Paga y el Banco de Papá?",
     "a": [
      "En **Módulos** abre **Paga** y pon cuánto recibe cada niño y cuándo. El día de paga te lo recuerdo por la mañana y solo tocas Pagar. Tú eliges dónde estará el dinero. **En mano**: el niño se lo lleva. **A la caja fuerte**: lo guardas tú y anotas para qué se lo das. **Al banco** (Banco de Papá): lo guardas tú y además pagas intereses. El interés lo decides tú: se calcula cada día según el saldo, se suma cada semana o cada mes y también genera intereses. En cada meta de ahorro te muestro cuánto falta para conseguirla.",
-     "En el banco se puede bloquear dinero un tiempo con un interés más alto (Depósito a plazo). **Enseñar al niño** oculta los botones de los padres para que puedas dejarle el móvil. El dinero solo está anotado, el de verdad lo tienes tú. La **Paga** está incluida desde el plan Familia."
+     "En el banco se puede bloquear dinero un tiempo con un interés más alto (Depósito a plazo). **Enseñar al niño** oculta los botones de los padres para que puedas dejarle el móvil. El dinero solo está anotado, el de verdad lo tienes tú. La **Paga** está incluida desde el plan Familia.",
+     "También puedes añadir **Tareas con recompensa**. Tu peque hace la tarea, tú tocas Hecho y la recompensa se suma a la próxima paga, o la pagas al momento. Con el **Enlace para tu peque** puede ver sus ahorros, metas y tareas en su teléfono, sin cuenta. Puedes anular el enlace cuando quieras."
     ]
    },
    {
@@ -284,7 +285,8 @@ const FAQ: FaqCat[] = [
     "q": "¿Qué puede hacer el Control de caducidad?",
     "a": [
      "En **Módulos**, abre **Control de caducidad** y anota hasta cuándo valen el DNI, el pasaporte o el carné de conducir, o cuándo toca revisión, dentista o vacuna. Sirve para niños y adultos. Te prepararé una tarea con tiempo. También puedo leer la fecha de una foto del documento (1 Lojzík); no guardo la foto ni el número del documento.",
-     "Solo guardo fechas de salud con tu consentimiento, que puedes retirar cuando quieras. Una canguro o una abuela con acceso de solo lectura no ve este módulo. **Control de caducidad** está incluido desde el plan Familia."
+     "Solo guardo fechas de salud con tu consentimiento, que puedes retirar cuando quieras. Una canguro o una abuela con acceso de solo lectura no ve este módulo. **Control de caducidad** está incluido desde el plan Familia.",
+     "También controlo las fechas del hogar: seguro, revisión de la caldera, deshollinador e inspecciones. Cuando marques la tarea, te preguntaré por la siguiente fecha."
     ]
    },
    {

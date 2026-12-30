@@ -1,7 +1,7 @@
 // Hlídač termínů: kdy vznikne úkol, barvy, čtení odpovědi AI a komu doklad patří
 import test from "node:test";
 import assert from "node:assert/strict";
-import { docApplyBy, docOwner, docRemindFrom, docState, docTask, docTaskKey, docTaskMade, healthNext, healthNextAge, healthPlan, parseDoc } from "../lib/hlidac.js";
+import { isCycle, isHealth, docApplyBy, docOwner, docRemindFrom, docState, docTask, docTaskKey, docTaskMade, healthNext, healthNextAge, healthPlan, parseDoc } from "../lib/hlidac.js";
 
 const pas = { kind: "passport", valid_until: "2027-03-02", remind_months: 2, task: "" };
 
@@ -63,4 +63,15 @@ test("zdraví: návrh podle věku", () => {
   assert.deepEqual(kid.map((x) => [x.kind, x.age, x.date]), [["checkup", 7, "2027-02-28"], ["dentist", 0, "2027-01-25"], ["vaccine", 10, "2030-02-28"]]);
   assert.deepEqual(healthPlan("2025-06", "2026-12-25").map((x) => x.age), [3, 0, 5]);
   assert.deepEqual(healthPlan("", "2026-12-25").map((x) => x.kind), ["checkup", "dentist", "gyn", "vaccine"]);
+});
+
+test("domácnost: barvy, úkol a další termín", () => {
+  const b = { kind: "boiler", valid_until: "2027-10-15", remind_months: 1, task: "" };
+  assert.equal(isCycle(b), true); assert.equal(isHealth(b), false);
+  assert.equal(docState(b, "2027-09-01"), "ok");
+  assert.equal(docState(b, "2027-09-20"), "warn");
+  assert.equal(docState(b, "2027-10-16"), "bad");
+  assert.deepEqual(docTask(b, "2027-09-15"), { date: "2027-10-15" });
+  assert.equal(healthNext(b, true)[0], 12);
+  assert.equal(parseDoc("druh: boiler\njmeno: -\nplatnost: 2027-01-01").kind, "");
 });
