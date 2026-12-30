@@ -348,7 +348,7 @@ const FAQ: FaqCat[] = [
     "id": "co-aloiz-ze-skoly-stahuje",
     "q": "O que o Aloiz baixa da escola?",
     "a": [
-     "Mensagens da escola e eventos do calendário escolar (no Twigsee, os avisos do mural e os eventos da creche). Ele não baixa notas, lições de casa nem provas."
+     "Mensagens da escola e eventos do calendário escolar (no Twigsee, os avisos do mural e os eventos da creche). Ele não baixa notas. As lições de casa do Bakaláři e do EduPage, e do EduPage também as provas, aparecem junto às aulas no módulo **Horário escolar**."
     ]
    },
    {

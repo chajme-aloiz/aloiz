@@ -348,7 +348,7 @@ const FAQ: FaqCat[] = [
     "id": "co-aloiz-ze-skoly-stahuje",
     "q": "What does Aloiz download from school?",
     "a": [
-     "Messages from the school and events from the school calendar (for Twigsee, noticeboard posts and nursery events). It doesn’t download grades, homework or tests."
+     "Messages from the school and events from the school calendar (for Twigsee, noticeboard posts and nursery events). It doesn’t download grades. Homework from Bakaláři and EduPage, and tests from EduPage, are shown next to the lessons in the **Timetable** module."
     ]
    },
    {

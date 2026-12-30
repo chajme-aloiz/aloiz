@@ -348,7 +348,7 @@ const FAQ: FaqCat[] = [
     "id": "co-aloiz-ze-skoly-stahuje",
     "q": "Co Aloiz pobiera ze szkoły?",
     "a": [
-     "Wiadomości od szkoły i wydarzenia ze szkolnego kalendarza (w Twigsee wpisy z tablicy i wydarzenia przedszkola). Nie pobiera ocen, prac domowych ani sprawdzianów."
+     "Wiadomości od szkoły i wydarzenia ze szkolnego kalendarza (w Twigsee wpisy z tablicy i wydarzenia przedszkola). Ocen nie pobiera. Prace domowe z Bakaláři i EduPage, a z EduPage także sprawdziany, pokazuje przy lekcjach w module **Plan lekcji**."
     ]
    },
    {

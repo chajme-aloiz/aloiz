@@ -348,7 +348,7 @@ const FAQ: FaqCat[] = [
     "id": "co-aloiz-ze-skoly-stahuje",
     "q": "¿Qué descarga Aloiz del colegio?",
     "a": [
-     "Los mensajes del colegio y los eventos del calendario escolar (en Twigsee, las publicaciones del tablón y los eventos de la guardería). No descarga notas, deberes ni exámenes."
+     "Los mensajes del colegio y los eventos del calendario escolar (en Twigsee, las publicaciones del tablón y los eventos de la guardería). No descarga las notas. Los deberes de Bakaláři y EduPage, y de EduPage también los exámenes, los muestra junto a las clases en el módulo **Horario escolar**."
     ]
    },
    {
