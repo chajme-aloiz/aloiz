@@ -2096,3 +2096,4 @@ html.applocked body>:not(.applock),html.applocked body>:not(.applock) *{visibili
 .giftidea{display:flex;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid var(--line)}
 .giftidea span{flex:1;min-width:0;overflow-wrap:anywhere}
 .giftbtn{flex:none;padding-inline:16px}
+.gifthints .annrow{min-height:50px;padding:7px 4px}

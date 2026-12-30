@@ -291,7 +291,7 @@ const FAQ: FaqCat[] = [
     "id": "narozeniny",
     "q": "Doğum günlerini ve yıl dönümlerini nasıl eklerim?",
     "a": [
-     "**Takvim**i aç, başlığa dokun ve **Doğum günlerini ve yıl dönümlerini düzenle**yi ya da kişi dosyasından yüklemek için **Kişilerden doğum günleri**ni seç. Her yıl hatırlatırım, yılı yazarsan kaç yıl olduğunu da gösteririm. Günleri gruplara ayırabilir, bir grubu ailenin mi yoksa yalnızca senin mi göreceğini seçebilirsin. Ücretsizdir. Her kişi için **Hediyeyi hatırlat**ı açabilirsin; birkaç gün önceden görev oluştururum, hediye fikirlerini de yıl boyunca yazabilirsin. Çocukların doğum tarihini aile ayarlarından ekle."
+     "**Takvim**i aç, başlığa dokun ve **Doğum günlerini ve yıl dönümlerini düzenle**yi ya da kişi dosyasından yüklemek için **Kişilerden doğum günleri**ni seç. Her yıl hatırlatırım, yılı yazarsan kaç yıl olduğunu da gösteririm. Günleri gruplara ayırabilir, bir grubu ailenin mi yoksa yalnızca senin mi göreceğini seçebilirsin. Ücretsizdir. Her kişi için **Hediyeyi hatırlat**ı açabilirsin; birkaç gün önceden görev oluştururum, hediye fikirlerini de yıl boyunca yazabilirsin. Çocukların doğum tarihini aile ayarlarından ekle. Fikri en hızlı ekleme ekranındaki **Hediye** simgesiyle yazarsın, doğum gününü bilmediğin biri için bile."
     ]
    },
    {

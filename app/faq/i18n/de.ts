@@ -291,7 +291,7 @@ const FAQ: FaqCat[] = [
     "id": "narozeniny",
     "q": "Wie füge ich Geburtstage und Jahrestage hinzu?",
     "a": [
-     "Öffne den **Kalender**, tippe auf die Überschrift und wähle **Geburtstage und Jahrestage bearbeiten** oder **Geburtstage aus Kontakten**, um sie aus einer Kontaktdatei zu laden. Ich erinnere dich jedes Jahr daran, und wenn du das Jahr einträgst, zeige ich auch die Anzahl der Jahre. Du kannst Tage in Gruppen ordnen und wählen, ob die Familie eine Gruppe sieht oder nur du. Das ist kostenlos. Bei jeder Person kannst du **An Geschenk erinnern** einschalten, dann lege ich ein paar Tage vorher eine Aufgabe an; Geschenkideen kannst du das ganze Jahr notieren. Das Geburtsdatum der Kinder trägst du in den Familieneinstellungen ein."
+     "Öffne den **Kalender**, tippe auf die Überschrift und wähle **Geburtstage und Jahrestage bearbeiten** oder **Geburtstage aus Kontakten**, um sie aus einer Kontaktdatei zu laden. Ich erinnere dich jedes Jahr daran, und wenn du das Jahr einträgst, zeige ich auch die Anzahl der Jahre. Du kannst Tage in Gruppen ordnen und wählen, ob die Familie eine Gruppe sieht oder nur du. Das ist kostenlos. Bei jeder Person kannst du **An Geschenk erinnern** einschalten, dann lege ich ein paar Tage vorher eine Aufgabe an; Geschenkideen kannst du das ganze Jahr notieren. Das Geburtsdatum der Kinder trägst du in den Familieneinstellungen ein. Am schnellsten notierst du eine Idee über das Symbol **Geschenk** beim Hinzufügen, auch für jemanden, dessen Geburtstag du nicht kennst."
     ]
    },
    {
