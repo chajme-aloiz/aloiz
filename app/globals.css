@@ -1762,7 +1762,7 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .extiles .wide{grid-column:1/-1;padding-block:9px;text-align:center}
 .extiles small{color:var(--muted);font-size:14px}
 .extiles b{display:block;font-size:21px;font-weight:600;overflow-wrap:anywhere}
-html:is([lang="id"],[lang="vi"]) .extiles button b{font-size:16px} /* miliony se jinak lámou uprostřed čísla */
+html:is([lang="id"],[lang="vi"],[lang="uk"]) .extiles button b{font-size:16px} /* miliony se jinak lámou uprostřed čísla */
 .extiles .wide b{font-size:27px;font-weight:300;letter-spacing:-.03em}
 .extiles .plus{color:var(--money-in)}
 .extiles .minus{color:var(--money-out)}
@@ -2071,6 +2071,7 @@ button.pmgoalh[aria-expanded="true"] > svg{transform:rotate(180deg)}
 .pmgoal.tap{cursor:pointer}
 .pmgraph{margin-top:14px;padding-top:2px;border-top:1px solid var(--line);cursor:auto}
 .pmgoalh b{flex:1 0 35%;min-width:0;font-weight:600;overflow-wrap:anywhere}
+html:lang(uk) .pmgoalh{flex-wrap:wrap;row-gap:4px} html:lang(uk) .pmgoalh b{flex:1 1 auto;overflow-wrap:break-word}
 .pmgoalh b svg{width:16px;height:16px;margin-inline-end:7px;vertical-align:-2px}
 .pmgoalh .exnum{font-size:14px;font-weight:500}
 .pmgoal .exbar{height:8px;margin-top:10px;border-radius:4px}
