@@ -238,6 +238,16 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "vydaje",
+    "q": "Čo vedia Výdavky, Bločky a Predplatné?",
+    "a": [
+     "V **Moduloch** otvor **Výdavky**. Na jednom mieste vidíš, koľko do rodiny prišlo, koľko odišlo a za čo. Výpis z banky nahráš v CSV alebo PDF, k banke sa nič nepripája.",
+     "- **Bločky**: bloček odfotíš alebo prepošleš, Aloiz ho prečíta (1 Lojzík), uloží a pred koncom záruky ti pripomenie.",
+     "- **Predplatné**: koľko platíš, kedy je ďalšia platba a kedy zmluvu zrušiť. Patria sem aj zálohy na energie.",
+     "**Bločky** má každý platený tarif, **Výdavky** a **Predplatné** sú od Zlatej klasiky."
+    ]
+   },
+   {
     "id": "auto",
     "q": "Čo vie modul Auto?",
     "a": [

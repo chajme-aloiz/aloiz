@@ -238,6 +238,16 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "vydaje",
+    "q": "Chi tiêu, Hóa đơn và Gói đăng ký làm được gì?",
+    "a": [
+     "Trong **Mô-đun**, mở **Chi tiêu**. Ở một nơi bạn thấy gia đình thu vào bao nhiêu, chi ra bao nhiêu và chi cho gì. Bạn tải sao kê ngân hàng lên dạng CSV hoặc PDF; không có gì kết nối với ngân hàng.",
+     "- **Hóa đơn**: chụp hoặc chuyển tiếp hóa đơn, Aloiz đọc (1 Lojzík), lưu lại và nhắc bạn trước khi hết bảo hành.",
+     "- **Gói đăng ký**: bạn trả bao nhiêu, khi nào đến kỳ thanh toán tiếp theo và khi nào nên hủy. Hóa đơn điện, ga cũng nằm ở đây.",
+     "**Hóa đơn** có trong mọi gói trả phí; **Chi tiêu** và **Gói đăng ký** có từ gói Gia đình."
+    ]
+   },
+   {
     "id": "auto",
     "q": "Mô-đun Ô tô làm được gì?",
     "a": [

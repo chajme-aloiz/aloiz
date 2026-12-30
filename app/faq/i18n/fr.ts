@@ -238,6 +238,16 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "vydaje",
+    "q": "Que font Dépenses, Tickets de caisse et Abonnements ?",
+    "a": [
+     "Dans les **Modules**, ouvre **Dépenses**. Au même endroit, tu vois ce qui est entré dans la famille, ce qui est sorti et pour quoi. Tu importes le relevé bancaire en CSV ou PDF ; rien n’est connecté à ta banque.",
+     "- **Tickets de caisse** : photographie ou transfère un ticket, Aloiz le lit (1 Lojzík), l’enregistre et te prévient avant la fin de la garantie.",
+     "- **Abonnements** : combien tu paies, quand tombe le prochain paiement et quand résilier. Les factures d’énergie y ont aussi leur place.",
+     "**Tickets de caisse** est dans toutes les formules payantes ; **Dépenses** et **Abonnements** à partir de la formule Famille."
+    ]
+   },
+   {
     "id": "auto",
     "q": "Que fait le module Voiture ?",
     "a": [

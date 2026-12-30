@@ -238,6 +238,16 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "vydaje",
+    "q": "Co potrafią Wydatki, Paragony i Subskrypcje?",
+    "a": [
+     "W **Modułach** otwórz **Wydatki**. W jednym miejscu widzisz, ile do rodziny przyszło, ile wyszło i na co. Wyciąg z banku wgrywasz w CSV lub PDF, z bankiem nic się nie łączy.",
+     "- **Paragony**: zrób zdjęcie paragonu lub prześlij go dalej, a Aloiz go odczyta (1 Lojzík), zapisze i przypomni przed końcem gwarancji.",
+     "- **Subskrypcje**: ile płacisz, kiedy następna płatność i kiedy zrezygnować. Należą tu też zaliczki za energię.",
+     "**Paragony** są w każdym płatnym planie, **Wydatki** i **Subskrypcje** od planu Rodzina."
+    ]
+   },
+   {
     "id": "auto",
     "q": "Co potrafi moduł Samochód?",
     "a": [

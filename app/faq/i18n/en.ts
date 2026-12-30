@@ -238,6 +238,16 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "vydaje",
+    "q": "What can Expenses, Receipts and Subscriptions do?",
+    "a": [
+     "In **Modules**, open **Expenses**. In one place you see what came into the family, what went out and what for. You upload a bank statement as CSV or PDF; nothing connects to your bank.",
+     "- **Receipts**: photograph or forward a receipt, and Aloiz reads it (1 Lojzík), saves it and reminds you before the warranty ends.",
+     "- **Subscriptions**: what you pay, when the next payment is due and when to cancel. Energy bills belong here too.",
+     "**Receipts** are in every paid plan; **Expenses** and **Subscriptions** are included from the Family plan up."
+    ]
+   },
+   {
     "id": "auto",
     "q": "What can the Car module do?",
     "a": [

@@ -238,6 +238,16 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "vydaje",
+    "q": "Giderler, Fişler ve Abonelikler ne yapar?",
+    "a": [
+     "**Modüller** içinde **Giderler**i aç. Aileye ne kadar girdiğini, ne kadar çıktığını ve nereye gittiğini tek yerde görürsün. Banka ekstresini CSV veya PDF olarak yüklersin; bankana hiçbir şey bağlanmaz.",
+     "- **Fişler**: fişin fotoğrafını çek ya da ilet; Aloiz onu okur (1 Lojzík), kaydeder ve garanti bitmeden önce hatırlatır.",
+     "- **Abonelikler**: ne kadar ödediğin, sonraki ödemenin tarihi ve ne zaman iptal edeceğin. Enerji faturaları da buraya girer.",
+     "**Fişler** her ücretli planda, **Giderler** ve **Abonelikler** Aile planından itibaren vardır."
+    ]
+   },
+   {
     "id": "auto",
     "q": "Araba modülü ne yapar?",
     "a": [

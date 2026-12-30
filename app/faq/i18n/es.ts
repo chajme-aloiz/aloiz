@@ -238,6 +238,16 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "vydaje",
+    "q": "¿Qué pueden hacer Gastos, Tickets y Suscripciones?",
+    "a": [
+     "En **Módulos**, abre **Gastos**. En un solo lugar ves cuánto entró en la familia, cuánto salió y en qué. Subes el extracto del banco en CSV o PDF; no se conecta nada con tu banco.",
+     "- **Tickets**: haz una foto del ticket o reenvíalo, y Aloiz lo lee (1 Lojzík), lo guarda y te avisa antes de que termine la garantía.",
+     "- **Suscripciones**: cuánto pagas, cuándo toca el próximo pago y cuándo cancelar. Aquí van también las facturas de energía.",
+     "**Tickets** está en todos los planes de pago; **Gastos** y **Suscripciones**, desde el plan Familia."
+    ]
+   },
+   {
     "id": "auto",
     "q": "¿Qué hace el módulo Coche?",
     "a": [
