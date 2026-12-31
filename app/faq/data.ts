@@ -296,7 +296,7 @@ export const FAQ: FaqCat[] = [
     "id": "narozeniny",
     "q": "Jak přidám narozeniny a výročí?",
     "a": [
-     "Otevři **Kalendář**, klepni na nadpis a vyber **Upravit narozeniny a výročí**, nebo **Narozeniny z kontaktů** a načti je ze souboru s kontakty. Každý rok je připomenu, a když vyplníš rok, ukážu i počet let. Dny můžeš dát do skupin a u skupiny vybrat, jestli ji uvidí rodina, nebo jen ty. Je to zdarma. U každého můžeš zapnout **Připomenout dárek** a pár dní předem ti založím úkol, nápady na dárek si k němu zapisuj během roku. Dětem doplň datum narození v **Nastavení > Rodina**. Nápad zapíšeš nejrychleji v **Přidat > Dárek**, i k člověku, jehož narozeniny neznáš."
+     "Otevři **Kalendář**, klepni na nadpis a vyber **Narozeniny**. Klepnutím na jméno záznam upravíš, a když klepneš na nadpis Narozeniny a výročí, najdeš tam **Narozeniny z kontaktů** a načteš je ze souboru s kontakty. Každý rok je připomenu, a když vyplníš rok, ukážu i počet let. Dny můžeš dát do skupin a u skupiny vybrat, jestli ji uvidí rodina, nebo jen ty. Je to zdarma. U každého můžeš zapnout **Připomenout dárek** a pár dní předem ti založím úkol, nápady na dárek si k němu zapisuj během roku. Dětem doplň datum narození v **Nastavení > Rodina**. Nápad zapíšeš nejrychleji v **Přidat > Dárek**, i k člověku, jehož narozeniny neznáš."
     ]
    },
    {
