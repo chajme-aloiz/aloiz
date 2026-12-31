@@ -2247,6 +2247,10 @@ html.hashero .fab:not(.open){z-index:2}
 .sickdlg>.dlgq:first-child{position:sticky;top:-24px;z-index:3}
 /* Nemocné dítě: tlačítka vedle sebe a menší mezera nahoře, ať se okno vejde na telefon bez posouvání */
 .sickkid>.dlgq:first-child{margin-bottom:4px}
+.sicklunch{display:flex;align-items:center;gap:12px;margin-top:14px}
+.sicklunch>:first-child{flex:1;margin:0}
+.sicklunch>.btn{flex:none}
+.sickacts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .sickkid .dlgbtns{flex-flow:row-reverse wrap}
 .sickkid .dlgbtns .btn{flex:1 1 0;width:auto;min-width:min-content}
 
