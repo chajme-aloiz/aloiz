@@ -707,7 +707,7 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .shopcard span.muted{flex:none;font-weight:400}
 
 /* Nemocné dítě: okno a podbarvené dny */
-.sickdlg{text-align:start;max-height:calc(100dvh - 48px);overflow:auto}
+.sickdlg{text-align:start;max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain}
 .sickdlg .dlgq{text-align:start}
 .sickwarn{margin:14px 0 0;font-weight:700;line-height:1.4}
 .month button.sick{background:var(--sickbg, color-mix(in srgb, var(--sick) 40%, transparent))}
@@ -2303,6 +2303,12 @@ html.hashero .fab:not(.open){z-index:2}
 /* Okna s formulářem: stejná barevná hlava přes celou šířku okna */
 :is(.sickdlg,.editdlg)>.dlgq:first-child{position:relative;margin:-24px -24px 18px;padding:22px 24px 44px;background:var(--rasp-btn);color:var(--on-rasp);font-size:26px;font-weight:400;letter-spacing:-.02em;line-height:1.15}
 :is(.sickdlg,.editdlg)>.dlgq:first-child::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:25px;border-radius:24px 24px 0 0;background:var(--card)}
+/* Delší okno: hlava zůstává nahoře, posouvá se jen obsah pod ní (uživatel 31. 12.) */
+.sickdlg>.dlgq:first-child{position:sticky;top:-24px;z-index:3}
+/* Nemocné dítě: tlačítka vedle sebe a menší mezera nahoře, ať se okno vejde na telefon bez posouvání */
+.sickkid>.dlgq:first-child{margin-bottom:4px}
+.sickkid .dlgbtns{flex-flow:row-reverse wrap}
+.sickkid .dlgbtns .btn{flex:1 1 0;width:auto;min-width:min-content}
 
 .editdlg>.dlgq:first-child{margin:-20px -20px 14px}
 .economy .editdlg>.dlgq:first-child{margin:-16px -16px 10px}
