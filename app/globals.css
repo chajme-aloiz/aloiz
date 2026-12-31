@@ -662,7 +662,8 @@ body.dropping::after{content:"";position:fixed;inset:10px;border:2px dashed var(
 .sickl{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:15px;text-align:start}
 .sickr{color:var(--muted);font-size:14px;white-space:nowrap}
 .dayhead.sickday{background:var(--sickbg, color-mix(in srgb, var(--sick) 40%, transparent));border-radius:10px;padding:6px 12px}
-.dayhead.sickday[role="button"]{cursor:pointer}
+.dayhead.sickday[role="button"]{cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+.sickname{font-weight:500}
 /* Dny nemoci za sebou, kdy jinak nic není: pruhy těsně pod sebou bez linky */
 .daylist > .dayhead.sickday + .dayhead.sickday{margin-top:6px}
 .daylist > .dayhead.sickday + .dayhead.sickday::before{display:none}
