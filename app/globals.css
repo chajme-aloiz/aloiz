@@ -477,6 +477,7 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 /* Prázdný den: jedna věta, karta jen tak vysoká, jak je potřeba (uživatel 24. 12.) */
 .todaycard .empty.snug{margin:0;padding:4px 0 8px}
 .todaycard .daylist > .row:last-child{padding-bottom:8px;margin-bottom:0}
+.todaycard .daylist > .row.sickrow:last-child{padding-block:9px;margin-bottom:8px}
 
 /* úvodní bubliny přímo v apce: ztmavená obrazovka, vyříznutý prvek a bublina se šipkou (coachSync) */
 .coach{position:fixed;inset:0;z-index:68;overflow:hidden;touch-action:none;animation:coach-in .25s ease-out}
