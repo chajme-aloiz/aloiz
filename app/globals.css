@@ -551,12 +551,12 @@ textarea:focus,input[type=text]:focus,input[type=email]:focus,input[type=number]
 .ddrow{margin-top:16px}
 .taskshead{margin-top:12px;align-items:center}
 /* Velké nadpisy modulů i podobrazovek: větší, netučné, v barvě schématu (uživatel 30. 12., návrh B). Na úzkém telefonu se zmenší. */
-.app h1.h,.app h1.krcalh,.taskshead .titlehead .h{color:var(--rasp);font-size:clamp(30px,calc(20vw - 34px),40px);font-weight:400;letter-spacing:-.035em}
-.compact .app h1.h,.compact .app h1.krcalh,.compact .taskshead .titlehead .h{font-size:clamp(28px,8.5vw,33px)}
-:is(.app h1.h,.app h1.krcalh,.taskshead .titlehead .h):is(:lang(ar),:lang(hi)){letter-spacing:0}
-:is(.app h1.h,.app h1.krcalh,.taskshead .titlehead .h):lang(vi){letter-spacing:-.01em}
+.app h1.h,.app h1.krcalh{color:var(--rasp);font-size:clamp(30px,calc(20vw - 34px),40px);font-weight:400;letter-spacing:-.035em}
+.compact .app h1.h,.compact .app h1.krcalh{font-size:clamp(28px,8.5vw,33px)}
+:is(.app h1.h,.app h1.krcalh):is(:lang(ar),:lang(hi)){letter-spacing:0}
+:is(.app h1.h,.app h1.krcalh):lang(vi){letter-spacing:-.01em}
 /* Dlouhý název vedle výběru člena (Calendario, Kalendarz…) se na užším telefonu nesmí překrýt s výběrem */
-@media (max-width:374px){:root:not(.compact) .taskshead:has(.whodd) .titlehead:not(:lang(cs),:lang(sk)) .h{font-size:clamp(25px,calc(20vw - 39px),40px)}}
+@media (max-width:374px){:root:not(.compact) .taskshead:has(.chip.who) h1.h:not(:lang(cs),:lang(sk)){font-size:clamp(25px,calc(20vw - 39px),40px)}}
 .app h1.h{overflow-wrap:break-word;min-width:0}
 .taskshead .whodd{align-self:center;margin-bottom:0}
 .taskshead .dateright{align-self:center;margin-bottom:0}
@@ -1017,21 +1017,23 @@ input.dtnum{width:84px;height:60px;min-height:0;padding:0;border:1px solid var(-
 .mainmenu .whoitem{min-height:40px}
 .mainmenu .menusep{margin:4px 8px}
 .mainmenu .menufoot{margin-top:2px;padding-top:4px}
-.mainmenu .menuflag,.mainmenu .menumail,.mainmenu .menusearch{min-height:40px;height:40px}
+.mainmenu .menuflag,.mainmenu .menuicons .iconbtn{min-height:40px;height:40px}
 .mainmenu .whoitem svg{color:var(--rasp);flex:none}
 .mainmenu .whoitem svg path,.mainmenu .whoitem svg circle,.mainmenu .whoitem svg rect{stroke:currentColor}
 .menufoot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin:4px 10px 0;padding:6px 0 0}
 .menuflag{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding-block:0;padding-inline:2px 10px;border-radius:12px;cursor:pointer;color:var(--rasp)}
-.menuflag:hover,.menumail:hover,.menusearch:hover{background:var(--soft)}
+.menuflag:hover,.menuicons .iconbtn:hover{background:var(--soft)}
 .menuflag svg{flex:none;width:18px;height:18px}
 .menuflag svg:last-of-type{width:14px;height:14px;color:var(--muted)}
 .menuflag svg path,.menuflag svg circle{stroke:currentColor}
 .menuflag .flag{font-size:16px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .menuflag button.langsel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:none;padding:0;min-height:0}
 .menuicons{display:flex;align-items:center;gap:2px}
-.menumail,.menusearch{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--rasp)}
-.menumail svg,.menusearch svg{width:21px;height:21px}
-.menumail svg path,.menumail svg rect,.menusearch svg path,.menusearch svg circle{stroke:currentColor}
+.menuicons .iconbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--rasp)}
+.menuicons .iconbtn svg{width:21px;height:21px}
+.menuicons svg *{stroke:currentColor}
+.menuicons .menutrash.iconbtn{color:var(--rasp)}
+.menuicons .menutrash.iconbtn .ico-trash{color:var(--rasp);stroke-width:1.6}
 .whorow .shoppair{margin-top:0}
 
 /* Statický obsah domovské stránky před spuštěním apky: čte ho Google a čtečky, oko ho nevidí */
@@ -1189,16 +1191,25 @@ html.today-sticky-on .todayview .datehead .dateright{opacity:0;pointer-events:no
 .faqh1{margin-top:16px}
 .faqsearch{width:100%;height:48px;margin-top:24px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:var(--card);font-size:16px}
 .faqsearch:focus{outline:none;border-color:var(--muted)}
-.faqcats{margin-top:16px}
-.faqcats .chip{text-decoration:none;height:auto;min-height:36px;padding-block:6px}
+.faqtoc{margin-top:20px;padding-inline:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.faqtoc:empty{display:none}
 .faqcat{scroll-margin-top:16px}
-.faqcath{font-size:13px;font-family:var(--font-head);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rasp);margin:36px 0 4px}
-.faqitem{border-bottom:1px solid var(--line);scroll-margin-top:16px}
-.faqitem summary{list-style:none;cursor:pointer;padding:14px 0;padding-inline-end:28px;font-size:17px;font-weight:500;position:relative}
+.faqcat+.faqcat{border-top:1px solid var(--line)}
+.faqcat>summary{display:flex;align-items:center;gap:10px;min-height:56px;padding-block:10px;list-style:none;cursor:pointer}
+.faqcat>summary::-webkit-details-marker{display:none}
+.faqcat>summary h2{flex:1;min-width:0;margin:0;font-size:17px;font-weight:500;line-height:1.3}
+.faqcat>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);transition:transform .18s}
+.faqcat[open]>summary::after{margin-top:4px;transform:rotate(225deg)}
+.faqcat[open]>summary h2{color:var(--rasp);font-weight:600}
+.faqcat[open]{padding-bottom:12px}
+.faqn{font-size:14px;color:var(--muted)}
+.faqitem{border-top:1px solid var(--line);scroll-margin-top:16px}
+.faqitem summary{list-style:none;cursor:pointer;padding:12px 0;padding-inline:12px 28px;font-size:16px;font-weight:400;position:relative}
 .faqitem summary::-webkit-details-marker{display:none}
 .faqitem summary::after{content:"+";position:absolute;inset-inline-end:4px;top:12px;font-size:22px;font-weight:300;color:var(--muted)}
+.faqitem[open]>summary{font-weight:600}
 .faqitem[open] summary::after{content:"−"}
-.faqa{padding-bottom:12px;font-size:16px}
+.faqa{padding-inline-start:12px;padding-bottom:12px;font-size:16px}
 .faqa p{margin:0 0 10px}
 .faqa ul{margin:0 0 10px;padding-inline-start:20px}
 .faqa li{margin:4px 0}
@@ -1580,20 +1591,23 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .kr .chip svg{width:16px;height:16px}
 .moredays .chiplink{display:inline-flex;align-items:center;gap:6px}
 .moredays svg{width:16px;height:16px;flex:none}
-.titledd{position:relative;min-width:0;flex:1}
-.titlehead{font-size:inherit;line-height:inherit}
-.titlehead button{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:8px;max-width:100%;padding:0;border:none;background:transparent;color:var(--ink);font:inherit;letter-spacing:inherit;text-align:start;cursor:pointer}
-.titlehead button > svg{width:20px;height:20px;color:var(--rasp);transition:transform .18s}
-.titlehead button[aria-expanded="true"] > svg{transform:rotate(180deg)}
-.titlehead small{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-width:0;margin-top:2px;font-size:14px;letter-spacing:0;font-weight:500;color:var(--rasp)}
-.titlehead small svg{width:15px;height:15px;flex:none}
-.titlehead small span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.datehead .titledd{align-self:center;margin-bottom:0}
-.datehead .titledd .whomenu{inset-inline-start:0;inset-inline-end:auto;min-width:260px;max-width:min(320px,calc(100vw - 40px));transform-origin:top left}
-[dir=rtl] .datehead .titledd .whomenu{transform-origin:top right}
-.titledd .whoitem svg{flex:none;color:var(--rasp)}
-.titledd .whoitem svg *{stroke:currentColor}
-.titledd .whoname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.titlesub{min-width:0;flex:1}
+.titlesub small{display:flex;align-items:center;gap:6px;min-width:0;margin-top:2px;font-size:14px;font-weight:500;color:var(--rasp)}
+.titlesub small svg{width:15px;height:15px;flex:none}
+.titlesub small span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Šipka zpět na řádku s nadpisem (uživatel 1. 1. 2027), viz headLine a fitHead v lib/aloiz-app.js */
+.app .headline{display:flex;flex-wrap:nowrap;align-items:flex-start!important;justify-content:flex-start;gap:0!important;margin-top:0!important}
+.headline>.iconbtn.bare{flex:none;margin-inline:-14px -4px}
+.app .headline h1.h{flex:1;min-width:0;margin-block:0!important;padding-top:.04em}
+.headline>.titlesub h1.h{flex:none}
+.headline>:is(.dot,.srcthumb){margin-inline:4px 12px;flex:none}
+.headline>.dot{align-self:center}
+[dir=rtl] .headline h1.h{text-align:right}
+.headline>.headright.chips{max-width:none;flex-wrap:nowrap}
+.headline>.headright{flex:none;max-width:45%;min-height:44px;display:flex;align-items:center;margin-inline-start:auto!important;padding-inline-start:8px;text-align:end}
+.headline>.dateright{align-self:flex-start;padding-inline-start:8px}
+.heroline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;margin-top:6px}
+.heroline .herosub{margin:0}
 .krio{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--muted)}
 .krjob{margin-top:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .krjob .note{margin:0}
@@ -2174,8 +2188,8 @@ html.applocked body>:not(.applock),html.applocked body>:not(.applock) *{visibili
 :root{--del:#E6215C; --del-btn:#D41A52}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--del:#F0447A}}
 :root[data-theme="dark"]{--del:#F0447A}
-.btn.danger,.btn:has(> .ico-trash),.iconbtn:has(> .ico-trash),.qrow:has(> .ico-trash),.titledd .whoitem:has(> .ico-trash){color:var(--del);font-weight:700}
-.btn .ico-trash,.iconbtn.iconbtn .ico-trash,.qrow .ico-trash,.titledd .whoitem .ico-trash{color:var(--del);stroke:currentColor;stroke-width:2.1}
+.btn.danger,.btn:has(> .ico-trash),.iconbtn:has(> .ico-trash),.qrow:has(> .ico-trash),.whomenu .whoitem:has(> .ico-trash){color:var(--del);font-weight:700}
+.btn .ico-trash,.iconbtn.iconbtn .ico-trash,.qrow .ico-trash,.whomenu .whoitem .ico-trash{color:var(--del);stroke:currentColor;stroke-width:2.1}
 .btn.primary.danger{background:var(--del-btn);color:#fff;box-shadow:0 10px 30px color-mix(in srgb,var(--del-btn) 25%,transparent)}
 
 /* Barevná hlava (uživatel 31. 12.): editovací okna mají nahoře plochu v barvě schématu, pod ní řádky s ikonou v kolečku.
@@ -2187,15 +2201,17 @@ html.hashero .trialbar,html.hashero .offbar{margin-top:12px}
 .hero{--hi:var(--on-rasp);position:relative;z-index:3;margin-inline:-16px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 46px;background:var(--rasp-btn);color:var(--hi)}
 .hero:not(:first-child){margin-top:12px;border-radius:28px 28px 0 0}
 .hero::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:29px;border-radius:28px 28px 0 0;background:var(--paper)}
-.heromark{position:absolute;inset-inline-end:18px;top:calc(18px + env(safe-area-inset-top,0px));color:var(--hi);opacity:.24;pointer-events:none}
-.heromark svg{display:block;width:72px;height:72px}
+.heromark{position:absolute;inset-inline-end:18px;top:calc(12px + env(safe-area-inset-top,0px));color:var(--hi);opacity:.24;pointer-events:none}
+.heromark svg{display:block;width:50px;height:50px}
 .hero>:not(.heromark){position:relative}
 .app .hero h1.h,.app .hero h1.krcalh{margin-top:2px!important;max-width:calc(100% - 92px);color:var(--hi);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding-bottom:.08em}
 .hero .edithead{margin-top:2px;flex-wrap:nowrap;align-items:flex-start}
 .hero .edithead h1.h{margin-top:0!important;flex:1}
+.hero .headline h1.h{max-width:calc(100% - 84px)}
 .hero:has(.edithead-actions:not(:empty)) .edithead{position:static}
 .hero .edithead-actions:not(:empty){position:absolute;z-index:1;inset-inline-end:16px;top:calc(15px + env(safe-area-inset-top,0px));margin:0}
-.hero:has(.edithead-actions:not(:empty)) .heromark{top:calc(62px + env(safe-area-inset-top,0px))}
+.hero:has(>.edithead .edithead-actions:not(:empty)) .heromark{top:calc(62px + env(safe-area-inset-top,0px))}
+.hero .heroline .edithead-actions:not(:empty){position:static}
 .hero .krtop{margin-inline-start:0;flex-direction:column;align-items:flex-start;gap:0}
 .hero .iconbtn{color:var(--hi)}
 .hero .note,.hero .herosub,.hero .exwhat,.hero .exbig,.hero .exbig *{color:var(--hi)}
@@ -2305,14 +2321,14 @@ html.hashero .fab:not(.open){z-index:2}
 .compact .hero .seg{margin-top:12px!important}
 .economy .hero{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:38px}
 .economy .hero .seg{margin-top:10px!important}
-.economy .heromark svg{width:58px;height:58px}
+.economy .heromark svg{width:44px;height:44px}
 .economy :is(.sheet,.sickdlg,.editdlg) .ff{min-height:56px}
 .economy :is(.sheet,.sickdlg,.editdlg) .ffic{top:9px;width:38px;height:38px}
 .economy :is(.sheet,.sickdlg,.editdlg) .ff :is(.fl>input,.fl>textarea,.selbtn,.pickbtn,.dtbtn){min-height:56px;padding-block:23px 5px;font-size:16px}
 .economy :is(.sheet,.sickdlg,.editdlg) .ff>:is(label.f,div.f),.economy :is(.sheet,.sickdlg,.editdlg) .ff .fl>label.f{top:7px}
 .economy :is(.sheet,.sickdlg,.editdlg) .ff .fl>textarea:placeholder-shown:not(:focus)+label.f,.economy :is(.sheet,.sickdlg) .anndate .fl:is(:has(.selval:empty),:has(option[value=""]:checked))>label.f{top:17px}
 .economy .hero .edithead-actions:not(:empty){top:calc(7px + env(safe-area-inset-top,0px))}
-.economy .hero:has(.edithead-actions:not(:empty)) .heromark{top:calc(54px + env(safe-area-inset-top,0px))}
+.economy .hero:has(>.edithead .edithead-actions:not(:empty)) .heromark{top:calc(54px + env(safe-area-inset-top,0px))}
 .economy .sickdlg .anndate :is(.fl>input,.fl.pick .pickbtn,select){min-height:56px;height:56px;padding-block:23px 5px;font-size:16px}
 .economy .sheet .mapgo{height:56px}
 .economy :is(.sheet,.editdlg) .optrem{padding-top:23px}
