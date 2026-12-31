@@ -2205,15 +2205,15 @@ html.hashero .trialbar,html.hashero .offbar{margin-top:12px}
 .hero{--hi:var(--on-rasp);position:relative;z-index:3;margin-inline:-16px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 46px;background:var(--rasp-btn);color:var(--hi)}
 .hero:not(:first-child){margin-top:12px;border-radius:28px 28px 0 0}
 .hero::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:29px;border-radius:28px 28px 0 0;background:var(--paper)}
-.heromark{position:absolute;inset-inline-end:14px;top:calc(8px + env(safe-area-inset-top,0px));color:var(--hi);opacity:.24;pointer-events:none}
-.heromark svg{display:block;width:100px;height:100px}
+.heromark{position:absolute;inset-inline-end:18px;top:calc(18px + env(safe-area-inset-top,0px));color:var(--hi);opacity:.24;pointer-events:none}
+.heromark svg{display:block;width:72px;height:72px}
 .hero>:not(.heromark){position:relative}
 .app .hero h1.h,.app .hero h1.krcalh{margin-top:2px!important;max-width:calc(100% - 92px);color:var(--hi);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding-bottom:.08em}
 .hero .edithead{margin-top:2px;flex-wrap:nowrap;align-items:flex-start}
 .hero .edithead h1.h{margin-top:0!important;flex:1}
 .hero:has(.edithead-actions:not(:empty)) .edithead{position:static}
 .hero .edithead-actions:not(:empty){position:absolute;z-index:1;inset-inline-end:16px;top:calc(15px + env(safe-area-inset-top,0px));margin:0}
-.hero:has(.edithead-actions:not(:empty)) .heromark{top:calc(58px + env(safe-area-inset-top,0px))}
+.hero:has(.edithead-actions:not(:empty)) .heromark{top:calc(62px + env(safe-area-inset-top,0px))}
 .hero .krtop{margin-inline-start:0;flex-direction:column;align-items:flex-start;gap:0}
 .hero .iconbtn{color:var(--hi)}
 .hero .note,.hero .herosub,.hero .exwhat,.hero .exbig,.hero .exbig *{color:var(--hi)}
@@ -2227,6 +2227,10 @@ html.hashero .fab:not(.open){z-index:2}
 .hero .seg button[aria-pressed="true"]{background:var(--hi);color:var(--rasp-btn)}
 .hero .btn.ghost.small{background:color-mix(in srgb,var(--hi) 17%,transparent);border-color:transparent;color:var(--hi)}
 .hero .private-toggle{background:color-mix(in srgb,var(--hi) 17%,transparent);border-color:transparent;color:var(--hi)}
+/* Soukromé a Zdroj v hlavě jsou malé (uživatel 31. 12.), klepnout jde i těsně vedle */
+.hero .edithead-actions:not(:empty) :is(.btn,.private-toggle){position:relative;height:30px;margin-block:5px;padding-inline:9px 11px;gap:5px;border-radius:15px;font-size:12.5px}
+.hero .edithead-actions :is(.btn,.private-toggle)::after{content:"";position:absolute;inset:-7px -3px}
+.hero .edithead-actions :is(.btn,.private-toggle) svg{width:15px;height:15px}
 .hero .private-toggle.active{background:var(--hi);border-color:var(--hi);color:var(--rasp-btn)}
 .hero :focus-visible{outline-color:var(--hi)}
 .hero .kindstrip{margin-inline:auto}
@@ -2306,14 +2310,14 @@ html.hashero .fab:not(.open){z-index:2}
 .compact .hero .seg{margin-top:12px!important}
 .economy .hero{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:38px}
 .economy .hero .seg{margin-top:10px!important}
-.economy .heromark svg{width:84px;height:84px}
+.economy .heromark svg{width:58px;height:58px}
 .economy :is(.sheet,.sickdlg,.editdlg) .ff{min-height:56px}
 .economy :is(.sheet,.sickdlg,.editdlg) .ffic{top:9px;width:38px;height:38px}
 .economy :is(.sheet,.sickdlg,.editdlg) .ff :is(.fl>input,.fl>textarea,.selbtn,.pickbtn,.dtbtn){min-height:56px;padding-block:23px 5px;font-size:16px}
 .economy :is(.sheet,.sickdlg,.editdlg) .ff>:is(label.f,div.f),.economy :is(.sheet,.sickdlg,.editdlg) .ff .fl>label.f{top:7px}
 .economy :is(.sheet,.sickdlg,.editdlg) .ff .fl>textarea:placeholder-shown:not(:focus)+label.f,.economy :is(.sheet,.sickdlg) .anndate .fl:is(:has(.selval:empty),:has(option[value=""]:checked))>label.f{top:17px}
 .economy .hero .edithead-actions:not(:empty){top:calc(7px + env(safe-area-inset-top,0px))}
-.economy .hero:has(.edithead-actions:not(:empty)) .heromark{top:calc(48px + env(safe-area-inset-top,0px))}
+.economy .hero:has(.edithead-actions:not(:empty)) .heromark{top:calc(54px + env(safe-area-inset-top,0px))}
 .economy .sickdlg .anndate :is(.fl>input,.fl.pick .pickbtn,select){min-height:56px;height:56px;padding-block:23px 5px;font-size:16px}
 .economy .sheet .mapgo{height:56px}
 .economy :is(.sheet,.editdlg) .optrem{padding-top:23px}
