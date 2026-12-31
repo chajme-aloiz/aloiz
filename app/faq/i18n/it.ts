@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Oggi** – cosa c’è oggi, la scheda **Da preparare per domani**, le attività con scadenza vicina (3 giorni o meno) e sotto, giorno per giorno, **Prossimi giorni**. Scorrendo verso il basso si caricano altre settimane.",
      "- **Calendario** – panoramica mensile. Toccando un giorno vedi cosa c’è e puoi aggiungervi una voce.",
      "- **Attività** – tutte le attività in sospeso: in un giorno preciso, con scadenza («Entro») e **Senza data**. In alto scegli il membro della famiglia.",
-     "- **Spesa** – lista della spesa, la trovi nel menu ≡ > **Moduli**. Attività come «Comprare il costume» finiscono qui da sole, altre cose le aggiungi a mano.",
+     "- **Spesa** – lista della spesa, la trovi nella barra in basso o trascinando la barra verso l’alto. Attività come «Comprare il costume» finiscono qui da sole, altre cose le aggiungi a mano.",
      "- **Da preparare per domani / Da completare** – cosa preparare o mettere in borsa per domani. Spunti ciò che è sistemato.",
      "- **Fatto** – attività sbrigate.",
      "- **Da controllare** – voci con il puntino che non hai ancora controllato.",
@@ -232,7 +232,7 @@ const FAQ: FaqCat[] = [
     "id": "kronika",
     "q": "Cos’è il Diario?",
     "a": [
-     "Un diario di famiglia o personale, giorno per giorno. Per ogni giorno salvi una foto e due parole, da rileggere più avanti. Lo trovi nel menu ≡ > **Moduli**.",
+     "Un diario di famiglia o personale, giorno per giorno. Per ogni giorno salvi una foto e due parole, da rileggere più avanti. Lo trovi nella barra in basso o trascinando la barra verso l’alto.",
      "Il diario personale lo vedi solo tu, quello di famiglia lo vedono le persone che scegli. Puoi importare le note dall’app Day One e scaricare tutto il Diario.",
      "Dal piano Famiglia hai un diario personale e uno di famiglia, con una foto per nota. Nel piano Famiglia+ hai tutti i diari che vuoi e fino a 5 foto per nota."
     ]
@@ -251,7 +251,7 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Cosa fa il modulo Auto?",
     "a": [
-     "Ricorda tagliandi, revisione, olio e gomme, tiene d’occhio le scadenze e calcola quanto ti costa l’auto. Basta fotografare la fattura dell’officina o il referto della revisione, oppure scrivere tutto a mano. Lo trovi nel menu ≡ > **Moduli**. È incluso dal piano Famiglia."
+     "Ricorda tagliandi, revisione, olio e gomme, tiene d’occhio le scadenze e calcola quanto ti costa l’auto. Basta fotografare la fattura dell’officina o il referto della revisione, oppure scrivere tutto a mano. Lo trovi nella barra in basso o trascinando la barra verso l’alto. È incluso dal piano Famiglia."
     ]
    },
    {

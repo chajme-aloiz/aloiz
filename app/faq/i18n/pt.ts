@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Hoje**: o que tem hoje, o cartão **Prepare-se para amanhã**, as tarefas com prazo próximo (3 dias ou menos) e, abaixo, dia a dia, **Próximos dias**. Rolando para baixo, carregam mais semanas.",
      "- **Calendário**: visão do mês. Toque em um dia para ver o que tem e adicionar um item nele.",
      "- **Tarefas**: todas as tarefas pendentes: em um dia certo, com prazo (“Com prazo”) e **Sem data**. Escolha um membro da família lá em cima.",
-     "- **Compras**: lista de compras, você a encontra no menu ≡ > **Módulos**. Tarefas como “Comprar maiô” aparecem aqui sozinhas, e você pode adicionar outras coisas à mão.",
+     "- **Compras**: lista de compras, você a encontra na barra inferior ou puxando a barra para cima. Tarefas como “Comprar maiô” aparecem aqui sozinhas, e você pode adicionar outras coisas à mão.",
      "- **Prepare-se para amanhã / Para completar**: o que precisa ser arrumado ou preparado para amanhã. Marque o que já está pronto.",
      "- **Feito**: tarefas concluídas.",
      "- **Para conferir**: itens com ponto que você ainda não conferiu.",
@@ -232,7 +232,7 @@ const FAQ: FaqCat[] = [
     "id": "kronika",
     "q": "O que é o Diário?",
     "a": [
-     "Um diário da família ou pessoal, dia a dia. Em cada dia você guarda uma foto e algumas palavras para rever depois. Ele fica no menu ≡ > **Módulos**.",
+     "Um diário da família ou pessoal, dia a dia. Em cada dia você guarda uma foto e algumas palavras para rever depois. Ele fica na barra inferior ou puxando a barra para cima.",
      "Seu diário pessoal só você vê; o da família é visto pelas pessoas que você escolher. Você pode importar anotações do app Day One e baixar o Diário inteiro.",
      "A partir do plano Família você tem um diário pessoal e um da família, com uma foto por anotação. No plano Família+ você tem quantos diários quiser e até 5 fotos por anotação."
     ]
@@ -251,7 +251,7 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "O que o módulo Carro faz?",
     "a": [
-     "Ele lembra da revisão, da inspeção, do óleo e dos pneus, fica de olho nas datas e calcula quanto o carro custa para você. Basta fotografar a nota da oficina ou o laudo da inspeção, ou anotar tudo à mão. Ele fica no menu ≡ > **Módulos**. Está incluído a partir do plano Família."
+     "Ele lembra da revisão, da inspeção, do óleo e dos pneus, fica de olho nas datas e calcula quanto o carro custa para você. Basta fotografar a nota da oficina ou o laudo da inspeção, ou anotar tudo à mão. Ele fica na barra inferior ou puxando a barra para cima. Está incluído a partir do plano Família."
     ]
    },
    {

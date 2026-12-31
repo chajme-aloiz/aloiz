@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Dziś** – co jest dzisiaj, karta **Jutro czeka cię**, zadania ze zbliżającym się terminem (3 dni i mniej), a pod spodem płynnie **Kolejne dni**, dzień po dniu. Przewijając w dół, wczytujesz kolejne tygodnie.",
      "- **Kalendarz** – przegląd miesiąca. Stuknięciem w dzień widzisz, co w nim jest, i możesz dodać do niego wpis.",
      "- **Zadania** – wszystkie niezałatwione zadania: na konkretny dzień, z terminem („Z terminem”) i **Bez terminu**. Na górze wybierasz członka rodziny.",
-     "- **Zakupy** – lista zakupów, znajdziesz ją w menu ≡ > **Moduły**. Zadania typu „Kupić strój kąpielowy” zbierają się tu same, inne rzeczy dopiszesz ręcznie.",
+     "- **Zakupy** – lista zakupów, znajdziesz ją na dolnym pasku albo po pociągnięciu paska w górę. Zadania typu „Kupić strój kąpielowy” zbierają się tu same, inne rzeczy dopiszesz ręcznie.",
      "- **Jutro czeka cię / Do uzupełnienia** – co trzeba spakować lub przygotować na jutro. Odhaczasz to, co załatwione.",
      "- **Zrobione** – załatwione zadania.",
      "- **Do sprawdzenia** – wpisy z kropką, których jeszcze nie sprawdziłeś.",
@@ -232,7 +232,7 @@ const FAQ: FaqCat[] = [
     "id": "kronika",
     "q": "Czym jest Kronika?",
     "a": [
-     "To rodzinny lub osobisty dziennik dzień po dniu. Przy dniu zapisujesz zdjęcie i kilka słów, do których można później wracać. Znajdziesz ją w menu ≡ > **Moduły**.",
+     "To rodzinny lub osobisty dziennik dzień po dniu. Przy dniu zapisujesz zdjęcie i kilka słów, do których można później wracać. Znajdziesz ją na dolnym pasku albo po pociągnięciu paska w górę.",
      "Osobisty dziennik widzisz tylko ty, rodzinny widzą osoby, które wybierzesz. Możesz wczytać wpisy z aplikacji Day One i pobrać całą Kronikę.",
      "Od planu Rodzina masz jeden osobisty i jeden rodzinny dziennik oraz jedno zdjęcie przy wpisie. W planie Rodzina+ masz tyle dzienników, ile chcesz, i do 5 zdjęć przy wpisie."
     ]
@@ -251,7 +251,7 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Co potrafi moduł Samochód?",
     "a": [
-     "Pamięta serwis, przegląd, olej i opony, pilnuje terminów i liczy, ile kosztuje cię samochód. Wystarczy zrobić zdjęcie rachunku z warsztatu lub protokołu z przeglądu albo wpisać wszystko ręcznie. Znajdziesz go w menu ≡ > **Moduły**. Należy do planów od Rodziny wzwyż."
+     "Pamięta serwis, przegląd, olej i opony, pilnuje terminów i liczy, ile kosztuje cię samochód. Wystarczy zrobić zdjęcie rachunku z warsztatu lub protokołu z przeglądu albo wpisać wszystko ręcznie. Znajdziesz go na dolnym pasku albo po pociągnięciu paska w górę. Należy do planów od Rodziny wzwyż."
     ]
    },
    {

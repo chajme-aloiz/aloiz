@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Today** – what’s on today, the **Get ready for tomorrow** card, tasks with an approaching deadline (3 days or less) and below that, day by day, **Coming up**. Scrolling down loads further weeks.",
      "- **Calendar** – a monthly overview. Tap a day to see what’s on it and add an entry to it.",
      "- **Tasks** – all open tasks: on a specific day, with a deadline (“Due by”) and **No date**. Choose a family member at the top.",
-     "- **Shopping** – a shopping list, you’ll find it in the menu ≡ > **Modules**. Tasks like “Buy swimsuit” gather here by themselves, and you can add other things by hand.",
+     "- **Shopping** – a shopping list, you’ll find it in the bottom bar, or by pulling the bar up. Tasks like “Buy swimsuit” gather here by themselves, and you can add other things by hand.",
      "- **Get ready for tomorrow / To complete** – what needs to be packed or prepared for tomorrow. Tick off what’s sorted.",
      "- **Done** – completed tasks.",
      "- **To check** – entries with a dot that you haven’t checked yet.",
@@ -232,7 +232,7 @@ const FAQ: FaqCat[] = [
     "id": "kronika",
     "q": "What is the Journal?",
     "a": [
-     "A family or personal diary, day by day. Save a photo and a few words for a day so you can come back to it later. You’ll find it in the menu ≡ > **Modules**.",
+     "A family or personal diary, day by day. Save a photo and a few words for a day so you can come back to it later. You’ll find it in the bottom bar, or by pulling the bar up.",
      "Only you can see your personal diary; the family one is seen by the people you choose. You can import entries from the Day One app and download the whole Journal again.",
      "From the Family plan up you have one personal and one family diary, with one photo per entry. The Family+ plan gives you as many diaries as you like and up to 5 photos per entry."
     ]
@@ -251,7 +251,7 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "What can the Car module do?",
     "a": [
-     "It remembers servicing, inspections, oil and tyres, watches the dates and adds up what your car costs you. Just take a photo of a garage bill or an inspection report, or enter everything by hand. You’ll find it in the menu ≡ > **Modules**. It’s included from the Family plan up."
+     "It remembers servicing, inspections, oil and tyres, watches the dates and adds up what your car costs you. Just take a photo of a garage bill or an inspection report, or enter everything by hand. You’ll find it in the bottom bar, or by pulling the bar up. It’s included from the Family plan up."
     ]
    },
    {

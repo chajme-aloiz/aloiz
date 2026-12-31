@@ -220,7 +220,7 @@ export const FAQ: FaqCat[] = [
      "- **Dnes** – co je dnes, karta **Zítra tě čeká**, úkoly s blížící se lhůtou (3 dny a méně) a pod tím plynule **Další dny** po dnech. Posouváním dolů se načítají další týdny.",
      "- **Kalendář** – měsíční přehled. Klepnutím na den vidíš, co v něm je, a můžeš na něj přidat záznam.",
      "- **Úkoly** – všechny nevyřízené úkoly: na konkrétní den, s lhůtou „Do termínu“ a **Bez termínu**. Nahoře vybereš člena rodiny.",
-     "- **Nákup** – nákupní seznam, najdeš ho v menu ≡ > **Moduly**. Úkoly typu „Koupit plavky“ se sem samy sběhnou, další věci připíšeš ručně.",
+     "- **Nákup** – nákupní seznam, najdeš ho ve spodní liště, nebo když lištu vytáhneš nahoru. Úkoly typu „Koupit plavky“ se sem samy sběhnou, další věci připíšeš ručně.",
      "- **Zítra tě čeká / Doplnit** – co je potřeba zabalit nebo nachystat na zítřek. Zaškrtáváš, co je vyřešené.",
      "- **Hotovo** – vyřízené úkoly.",
      "- **Ke kontrole** – záznamy s tečkou, které jsi ještě nezkontroloval.",
@@ -235,7 +235,7 @@ export const FAQ: FaqCat[] = [
     "id": "kronika",
     "q": "Co je Kronika?",
     "a": [
-     "Rodinný nebo osobní deník po dnech. Ke dni si uložíš fotku a pár slov, ke kterým se dá později vracet. Najdeš ji v menu ≡ > **Moduly**.",
+     "Rodinný nebo osobní deník po dnech. Ke dni si uložíš fotku a pár slov, ke kterým se dá později vracet. Najdeš ji ve spodní liště, nebo když lištu vytáhneš nahoru.",
      "Osobní deník vidíš jen ty, rodinný ti, které k němu vybereš. Zápisy z aplikace Day One si můžeš načíst a celou Kroniku zase stáhnout.",
      "Od Zlaté klasiky máš jeden osobní a jeden rodinný deník a u zápisu jednu fotku. V tarifu Jedu bomby je deníků, kolik chceš, a u zápisu až 5 fotek."
     ]
@@ -254,7 +254,7 @@ export const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Co umí modul Auto?",
     "a": [
-     "Zapamatuje si servis, STK, olej i pneumatiky, pohlídá termíny a spočítá, kolik tě auto stojí. Stačí vyfotit účet ze servisu nebo protokol z STK, nebo všechno zapsat ručně. Najdeš ho v menu ≡ > **Moduly**. Patří k tarifům od Zlaté klasiky."
+     "Zapamatuje si servis, STK, olej i pneumatiky, pohlídá termíny a spočítá, kolik tě auto stojí. Stačí vyfotit účet ze servisu nebo protokol z STK, nebo všechno zapsat ručně. Najdeš ho ve spodní liště, nebo když lištu vytáhneš nahoru. Patří k tarifům od Zlaté klasiky."
     ]
    },
    {

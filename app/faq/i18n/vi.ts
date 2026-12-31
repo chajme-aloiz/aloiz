@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Hôm nay** – hôm nay có gì, thẻ **Cho ngày mai**, những việc sắp đến hạn (3 ngày trở xuống) và bên dưới là **Những ngày tới** theo từng ngày. Cuộn xuống để tải thêm các tuần sau.",
      "- **Lịch** – tổng quan theo tháng. Nhấn vào một ngày để xem có gì và thêm mục vào ngày đó.",
      "- **Việc cần làm** – tất cả việc chưa xong: vào một ngày cụ thể, có hạn (“Có hạn chót”) và **Không có ngày**. Chọn thành viên gia đình ở trên cùng.",
-     "- **Mua sắm** – danh sách mua sắm, nằm trong menu ≡ > **Mô-đun**. Những việc như “Mua đồ bơi” tự gom về đây, và bạn có thể tự thêm những thứ khác.",
+     "- **Mua sắm** – danh sách mua sắm, nằm ở thanh dưới cùng hoặc khi kéo thanh đó lên. Những việc như “Mua đồ bơi” tự gom về đây, và bạn có thể tự thêm những thứ khác.",
      "- **Cho ngày mai / Cần chuẩn bị** – cần gói ghém hoặc chuẩn bị gì cho ngày mai. Xong gì thì đánh dấu.",
      "- **Đã xong** – những việc đã hoàn thành.",
      "- **Cần kiểm tra** – những mục có dấu chấm mà bạn chưa kiểm tra.",
@@ -232,7 +232,7 @@ const FAQ: FaqCat[] = [
     "id": "kronika",
     "q": "Nhật ký là gì?",
     "a": [
-     "Nhật ký gia đình hoặc cá nhân theo từng ngày. Mỗi ngày bạn lưu một tấm ảnh và vài dòng để sau này xem lại. Bạn tìm thấy trong menu ≡ > **Mô-đun**.",
+     "Nhật ký gia đình hoặc cá nhân theo từng ngày. Mỗi ngày bạn lưu một tấm ảnh và vài dòng để sau này xem lại. Bạn tìm thấy ở thanh dưới cùng hoặc khi kéo thanh đó lên.",
      "Nhật ký cá nhân chỉ mình bạn thấy, nhật ký gia đình thì những người bạn chọn thấy được. Bạn có thể nhập các mục từ ứng dụng Day One và tải về toàn bộ Nhật ký.",
      "Từ gói Gia đình bạn có một nhật ký cá nhân và một nhật ký gia đình, mỗi mục một ảnh. Với gói Gia đình+ bạn có bao nhiêu nhật ký tùy thích và tối đa 5 ảnh mỗi mục."
     ]
@@ -251,7 +251,7 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Mô-đun Ô tô làm được gì?",
     "a": [
-     "Nó ghi nhớ việc bảo dưỡng, đăng kiểm, dầu và lốp, theo dõi các mốc thời gian và cộng xem ô tô tốn của bạn bao nhiêu. Chỉ cần chụp hóa đơn sửa xe hoặc biên bản đăng kiểm, hoặc tự nhập tất cả. Bạn tìm thấy trong menu ≡ > **Mô-đun**. Có từ gói Gia đình."
+     "Nó ghi nhớ việc bảo dưỡng, đăng kiểm, dầu và lốp, theo dõi các mốc thời gian và cộng xem ô tô tốn của bạn bao nhiêu. Chỉ cần chụp hóa đơn sửa xe hoặc biên bản đăng kiểm, hoặc tự nhập tất cả. Bạn tìm thấy ở thanh dưới cùng hoặc khi kéo thanh đó lên. Có từ gói Gia đình."
     ]
    },
    {

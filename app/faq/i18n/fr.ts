@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Aujourd’hui** – ce qui a lieu aujourd’hui, la carte **Pour demain**, les tâches dont l’échéance approche (3 jours ou moins) et en dessous, jour après jour, **Prochains jours**. En faisant défiler vers le bas, les semaines suivantes se chargent.",
      "- **Calendrier** – vue du mois. Touche un jour pour voir ce qu’il contient et y ajouter un élément.",
      "- **Tâches** – toutes les tâches en cours : à un jour précis, avec échéance (« À échéance ») et **Sans date**. En haut, tu choisis le membre de la famille.",
-     "- **Courses** – liste de courses, tu la trouves dans le menu ≡ > **Modules**. Les tâches comme « Acheter un maillot » s’y rassemblent toutes seules, le reste s’ajoute à la main.",
+     "- **Courses** – liste de courses, tu la trouves dans la barre du bas, ou en tirant la barre vers le haut. Les tâches comme « Acheter un maillot » s’y rassemblent toutes seules, le reste s’ajoute à la main.",
      "- **Pour demain / À compléter** – ce qu’il faut emballer ou préparer pour demain. Tu coches ce qui est réglé.",
      "- **Fait** – tâches terminées.",
      "- **À vérifier** – éléments avec un point que tu n’as pas encore vérifiés.",
@@ -232,7 +232,7 @@ const FAQ: FaqCat[] = [
     "id": "kronika",
     "q": "Qu’est-ce que le Journal ?",
     "a": [
-     "Un journal familial ou personnel, jour par jour. Pour chaque jour, tu gardes une photo et quelques mots, pour y revenir plus tard. Tu le trouves dans le menu ≡ > **Modules**.",
+     "Un journal familial ou personnel, jour par jour. Pour chaque jour, tu gardes une photo et quelques mots, pour y revenir plus tard. Tu le trouves dans la barre du bas, ou en tirant la barre vers le haut.",
      "Ton journal personnel n’est visible que par toi ; le journal familial est visible par les personnes que tu choisis. Tu peux importer des notes de l’application Day One et télécharger tout le Journal.",
      "À partir de la formule Famille, tu as un journal personnel et un journal familial, avec une photo par note. Avec la formule Famille+, tu as autant de journaux que tu veux et jusqu’à 5 photos par note."
     ]
@@ -251,7 +251,7 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Que fait le module Voiture ?",
     "a": [
-     "Il retient l’entretien, le contrôle technique, l’huile et les pneus, surveille les échéances et calcule ce que te coûte ta voiture. Il suffit de photographier la facture du garage ou le procès-verbal du contrôle technique, ou de tout saisir à la main. Tu le trouves dans le menu ≡ > **Modules**. Il est inclus à partir de la formule Famille."
+     "Il retient l’entretien, le contrôle technique, l’huile et les pneus, surveille les échéances et calcule ce que te coûte ta voiture. Il suffit de photographier la facture du garage ou le procès-verbal du contrôle technique, ou de tout saisir à la main. Tu le trouves dans la barre du bas, ou en tirant la barre vers le haut. Il est inclus à partir de la formule Famille."
     ]
    },
    {

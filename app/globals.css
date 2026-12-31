@@ -1396,6 +1396,9 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .tabup{position:absolute;top:-7px;display:flex;transform:rotate(180deg);transition:transform .3s}
 .tabup svg{width:14px;height:14px;stroke-width:2.2}
 .fab.open .tabup{transform:none}
+/* Šipka je otočená, proto je tečka zapsaná dole vlevo a ukáže se nahoře vpravo */
+.updot{position:absolute;bottom:3px;left:-8px;width:8px;height:8px;border-radius:4px;background:var(--rasp)}
+.fab.open .updot{display:none}
 .tabadd{transition:transform .3s,opacity .2s}
 .fab.open .tabadd{transform:scale(.4);opacity:0;visibility:hidden}
 .fab>.drawshade{position:fixed;inset:0;background:rgba(20,20,22,.3);opacity:0;pointer-events:none;transition:opacity .3s}
@@ -1414,6 +1417,7 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .drawlab{max-width:calc(100% + 6px);overflow-wrap:anywhere}
 @media (max-width:350px){.drawmod{font-size:12px}}
 .drawhint{margin:18px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.drawabout{display:block;margin:12px auto -6px;padding:10px 16px;border:none;background:transparent;color:var(--rasp);font-size:14px;font-weight:600}
 .drawmod.lift{opacity:0}
 .tab.lift{opacity:.25}
 .drawmod.aim .modic{box-shadow:0 0 0 2px var(--rasp)}
@@ -1425,7 +1429,6 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:reduce){.drawer,.drawshade,.tabup,.tabadd{transition:none}}
 .topgap{height:8px}
 .menudd .iconbtn{position:relative}
-.menudot{position:absolute;top:9px;inset-inline-end:9px;width:8px;height:8px;border-radius:4px;background:var(--rasp)}
 .menusep{height:1px;background:var(--line);margin:6px 8px}
 .barcount{display:block;margin-top:10px;font-size:13px;color:var(--muted)}
 .barlist{margin-top:8px}
