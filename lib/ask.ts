@@ -6,7 +6,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AI_LANG, type Lang } from "./i18n-server";
-import { kidsAsSeenBy, inScope, privateToOtherUser, scopeOf } from "./family";
+import { accessFor, kidsAsSeenBy, inScope, privateToOtherUser, scopeOf, seesItem, seesMember } from "./family";
 import { allRows } from "./rows";
 import { addDays, expand, localNow, type Item } from "./notify";
 import { ruleCs } from "./repeat.js";
@@ -63,15 +63,16 @@ function payText(p: unknown) {
 /** Načte rodinu a její položky (opakované rozbalené na jednotlivé termíny) jako krátké řádky pro AI. */
 async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz: string) {
   const scope = await scopeOf(db, userId);
-  const [{ data: kidRows }, { data: itemRows }] = await Promise.all([
+  const [access, { data: kidRows }, { data: itemRows }] = await Promise.all([
+    accessFor(db, userId),
     inScope(db.from("children").select("id,name,nicks"), scope, "id"),
     allRows<Record<string, unknown>>((a, b) => inScope(db.from("items").select("*"), scope, "child_id").order("id").range(a, b)).then((data) => ({ data })),
   ]);
-  const kids = await kidsAsSeenBy(db, userId, (kidRows || []) as { id: string; name: string; nicks?: string }[], lang);
+  const kids = await kidsAsSeenBy(db, userId, ((kidRows || []) as { id: string; name: string; nicks?: string }[]).filter((k) => seesMember(access, k.id)), lang);
   const nameOf = new Map(kids.map((k) => [k.id, k.name]));
   const today = localNow(new Date(), tz).date;
   const from = addDays(today, -60), to = addDays(today, 180);
-  const rows = ((itemRows || []) as (Item & Record<string, unknown>)[]).filter((i) => !privateToOtherUser(i, userId));
+  const rows = ((itemRows || []) as (Item & Record<string, unknown>)[]).filter((i) => !privateToOtherUser(i, userId) && seesItem(access, i));
   const dated = expand(rows, from, to) as (Item & Record<string, unknown> & { occ: string })[];
   const undated = rows.filter((i) => !i.due_date).map((i) => ({ ...i, occ: "" }));
   const all = [...dated, ...undated].sort((a, b) => (a.occ || "9999").localeCompare(b.occ || "9999") || (a.due_time || "99").localeCompare(b.due_time || "99"));
@@ -97,7 +98,7 @@ async function familyContext(db: SupabaseClient, userId: string, lang: Lang, tz:
       ...extra,
     ].filter(Boolean).join(" | ");
   });
-  return { kids, today, lines, scope };
+  return { kids, today, lines, scope, full: access.full };
 }
 
 const cut = (v: unknown, n = 80) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -176,8 +177,9 @@ async function modulesContext(db: SupabaseClient, scope: { col: string; val: str
 /** Odpoví na dotaz rodiče podle jeho kalendáře a úkolů. Vrací prostý text (hodí se i do WhatsAppu). */
 export async function answerQuestion(db: SupabaseClient, profile: { id: string; tz?: string }, question: string, lang: Lang, model?: string, meter?: Meter, history: { question: string; answer: string }[] = []): Promise<string> {
   const tz = profile.tz || "Europe/Prague";
-  const { kids, today, lines, scope } = await familyContext(db, profile.id, lang, tz);
-  const modules = await modulesContext(db, scope).catch((e) => { console.error("ask modules failed", e instanceof Error ? e.message : e); return ""; });
+  const { kids, today, lines, scope, full } = await familyContext(db, profile.id, lang, tz);
+  // Účtenky, auto a předplatné vidí jen plný přístup (chůva a babička ne)
+  const modules = !full ? "" : await modulesContext(db, scope).catch((e) => { console.error("ask modules failed", e instanceof Error ? e.message : e); return ""; });
   const { data: prof } = await db.from("profiles").select("district").eq("id", profile.id).maybeSingle();
   const school = await timetableLines(db, profile.id, new Map(kids.map((k) => [k.id, k.name])), today, lang, prof?.district || "").catch((e) => { console.error("ask timetable failed", e instanceof Error ? e.message : e); return []; });
   const weekday = new Date(today + "T12:00:00Z").toLocaleDateString("cs-CZ", { weekday: "long", timeZone: "UTC" });

@@ -1314,6 +1314,11 @@ html.today-sticky-on .bgbar{inset-block-start:calc(max(24px,env(safe-area-inset-
 /* Spodní lišta (uživatel 15. 12.): Dnes, až 3 tlačítka podle Nastavení a uprostřed Přidat */
 .fab.hasbar{bottom:0;padding:0;display:block}
 html.hasbar .app{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
+/* Hláška při otevřeném okně: nad oknem, nahoře, ať nezakryje jeho tlačítka */
+.toast{z-index:120}
+body:has(.dlgwrap:not(.out)) .toast{bottom:auto!important;top:calc(16px + env(safe-area-inset-top,0px))}
+.wholist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.wholist .btn{width:100%;justify-content:center;gap:10px}
 html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .tabbar{display:flex;align-items:flex-start;justify-content:space-around;min-height:76px;max-width:480px;margin:0 auto;padding:8px max(8px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--card);border-top:1px solid var(--line)}
 @media (min-width:481px){.tabbar{border-inline:1px solid var(--line);border-radius:20px 20px 0 0}}
