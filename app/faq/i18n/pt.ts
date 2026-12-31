@@ -293,7 +293,7 @@ const FAQ: FaqCat[] = [
     "id": "narozeniny",
     "q": "Como adiciono aniversários e datas especiais?",
     "a": [
-     "Abra **Calendário**, toque no título e escolha **Editar aniversários e datas especiais**, ou **Aniversários dos contatos** para carregá-los de um arquivo de contatos. Lembro você todo ano e, se você informar o ano, mostro também quantos anos são. Você pode organizar os dias em grupos e escolher se um grupo é visto pela família ou só por você. É grátis. Em cada pessoa você pode ativar **Lembrar do presente** e alguns dias antes eu crio uma tarefa; anote ideias de presente durante o ano. Adicione a data de nascimento dos filhos nas configurações da família. O jeito mais rápido de anotar uma ideia é o ícone **Presente** na tela de adicionar, mesmo sem saber o aniversário."
+     "Abra **Calendário**, toque no título e escolha **Aniversários**. Toque em um nome para editar, ou toque no título Aniversários e datas especiais e escolha **Aniversários dos contatos** para carregá-los de um arquivo de contatos. Lembro você todo ano e, se você informar o ano, mostro também quantos anos são. Você pode organizar os dias em grupos e escolher se um grupo é visto pela família ou só por você. É grátis. Em cada pessoa você pode ativar **Lembrar do presente** e alguns dias antes eu crio uma tarefa; anote ideias de presente durante o ano. Adicione a data de nascimento dos filhos nas configurações da família. O jeito mais rápido de anotar uma ideia é o ícone **Presente** na tela de adicionar, mesmo sem saber o aniversário."
     ]
    },
    {

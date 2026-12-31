@@ -293,7 +293,7 @@ const FAQ: FaqCat[] = [
     "id": "narozeniny",
     "q": "Ako pridám narodeniny a výročia?",
     "a": [
-     "Otvor **Kalendár**, ťukni na nadpis a vyber **Upraviť narodeniny a výročia**, alebo **Narodeniny z kontaktov** a načítaj ich zo súboru s kontaktmi. Každý rok ich pripomeniem, a keď vyplníš rok, ukážem aj počet rokov. Dni môžeš dať do skupín a pri skupine vybrať, či ju uvidí rodina, alebo len ty. Je to zadarmo. Pri každom môžeš zapnúť **Pripomenúť darček** a pár dní vopred ti založím úlohu, nápady na darček si k nemu zapisuj počas roka. Deťom doplň dátum narodenia v **Nastavenia > Rodina**. Nápad zapíšeš najrýchlejšie v **Pridať > Darček**, aj k človeku, ktorého narodeniny nepoznáš."
+     "Otvor **Kalendár**, ťukni na nadpis a vyber **Narodeniny**. Ťuknutím na meno záznam upravíš, a keď ťukneš na nadpis Narodeniny a výročia, nájdeš tam **Narodeniny z kontaktov** a načítaš ich zo súboru s kontaktmi. Každý rok ich pripomeniem, a keď vyplníš rok, ukážem aj počet rokov. Dni môžeš dať do skupín a pri skupine vybrať, či ju uvidí rodina, alebo len ty. Je to zadarmo. Pri každom môžeš zapnúť **Pripomenúť darček** a pár dní vopred ti založím úlohu, nápady na darček si k nemu zapisuj počas roka. Deťom doplň dátum narodenia v **Nastavenia > Rodina**. Nápad zapíšeš najrýchlejšie v **Pridať > Darček**, aj k človeku, ktorého narodeniny nepoznáš."
     ]
    },
    {
