@@ -294,7 +294,7 @@ const FAQ: FaqCat[] = [
     "id": "narozeniny",
     "q": "Làm sao để thêm sinh nhật và ngày kỷ niệm?",
     "a": [
-     "Mở **Lịch**, chạm vào tiêu đề và chọn **Sinh nhật**. Chạm vào tên để sửa, hoặc chạm vào tiêu đề Sinh nhật và ngày kỷ niệm và chọn **Sinh nhật từ danh bạ** để nhập từ tệp danh bạ. Tôi sẽ nhắc bạn mỗi năm, và nếu bạn điền năm, tôi hiện cả số năm. Bạn có thể xếp các ngày vào nhóm và chọn nhóm đó cả nhà thấy hay chỉ mình bạn. Miễn phí. Với mỗi người, bạn có thể bật **Nhắc mua quà**, tôi sẽ tạo việc cần làm trước vài ngày; hãy ghi ý tưởng quà tặng trong cả năm. Thêm ngày sinh của con trong phần cài đặt gia đình. Cách nhanh nhất để ghi ý tưởng là biểu tượng **Quà** ở màn hình thêm, kể cả khi bạn không biết sinh nhật của người đó."
+     "Mở **Lịch**, chạm vào menu ≡ và chọn **Sinh nhật**. Chạm vào tên để sửa, hoặc chạm vào menu ≡ ở màn hình Sinh nhật và ngày kỷ niệm và chọn **Sinh nhật từ danh bạ** để nhập từ tệp danh bạ. Tôi sẽ nhắc bạn mỗi năm, và nếu bạn điền năm, tôi hiện cả số năm. Bạn có thể xếp các ngày vào nhóm và chọn nhóm đó cả nhà thấy hay chỉ mình bạn. Miễn phí. Với mỗi người, bạn có thể bật **Nhắc mua quà**, tôi sẽ tạo việc cần làm trước vài ngày; hãy ghi ý tưởng quà tặng trong cả năm. Thêm ngày sinh của con trong phần cài đặt gia đình. Cách nhanh nhất để ghi ý tưởng là biểu tượng **Quà** ở màn hình thêm, kể cả khi bạn không biết sinh nhật của người đó."
     ]
    },
    {

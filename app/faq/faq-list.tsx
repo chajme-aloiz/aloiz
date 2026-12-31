@@ -35,20 +35,21 @@ export default function FaqList({ faq: FAQ, ui }: { faq: FaqCat[]; ui: FaqUi }) 
   const [open, setOpen] = useState<Set<string>>(new Set());
   const index = useMemo(() => FAQ.map((c) => ({ ...c, items: c.items.map((it) => ({ ...it, text: it.q + " " + it.a.join(" ") })) })), [FAQ]);
 
-  // Odkaz na konkrétní otázku (/faq#lojzici): otevřít ji a posunout k ní
+  // Odkaz na konkrétní otázku (/faq#lojzici) nebo téma: otevřít (u otázky i její téma) a posunout k ní
   useEffect(() => {
     const go = () => {
       const id = decodeURIComponent(location.hash.slice(1));
-      if (!id || !FAQ.some((c) => c.items.some((it) => it.id === id))) return;
-      setOpen((o) => new Set(o).add(id));
-      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
+      const cat = id ? FAQ.find((c) => c.id === id || c.items.some((it) => it.id === id)) : undefined;
+      if (!cat) return;
+      setOpen((o) => new Set(o).add("t:" + cat.id).add(id));
+      requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" })));
     };
     go();
     window.addEventListener("hashchange", go);
     return () => window.removeEventListener("hashchange", go);
   }, [FAQ]);
 
-    const found = index.map((c) => ({ ...c, items: c.items.filter((it) => faqHit(it.text, q)) })).filter((c) => c.items.length);
+  const found = index.map((c) => ({ ...c, items: c.items.filter((it) => faqHit(it.text, q)) })).filter((c) => c.items.length);
   const searching = q.trim() !== "";
   const toggle = (id: string, on: boolean) => setOpen((o) => { const n = new Set(o); if (on) n.add(id); else n.delete(id); return n; });
 
@@ -56,24 +57,23 @@ export default function FaqList({ faq: FAQ, ui }: { faq: FaqCat[]; ui: FaqUi }) 
     <>
       <input className="faqsearch" type="search" placeholder={ui.ph} aria-label={ui.search}
         value={q} onChange={(e) => setQ(e.target.value)} />
-      {!searching && (
-        <nav className="chips faqcats" aria-label={ui.cats}>
-          {FAQ.map((c) => <a key={c.id} className="chip" href={"#" + c.id}>{c.title}</a>)}
-        </nav>
-      )}
       {searching && !found.length && <p className="muted faqnone">{ui.none.replace("{q}", q)}</p>}
-      {found.map((c) => (
-        <section key={c.id} id={c.id} className="faqcat">
-          <h2 className="faqcath">{c.title}</h2>
-          {c.items.map((it) => (
-            <details key={it.id} id={it.id} className="faqitem" open={searching || open.has(it.id)}
-              onToggle={(e) => { if (!searching) toggle(it.id, (e.currentTarget as HTMLDetailsElement).open); }}>
-              <summary>{it.q}</summary>
-              <div className="faqa">{answer(it.a)}</div>
-            </details>
-          ))}
-        </section>
-      ))}
+      {/* Obsah: rozklikávací témata, pod každým jeho otázky (uživatel 1. 1. 2027). Při hledání je rozbalené, co se našlo. */}
+      <div className="faqtoc" role="group" aria-label={ui.cats}>
+        {found.map((c) => (
+          <details key={c.id} id={c.id} className="faqcat" open={searching || open.has("t:" + c.id)}
+            onToggle={(e) => { if (e.target === e.currentTarget && !searching) toggle("t:" + c.id, e.currentTarget.open); }}>
+            <summary><h2>{c.title}</h2><span className="faqn">{c.items.length}</span></summary>
+            {c.items.map((it) => (
+              <details key={it.id} id={it.id} className="faqitem" open={searching || open.has(it.id)}
+                onToggle={(e) => { if (!searching) toggle(it.id, e.currentTarget.open); }}>
+                <summary>{it.q}</summary>
+                <div className="faqa">{answer(it.a)}</div>
+              </details>
+            ))}
+          </details>
+        ))}
+      </div>
     </>
   );
 }

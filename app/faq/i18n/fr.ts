@@ -294,7 +294,7 @@ const FAQ: FaqCat[] = [
     "id": "narozeniny",
     "q": "Comment ajouter des anniversaires et des dates à fêter ?",
     "a": [
-     "Ouvre **Calendrier**, touche le titre et choisis **Anniversaires**. Touche un nom pour le modifier, ou touche le titre Anniversaires et dates à fêter et choisis **Anniversaires des contacts** pour les charger depuis un fichier de contacts. Je te les rappelle chaque année et, si tu indiques l’année, j’affiche aussi le nombre d’années. Tu peux ranger les dates en groupes et choisir si un groupe est visible par la famille ou par toi seul. C’est gratuit. Pour chaque personne, tu peux activer **Rappeler le cadeau** : je crée une tâche quelques jours avant, et tu peux noter tes idées de cadeau toute l’année. Ajoute la date de naissance des enfants dans les réglages de la famille. Le plus rapide pour noter une idée : l’icône **Cadeau** sur l’écran d’ajout, même si tu ne connais pas l’anniversaire."
+     "Ouvre **Calendrier**, touche le menu ≡ et choisis **Anniversaires**. Touche un nom pour le modifier, ou touche le menu ≡ dans Anniversaires et dates à fêter et choisis **Anniversaires des contacts** pour les charger depuis un fichier de contacts. Je te les rappelle chaque année et, si tu indiques l’année, j’affiche aussi le nombre d’années. Tu peux ranger les dates en groupes et choisir si un groupe est visible par la famille ou par toi seul. C’est gratuit. Pour chaque personne, tu peux activer **Rappeler le cadeau** : je crée une tâche quelques jours avant, et tu peux noter tes idées de cadeau toute l’année. Ajoute la date de naissance des enfants dans les réglages de la famille. Le plus rapide pour noter une idée : l’icône **Cadeau** sur l’écran d’ajout, même si tu ne connais pas l’anniversaire."
     ]
    },
    {
