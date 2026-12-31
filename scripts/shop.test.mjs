@@ -55,3 +55,8 @@ test("název v Nákupu: dvojtečka za slovesem zmizí", () => {
   assert.equal(shopName("Beli baju renang"), "Baju renang");
   assert.equal(shopName("Mua đồ bơi"), "Đồ bơi");
 });
+test("nákup s dvojtečkou (věci v 1. pádu od AI) je seznam i jedna věc", () => {
+  assert.deepEqual(items("Koupit: voda, šunka, láhev na pití"), ["voda", "šunka", "láhev na pití"]);
+  assert.equal(round("Koupit: voda, šunka"), "Koupit: voda, šunka");
+  assert.equal(shopName("Koupit: pláštěnka"), "Pláštěnka");
+});
