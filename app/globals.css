@@ -2259,6 +2259,7 @@ html.hashero .fab:not(.open){z-index:2}
 .sickwho{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:8px 0 16px}
 .sickwho .dot{flex:none}
 .sickacts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sickfoot{justify-content:center;margin:36px 0 12px}
 .sickkid .dlgbtns{flex-flow:row-reverse wrap}
 .sickkid .dlgbtns .btn{flex:1 1 0;width:auto;min-width:min-content}
 
