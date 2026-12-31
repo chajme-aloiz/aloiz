@@ -68,8 +68,9 @@ export async function POST(req: Request) {
     return Response.json({ items, usage, ...saved });
   } catch (e) {
     // Zkouška: moc velká zpráva (poznáno ještě před čtením) se nepočítá, jde to zkusit znovu s menší.
+    // Výpadek AI (outage) pokus taky vrací.
     // Když AI už četla (i neúspěšně), pokus propadá, ať se limit nedá obcházet chybnými soubory.
-    if (reserved && e instanceof ExtractError && (e.code === "too_big" || e.code === "bad_input" || e.code === "rate_limited")) await releaseTrial(db, user.id).catch(() => {});
+    if (reserved && e instanceof ExtractError && (e.outage || e.code === "too_big" || e.code === "bad_input" || e.code === "rate_limited")) await releaseTrial(db, user.id).catch(() => {});
     if (e instanceof NoLojzikError) return Response.json({ error: "no_lojzik" }, { status: 402 });
     if (e instanceof TrialError) return Response.json({ error: e.code }, { status: e.code === "no_lojzik" ? 402 : e.code === "trial_busy" ? 429 : 403 });
     if (trial && e instanceof ExtractError && e.code === "too_big") return Response.json({ error: "trial_big" }, { status: 413 });

@@ -197,7 +197,8 @@ export type FoundReceipt = {
 };
 
 export class ExtractError extends Error {
-  constructor(public code: "refused" | "rate_limited" | "bad_input" | "failed" | "too_big", message: string) { super(message); }
+  constructor(public code: "refused" | "rate_limited" | "bad_input" | "failed" | "too_big", message: string,
+    /** Výpadek AI: nic nepřečetla, pokus na zkoušku se vrací */ public outage = false) { super(message); }
 }
 
 const TZ = "Europe/Prague";
@@ -466,7 +467,7 @@ export async function extractItems(input: {
     try { n = (await anthropic().messages.countTokens({ model: model || smart, messages: [{ role: "user", content }] })).input_tokens; }
     catch (e) {
       if (e instanceof Anthropic.BadRequestError) throw new ExtractError("too_big", e.message);
-      throw new ExtractError("failed", e instanceof Error ? e.message : "count failed");
+      throw new ExtractError("failed", e instanceof Error ? e.message : "count failed", true);
     }
     if (n > trial.maxTokens) throw new ExtractError("too_big", "Zkouška: " + n + " tokenů");
   }
@@ -505,7 +506,7 @@ export async function extractItems(input: {
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) throw new ExtractError("rate_limited", "Moc požadavků");
     if (e instanceof Anthropic.BadRequestError) throw new ExtractError("bad_input", e.message);
-    throw new ExtractError("failed", e instanceof Error ? e.message : "Neznámá chyba");
+    throw new ExtractError("failed", e instanceof Error ? e.message : "Neznámá chyba", e instanceof Anthropic.APIError);
   }
   if (res?.stop_reason === "refusal") throw new ExtractError("refused", "Odmítnuto");
   const parsed = (res ? res.parsed_output : { items: [], more: mods }) as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[]; subs?: z.infer<typeof SubSchema>[]; car?: z.infer<typeof CarSchema>[]; chron?: z.infer<typeof ChronSchema>[]; expenses?: z.infer<typeof ExpenseSchema>[] } | null;

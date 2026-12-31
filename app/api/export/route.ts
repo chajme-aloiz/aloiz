@@ -1,7 +1,7 @@
 // GET /api/export: stažení všech dat přihlášeného rodiče a jeho rodiny jako jeden soubor JSON
 // (Nastavení > Účet > Stáhnout moje data). Slouží jako záloha a pro přenos dat jinam (GDPR, přenositelnost).
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
-import { accessFor, kidsAsSeenBy, inScope, privateToOtherUser, scopeOf, seesMember } from "@/lib/family";
+import { accessFor, kidsAsSeenBy, inScope, privateToOtherUser, scopeOf, seesItem, seesMember } from "@/lib/family";
 import { exportChronicles } from "@/lib/chronicle-server";
 import { exportExpenses } from "@/lib/expenses-server";
 import { normLang } from "@/lib/i18n-server";
@@ -36,14 +36,16 @@ export async function GET(req: Request) {
   const schools = await db.from("school_links").select("system,school_name,school_url,username,student_name,child_id,last_sync,created_at").eq("user_id", user.id);
   const p = (profile || {}) as Record<string, unknown>;
   const members = await kidsAsSeenBy(db, user.id, (kids || []) as { id: string; name: string }[], normLang(p.lang));
-  const visibleItems = items.filter((i) => !privateToOtherUser(i, user.id));
+  // Chůva a babička si stáhnou jen to, co vidí v aplikaci; původní zprávy jen plný přístup
+  const access = await accessFor(db, user.id);
+  const visibleItems = items.filter((i) => !privateToOtherUser(i, user.id) && seesItem(access, i));
   const privateSourceIds = new Set(items.filter((i) => privateToOtherUser(i, user.id)).map((i) => i.source_id).filter(Boolean));
 
   // Fotky a PDF: odkazy na stažení platí jen pár dní, proto je u nich uvedeno datum
   const until = new Date(Date.now() + DAYS * 86400 * 1000).toISOString();
   const outSources = [];
   for (const s of sources) {
-    if (privateSourceIds.has(s.id)) continue;
+    if (privateSourceIds.has(s.id) || (!access.full && s.user_id !== user.id)) continue;
     // Zašifrovaný zdroj (lib/source-seal.ts): server ho přečíst neumí, otevře ho jen aplikace v zařízení uživatele
     if (s.enc) {
       outSources.push({ id: s.id, kind: s.kind, label: s.label, encrypted: true, created_at: s.created_at });
@@ -78,7 +80,6 @@ export async function GET(req: Request) {
   const plain = (l: R[]) => l.map(({ user_id: _u, family_id: _f, ...x }) => x);
 
   // Rozvrhy dětí (bez tabulky timetables prostě prázdné)
-  const access = await accessFor(db, user.id);
   const kidIds = ((kids || []) as { id: string }[]).map((k) => k.id).filter((id) => seesMember(access, id));
   const timetables = await db.from("timetables").select("child_id,source,hours,lessons,days,bring,notify,synced_at").in("child_id", kidIds);
 

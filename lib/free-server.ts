@@ -3,7 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { FREE_KINDS, FREE_PARTS, findFree, freeDefaults, slotHolidays, takesTime } from "./free.js";
-import { accessFor, inScope, memberIds, privateToOtherUser, scopeOf, seesMember, type Scope } from "./family";
+import { accessFor, inScope, memberIds, privateToOtherUser, scopeOf, seesItem, type Scope } from "./family";
 import { addDays, expand, type Item } from "./notify";
 import { familyHolidays, holidayName, holidaysBetween, memberDistrict } from "./holidays.js";
 import { freeName } from "./timetable-server";
@@ -30,7 +30,11 @@ export async function busyOf(db: SupabaseClient, userId: string, scope: Scope, k
     return (onlyPrivate ? q.eq("is_private", true) : q).order("id").range(a, b);
   });
   const access = await accessFor(db, userId);
-  const list = rows.filter((i) => seesMember(access, i.child_id, i.also_ids) && (!onlyPrivate || privateToOtherUser(i, userId)));
+  const list = rows.filter((i) => seesItem(access, i) && (!onlyPrivate || privateToOtherUser(i, userId)));
+  // Úkoly a akce „Rodiče“ jsou pro lidi s plným přístupem, ne pro chůvu a babičku
+  const read = scope.col === "family_id" && list.some((i) => i.for_parents)
+    ? (await db.from("family_members").select("self_child_id").eq("family_id", scope.val).eq("role", "read")).data || [] : [];
+  const helpers = new Set(read.map((m) => m.self_child_id));
   const out: Busy[] = [];
   // Vícedenní akce má v expand jen první den, proto se začíná o 60 dní dřív (delší akce apka nedovolí)
   for (const i of expand(list, addDays(from, -60), to) as (Row & { occ: string })[]) {
@@ -39,7 +43,7 @@ export async function busyOf(db: SupabaseClient, userId: string, scope: Scope, k
     const len = src ? Math.max(0, Math.round((Date.parse(src.end_date!) - Date.parse(src.due_date)) / 864e5)) : 0;
     const endDate = len ? addDays(i.due_date, len) : "";
     if ((endDate || i.due_date) < from) continue;
-    const group = [...(i.for_parents ? kids.filter((k) => adults.has(k.id)) : []), ...(i.for_kids ? kids.filter((k) => !adults.has(k.id)) : [])].map((k) => k.id);
+    const group = [...(i.for_parents ? kids.filter((k) => adults.has(k.id) && !helpers.has(k.id)) : []), ...(i.for_kids ? kids.filter((k) => !adults.has(k.id)) : [])].map((k) => k.id);
     const ids = i.for_parents || i.for_kids ? group : memberIds(i);
     out.push({ ids: ids.length ? ids : null, date: i.due_date, endDate, time: i.due_time || "", endTime: i.end_time || "",
       title: privateToOtherUser(i, userId) ? "" : i.title, key: i.id + "@" + i.due_date });

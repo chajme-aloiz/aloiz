@@ -66,7 +66,7 @@ export async function kidsAsSeenBy<T extends { id: string; name: string }>(db: S
   return withMe(named, self, lang);
 }
 
-/** Přístup účtu v rodině: plný, nebo jen ke čtení (chůva, babička), případně jen k vybraným členům. */
+/** Přístup účtu v rodině: plný, nebo jen ke čtení (chůva, babička), kids = koho vidí. */
 export type Access = { full: boolean; kids: string[]; self: string };
 const FULL: Access = { full: true, kids: [], self: "" };
 
@@ -76,13 +76,42 @@ export async function accessOf(db: SupabaseClient, userIds: string[]) {
   if (!userIds.length) return map;
   const data = await rowsIn<{ user_id: string; role: string; kids: string[] | null; self_child_id: string | null }>(userIds, (ids, a, b) => db.from("family_members").select("user_id,role,kids,self_child_id").in("user_id", ids).order("user_id").range(a, b)).catch(() => []);
   for (const r of data) map.set(r.user_id, { full: r.role !== "read", kids: r.role === "read" ? r.kids || [] : [], self: r.self_child_id || "" });
+  // Jen ke čtení a nikdo nevybraný zvlášť = všechny děti rodiny, ne dospělí (stejně jako can_see_member v pristup-chuvy.sql)
+  const open = [...map].filter(([, a]) => !a.full && !a.kids.length).map(([id]) => id);
+  if (open.length) {
+    const fams = await familiesOf(db, open);
+    const kids = await kidsOfFamilies(db, [...new Set(fams.values())]);
+    for (const id of open) map.get(id)!.kids = kids.get(fams.get(id) || "") || [];
+  }
+  return map;
+}
+
+/** Děti rodin (rodina → id dětí): bez dospělých a bez lidí s vlastním účtem, i se společnými dětmi od druhé domácnosti. */
+async function kidsOfFamilies(db: SupabaseClient, familyIds: string[]) {
+  const map = new Map<string, string[]>();
+  if (!familyIds.length) return map;
+  type Row = { id: string; family_id: string; adult?: boolean | null };
+  const [rows, accounts, shared] = await Promise.all([
+    rowsIn<Row>(familyIds, (ids, a, b) => db.from("children").select("*").in("family_id", ids).order("id").range(a, b)).catch(() => [] as Row[]),
+    rowsIn<{ user_id: string; self_child_id: string | null }>(familyIds, (ids, a, b) => db.from("family_members").select("user_id,self_child_id").in("family_id", ids).order("user_id").range(a, b)).catch(() => []),
+    sharedKidsOf(db, familyIds),
+  ]);
+  const own = new Set(accounts.map((m) => m.self_child_id).filter(Boolean));
+  for (const f of familyIds) {
+    const home = rows.filter((c) => c.family_id === f && !(typeof c.adult === "boolean" ? c.adult : own.has(c.id))).map((c) => c.id);
+    map.set(f, [...new Set([...home, ...(shared.get(f) || [])])]);
+  }
   return map;
 }
 export const accessFor = async (db: SupabaseClient, userId: string) => (await accessOf(db, [userId])).get(userId) || FULL;
 
 /** Vidí účet položky tohoto člena rodiny? (also = další členové u záznamu pro víc lidí) */
 export const seesMember = (a: Access | undefined, childId: string | null | undefined, also?: string[] | null) =>
-  !a || a.full || !a.kids.length || [childId, ...(also || [])].some((id) => !!id && (a.kids.includes(id) || id === a.self));
+  !a || a.full || [childId, ...(also || [])].some((id) => !!id && (a.kids.includes(id) || id === a.self));
+
+/** Vidí účet tento záznam? Úkoly pro rodiče jen plný přístup; záznam pro všechny děti (i celou rodinu) i chůva a babička. */
+export const seesItem = (a: Access | undefined, i: { child_id?: string | null; also_ids?: string[] | null; for_parents?: boolean | null; for_kids?: boolean | null }) =>
+  !a || a.full || !!i.for_kids || (!i.for_parents && seesMember(a, i.child_id, i.also_ids));
 
 /** Všichni členové záznamu: hlavní child_id a další (also_ids, víc lidí u jednoho záznamu). */
 export const memberIds = (i: { child_id?: string | null; also_ids?: string[] | null }) =>

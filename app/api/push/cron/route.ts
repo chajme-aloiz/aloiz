@@ -13,7 +13,7 @@ import { remindDocs } from "@/lib/hlidac-server";
 import { digestLines } from "@/lib/timetable-server";
 import { pocketLines } from "@/lib/pocket-server";
 import { syncDueCarRegistry } from "@/lib/car-registry";
-import { accessOf, familiesOf, kidsAsSeenBy, privateToOtherUser, seesMember, sharedKidsOf } from "@/lib/family";
+import { accessOf, familiesOf, kidsAsSeenBy, privateToOtherUser, seesItem, seesMember, sharedKidsOf } from "@/lib/family";
 import { allRows, rowsIn } from "@/lib/rows";
 import { normLang } from "@/lib/i18n-server";
 import { remindLimits, remindStatements } from "@/lib/expenses-server";
@@ -80,7 +80,7 @@ export async function GET(req: Request) {
     // Chůva nebo babička s přístupem jen k vybraným dětem dostává jen jejich věci
     const acc = access.get(p.id);
     const mine = kids.filter((k) => kidOf(k, key));
-    const userItems = items.filter((i) => itemOf(i, key) && !privateToOtherUser(i, p.id) && seesMember(acc, i.child_id, i.also_ids));
+    const userItems = items.filter((i) => itemOf(i, key) && !privateToOtherUser(i, p.id) && seesItem(acc, i));
     let notes = dueNotes(now, s, userItems, mine, 20, p.id);
     const mineWoken = (woken || []).filter((w) => w.user_id === p.id);
     if (!notes.length && !mineWoken.length) continue;

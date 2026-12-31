@@ -1078,5 +1078,7 @@ drop trigger if exists items_author on public.items;
 create trigger items_author before update on public.items
   for each row execute function public.set_item_author();
 
+-- Nová databáze: po tomhle souboru a po vic-lidi.sql spustit i pristup-chuvy.sql (co vidí chůva a babička, barva po připojení k rodině)
+
 -- Ať Data API hned ví o nových sloupcích
 notify pgrst, 'reload schema';
