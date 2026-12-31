@@ -1,5 +1,6 @@
 // Dotazy rodiče nad vlastním kalendářem („Kdy má Ema příště tělocvik?“, „Co mám tento týden zaplatit?“).
 // Stejná cesta pro aplikaci (/api/ask) i WhatsApp. Běží jen na serveru.
+import { safeTz } from "./tz.js";
 import { measure, type Meter } from "@/lib/lojzik";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -176,7 +177,7 @@ async function modulesContext(db: SupabaseClient, scope: { col: string; val: str
 
 /** Odpoví na dotaz rodiče podle jeho kalendáře a úkolů. Vrací prostý text (hodí se i do WhatsAppu). */
 export async function answerQuestion(db: SupabaseClient, profile: { id: string; tz?: string }, question: string, lang: Lang, model?: string, meter?: Meter, history: { question: string; answer: string }[] = []): Promise<string> {
-  const tz = profile.tz || "Europe/Prague";
+  const tz = safeTz(profile.tz);
   const { kids, today, lines, scope, full } = await familyContext(db, profile.id, lang, tz);
   // Účtenky, auto a předplatné vidí jen plný přístup (chůva a babička ne)
   const modules = !full ? "" : await modulesContext(db, scope).catch((e) => { console.error("ask modules failed", e instanceof Error ? e.message : e); return ""; });

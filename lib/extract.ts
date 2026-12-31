@@ -1,4 +1,5 @@
 // Čtení školních zpráv přes Claude API. Běží jen na serveru (klíč ANTHROPIC_API_KEY).
+import { safeTz } from "./tz.js";
 import { measure, type Meter } from "@/lib/lojzik";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -201,12 +202,12 @@ export class ExtractError extends Error {
     /** Výpadek AI: nic nepřečetla, pokus na zkoušku se vrací */ public outage = false) { super(message); }
 }
 
-const TZ = "Europe/Prague";
-export function pragueToday(): { iso: string; weekday: string } {
-  const now = new Date();
+/** Dnešek v pásmu rodiny: podle něj AI převádí „zítra“ na datum. */
+function todayFor(tz?: string): { iso: string; weekday: string } {
+  const now = new Date(), timeZone = safeTz(tz);
   return {
-    iso: new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(now),
-    weekday: now.toLocaleDateString("cs-CZ", { weekday: "long", timeZone: TZ }),
+    iso: new Intl.DateTimeFormat("sv-SE", { timeZone }).format(now),
+    weekday: now.toLocaleDateString("cs-CZ", { weekday: "long", timeZone }),
   };
 }
 
@@ -234,11 +235,11 @@ export const MAX_UNIONS = 14;
   }
 }
 
-function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang, mods: Mod[] = [], cars?: KnownCar[]): string {
+function systemPrompt(kids: Kid[], events: KnownEvent[], lang: Lang, mods: Mod[] = [], cars?: KnownCar[], tz?: string): string {
   const out = AI_LANG[lang];
   // České vzorové věty AI v jiném jazyce opisovala doslova („Chybí datum“ v anglické apce), proto je dostane jen česká
   const ex = (cs: string, en: string) => (lang === "cs" ? `česky ${cs}` : `${lang === "en" ? "anglicky" : `význam anglicky, ale piš v jazyce ${out}:`} ${en}`);
-  const t = pragueToday();
+  const t = todayFor(tz);
   const list = kids.map((c) => ({ id: c.id, jmeno: c.name, prezdivky: c.nicks || "", trida: c.cls || "", skola: c.school || "", ...(c.self ? { ja: true } : {}),
     ...(c.adult !== undefined ? { dospely: !!c.adult } : {}) }));
   const known = events.map((e) => ({
@@ -304,8 +305,8 @@ const CHOSEN_RULES: Partial<Record<ReadMod, string>> = {
   car: `${CHOSEN} Vyplň do car aspoň jednu položku, i když jde o tankování, mytí, parkování nebo jen poznámku k autu; když žádný druh nesedí, dej kind "jine". title vyplň vždy. Když rodič událost popisuje sám svými slovy a den neříká, date je dnešní datum.`,
 };
 
-function modPrompt(mod: ReadMod, lang: Lang, about: { cars?: KnownCar[]; kids: Kid[]; books: KnownBook[]; cats: { id: string; name: string }[] }, chosen = false): string {
-  const t = pragueToday();
+function modPrompt(mod: ReadMod, lang: Lang, about: { cars?: KnownCar[]; kids: Kid[]; books: KnownBook[]; cats: { id: string; name: string }[] }, chosen = false, tz?: string): string {
+  const t = todayFor(tz);
   const rules = mod === "receipts" ? RECEIPT_RULES : mod === "subs" ? SUB_RULES : mod === "car" ? carRules(about.cars || [])
     : `\nČlenové rodiny (JSON): ${JSON.stringify(about.kids.map((k) => ({ id: k.id, jmeno: k.name, prezdivky: k.nicks || "", ...(k.self ? { ja: true } : {}), dospely: !!k.adult })))}` + (mod === "chron"
       ? `\nKroniky (JSON): ${JSON.stringify(about.books.map((b) => ({ id: b.id, nazev: b.name, osobni: b.personal })))}` + CHRON_RULES + CHRON_FIELDS
@@ -429,6 +430,8 @@ export function takeSchemaError() { const e = lastSchemaError; lastSchemaError =
 
 export async function extractItems(input: {
   kids: Kid[]; text?: string; note?: string; images?: ImageInput[]; pdfs?: PdfInput[]; events?: KnownEvent[]; lang?: Lang; model?: string; meter?: Meter;
+  /** Časové pásmo účtu (profiles.tz) */
+  tz?: string;
   /** Zkouška bez registrace: strop vstupních tokenů (jinak "too_big"), kratší odpověď a bez zkoušení dražším modelem */
   trial?: { maxTokens: number };
   /** Číst i účtenky (zatím jen správci): nalezené nákupy dostane tato funkce */
@@ -446,7 +449,7 @@ export async function extractItems(input: {
   /** Člověk sám vybral, kam zpráva patří: modul se přečte rovnou, bez hledání událostí a úkolů. Úkol jde hlavním čtením. */
   target?: Target;
 }): Promise<Found[]> {
-  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter, trial, onReceipts, onSubs, car, chron, expenses, offer, target } = input;
+  const { kids, text = "", note = "", images = [], pdfs = [], events = [], lang = "cs", model, meter, tz, trial, onReceipts, onSubs, car, chron, expenses, offer, target } = input;
   const direct = target && target !== "task" ? target : undefined;
   if (!text.trim() && !images.length && !pdfs.length) throw new ExtractError("bad_input", "Prázdná zpráva");
 
@@ -476,7 +479,7 @@ export async function extractItems(input: {
   const parsedMod = async (mod: ReadMod, m: string) => {
     const r = await anthropic().messages.parse({
       model: m, max_tokens: 8000,
-      system: modPrompt(mod, lang, { cars: car?.cars, kids, books: chron?.books || [], cats: expenses?.cats || [] }, mod === direct),
+      system: modPrompt(mod, lang, { cars: car?.cars, kids, books: chron?.books || [], cats: expenses?.cats || [] }, mod === direct, tz),
       messages: [{ role: "user", content }],
       output_config: { effort: "low", format: zodOutputFormat(MOD_SCHEMA[mod]) },
     });
@@ -487,7 +490,7 @@ export async function extractItems(input: {
   const call = (m: string) => anthropic().messages.parse({
     model: m,
     max_tokens: trial ? 6000 : 16000,
-    system: systemPrompt(kids, events.slice(0, 100), lang, asked, car?.cars),
+    system: systemPrompt(kids, events.slice(0, 100), lang, asked, car?.cars, tz),
     messages: [{ role: "user", content }],
     output_config: { effort: "medium", format: zodOutputFormat(resultSchema(asked)) },
   });
@@ -565,7 +568,7 @@ export async function extractItems(input: {
   }
 
   const ids = new Set(kids.map((k) => k.id));
-  const today = pragueToday().iso;
+  const today = todayFor(tz).iso;
   const past = (d: string) => (isDate(d) && !Number.isNaN(+new Date(d + "T12:00:00Z")) && new Date(d + "T12:00:00Z").toISOString().slice(0, 10) === d && d <= today ? d : today);
   // Vybraná Kronika se zapíše vždy, i kdyby ji AI nevyplnila: s textem rodiče, ke dni fotky nebo k dnešku
   if (chron && direct === "chron" && !(parsed.chron || []).some((c) => c.text.trim() || c.title.trim()))

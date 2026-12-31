@@ -1,6 +1,7 @@
 // GET /api/push/cron: volá ho každých 5 minut plánovač v Supabase (pg_cron).
 // S ?jen=upozorneni i v minutách mezi tím, když je co poslat (supabase/upozorneni-na-minutu.sql): jen upozornění, bez údržby.
 // Pošle ranní a večerní souhrn a připomínky položek, každé jen jednou.
+import { safeTz } from "@/lib/tz.js";
 import { after } from "next/server";
 import { adminClient } from "@/lib/supabase-server";
 import { syncDue } from "@/lib/school-sync";
@@ -101,7 +102,7 @@ export async function GET(req: Request) {
       ? { head: dictText(lang, "tt.title").toLocaleUpperCase(lang), ...await digestLines(db, seen.filter((k) => seesMember(acc, k.id)), userItems, lang, (p as { district?: string }).district || "") } : undefined;
     // Kapesné vidí jen dospělí s plným přístupem, stejně jako v aplikaci
     const pocket = notes.some((n) => n.key.startsWith("morning:")) && acc?.full !== false && fams.has(p.id)
-      ? await pocketLines(db, fams.get(p.id)!, seen, localNow(now, s.tz || "Europe/Prague").date, dictText(lang, "pm.title").toLocaleUpperCase(lang), LOCALE[lang]) : undefined;
+      ? await pocketLines(db, fams.get(p.id)!, seen, localNow(now, safeTz(s.tz)).date, dictText(lang, "pm.title").toLocaleUpperCase(lang), LOCALE[lang]) : undefined;
     notes = dueNotes(now, s, userItems, seen, 20, p.id, school, pocket);
     if (!notes.length) continue;
     // Zapsat do deníku; vrátí jen ty, které tam ještě nebyly

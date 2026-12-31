@@ -1,6 +1,8 @@
 // Výpis s neznámými obchody se třídí na pozadí (op import s names): apku jde mezitím zavřít, výsledek přijde signálem (st).
 // Výdaje: GET /api/expenses?month=RRRR-MM vrátí pohyby měsíce, ?year=RRRR součty roku (letos do dneška), s &cat= pohyby kategorie, ?unsorted nezařazené pohyby; POST {op} ukládá, maže, nahrává výpis (lib/expenses-server.ts).
 // Přímo z aplikace se k tabulkám nedá dostat, data v nich jsou zašifrovaná.
+import { todayIn } from "@/lib/tz.js";
+import { userTz } from "@/lib/user-tz";
 import { after } from "next/server";
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
 import { broadcastNews } from "@/lib/news";
@@ -21,7 +23,7 @@ export async function GET(req: Request) {
   if (!params.has("unsorted") && (year ? !/^20\d{2}$/.test(year) : !/^20\d{2}-(0[1-9]|1[0-2])$/.test(month))) return err("bad_input", 400);
   try {
     if (!(await hasConsent(db, user.id))) return Response.json({ consent: false, list: [], rules: {} });
-    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
+    const today = todayIn(await userTz(db, user.id));
     if (params.has("unsorted")) return Response.json(await unsortedOf(db, user, today), { headers: { "Cache-Control": "no-store" } });
     if (year) return Response.json(await yearOf(db, user, year, today, access.add, cat), { headers: { "Cache-Control": "no-store" } });
     return Response.json({ consent: true, ...(await monthOf(db, user, month, today, access.add)) }, { headers: { "Cache-Control": "no-store" } });
@@ -82,7 +84,7 @@ export async function POST(req: Request) {
     if (body.op === "ask") {
       const q = AskIn.safeParse(body);
       if (!q.success) return err("bad_input", 400);
-      return Response.json(await askMoves(db, user, q.data.q, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" })));
+      return Response.json(await askMoves(db, user, q.data.q, todayIn(await userTz(db, user.id))));
     }
     if (body.op === "import") {
       const i = ImportIn.safeParse(body);
