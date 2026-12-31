@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { knownShop, shopKey, sortMove, sums, mergeMoves, subPayments, subCat, ahead, askGroups, isUnsorted, asideOf, compareTo, pick, realCat, liveCat, lostCat, nowCat, nowLimits, limitNews } from "../lib/expenses.js";
 import { payDays, mergePlan, subTask, sameSub } from "../lib/subs.js";
 import { guessSub } from "../lib/subs.js";
-import { readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson, hintCat } from "../lib/bank-csv.js";
+import { isSalary, readStatement, csvAmount, csvDate, decodeCsv, cleanName, looksPerson, hintCat } from "../lib/bank-csv.js";
 import { readPdfStatement } from "../lib/bank-pdf.js";
 import { isMasked, makePlan, mask, outline, readKnown, readWithPlan } from "../lib/bank-plan.js";
 
@@ -414,4 +414,17 @@ test("limit: blíží se od 80 %, překročený až nad ním, každá zpráva je
   assert.deepEqual(limitNews({by, near: {food: m, kids: "2026-11"}, told: {fun: m}}, out, m), {over: [], near: ["kids"]});
   // Po překročení se už o blížení nepíše, ani když se pak útrata sníží
   assert.deepEqual(limitNews({by, told: {food: m}}, {food: 900}, m), {over: [], near: []});
+});
+
+test("zaplacený úkol: počítá se den zaplacení, s výpisem se spojí i podle termínu", () => {
+  const task = {id: "task:t:2027-01-08", src: "task", day: "2026-12-31", due: "2027-01-08", amount: -412.5, cur: "CZK", name: "Výlet", cat: "kids", kid: "k"};
+  assert.equal(mergeMoves([task])[0].day, "2026-12-31");
+  assert.equal(mergeMoves([task, {id: "b", src: "csv", day: "2027-01-02", amount: -412.5, cur: "CZK", name: "ZS", cat: "other"}]).length, 1);
+  // Odškrtnuto až měsíc po platbě: sedí termín
+  const late = {...task, day: "2027-02-10"}, m = mergeMoves([late, {id: "b", src: "csv", day: "2027-01-07", amount: -412.5, cur: "CZK", name: "ZS", cat: "other"}]);
+  assert.equal(m.length, 1); assert.equal(m[0].day, "2027-01-07"); assert.equal(m[0].cat, "kids");
+});
+test("mzda ve výpisu patří do Práce", () => {
+  for (const s of ["mzda 11/2026", "Výplata mzdy", "výplata za prosinec", "Salary December", "Gehalt 12/2026"]) assert.ok(isSalary(s), s);
+  for (const s of ["výplata pojistného plnění", "plat za nájem", "platba za oběd", "výplata dividend", "sociální dávky", "", "výplata důchodu"]) assert.ok(!isSalary(s), s);
 });

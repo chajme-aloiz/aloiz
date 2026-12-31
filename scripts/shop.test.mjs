@@ -17,10 +17,12 @@ test("nákup se rozdělí na věci a složí zpátky s čárkami", () => {
 test("čárka v čísle a v závorce nedělí", () => {
   assert.deepEqual(items("Koupit 1,5 l mléka, zeleninu (mrkev, celer), sůl"), ["1,5 l mléka", "zeleninu (mrkev, celer)", "sůl"]);
 });
-test("seznam jen u nákupu s více než 3 věcmi", () => {
+test("seznam u nákupu s aspoň dvěma věcmi", () => {
   assert.equal(isShopList({type: "ukol", title: "Koupit a, b, c, d"}), true);
-  assert.equal(isShopList({type: "ukol", title: "Koupit Rozmaryn, bazalka"}), false);
-  assert.equal(isShopList({type: "ukol", title: "Koupit mléko, chleba, sýr"}), false);
+  assert.equal(isShopList({type: "ukol", title: "Koupit Rozmaryn, bazalka"}), true);
+  assert.equal(isShopList({type: "ukol", title: "Koupit mléko, chleba, sýr"}), true);
+  assert.equal(isShopList({type: "ukol", title: "Koupit 1,5 l mléka"}), false);
+  assert.equal(isShopList({type: "ukol", title: "Koupit mléko a chleba"}), false);
   assert.equal(isShopList({type: "ukol", title: "Zabalit plavky, ručník, čepici, brýle"}), false);
   assert.equal(isShopList({type: "udalost", title: "Koupit a, b, c, d"}), false);
   assert.equal(isShopList({type: "ukol", kind: "pay", title: "Koupit a, b, c, d"}), false);

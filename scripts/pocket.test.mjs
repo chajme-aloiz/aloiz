@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { accrued, addDays, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, goalPath, interestSum, jobSum, kidView, openJobs, withBonus, isPayday, nextOpenPay, nextPayday, openVaults, openDays, payParts, r2, readAmount, roundCur, stashSum, toStash, vaultRate } from "../lib/pocket.js";
+import { pocketSpan, accrued, addDays, newPayFrom, addMonths, afterYear, balance, bankPosts, canDelete, dueDays, forecast, goalDay, goalPath, interestSum, jobSum, kidView, openJobs, withBonus, isPayday, nextOpenPay, nextPayday, openVaults, openDays, payParts, r2, readAmount, roundCur, stashSum, toStash, vaultRate } from "../lib/pocket.js";
 
 // 4. 1. 2027 je pondělí
 const A = {amount: 100, period: "week", pay_day: 5, to_bank: 50, rate: 1, rate_period: "week", cap: null, pay_from: "2027-01-04", int_to: "2027-01-04", bank_on: true};
@@ -186,4 +186,12 @@ test("odkaz pro dítě: stejná čísla jako v aplikaci", () => {
   assert.equal(k.goals[1].got, true); assert.equal(k.goals[0].pct, 50); assert.ok(k.goals[0].day > "2027-01-12");
   assert.equal(k.next, "2027-01-15");
   assert.equal(moves.length, 2);
+});
+
+test("Co kdyby a nastavení počítají rok stejně, ať je den výplaty jakýkoli", () => {
+  for (const period of ["week", "month"]) for (const pay_day of [1, 5, 7]) for (const today of ["2026-12-31", "2027-01-04", "2027-02-28"]){
+    const a = {...A, currency: "CZK", period, pay_day, int_to: today}, f = forecast(a, [], today, pocketSpan(a, today, 12), {deposit: 50}).at(-1);
+    assert.equal(f.bal, afterYear(a, 50, today)); assert.equal(f.put, period === "week" ? 2600 : 600);
+  }
+  assert.deepEqual([3, 12, 36].map(m => pocketSpan({period: "week"}, "2026-12-31", m) / 7), [13, 52, 156]);
 });
