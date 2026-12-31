@@ -11,6 +11,8 @@ export const newsTopic = (userId: string) => "aloiz-news-" + userId;
 
 /** Pošle signál „máš novinky“ otevřeným aplikacím. Obsah záznamů nenese, aplikace si je načte sama. */
 export async function broadcastNews(userIds: string[], payload: { n: number; url?: string; share?: string; bg?: number; rc?: number; sb?: number; car?: number; duplicate?: boolean;
+  /** Číslo uložené zprávy, kterou člověk sám vložil v Přidat */
+  src?: string;
   /** Zápisy do Kroniky, pohyby do Výdajů a proč se tam něco nezapsalo (klíče textů aplikace) */
   kr?: number; ex?: number; blocked?: string[];
   /** V poslané fotce je školní rozvrh: aplikace ho pošle modulu Rozvrh */

@@ -70,7 +70,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Toque em **Adicionar** e escolha:",
      "- **Tirar foto**: um bilhete, um mural, um caderno (até 3 fotos de uma vez),",
-     "- **Enviar**: uma imagem, um print ou um PDF,",
+     "- **Enviar**: uma imagem, um print, um PDF ou um Word (.docx),",
      "- **Seu próprio texto**: cole uma mensagem copiada,",
      "- **Áudio**: toque no microfone e fale (“O Lucas tem dentista na quarta às dez”),",
      "- **Digitar manualmente**: preencha o formulário você mesmo, sem IA."
@@ -241,7 +241,7 @@ const FAQ: FaqCat[] = [
     "id": "vydaje",
     "q": "O que fazem Gastos, Notas fiscais e Assinaturas?",
     "a": [
-     "Em **Módulos**, abra **Gastos**. Em um só lugar você vê quanto entrou na família, quanto saiu e com o quê. Você envia o extrato do banco em CSV ou PDF; nada é conectado ao banco.",
+     "Na tela Hoje, toque mais uma vez em **Hoje** embaixo e, na gaveta, abra **Gastos**. Em um só lugar você vê quanto entrou na família, quanto saiu e com o quê. Você envia o extrato do banco em CSV ou PDF; nada é conectado ao banco.",
      "- **Notas fiscais**: fotografe ou encaminhe uma nota e o Aloiz a lê (1 Lojzík), guarda e avisa você antes de a garantia acabar.",
      "- **Assinaturas**: quanto você paga, quando é o próximo pagamento e quando cancelar. As contas de energia também ficam aqui.",
      "**Notas fiscais** está em todos os planos pagos; **Gastos** e **Assinaturas**, a partir do plano Família."
@@ -258,7 +258,7 @@ const FAQ: FaqCat[] = [
     "id": "rozvrh",
     "q": "Como coloco o horário escolar das crianças no Aloiz?",
     "a": [
-     "Em **Módulos**, abra **Horário escolar** e escolha a criança. Eu baixo o horário do Bakaláři, EduPage ou Škola OnLine conectado (sem gastar Lojzík, com substituições e aulas canceladas), leio de uma foto ou PDF (1 Lojzík) ou você digita à mão.",
+     "Na tela Hoje, toque mais uma vez em **Hoje** embaixo e, na gaveta, abra **Horário escolar** e escolha a criança. Eu baixo o horário do Bakaláři, EduPage ou Škola OnLine conectado (sem gastar Lojzík, com substituições e aulas canceladas), leio de uma foto ou PDF (1 Lojzík) ou você digita à mão.",
      "Você vê quando cada um começa e termina e o que tem agora. Anote o que levar para cada matéria e eu lembro na noite anterior. Se o início ou o fim mudar para hoje ou amanhã, eu aviso (só no horário baixado da escola). Para a criança, você envia como imagem.",
      "O **Horário escolar** está incluído a partir do plano Família."
     ]
@@ -267,7 +267,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Como funcionam a Mesada e o Banco do Papai?",
     "a": [
-     "Em **Módulos**, abra **Mesada** e defina quanto cada criança recebe e quando. No dia do pagamento eu lembro você de manhã e é só tocar em Pagar. Você escolhe onde o dinheiro fica. **Na mão**: a criança leva. **Para o cofre**: você guarda e anota para que entregou. **No banco** (Banco do Papai): você guarda e ainda paga juros. Os juros quem define é você: são calculados todo dia sobre o saldo, creditados toda semana ou todo mês e depois também rendem. Em cada meta eu mostro quanto tempo falta.",
+     "Na tela Hoje, toque mais uma vez em **Hoje** embaixo e, na gaveta, abra **Mesada** e defina quanto cada criança recebe e quando. No dia do pagamento eu lembro você de manhã e é só tocar em Pagar. Você escolhe onde o dinheiro fica. **Na mão**: a criança leva. **Para o cofre**: você guarda e anota para que entregou. **No banco** (Banco do Papai): você guarda e ainda paga juros. Os juros quem define é você: são calculados todo dia sobre o saldo, creditados toda semana ou todo mês e depois também rendem. Em cada meta eu mostro quanto tempo falta.",
      "No banco dá para trancar dinheiro por um tempo com juros maiores (Depósito a prazo). **Mostrar para a criança** esconde os botões dos pais, para você poder entregar o celular. O dinheiro é só anotado, o de verdade fica com você. A **Mesada** está incluída a partir do plano Família.",
      "Você também pode adicionar **Recompensa por tarefas**. A criança faz a tarefa, você toca em Feito e a recompensa entra na próxima mesada, ou você paga na hora. Com o **Link para a criança** ela vê as economias, metas e tarefas no próprio celular, sem conta. Você pode cancelar o link quando quiser."
     ]
@@ -276,7 +276,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Posso ter no Aloiz os cartões de fidelidade das lojas?",
     "a": [
-     "Sim. Em **Módulos**, abra **Cartões de fidelidade**, fotografe o cartão ou envie uma captura de tela do app da loja e eu pego o código de barras ou QR. Você também pode digitar o número. No caixa, abra o cartão e deixe lerem o código; funciona até sem sinal.",
+     "Sim. Na tela Hoje, toque mais uma vez em **Hoje** embaixo e, na gaveta, abra **Cartões de fidelidade**, fotografe o cartão ou envie uma captura de tela do app da loja e eu pego o código de barras ou QR. Você também pode digitar o número. No caixa, abra o cartão e deixe lerem o código; funciona até sem sinal.",
      "Você pode ter quantos cartões quiser, de graça. Só você os vê, a família não. Se uma loja muda o código no app com frequência, o cartão salvo não vai funcionar nela."
     ]
    },
@@ -284,7 +284,7 @@ const FAQ: FaqCat[] = [
     "id": "hlidac-terminu",
     "q": "O que o Controle de validade faz?",
     "a": [
-     "Em **Módulos**, abra **Controle de validade** e anote até quando valem a identidade, o passaporte ou a carteira de motorista, ou quando é hora do check-up, do dentista ou da vacina. Funciona para crianças e adultos. Preparo uma tarefa para você com antecedência. Também posso ler a data de uma foto do documento (1 Lojzík); não guardo a foto nem o número do documento.",
+     "Na tela Hoje, toque mais uma vez em **Hoje** embaixo e, na gaveta, abra **Controle de validade** e anote até quando valem a identidade, o passaporte ou a carteira de motorista, ou quando é hora do check-up, do dentista ou da vacina. Funciona para crianças e adultos. Preparo uma tarefa para você com antecedência. Também posso ler a data de uma foto do documento (1 Lojzík); não guardo a foto nem o número do documento.",
      "Só guardo datas de saúde com o seu consentimento, que você pode retirar quando quiser. Uma babá ou avó com acesso somente leitura não vê este módulo. **Controle de validade** faz parte dos planos a partir do Família.",
      "Também acompanho os prazos da casa: seguro, manutenção do aquecedor, limpeza da chaminé e inspeções. Quando você marcar a tarefa, pergunto a próxima data."
     ]

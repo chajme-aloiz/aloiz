@@ -70,7 +70,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Tocca **Aggiungi** e scegli:",
      "- **Scatta una foto** – un avviso, una bacheca, un quaderno (fino a 3 foto alla volta),",
-     "- **Carica** – un’immagine, uno screenshot o un PDF,",
+     "- **Carica** – un’immagine, uno screenshot, un PDF o un Word (.docx),",
      "- **Testo tuo** – incolli un messaggio copiato,",
      "- **Vocale** – tocchi il microfono e lo dici («Kuba ha il dentista mercoledì alle dieci»),",
      "- **Inserisci a mano** – compili tu il modulo, senza IA."
@@ -241,7 +241,7 @@ const FAQ: FaqCat[] = [
     "id": "vydaje",
     "q": "Cosa fanno Spese, Scontrini e Abbonamenti?",
     "a": [
-     "Nei **Moduli** apri **Spese**. In un solo posto vedi quanto è entrato in famiglia, quanto è uscito e per cosa. Carichi l’estratto conto in CSV o PDF; niente viene collegato alla banca.",
+     "Nella schermata Oggi tocca ancora una volta **Oggi** in basso e nel cassetto apri **Spese**. In un solo posto vedi quanto è entrato in famiglia, quanto è uscito e per cosa. Carichi l’estratto conto in CSV o PDF; niente viene collegato alla banca.",
      "- **Scontrini**: fotografa o inoltra uno scontrino e Aloiz lo legge (1 Lojzík), lo salva e ti avvisa prima che scada la garanzia.",
      "- **Abbonamenti**: quanto paghi, quando scade il prossimo pagamento e quando disdire. Qui vanno anche le bollette dell’energia.",
      "**Scontrini** è in ogni piano a pagamento; **Spese** e **Abbonamenti** dal piano Famiglia."
@@ -258,7 +258,7 @@ const FAQ: FaqCat[] = [
     "id": "rozvrh",
     "q": "Come aggiungo l’orario scolastico dei bambini ad Aloiz?",
     "a": [
-     "In **Moduli** apri **Orario scolastico** e scegli un bambino. Scarico l’orario da Bakaláři, EduPage o Škola OnLine collegati (senza Lojzík, con supplenze e lezioni annullate), lo leggo da una foto o PDF (1 Lojzík) oppure lo inserisci a mano.",
+     "Nella schermata Oggi tocca ancora una volta **Oggi** in basso e nel cassetto apri **Orario scolastico** e scegli un bambino. Scarico l’orario da Bakaláři, EduPage o Škola OnLine collegati (senza Lojzík, con supplenze e lezioni annullate), lo leggo da una foto o PDF (1 Lojzík) oppure lo inserisci a mano.",
      "Vedi quando ognuno inizia e finisce e cosa ha adesso. Scrivi cosa portare per una materia e te lo ricordo la sera prima. Se per oggi o domani cambia l’inizio o la fine, ti avviso (solo per l’orario scaricato dalla scuola). Al bambino lo mandi come immagine.",
      "L’**Orario scolastico** è incluso dal piano Famiglia in su."
     ]
@@ -267,7 +267,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Come funzionano la Paghetta e la Banca di Papà?",
     "a": [
-     "In **Moduli** apri **Paghetta** e imposta quanto riceve ogni bambino e quando. Il giorno di paga te lo ricordo la mattina e tu tocchi solo Paga. Scegli dove stanno i soldi. **In mano**: li prende il bambino. **In cassaforte**: li tieni tu e annoti per cosa glieli dai. **In banca** (Banca di Papà): li tieni tu e in più paghi gli interessi. Gli interessi li decidi tu: si calcolano ogni giorno sul saldo, si accreditano ogni settimana o ogni mese e poi fruttano anche loro. Per ogni obiettivo mostro quanto tempo ci vorrà.",
+     "Nella schermata Oggi tocca ancora una volta **Oggi** in basso e nel cassetto apri **Paghetta** e imposta quanto riceve ogni bambino e quando. Il giorno di paga te lo ricordo la mattina e tu tocchi solo Paga. Scegli dove stanno i soldi. **In mano**: li prende il bambino. **In cassaforte**: li tieni tu e annoti per cosa glieli dai. **In banca** (Banca di Papà): li tieni tu e in più paghi gli interessi. Gli interessi li decidi tu: si calcolano ogni giorno sul saldo, si accreditano ogni settimana o ogni mese e poi fruttano anche loro. Per ogni obiettivo mostro quanto tempo ci vorrà.",
      "In banca si possono bloccare i soldi per un po’ con interessi più alti (Deposito vincolato). **Mostra al bambino** nasconde i pulsanti dei genitori, così puoi passargli il telefono. I soldi sono solo annotati, quelli veri restano a te. La **Paghetta** è inclusa dal piano Famiglia.",
      "Puoi aggiungere anche **Ricompensa per i lavoretti**. Tuo figlio fa il lavoretto, tu tocchi Fatto e la ricompensa si aggiunge alla prossima paghetta, oppure la paghi subito. Con il **Link per tuo figlio** può vedere risparmi, obiettivi e lavoretti sul suo telefono, senza account. Puoi annullare il link in ogni momento."
     ]
@@ -276,7 +276,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Posso tenere in Aloiz le carte fedeltà dei negozi?",
     "a": [
-     "Sì. In **Moduli** apri **Carte fedeltà**, fotografa la carta o carica uno screenshot dall’app del negozio e io ne prendo il codice a barre o QR. Puoi anche scrivere il numero. In cassa apri la carta e fai leggere il codice, funziona anche senza segnale.",
+     "Sì. Nella schermata Oggi tocca ancora una volta **Oggi** in basso e nel cassetto apri **Carte fedeltà**, fotografa la carta o carica uno screenshot dall’app del negozio e io ne prendo il codice a barre o QR. Puoi anche scrivere il numero. In cassa apri la carta e fai leggere il codice, funziona anche senza segnale.",
      "Puoi avere tutte le carte che vuoi, gratis. Le vedi solo tu, la famiglia no. Se un negozio cambia regolarmente il codice nella sua app, lì la carta salvata non funzionerà."
     ]
    },
@@ -284,7 +284,7 @@ const FAQ: FaqCat[] = [
     "id": "hlidac-terminu",
     "q": "Cosa fa il Controllo scadenze?",
     "a": [
-     "Nei **Moduli** apri **Controllo scadenze** e scrivi fino a quando valgono la carta d’identità, il passaporto o la patente, oppure quando è ora di un controllo, del dentista o di un vaccino. Vale per bambini e adulti. Ti preparo un’attività per tempo. Posso anche leggere la data da una foto del documento (1 Lojzík); non salvo né la foto né il numero del documento.",
+     "Nella schermata Oggi tocca ancora una volta **Oggi** in basso e nel cassetto apri **Controllo scadenze** e scrivi fino a quando valgono la carta d’identità, il passaporto o la patente, oppure quando è ora di un controllo, del dentista o di un vaccino. Vale per bambini e adulti. Ti preparo un’attività per tempo. Posso anche leggere la data da una foto del documento (1 Lojzík); non salvo né la foto né il numero del documento.",
      "Salvo le scadenze sanitarie solo con il tuo consenso, che puoi revocare quando vuoi. Una babysitter o una nonna con accesso in sola lettura non vede questo modulo. **Controllo scadenze** è incluso dal piano Famiglia.",
      "Tengo d’occhio anche le scadenze di casa: assicurazione, manutenzione della caldaia, spazzacamino e controlli. Quando spunti l’attività, ti chiedo la prossima data."
     ]

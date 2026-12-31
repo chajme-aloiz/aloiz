@@ -70,7 +70,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Stuknij **Dodaj** i wybierz:",
      "- **Zrób zdjęcie** – karteczkę, tablicę ogłoszeń, zeszyt (do 3 zdjęć naraz),",
-     "- **Prześlij** – obraz, zrzut ekranu lub PDF,",
+     "- **Prześlij** – obraz, zrzut ekranu, PDF lub Word (.docx),",
      "- **Własny tekst** – wklejasz skopiowaną wiadomość,",
      "- **Głosówka** – stukasz w mikrofon i mówisz („Kuba ma w środę o dziesiątej dentystę”),",
      "- **Wpisz ręcznie** – sam wypełniasz formularz, bez AI."
@@ -241,7 +241,7 @@ const FAQ: FaqCat[] = [
     "id": "vydaje",
     "q": "Co potrafią Wydatki, Paragony i Subskrypcje?",
     "a": [
-     "W **Modułach** otwórz **Wydatki**. W jednym miejscu widzisz, ile do rodziny przyszło, ile wyszło i na co. Wyciąg z banku wgrywasz w CSV lub PDF, z bankiem nic się nie łączy.",
+     "Na ekranie Dziś stuknij na dole jeszcze raz **Dziś** i w szufladzie otwórz **Wydatki**. W jednym miejscu widzisz, ile do rodziny przyszło, ile wyszło i na co. Wyciąg z banku wgrywasz w CSV lub PDF, z bankiem nic się nie łączy.",
      "- **Paragony**: zrób zdjęcie paragonu lub prześlij go dalej, a Aloiz go odczyta (1 Lojzík), zapisze i przypomni przed końcem gwarancji.",
      "- **Subskrypcje**: ile płacisz, kiedy następna płatność i kiedy zrezygnować. Należą tu też zaliczki za energię.",
      "**Paragony** są w każdym płatnym planie, **Wydatki** i **Subskrypcje** od planu Rodzina."
@@ -258,7 +258,7 @@ const FAQ: FaqCat[] = [
     "id": "rozvrh",
     "q": "Jak dodać do Aloiza plan lekcji dzieci?",
     "a": [
-     "W **Modułach** otwórz **Plan lekcji** i wybierz dziecko. Pobiorę plan z połączonego systemu Bakaláři, EduPage lub Škola OnLine (bez Lojzíka, razem z zastępstwami i odwołanymi lekcjami), odczytam go ze zdjęcia lub PDF (1 Lojzík) albo wpiszesz go ręcznie.",
+     "Na ekranie Dziś stuknij na dole jeszcze raz **Dziś** i w szufladzie otwórz **Plan lekcji** i wybierz dziecko. Pobiorę plan z połączonego systemu Bakaláři, EduPage lub Škola OnLine (bez Lojzíka, razem z zastępstwami i odwołanymi lekcjami), odczytam go ze zdjęcia lub PDF (1 Lojzík) albo wpiszesz go ręcznie.",
      "Zobaczysz, kiedy kto zaczyna i kończy i co ma teraz. Przy przedmiocie zapiszesz, co zabrać, a ja przypomnę wieczorem dzień wcześniej. Gdy na dziś lub jutro zmieni się początek albo koniec lekcji, dam znać (tylko przy planie pobranym ze szkoły). Dziecku wyślesz go jako obraz.",
      "**Plan lekcji** jest dostępny od planu Rodzina."
     ]
@@ -267,7 +267,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Jak działają Kieszonkowe i Bank Taty?",
     "a": [
-     "W **Modułach** otwórz **Kieszonkowe** i ustaw, ile i kiedy dziecko dostaje. W dniu wypłaty rano ci o tym przypomnę, a ty tylko stukniesz Wypłać. Wybierasz, gdzie będą pieniądze. **Do ręki**: dziecko je zabiera. **Do sejfu**: trzymasz je i zapisujesz, na co je wydajesz. **Do banku** (Bank Taty): trzymasz je i dodatkowo doliczasz odsetki. Odsetki ustalasz ty: liczą się codziennie od salda, dopisują co tydzień lub co miesiąc i dalej procentują. Przy każdym celu pokażę, za ile czasu dziecko na niego uzbiera.",
+     "Na ekranie Dziś stuknij na dole jeszcze raz **Dziś** i w szufladzie otwórz **Kieszonkowe** i ustaw, ile i kiedy dziecko dostaje. W dniu wypłaty rano ci o tym przypomnę, a ty tylko stukniesz Wypłać. Wybierasz, gdzie będą pieniądze. **Do ręki**: dziecko je zabiera. **Do sejfu**: trzymasz je i zapisujesz, na co je wydajesz. **Do banku** (Bank Taty): trzymasz je i dodatkowo doliczasz odsetki. Odsetki ustalasz ty: liczą się codziennie od salda, dopisują co tydzień lub co miesiąc i dalej procentują. Przy każdym celu pokażę, za ile czasu dziecko na niego uzbiera.",
      "W banku można zamknąć pieniądze na jakiś czas na wyższy procent (Lokata). **Pokaż dziecku** ukrywa przyciski dla rodziców, więc możesz podać mu telefon. Pieniądze są tylko zapisane, prawdziwe zostają u ciebie. **Kieszonkowe** jest dostępne od planu Rodzina.",
      "Możesz też dodać **Nagrodę za pracę**. Dziecko wykona pracę, ty klikniesz Gotowe, a nagroda doda się do następnego kieszonkowego albo wypłacisz ją od razu. Przez **Link dla dziecka** dziecko sprawdzi oszczędności, cele i prace na swoim telefonie, bez konta. Link możesz w każdej chwili usunąć."
     ]
@@ -276,7 +276,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Czy mogę mieć w Aloizie karty lojalnościowe ze sklepów?",
     "a": [
-     "Tak. W **Modułach** otwórz **Karty lojalnościowe**, zrób zdjęcie karty albo dodaj zrzut ekranu z aplikacji sklepu, a ja odczytam z niego kod kreskowy lub QR. Numer możesz też przepisać. Przy kasie otwierasz kartę i dajesz kod do zeskanowania, działa to także bez zasięgu.",
+     "Tak. Na ekranie Dziś stuknij na dole jeszcze raz **Dziś** i w szufladzie otwórz **Karty lojalnościowe**, zrób zdjęcie karty albo dodaj zrzut ekranu z aplikacji sklepu, a ja odczytam z niego kod kreskowy lub QR. Numer możesz też przepisać. Przy kasie otwierasz kartę i dajesz kod do zeskanowania, działa to także bez zasięgu.",
      "Kart może być dowolnie dużo i są za darmo. Widzisz je tylko ty, rodzina nie. Jeśli sklep regularnie zmienia kod w swojej aplikacji, zapisana karta nie będzie tam działać."
     ]
    },
@@ -284,7 +284,7 @@ const FAQ: FaqCat[] = [
     "id": "hlidac-terminu",
     "q": "Co potrafi Strażnik terminów?",
     "a": [
-     "W **Modułach** otwórz **Strażnik terminów** i wpisz, do kiedy ważny jest dowód, paszport lub prawo jazdy albo kiedy pora na badania, dentystę lub szczepienie. Działa to dla dzieci i dorosłych. W porę przygotuję z tego zadanie. Datę mogę też odczytać ze zdjęcia dokumentu (1 Lojzík), nie zapisuję zdjęcia ani numeru dokumentu.",
+     "Na ekranie Dziś stuknij na dole jeszcze raz **Dziś** i w szufladzie otwórz **Strażnik terminów** i wpisz, do kiedy ważny jest dowód, paszport lub prawo jazdy albo kiedy pora na badania, dentystę lub szczepienie. Działa to dla dzieci i dorosłych. W porę przygotuję z tego zadanie. Datę mogę też odczytać ze zdjęcia dokumentu (1 Lojzík), nie zapisuję zdjęcia ani numeru dokumentu.",
      "Terminy zdrowotne zapisuję tylko za twoją zgodą, którą możesz wycofać w każdej chwili. Opiekunka i babcia z dostępem tylko do odczytu nie widzą Strażnika. **Strażnik terminów** należy do planów od planu Rodzina.",
      "Pilnuję też terminów domowych: ubezpieczenia domu, serwisu kotła, kominiarza i przeglądów. Gdy odhaczysz zadanie, zapytam o następny termin."
     ]

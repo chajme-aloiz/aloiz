@@ -70,7 +70,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Touche **Ajouter** et choisis :",
      "- **Prendre une photo** – un mot, un tableau d’affichage, un cahier (jusqu’à 3 photos à la fois),",
-     "- **Importer** – une image, une capture d’écran ou un PDF,",
+     "- **Importer** – une image, une capture d’écran, un PDF ou un Word (.docx),",
      "- **Texte libre** – tu colles un message copié,",
      "- **Vocal** – tu touches le micro et tu le dis (« Kuba a le dentiste mercredi à dix heures »),",
      "- **Saisir à la main** – tu remplis toi-même le formulaire, sans IA."
@@ -241,7 +241,7 @@ const FAQ: FaqCat[] = [
     "id": "vydaje",
     "q": "Que font Dépenses, Tickets de caisse et Abonnements ?",
     "a": [
-     "Dans les **Modules**, ouvre **Dépenses**. Au même endroit, tu vois ce qui est entré dans la famille, ce qui est sorti et pour quoi. Tu importes le relevé bancaire en CSV ou PDF ; rien n’est connecté à ta banque.",
+     "Sur l’écran Aujourd’hui, touche encore une fois **Aujourd’hui** en bas et, dans le tiroir, ouvre **Dépenses**. Au même endroit, tu vois ce qui est entré dans la famille, ce qui est sorti et pour quoi. Tu importes le relevé bancaire en CSV ou PDF ; rien n’est connecté à ta banque.",
      "- **Tickets de caisse** : photographie ou transfère un ticket, Aloiz le lit (1 Lojzík), l’enregistre et te prévient avant la fin de la garantie.",
      "- **Abonnements** : combien tu paies, quand tombe le prochain paiement et quand résilier. Les factures d’énergie y ont aussi leur place.",
      "**Tickets de caisse** est dans toutes les formules payantes ; **Dépenses** et **Abonnements** à partir de la formule Famille."
@@ -258,7 +258,7 @@ const FAQ: FaqCat[] = [
     "id": "rozvrh",
     "q": "Comment ajouter l’emploi du temps des enfants à Aloiz ?",
     "a": [
-     "Dans **Modules**, ouvre **Emploi du temps** et choisis un enfant. Je le télécharge depuis Bakaláři, EduPage ou Škola OnLine connecté (sans Lojzík, avec remplacements et cours annulés), je le lis sur une photo ou un PDF (1 Lojzík), ou tu le saisis à la main.",
+     "Sur l’écran Aujourd’hui, touche encore une fois **Aujourd’hui** en bas et, dans le tiroir, ouvre **Emploi du temps** et choisis un enfant. Je le télécharge depuis Bakaláři, EduPage ou Škola OnLine connecté (sans Lojzík, avec remplacements et cours annulés), je le lis sur une photo ou un PDF (1 Lojzík), ou tu le saisis à la main.",
      "Tu vois quand chacun commence et finit et ce qu’il a maintenant. Note ce qu’il faut emporter pour une matière et je te le rappelle la veille au soir. Si le début ou la fin change pour aujourd’hui ou demain, je te préviens (seulement pour un emploi du temps téléchargé de l’école). Tu l’envoies à ton enfant en image.",
      "L’**Emploi du temps** est inclus à partir de la formule Famille."
     ]
@@ -267,7 +267,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Comment fonctionnent l’Argent de poche et la Banque de Papa ?",
     "a": [
-     "Dans **Modules**, ouvre **Argent de poche** et indique combien chaque enfant reçoit et quand. Le jour venu, je te le rappelle le matin et tu touches simplement Verser. Tu choisis où sera l’argent. **En main** : l’enfant le prend. **Vers le coffre** : tu le gardes et tu notes à quoi il sert. **À la banque** (Banque de Papa) : tu le gardes et tu verses en plus des intérêts. C’est toi qui fixes les intérêts : ils sont calculés chaque jour sur le solde, versés chaque semaine ou chaque mois, puis rapportent à leur tour. Pour chaque objectif, je montre combien de temps il faudra.",
+     "Sur l’écran Aujourd’hui, touche encore une fois **Aujourd’hui** en bas et, dans le tiroir, ouvre **Argent de poche** et indique combien chaque enfant reçoit et quand. Le jour venu, je te le rappelle le matin et tu touches simplement Verser. Tu choisis où sera l’argent. **En main** : l’enfant le prend. **Vers le coffre** : tu le gardes et tu notes à quoi il sert. **À la banque** (Banque de Papa) : tu le gardes et tu verses en plus des intérêts. C’est toi qui fixes les intérêts : ils sont calculés chaque jour sur le solde, versés chaque semaine ou chaque mois, puis rapportent à leur tour. Pour chaque objectif, je montre combien de temps il faudra.",
      "À la banque, on peut bloquer de l’argent un certain temps avec plus d’intérêts (Dépôt à terme). **Montrer à l’enfant** masque les boutons des parents pour que tu puisses lui passer le téléphone. L’argent est seulement noté, le vrai reste chez toi. L’**Argent de poche** est inclus à partir de la formule Famille.",
      "Tu peux aussi ajouter des **Récompense pour les tâches**. Ton enfant fait la tâche, tu touches Fait et la récompense s’ajoute au prochain argent de poche, ou tu la paies tout de suite. Avec le **Lien pour ton enfant**, il voit ses économies, ses objectifs et ses tâches sur son téléphone, sans compte. Tu peux annuler le lien à tout moment."
     ]
@@ -276,7 +276,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Puis-je garder mes cartes de fidélité dans Aloiz ?",
     "a": [
-     "Oui. Dans **Modules**, ouvre **Cartes de fidélité**, prends la carte en photo ou ajoute une capture d’écran de l’appli du magasin, et j’en récupère le code-barres ou le QR code. Tu peux aussi recopier le numéro. À la caisse, tu ouvres la carte et tu fais scanner le code, même sans réseau.",
+     "Oui. Sur l’écran Aujourd’hui, touche encore une fois **Aujourd’hui** en bas et, dans le tiroir, ouvre **Cartes de fidélité**, prends la carte en photo ou ajoute une capture d’écran de l’appli du magasin, et j’en récupère le code-barres ou le QR code. Tu peux aussi recopier le numéro. À la caisse, tu ouvres la carte et tu fais scanner le code, même sans réseau.",
      "Tu peux avoir autant de cartes que tu veux, gratuitement. Toi seul(e) les vois, pas ta famille. Si un magasin change régulièrement le code dans son appli, la carte enregistrée n’y fonctionnera pas."
     ]
    },
@@ -284,7 +284,7 @@ const FAQ: FaqCat[] = [
     "id": "hlidac-terminu",
     "q": "Que fait le Suivi des échéances ?",
     "a": [
-     "Dans les **Modules**, ouvre **Suivi des échéances** et note jusqu’à quand sont valables la carte d’identité, le passeport ou le permis, ou quand penser à un bilan, au dentiste ou à un vaccin. Ça marche pour les enfants et les adultes. Je te prépare une tâche à temps. Je peux aussi lire la date sur une photo du document (1 Lojzík) ; je n’enregistre ni la photo ni le numéro du document.",
+     "Sur l’écran Aujourd’hui, touche encore une fois **Aujourd’hui** en bas et, dans le tiroir, ouvre **Suivi des échéances** et note jusqu’à quand sont valables la carte d’identité, le passeport ou le permis, ou quand penser à un bilan, au dentiste ou à un vaccin. Ça marche pour les enfants et les adultes. Je te prépare une tâche à temps. Je peux aussi lire la date sur une photo du document (1 Lojzík) ; je n’enregistre ni la photo ni le numéro du document.",
      "Je n’enregistre les échéances de santé qu’avec ton accord, que tu peux retirer à tout moment. Une nounou ou une grand-mère en lecture seule ne voit pas ce module. **Suivi des échéances** est inclus à partir de la formule Famille.",
      "Je suis aussi les échéances de la maison : assurance, entretien de la chaudière, ramonage et contrôles. Quand tu coches la tâche, je te demande la prochaine date."
     ]
