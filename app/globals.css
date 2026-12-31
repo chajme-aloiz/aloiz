@@ -1475,7 +1475,7 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .docrow b small{justify-content:flex-end}
 .docrow small .dot{width:8px;height:8px}
 .docrow.bad b,.docrow.bad b small{color:var(--alert)}
-.docchips{margin-top:16px;margin-bottom:16px}
+.docfields{margin-top:16px}
 .docphoto{width:100%;margin-top:16px}
 .car-date-field{position:relative;margin-top:12px}
 .car-date-field>label{position:absolute;z-index:1;top:8px;inset-inline-start:13px;font-size:12px;line-height:1.2;color:var(--muted)}
