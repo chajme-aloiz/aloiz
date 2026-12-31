@@ -260,6 +260,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Ở màn hình Hôm nay, chạm **Hôm nay** ở dưới thêm lần nữa và trong ngăn kéo, mở **Thời khóa biểu** và chọn con. Tôi tải thời khóa biểu từ Bakaláři, EduPage hoặc Škola OnLine đã kết nối (không tốn Lojzík, có cả tiết dạy thay và tiết bị hủy), đọc từ ảnh hoặc PDF (1 Lojzík), hoặc bạn nhập tay.",
      "Bạn thấy ai bắt đầu và tan học lúc nào và giờ đang học gì. Ghi những gì cần mang cho môn học, tôi sẽ nhắc vào tối hôm trước. Khi giờ vào học hoặc tan học của hôm nay hay ngày mai thay đổi, tôi sẽ báo (chỉ với thời khóa biểu tải từ trường). Bạn gửi cho con dưới dạng ảnh.",
+     "Bạn cũng có thể thêm bài kiểm tra hoặc bài tập về nhà bằng **+**: đưa vào ảnh chụp màn hình, ảnh hoặc tin nhắn, mình sẽ ghi vào Thời khóa biểu đúng môn (1 Lojzík).",
      "**Thời khóa biểu** có từ gói Gia đình trở lên."
     ]
    },

@@ -263,6 +263,7 @@ export const FAQ: FaqCat[] = [
     "a": [
      "Na obrazovce Dnes klepni dole ještě jednou na **Dnes** a v zásuvce otevři **Rozvrh** a vyber dítě. Rozvrh stáhnu z připojených Bakalářů, EduPage nebo Školy OnLine (bez Lojzíka, i se suplováním a odpadlými hodinami), přečtu ho z fotky nebo PDF (1 Lojzík), nebo ho zadáš ručně.",
      "Uvidíš, kdy kdo začíná a končí a co má teď. K předmětům si napíšeš, co se nosí, a večer předem to připomenu. Když se na dnešek nebo zítřek změní začátek nebo konec, dám vědět (jen u rozvrhu staženého ze školy). Dítěti ho pošleš jako obrázek.",
+     "Písemku nebo domácí úkol přidáš i přes **+**: vlož snímek, fotku nebo zprávu a já ji zapíšu do Rozvrhu ke správnému předmětu (1 Lojzík).",
      "**Rozvrh** patří k tarifům od Zlaté klasiky."
     ]
    },

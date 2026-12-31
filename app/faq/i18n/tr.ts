@@ -260,6 +260,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Bugün ekranında aşağıdaki **Bugün**’e bir kez daha dokun ve çekmecede **Ders programı**’nı aç ve çocuğu seç. Programı bağlı Bakaláři, EduPage veya Škola OnLine’dan indiririm (Lojzík harcamadan, vekil ve iptal edilen derslerle), fotoğraftan veya PDF’den okurum (1 Lojzík) ya da sen elle girersin.",
      "Kimin ne zaman başlayıp bitirdiğini ve şimdi hangi dersin olduğunu görürsün. Derse ne götürüleceğini yaz, önceki akşam hatırlatırım. Bugün veya yarın için başlangıç ya da bitiş değişirse haber veririm (yalnızca okuldan indirilen programda). Çocuğuna resim olarak gönderirsin.",
+     "Sınavı veya ödevi **+** ile de ekleyebilirsin: ekran görüntüsü, fotoğraf veya mesaj ekle, ben de Ders programı’nda doğru derse yazayım (1 Lojzík).",
      "**Ders programı** Aile planından itibaren dahildir."
     ]
    },

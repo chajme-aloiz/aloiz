@@ -260,6 +260,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Sur l’écran Aujourd’hui, touche encore une fois **Aujourd’hui** en bas et, dans le tiroir, ouvre **Emploi du temps** et choisis un enfant. Je le télécharge depuis Bakaláři, EduPage ou Škola OnLine connecté (sans Lojzík, avec remplacements et cours annulés), je le lis sur une photo ou un PDF (1 Lojzík), ou tu le saisis à la main.",
      "Tu vois quand chacun commence et finit et ce qu’il a maintenant. Note ce qu’il faut emporter pour une matière et je te le rappelle la veille au soir. Si le début ou la fin change pour aujourd’hui ou demain, je te préviens (seulement pour un emploi du temps téléchargé de l’école). Tu l’envoies à ton enfant en image.",
+     "Tu peux aussi ajouter un contrôle ou un devoir avec **+** : mets une capture, une photo ou un message et je le note dans l’Emploi du temps, à la bonne matière (1 Lojzík).",
      "L’**Emploi du temps** est inclus à partir de la formule Famille."
     ]
    },

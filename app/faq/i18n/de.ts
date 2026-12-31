@@ -260,6 +260,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Tippe auf dem Bildschirm Heute unten noch einmal auf **Heute** und öffne in der Schublade den **Stundenplan** und wähle ein Kind. Ich lade ihn aus dem verbundenen Bakaláři, EduPage oder Škola OnLine (ohne Lojzík, mit Vertretungen und Ausfällen), lese ihn von einem Foto oder PDF (1 Lojzík), oder du gibst ihn von Hand ein.",
      "Du siehst, wann wer anfängt und aufhört und was gerade dran ist. Notiere zu einem Fach, was mitkommt, und ich erinnere dich am Abend davor. Wenn sich für heute oder morgen Beginn oder Ende ändert, sage ich Bescheid (nur beim Stundenplan aus der Schule). Deinem Kind schickst du ihn als Bild.",
+     "Eine Klassenarbeit oder Hausaufgabe fügst du auch über **+** hinzu: Screenshot, Foto oder Nachricht einfügen, und ich trage sie im Stundenplan beim richtigen Fach ein (1 Lojzík).",
      "Der **Stundenplan** ist ab dem Tarif Familie enthalten."
     ]
    },
