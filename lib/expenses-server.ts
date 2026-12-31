@@ -29,7 +29,7 @@ type Cats = { cats: OwnCat[]; names: Record<string, string>; gone: Record<string
 type Book = Cats & { rules: Rules };
 type Data = { amount?: number; cur?: string; name?: string; cat?: string; kid?: string; note?: string; fix?: boolean; hide?: boolean; split?: boolean; cash?: boolean; ask?: boolean };
 type Row = { id: string; user_id: string; family_id: string; day: string; src: "manual" | "csv" | "sub" | "auto"; key: string | null; private: boolean; data: string };
-export type Move = { id: string; src: string; ref?: string; source?: string; day: string; amount: number; cur: string; name: string; cat: string; kid: string; note?: string; what?: string; priv?: boolean; by?: string; fix?: boolean; split?: boolean; cash?: boolean; ask?: boolean; also?: { id: string; src: string; ref?: string; name: string }[] };
+export type Move = { id: string; src: string; ref?: string; source?: string; day: string; due?: string; amount: number; cur: string; name: string; cat: string; kid: string; note?: string; what?: string; priv?: boolean; by?: string; fix?: boolean; split?: boolean; cash?: boolean; ask?: boolean; also?: { id: string; src: string; ref?: string; name: string }[] };
 
 /** Od kterého tarifu jsou Výdaje (2 = Zlatá klasika). Pro všechny otevřené od 22. 12. (rozhodnutí uživatele). */
 export const EXPENSES_TIER = 2 as const;
@@ -285,6 +285,7 @@ async function noteSubs(db: SupabaseClient, userId: string, family: string, toda
   if (r.error) throw fail("subs", r.error);
 }
 
+const pragueDay = (iso: string) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date(iso));
 /** Výdaje, o kterých Aloiz už ví: účtenky, auto a zaplacené úkoly (nic se neukládá podruhé) */
 async function known(db: SupabaseClient, userId: string, family: string, from: string, to: string, rules: Rules): Promise<Move[]> {
   type R = Record<string, unknown>;
@@ -310,20 +311,29 @@ async function known(db: SupabaseClient, userId: string, family: string, from: s
   for (const r of tasks) {
     const pay = (r.pay || {}) as { amount?: unknown; currency?: unknown }, amount = -num(pay.amount);
     if (!amount || (r.is_private && r.user_id !== userId)) continue;
-    // Opakovaná platba má odškrtnuté dny, jednorázová jen „hotovo“: den zaplacení se neukládá, platí termín
+    // Jednorázová platba patří do dne, kdy ji někdo označil za zaplacenou (done_at, uživatel 31. 12.). Bez něj (starší záznamy)
+    // a u opakované platby platí termín. Klíč zůstává podle termínu, aby se neztratilo dřívější zařazení.
+    const paid = !r.repeat_rule && r.done && r.done_at ? pragueDay(String(r.done_at)) : "";
     const days = r.repeat_rule ? ((r.done_dates || []) as string[]) : r.done ? [String(r.due_date || "") || new Date(Number(r.created_ms) || 0).toISOString().slice(0, 10)] : [];
     const kid = isKid.get(String(r.child_id)) ? String(r.child_id) : "", name = String(r.title || "");
-    for (const day of days) if (isDay(day) && day >= from && day <= to) out.push({ id: "task:" + r.id + ":" + day, src: "task", ref: String(r.id), source: String(r.source_id || ""), day, amount, cur: cur(pay.currency), name, cat: sortMove(name, amount, rules) || (r.source === SUB_SOURCE ? "adv" : "") || (kid || r.for_kids ? "kids" : "other"), kid });
+    for (const due of days) if (isDay(due) && [due, paid || due].some((d) => d >= from && d <= to)) out.push({ id: "task:" + r.id + ":" + due, src: "task", ref: String(r.id), source: String(r.source_id || ""), day: paid || due, ...(paid && paid !== due ? { due } : {}), amount, cur: cur(pay.currency), name, cat: sortMove(name, amount, rules) || (r.source === SUB_SOURCE ? "adv" : "") || (kid || r.for_kids ? "kids" : "other"), kid });
   }
   return out;
 }
 
 /** Pohyby od–do bez dvojích, tak jak je vidí účet */
 async function moves(db: SupabaseClient, userId: string, family: string, from: string, to: string, book: Book): Promise<Move[]> {
-  const [rows, auto] = await Promise.all([
-    all<Row>("load", (a, b) => db.from("expenses").select("id,user_id,family_id,day,src,key,private,data").or(visible(family, userId)).gte("day", from).lte("day", to).order("id").range(a, b)),
-    known(db, userId, family, from, to, book.rules),
+  const auto = await known(db, userId, family, from, to, book.rules);
+  // Úkol odškrtnutý dlouho po platbě: výpis se načte i kolem termínu, jinak by se tatáž platba počítala dvakrát
+  const dues = auto.flatMap((m) => (m.due ? [m.due] : [])).sort(), min = shiftDay(from, -120), max = shiftDay(to, 120);
+  const lo = dues.length ? [from, shiftDay(dues[0], -14)].sort()[0] : from, hi = dues.length ? [to, shiftDay(dues[dues.length - 1], 7)].sort()[1] : to;
+  const cols = "id,user_id,family_id,day,src,key,private,data", ids = auto.filter((m) => m.due).map((m) => m.id);
+  const [near, moved] = await Promise.all([
+    all<Row>("load", (a, b) => db.from("expenses").select(cols).or(visible(family, userId)).gte("day", lo < min ? min : lo).lte("day", hi > max ? max : hi).order("id").range(a, b)),
+    // Zařazení úkolu je uložené pod dnem termínu, i když je pohyb teď jinde
+    ids.length ? all<Row>("load", (a, b) => db.from("expenses").select(cols).eq("family_id", family).eq("src", "auto").like("key", "task:%").order("id").range(a, b)) : [],
   ]);
+  const rows = [...near, ...moved.filter((r) => ids.includes(r.key || "") && !near.some((x) => x.id === r.id))];
   const fixes = new Map<string, Data>(), out: Move[] = [];
   for (const r of rows) {
     const d = read(r);
@@ -475,13 +485,13 @@ export async function splitMove(db: SupabaseClient, user: User, id: string) {
 /** Uloží pohyby z výpisu. Co už v rodině je (stejný výpis podruhé, překrývající se období), přeskočí. */
 /** Znovu nahraný výpis: platby, které zůstaly v Ostatních a teď je Aloiz poznal, se zařadí. Co zařadil člověk, se nemění. Vrací jejich počet. */
 async function sortAgain(db: SupabaseClient, userId: string, family: string, list: z.infer<typeof ImportIn>["rows"], keys: string[]) {
-  const cats = new Map(list.flatMap((m, i) => (m.amount < 0 && m.cat && m.cat !== "other" && m.cat !== "move" ? [[keys[i], m.cat] as const] : [])));
+  const cats = new Map(list.flatMap((m, i) => (m.cat && !EX_KEEP.includes(m.cat) && m.cat !== "move" && (m.amount < 0 || isIncome(m.cat)) ? [[keys[i], m.cat] as const] : [])));
   const want = [...cats.keys()], now = new Date().toISOString();
   let n = 0;
   for (let k = 0; k < want.length; k += 100) {
     const r = await db.from("expenses").select("*").eq("family_id", family).eq("src", "csv").or(visible(family, userId)).in("key", want.slice(k, k + 100));
     if (r.error) throw fail("import", r.error);
-    const upd = (r.data as Row[]).flatMap((row) => { const d = read(row); return d && !d.fix && !d.hide && d.cat === "other" ? [{ row, d }] : []; });
+    const upd = (r.data as Row[]).flatMap((row) => { const d = read(row); return d && !d.fix && !d.hide && d.cat === (num(d.amount) > 0 ? "income" : "other") ? [{ row, d }] : []; });
     for (let i = 0; i < upd.length; i += 20) {
       const done = await Promise.all(upd.slice(i, i + 20).map(({ row, d }) => db.from("expenses").update({ data: seal(JSON.stringify({ ...d, cat: cats.get(row.key!), ask: undefined }), bind(row.id)), updated_at: now }).eq("id", row.id)));
       const bad = done.find((x) => x.error);
