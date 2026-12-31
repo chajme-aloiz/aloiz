@@ -51,7 +51,7 @@ function googleLink(ev: SharedEvent) {
   const hm = (t: string) => t.replace(":", "") + "00";
   const end = eventEnd(start, ev.time, endDay(ev, start), ev.endTime);
   const dates = ev.time ? c(start) + "T" + hm(ev.time) + "/" + c(end.date) + "T" + hm(end.time) : c(start) + "/" + c(end.date);
-  const q = new URLSearchParams({ action: "TEMPLATE", text: ev.title, dates, ctz: "Europe/Prague" });
+  const q = new URLSearchParams({ action: "TEMPLATE", text: ev.title, dates, ctz: ev.tz });
   if (ev.place) q.set("location", ev.place);
   const details = [ev.note, ...ev.tasks.map((t) => "• " + t)].filter(Boolean).join("\n");
   if (details) q.set("details", details);

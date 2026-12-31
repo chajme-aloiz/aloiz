@@ -1,4 +1,6 @@
 // POST /api/extract: aplikace pošle text, fotky nebo PDF, vrátí nalezené položky ke kontrole.
+import { todayIn } from "@/lib/tz.js";
+import { userTz } from "@/lib/user-tz";
 import { extractItems, ExtractError, type FoundCar, type FoundReceipt, type FoundSub, type ImageInput, type Kid, type KnownCar, type KnownEvent, type PdfInput } from "@/lib/extract";
 import { adminClient, emailAllowed, isAnon, userFromRequest } from "@/lib/supabase-server";
 import { NoLojzikError, needLojzik, newMeter, spendLojzik } from "@/lib/lojzik";
@@ -57,7 +59,8 @@ export async function POST(req: Request) {
     const mods = trial && modulesOpen();
     const found: Modules = { receipts: [], subs: [], car: [] };
     const cars = mods ? await familyCars(db, user.id) : null;
-    const items = await extractItems({ kids, text: String(body.text || ""), note: String(body.note || ""), images, pdfs, events, lang: normLang(body.lang), model, meter,
+    const tz = await userTz(db, user.id);
+    const items = await extractItems({ tz, kids, text: String(body.text || ""), note: String(body.note || ""), images, pdfs, events, lang: normLang(body.lang), model, meter,
       trial: trial ? { maxTokens: L.maxTokens } : undefined,
       onReceipts: mods ? (r) => { found.receipts = r; } : undefined,
       onSubs: mods ? (s) => { found.subs = s; } : undefined,
@@ -101,7 +104,7 @@ async function saveModules(db: ReturnType<typeof adminClient>, userId: string, f
     // Připomínky (konec záruky, výpověď) patří prvnímu členovi, tedy tomu, kdo Aloize zkouší
     const kid = await db.from("children").select("id").eq("user_id", userId).order("created_at").limit(1).maybeSingle();
     const owner = (kid.data?.id as string | undefined) || "";
-    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
+    const today = todayIn(await userTz(db, userId));
     if (found.receipts.length) out.rc = (await saveReceipts(db, userId, found.receipts, sourceId, owner, today, src.lang)).saved.length;
     if (found.subs.length) out.sb = (await saveSubs(db, userId, found.subs, sourceId, owner, today, src.lang, "dot", src.payDue)).length;
     if (found.car.length) out.car = await saveCarEntries(db, userId, found.car, cars, sourceId);

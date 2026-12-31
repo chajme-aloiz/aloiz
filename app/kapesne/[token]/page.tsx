@@ -1,5 +1,7 @@
 // /kapesne/<kód>: kapesné pro dítě, které nemá účet. Odkaz zakládá a ruší rodič v Kapesném (supabase/kapesne-prace.sql).
 // Jen ke čtení: kolik má v trezoru a bance, na co šetří a co si může vydělat. Pohyby s poznámkami rodičů tu schválně nejsou.
+import { todayIn } from "@/lib/tz.js";
+import { userTz } from "@/lib/user-tz";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { adminClient } from "@/lib/supabase-server";
@@ -31,7 +33,7 @@ const load = cache(async (token: string) => {
     db.from("pocket_goals").select("id,name,amount").eq("child_id", a.child_id).eq("family_id", a.family_id).order("amount"),
     db.from("pocket_chores").select("id,name,amount,repeat").eq("child_id", a.child_id).eq("family_id", a.family_id).order("created_at"),
   ]);
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Prague" }).format(new Date());
+  const today = todayIn(await userTz(db, a.user_id));
   return { ...kidView(a, moves, goals.data || [], today), cur: String(a.currency), ratePeriod: String(a.rate_period), rate: Number(a.rate), bankOn: !!a.bank_on, today,
     name: String(kid.data?.name || "").trim().split(/\s+/)[0], chores: (chores.data || []) as { id: string; name: string; amount: number; repeat: boolean }[] };
 });

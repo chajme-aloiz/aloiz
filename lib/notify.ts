@@ -1,5 +1,6 @@
 // Ranní souhrn, večerní „připravit na zítra“ a připomínky položek.
 // Čisté funkce bez databáze, aby šly snadno vyzkoušet. Texty podle jazyka rodiče (lib/i18n-server.ts).
+import { safeTz } from "./tz.js";
 import { S, dayCode, normLang, typePrefix, type Lang } from "./i18n-server";
 import { money } from "./pay.js";
 import { isRepeat, occurrences } from "./repeat.js";
@@ -272,7 +273,7 @@ function itemNote(it: Item & { occ: string }, key: string, body: string, kids: M
 export function snoozedNote(key: string, now: Date, s: Settings, items: Item[], kidList: Kid[]): Note | null {
   const p = parseSnooze(key);
   if (!p) return null;
-  const tz = s.tz || "Europe/Prague", lang = normLang(s.lang);
+  const tz = safeTz(s.tz), lang = normLang(s.lang);
   const local = localNow(now, tz);
   if (p.kind === "p") return pendingNotes(items, kidList, local.date, lang).find((n) => n.act?.item === p.item && n.act.occ === p.occ) || null;
   const src = items.find((i) => i.id === p.item);
@@ -304,7 +305,7 @@ function withSchool(body: string | null, lines: string[] | undefined, head: stri
  * Klíče se ukládají do notify_log, takže se nic nepošle dvakrát.
  */
 export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], windowMin = 20, recipientId?: string, school?: SchoolLines, pocket?: SchoolLines): Note[] {
-  const tz = s.tz || "Europe/Prague";
+  const tz = safeTz(s.tz);
   const lang = normLang(s.lang);
   const L = S[lang];
   const local = localNow(now, tz);

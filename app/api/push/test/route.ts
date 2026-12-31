@@ -1,6 +1,7 @@
 // POST /api/push/test: pošle přihlášenému rodiči zkušební upozornění s dnešním souhrnem.
 // Tělo může nést {endpoint} tohoto zařízení: odpověď pak řekne, jak dopadlo právě tady
 // (here: ok | gone | fail | missing = zařízení u tohoto účtu není uložené).
+import { safeTz } from "@/lib/tz.js";
 import { adminClient, userFromRequest, isAnon, registerOnly } from "@/lib/supabase-server";
 import { accessFor, kidsAsSeenBy, inScope, privateToOtherUser, scopeOf, seesItem } from "@/lib/family";
 import { pushConfigured, sendToUserDetailed } from "@/lib/push";
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
     accessFor(db, user.id),
   ]);
   const items = (all || []).filter((i) => !privateToOtherUser(i, user.id) && seesItem(acc, i));
-  const day = localNow(new Date(), profile?.tz || "Europe/Prague").date;
+  const day = localNow(new Date(), safeTz(profile?.tz)).date;
   const lang = normLang(profile?.lang);
   const body = dayDigest((items || []) as Item[], await kidsAsSeenBy(db, user.id, (kids || []) as Kid[], lang), day, lang);
   const r = await sendToUserDetailed(db, user.id, {

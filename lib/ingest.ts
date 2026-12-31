@@ -1,5 +1,6 @@
 // Společná cesta pro zprávy, které přijdou mimo aplikaci (přeposlaný e-mail, WhatsApp):
 // přečíst přes AI, uložit zdroj, jisté položky uložit rovnou, zbytek nechat ke kontrole.
+import { todayIn } from "./tz.js";
 import { isOfficialHoliday } from "./holidays.js";
 import { extractItems, isCertain, type Found, type FoundCar, type FoundChron, type FoundExpense, type FoundReceipt, type FoundSub, type ImageInput, type Kid, type KnownCar, type Mod, type PdfInput, type Target } from "@/lib/extract";
 import { receiptsFor, saveReceipts } from "@/lib/receipts";
@@ -219,7 +220,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   // Účtenka nebo faktura poslaná do Výdajů patří mezi účtenky a předplatné, Výdaje je počítají odtamtud
   const mods = !target ? { onReceipts, onSubs, car, chron, expenses, offer }
     : target === "chron" ? { chron } : target === "car" ? { car } : target === "expenses" ? { expenses, ...(files ? { onReceipts, onSubs } : {}) } : {};
-  const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, target, ...mods }))
+  const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, tz: profile.tz, target, ...mods }))
     .filter((i) => (i.action && i.action !== "new") || !isOfficialHoliday(i));
   // Školní systémy (Bakaláři, EduPage, Škola OnLine, Twigsee) se stahují samy, Lojzík se u nich strhne, jen když AI najde něco nového (níže)
   const school = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
@@ -261,7 +262,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   let receiptDuplicates: FoundReceipt[] | undefined;
   if (found.length) {
     const owner = kids.some((k) => k.id === self) ? self : kids[0]?.id || "";
-    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
+    const today = todayIn(profile.tz);
     const result = await saveReceipts(db, profile.id, found, sourceId, owner, today, lang, captureMode("receipt"), scope);
     receipts = result.saved.length ? result.saved : undefined;
     receiptDuplicates = result.duplicates.length ? result.duplicates : undefined;
@@ -269,7 +270,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   let subs: FoundSub[] | undefined;
   if (foundSubs.length) {
     const owner = kids.some((k) => k.id === self) ? self : kids[0]?.id || "";
-    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
+    const today = todayIn(profile.tz);
     const saved = await saveSubs(db, profile.id, foundSubs, sourceId, owner, today, lang, captureMode("sub"), items.filter((i) => i.kind === "pay" && i.date).map((i) => i.date));
     if (saved.length) subs = saved;
   }

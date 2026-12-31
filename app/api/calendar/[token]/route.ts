@@ -5,6 +5,7 @@ import { accessFor, kidsAsSeenBy, inScope, scopeOf, seesItem } from "@/lib/famil
 import { dictText } from "@/lib/i18n-dict";
 import { allRows } from "@/lib/rows";
 import { icsWhen } from "@/lib/span.js";
+import { safeTz, todayIn, tzBlock, untilUtc } from "@/lib/tz.js";
 import { familyHolidays, holidayName, memberDistrict } from "@/lib/holidays.js";
 import { isRepeat, rrule } from "@/lib/repeat.js";
 
@@ -22,13 +23,6 @@ function fold(line: string) {
   for (const ch of line) { if (Buffer.byteLength(cur + ch) > 73) { out.push(cur); cur = " " + ch; } else cur += ch; }
   out.push(cur); return out.join("\r\n");
 }
-
-const TZ_BLOCK = [
-  "BEGIN:VTIMEZONE", "TZID:Europe/Prague",
-  "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT",
-  "BEGIN:STANDARD", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD",
-  "END:VTIMEZONE",
-];
 
 // Odběr si může vybrat jen události, jen úkoly, nebo oboje (každý vlastní odkaz, ať jdou v kalendáři obarvit zvlášť).
 // <kód>.ics = oboje (staré odkazy), <kód>-events.ics = jen události (+ prázdniny), <kód>-tasks.ics = jen úkoly.
@@ -63,14 +57,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     accessFor(db, profile.id),
   ]);
   const items = all.filter((i) => !i.is_private && seesItem(acc, i));
-  const lang = normLang(profile.lang);
+  const lang = normLang(profile.lang), tz = safeTz(profile.tz);
   const name = new Map((await kidsAsSeenBy(db, profile.id, (kids || []) as { id: string; name: string }[], lang)).map((k) => [k.id, k.name]));
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
   // Prázdniny a svátky podle okresu školy
   const base = String(profile.district || "");
   const own = new Map(((kids || []) as { id: string; district?: string }[]).map((k) => [k.id, String(k.district || "")]));
   const districtOf = (id: string | null) => memberDistrict(base, id ? own.get(id) || "" : "");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIn(tz);
   const shift = (d: string, n: number) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   const to = shift(today, 400);
   // Jarní prázdniny podle okresu dětí, které ho mají zadaný, a podle výchozího okresu z Nastavení
@@ -88,11 +82,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
     const lines = ["BEGIN:VEVENT", "UID:" + it.id + "@aloiz", "DTSTAMP:" + stamp];
     // Vícedenní akce (škola v přírodě) jako jeden rozsah od–do, úkoly jen v den termínu
     const ev = it.type === "udalost";
-    lines.push(...icsWhen(it.due_date, it.due_time, ev ? it.end_date || "" : "", ev ? it.end_time || "" : ""));
+    lines.push(...icsWhen(it.due_date, it.due_time, ev ? it.end_date || "" : "", ev ? it.end_time || "" : "", tz));
     if (isRepeat(it.repeat_rule)) {
-      lines.push("RRULE:" + rrule(it.repeat_rule, it.due_date) + (it.repeat_until ? ";UNTIL=" + compact(it.repeat_until) + (it.due_time ? "T225959Z" : "") : ""));
+      lines.push("RRULE:" + rrule(it.repeat_rule, it.due_date) + (it.repeat_until ? ";UNTIL=" + (it.due_time ? untilUtc(it.repeat_until, tz) : compact(it.repeat_until)) : ""));
       for (const s of it.skip_dates || []) {
-        lines.push(it.due_time ? "EXDATE;TZID=Europe/Prague:" + compact(s) + "T" + it.due_time.replace(":", "") + "00" : "EXDATE;VALUE=DATE:" + compact(s));
+        lines.push(it.due_time ? "EXDATE;TZID=" + tz + ":" + compact(s) + "T" + it.due_time.replace(":", "") + "00" : "EXDATE;VALUE=DATE:" + compact(s));
       }
     }
     // Podržený termín (Najít volno) je v odebíraném kalendáři předběžný
@@ -116,8 +110,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
   });
 
   const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Aloiz//CS", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-    fold("X-WR-CALNAME:" + esc(part === "all" ? "Aloiz" : "Aloiz · " + (CAL_NAME[lang] || CAL_NAME.en)[part])), "X-WR-TIMEZONE:Europe/Prague", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
-    ...TZ_BLOCK, ...events, ...holidays, "END:VCALENDAR"].join("\r\n") + "\r\n";
+    fold("X-WR-CALNAME:" + esc(part === "all" ? "Aloiz" : "Aloiz · " + (CAL_NAME[lang] || CAL_NAME.en)[part])), "X-WR-TIMEZONE:" + tz, "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
+    ...tzBlock(tz), ...events, ...holidays, "END:VCALENDAR"].join("\r\n") + "\r\n";
 
   return new Response(body, {
     headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-store", "Content-Disposition": 'inline; filename="aloiz' + (part === "all" ? "" : "-" + part) + '.ics"' },

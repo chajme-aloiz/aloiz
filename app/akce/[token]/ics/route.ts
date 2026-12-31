@@ -1,6 +1,7 @@
 // GET /akce/<kód>/ics: sdílená akce jako soubor do kalendáře (iPhone, Outlook, Android).
 import { loadSharedEvent } from "@/lib/shared-event";
 import { icsWhen } from "@/lib/span.js";
+import { tzBlock, untilUtc } from "@/lib/tz.js";
 
 export const dynamic = "force-dynamic";
 
@@ -12,23 +13,16 @@ function fold(line: string) {
   out.push(cur); return out.join("\r\n");
 }
 
-const TZ_BLOCK = [
-  "BEGIN:VTIMEZONE", "TZID:Europe/Prague",
-  "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT",
-  "BEGIN:STANDARD", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD",
-  "END:VTIMEZONE",
-];
-
 export async function GET(_req: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const ev = await loadSharedEvent(token);
   if (!ev || !ev.date) return new Response("not found", { status: 404 });
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Aloiz//CS", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-    ...(ev.time ? TZ_BLOCK : []),
+    ...(ev.time ? tzBlock(ev.tz) : []),
     "BEGIN:VEVENT", "UID:share-" + ev.id + "@aloiz", "DTSTAMP:" + stamp];
-  lines.push(...icsWhen(ev.date, ev.time, ev.endDate, ev.endTime));
-  if (ev.weekly) lines.push("RRULE:" + ev.rrule + (ev.until ? ";UNTIL=" + compact(ev.until) + (ev.time ? "T225959Z" : "") : ""));
+  lines.push(...icsWhen(ev.date, ev.time, ev.endDate, ev.endTime, ev.tz));
+  if (ev.weekly) lines.push("RRULE:" + ev.rrule + (ev.until ? ";UNTIL=" + (ev.time ? untilUtc(ev.until, ev.tz) : compact(ev.until)) : ""));
   lines.push("SUMMARY:" + esc(ev.title));
   if (ev.place) lines.push("LOCATION:" + esc(ev.place));
   const desc = [ev.note, ...ev.tasks.map((t) => "• " + t)].filter(Boolean).join("\n");
