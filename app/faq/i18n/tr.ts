@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Bugün** – bugün ne var, **Yarın için hazırla** kartı, son tarihi yaklaşan görevler (3 gün veya daha az) ve altında gün gün **Sonraki günler**. Aşağı kaydırdıkça sonraki haftalar yüklenir.",
      "- **Takvim** – aylık görünüm. Bir güne dokununca o gün ne olduğunu görür ve o güne kayıt ekleyebilirsin.",
      "- **Görevler** – tüm açık görevler: belirli bir günde, son tarihli («Son tarih») ve **Tarihsiz**. Üstte aile üyesini seçersin.",
-     "- **Alışveriş** – alışveriş listesi, ≡ menüsü > **Modüller** altında bulursun. «Mayo al» gibi görevler buraya kendiliğinden toplanır, başka şeyleri elle eklersin.",
+     "- **Alışveriş** – alışveriş listesi, alt çubukta ya da çubuğu yukarı çekince bulursun. «Mayo al» gibi görevler buraya kendiliğinden toplanır, başka şeyleri elle eklersin.",
      "- **Yarın için hazırla / Tamamlanacak** – yarın için neyin hazırlanması veya çantaya konması gerektiği. Halledilenleri işaretlersin.",
      "- **Tamam** – tamamlanan görevler.",
      "- **Kontrol edilecek** – henüz kontrol etmediğin noktalı kayıtlar.",
@@ -232,7 +232,7 @@ const FAQ: FaqCat[] = [
     "id": "kronika",
     "q": "Günlük nedir?",
     "a": [
-     "Gün gün tutulan aile günlüğü ya da kişisel günlük. Güne bir fotoğraf ve birkaç kelime eklersin, sonra dönüp bakabilirsin. ≡ menüsü > **Modüller** altında bulursun.",
+     "Gün gün tutulan aile günlüğü ya da kişisel günlük. Güne bir fotoğraf ve birkaç kelime eklersin, sonra dönüp bakabilirsin. alt çubukta ya da çubuğu yukarı çekince bulursun.",
      "Kişisel günlüğünü yalnızca sen görürsün, aile günlüğünü ise seçtiğin kişiler görür. Day One uygulamasındaki kayıtları içe aktarabilir ve tüm Günlük’ü indirebilirsin.",
      "Aile planından itibaren bir kişisel ve bir aile günlüğün, her kayıtta bir fotoğrafın olur. Aile+ planında istediğin kadar günlük ve kayıt başına 5 fotoğrafa kadar ekleyebilirsin."
     ]
@@ -251,7 +251,7 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Araba modülü ne yapar?",
     "a": [
-     "Servisi, muayeneyi, yağı ve lastikleri hatırlar, tarihleri takip eder ve arabanın sana kaça mal olduğunu hesaplar. Servis faturasının veya muayene raporunun fotoğrafını çekmen ya da her şeyi elle yazman yeterli. ≡ menüsü > **Modüller** altında bulursun. Aile planından itibaren dahildir."
+     "Servisi, muayeneyi, yağı ve lastikleri hatırlar, tarihleri takip eder ve arabanın sana kaça mal olduğunu hesaplar. Servis faturasının veya muayene raporunun fotoğrafını çekmen ya da her şeyi elle yazman yeterli. alt çubukta ya da çubuğu yukarı çekince bulursun. Aile planından itibaren dahildir."
     ]
    },
    {

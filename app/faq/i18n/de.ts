@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Heute** – was heute ansteht, die Karte **Morgen steht an**, Aufgaben mit naher Frist (3 Tage oder weniger) und darunter fortlaufend **Nächste Tage**, Tag für Tag. Beim Nach-unten-Scrollen werden weitere Wochen geladen.",
      "- **Kalender** – Monatsübersicht. Tippst du auf einen Tag, siehst du, was ansteht, und kannst einen Eintrag hinzufügen.",
      "- **Aufgaben** – alle offenen Aufgaben: an einem bestimmten Tag, mit Frist („Mit Frist“) und **Ohne Termin**. Oben wählst du das Familienmitglied.",
-     "- **Einkauf** – Einkaufsliste, du findest sie im Menü ≡ > **Module**. Aufgaben wie „Badeanzug kaufen“ landen hier von selbst, anderes trägst du von Hand ein.",
+     "- **Einkauf** – Einkaufsliste, du findest sie in der unteren Leiste oder wenn du die Leiste nach oben ziehst. Aufgaben wie „Badeanzug kaufen“ landen hier von selbst, anderes trägst du von Hand ein.",
      "- **Morgen steht an / Zu erledigen** – was für morgen eingepackt oder vorbereitet werden muss. Du hakst ab, was erledigt ist.",
      "- **Erledigt** – erledigte Aufgaben.",
      "- **Zu prüfen** – Einträge mit Punkt, die du noch nicht geprüft hast.",
@@ -232,7 +232,7 @@ const FAQ: FaqCat[] = [
     "id": "kronika",
     "q": "Was ist die Chronik?",
     "a": [
-     "Ein Familien- oder persönliches Tagebuch, Tag für Tag. Zu einem Tag speicherst du ein Foto und ein paar Worte, um später zurückzublicken. Du findest sie im Menü ≡ > **Module**.",
+     "Ein Familien- oder persönliches Tagebuch, Tag für Tag. Zu einem Tag speicherst du ein Foto und ein paar Worte, um später zurückzublicken. Du findest sie in der unteren Leiste oder wenn du die Leiste nach oben ziehst.",
      "Dein persönliches Tagebuch siehst nur du, das Familientagebuch sehen die, die du auswählst. Einträge aus der App Day One kannst du importieren und die ganze Chronik wieder herunterladen.",
      "Ab dem Tarif Familie hast du ein persönliches und ein Familientagebuch und ein Foto pro Eintrag. Im Tarif Familie+ gibt es so viele Tagebücher, wie du willst, und bis zu 5 Fotos pro Eintrag."
     ]
@@ -251,7 +251,7 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Was kann das Modul Auto?",
     "a": [
-     "Es merkt sich Werkstatt, Hauptuntersuchung, Öl und Reifen, behält die Termine im Blick und rechnet aus, was dich dein Auto kostet. Fotografiere einfach die Werkstattrechnung oder den Prüfbericht oder trage alles von Hand ein. Du findest es im Menü ≡ > **Module**. Es gehört zu den Tarifen ab Familie."
+     "Es merkt sich Werkstatt, Hauptuntersuchung, Öl und Reifen, behält die Termine im Blick und rechnet aus, was dich dein Auto kostet. Fotografiere einfach die Werkstattrechnung oder den Prüfbericht oder trage alles von Hand ein. Du findest es in der unteren Leiste oder wenn du die Leiste nach oben ziehst. Es gehört zu den Tarifen ab Familie."
     ]
    },
    {

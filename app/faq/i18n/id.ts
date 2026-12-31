@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Hari ini** – apa yang ada hari ini, kartu **Siap-siap untuk besok**, tugas yang tenggatnya dekat (3 hari atau kurang), dan di bawahnya, hari demi hari, **Hari-hari berikutnya**. Menggulir ke bawah akan memuat minggu-minggu selanjutnya.",
      "- **Kalender** – ringkasan bulanan. Ketuk sebuah hari untuk melihat isinya dan menambahkan catatan.",
      "- **Tugas** – semua tugas yang belum selesai: pada hari tertentu, dengan tenggat (“Ada tenggat”), dan **Tanpa tanggal**. Pilih anggota keluarga di bagian atas.",
-     "- **Belanja** – daftar belanja, ada di menu ≡ > **Modul**. Tugas seperti “Beli baju renang” terkumpul sendiri di sini, dan kamu bisa menambahkan barang lain secara manual.",
+     "- **Belanja** – daftar belanja, ada di bilah bawah, atau dengan menarik bilah itu ke atas. Tugas seperti “Beli baju renang” terkumpul sendiri di sini, dan kamu bisa menambahkan barang lain secara manual.",
      "- **Siap-siap untuk besok / Perlu dibereskan** – apa yang perlu dikemas atau disiapkan untuk besok. Centang yang sudah beres.",
      "- **Selesai** – tugas yang sudah selesai.",
      "- **Perlu diperiksa** – catatan dengan titik yang belum kamu periksa.",
@@ -232,7 +232,7 @@ const FAQ: FaqCat[] = [
     "id": "kronika",
     "q": "Apa itu Jurnal?",
     "a": [
-     "Buku harian keluarga atau pribadi, hari demi hari. Simpan foto dan beberapa kata untuk satu hari supaya bisa kamu kenang lagi nanti. Ada di menu ≡ > **Modul**.",
+     "Buku harian keluarga atau pribadi, hari demi hari. Simpan foto dan beberapa kata untuk satu hari supaya bisa kamu kenang lagi nanti. Ada di bilah bawah, atau dengan menarik bilah itu ke atas.",
      "Buku harian pribadi hanya bisa kamu lihat sendiri, sedangkan yang keluarga dilihat oleh orang yang kamu pilih. Kamu bisa mengimpor catatan dari aplikasi Day One dan mengunduh seluruh Jurnal.",
      "Mulai paket Keluarga kamu punya satu buku harian pribadi dan satu keluarga, dengan satu foto per catatan. Di paket Keluarga+ buku hariannya sebanyak yang kamu mau dan sampai 5 foto per catatan."
     ]
@@ -251,7 +251,7 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Apa yang bisa dilakukan modul Mobil?",
     "a": [
-     "Modul ini mengingat servis, inspeksi, oli, dan ban, menjaga tanggalnya, dan menghitung berapa biaya mobilmu. Cukup foto nota bengkel atau laporan inspeksi, atau catat semuanya secara manual. Ada di menu ≡ > **Modul**. Termasuk mulai paket Keluarga."
+     "Modul ini mengingat servis, inspeksi, oli, dan ban, menjaga tanggalnya, dan menghitung berapa biaya mobilmu. Cukup foto nota bengkel atau laporan inspeksi, atau catat semuanya secara manual. Ada di bilah bawah, atau dengan menarik bilah itu ke atas. Termasuk mulai paket Keluarga."
     ]
    },
    {

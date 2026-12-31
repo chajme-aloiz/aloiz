@@ -217,7 +217,7 @@ const FAQ: FaqCat[] = [
      "- **Hoy** – qué hay hoy, la tarjeta **Para mañana**, las tareas con plazo cercano (3 días o menos) y debajo, día a día, **Próximos días**. Al bajar se cargan más semanas.",
      "- **Calendario** – vista del mes. Tocando un día ves lo que hay y puedes añadirle un elemento.",
      "- **Tareas** – todas las tareas pendientes: de un día concreto, con plazo («Con plazo») y **Sin fecha**. Arriba eliges al miembro de la familia.",
-     "- **Compras** – lista de la compra, la encuentras en el menú ≡ > **Módulos**. Las tareas tipo «Comprar bañador» se juntan aquí solas, y otras cosas las añades a mano.",
+     "- **Compras** – lista de la compra, la encuentras en la barra inferior o deslizando la barra hacia arriba. Las tareas tipo «Comprar bañador» se juntan aquí solas, y otras cosas las añades a mano.",
      "- **Para mañana / Por completar** – lo que hay que meter en la mochila o preparar para mañana. Vas marcando lo que está listo.",
      "- **Hecho** – tareas terminadas.",
      "- **Por revisar** – elementos con punto que aún no has revisado.",
@@ -232,7 +232,7 @@ const FAQ: FaqCat[] = [
     "id": "kronika",
     "q": "¿Qué es el Diario?",
     "a": [
-     "Un diario familiar o personal, día a día. Guarda una foto y unas palabras de cada día para volver a ellas más adelante. Lo encuentras en el menú ≡ > **Módulos**.",
+     "Un diario familiar o personal, día a día. Guarda una foto y unas palabras de cada día para volver a ellas más adelante. Lo encuentras en la barra inferior o deslizando la barra hacia arriba.",
      "Tu diario personal solo lo ves tú; el familiar lo ven las personas que elijas. Puedes importar entradas de la app Day One y volver a descargar todo el Diario.",
      "Desde el plan Familia tienes un diario personal y uno familiar, con una foto por entrada. En el plan Familia+ tienes todos los diarios que quieras y hasta 5 fotos por entrada."
     ]
@@ -251,7 +251,7 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "¿Qué hace el módulo Coche?",
     "a": [
-     "Recuerda el taller, la inspección técnica, el aceite y los neumáticos, vigila las fechas y calcula cuánto te cuesta el coche. Basta con hacer una foto de la factura del taller o del informe de la inspección, o apuntarlo todo a mano. Lo encuentras en el menú ≡ > **Módulos**. Está incluido desde el plan Familia."
+     "Recuerda el taller, la inspección técnica, el aceite y los neumáticos, vigila las fechas y calcula cuánto te cuesta el coche. Basta con hacer una foto de la factura del taller o del informe de la inspección, o apuntarlo todo a mano. Lo encuentras en la barra inferior o deslizando la barra hacia arriba. Está incluido desde el plan Familia."
     ]
    },
    {
