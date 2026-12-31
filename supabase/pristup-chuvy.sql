@@ -6,6 +6,8 @@
 -- 4) Kdo se připojí k rodině, dostane barvu, kterou v ní ještě nikdo nemá, a zapíše se jako dospělý.
 -- Spusťte celé v Supabase > SQL Editor > New query > Run. Dá se spustit opakovaně, nic nesmaže.
 
+alter table public.children add column if not exists adult boolean;
+
 -- Dospělý v rodině: nastavený v Rodině, nebo (když to nastavené není) kdokoli s vlastním účtem
 create or replace function public.is_adult_member(cid text) returns boolean
 language sql stable security definer set search_path = public as $$
@@ -27,6 +29,29 @@ create or replace function public.sees_all() returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce((select m.role = 'full' from public.family_members m where m.user_id = auth.uid()), true)
 $$;
+
+-- Víc lidí u jednoho záznamu (ze skriptu vic-lidi.sql, tady znovu, aby tenhle soubor fungoval i bez něj)
+alter table public.items add column if not exists for_parents boolean not null default false;
+alter table public.items add column if not exists for_kids boolean not null default false;
+alter table public.items add column if not exists also_ids text[] not null default '{}';
+
+create or replace function public.my_kid_any(cid text, more text[]) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.my_kid(cid) or exists (select 1 from unnest(coalesce(more, '{}')) x where public.my_kid(x))
+$$;
+create or replace function public.can_see_any(cid text, more text[]) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.can_see_member(cid) or exists (select 1 from unnest(coalesce(more, '{}')) x where public.can_see_member(x))
+$$;
+grant execute on function public.my_kid_any(text, text[]), public.can_see_any(text, text[]) to authenticated;
+
+drop policy if exists "family items change" on public.items;
+create policy "family items change" on public.items for update
+  using ((family_id = public.my_family() or public.my_kid_any(child_id, also_ids)) and public.my_role() = 'full')
+  with check ((family_id = public.my_family() or public.my_kid_any(child_id, also_ids)) and public.my_role() = 'full');
+drop policy if exists "family items delete" on public.items;
+create policy "family items delete" on public.items for delete
+  using ((family_id = public.my_family() or public.my_kid_any(child_id, also_ids)) and public.my_role() = 'full');
 
 -- Vidí přihlášený tento záznam? (hlavní člen, další členové, skupina Rodiče / Děti / Celá rodina)
 create or replace function public.can_see_item(cid text, more text[], parents boolean, all_kids boolean) returns boolean
