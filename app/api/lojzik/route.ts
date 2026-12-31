@@ -1,5 +1,6 @@
 // GET /api/lojzik: kolik Lojzíků (použití AI) má přihlášený uživatel použito a zbývá.
 // ?history=1 přidá přehled, na co byla AI použita (nejnovější nahoře).
+import { matchAsks } from "@/lib/ask-match";
 import { adminClient, userFromRequest } from "@/lib/supabase-server";
 import { fullModules, quota, quotaJson } from "@/lib/lojzik";
 import { receiptsOn } from "@/lib/receipts";
@@ -61,5 +62,9 @@ export async function GET(req: Request) {
   if (!new URL(req.url).searchParams.get("history")) return Response.json(base);
   const r = await db.from("ai_usage").select("id,created_at,kind,label,source_id").eq("user_id", user.id)
     .order("created_at", { ascending: false }).limit(200);
-  return Response.json({ ...base, history: r.error ? [] : r.data });
+  // U dotazů začátek otázky z historie Zeptat se (maže se po 90 dnech, pak zůstane jen „Dotaz“)
+  const asks = r.data?.some((u) => u.kind === "dotaz")
+    ? await db.from("ask_history").select("thread_id,question,created_at").eq("user_id", user.id)
+      .gte("created_at", new Date(Date.now() - 90 * 86400_000).toISOString()).order("created_at", { ascending: false }).limit(400) : null;
+  return Response.json({ ...base, history: r.error ? [] : matchAsks(r.data, asks?.data || []) });
 }

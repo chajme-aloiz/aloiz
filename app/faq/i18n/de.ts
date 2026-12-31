@@ -70,7 +70,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Tippe auf **Hinzufügen** und wähle:",
      "- **Fotografieren** – einen Zettel, eine Pinnwand, ein Heft (bis zu 3 Fotos auf einmal),",
-     "- **Hochladen** – ein Bild, einen Screenshot oder ein PDF,",
+     "- **Hochladen** – ein Bild, einen Screenshot, ein PDF oder Word (.docx),",
      "- **Eigener Text** – du fügst eine kopierte Nachricht ein,",
      "- **Sprachnachricht** – du tippst auf das Mikrofon und sagst es („Kuba hat am Mittwoch um zehn Zahnarzt“),",
      "- **Manuell eingeben** – du füllst das Formular selbst aus, ohne KI."
@@ -241,7 +241,7 @@ const FAQ: FaqCat[] = [
     "id": "vydaje",
     "q": "Was können Ausgaben, Kassenbons und Abos?",
     "a": [
-     "Öffne in den **Modulen** die **Ausgaben**. An einem Ort siehst du, was in die Familie hereinkam, was hinausging und wofür. Den Kontoauszug lädst du als CSV oder PDF hoch, mit der Bank wird nichts verbunden.",
+     "Tippe auf dem Bildschirm Heute unten noch einmal auf **Heute** und öffne in der Schublade die **Ausgaben**. An einem Ort siehst du, was in die Familie hereinkam, was hinausging und wofür. Den Kontoauszug lädst du als CSV oder PDF hoch, mit der Bank wird nichts verbunden.",
      "- **Kassenbons**: Fotografiere einen Bon oder leite ihn weiter. Aloiz liest ihn (1 Lojzík), speichert ihn und erinnert dich, bevor die Garantie endet.",
      "- **Abos**: was du zahlst, wann die nächste Zahlung fällig ist und wann du kündigen kannst. Auch Abschläge für Energie gehören hierher.",
      "**Kassenbons** gibt es in jedem bezahlten Tarif, **Ausgaben** und **Abos** ab dem Tarif Familie."
@@ -258,7 +258,7 @@ const FAQ: FaqCat[] = [
     "id": "rozvrh",
     "q": "Wie kommt der Stundenplan der Kinder in Aloiz?",
     "a": [
-     "Öffne unter **Module** den **Stundenplan** und wähle ein Kind. Ich lade ihn aus dem verbundenen Bakaláři, EduPage oder Škola OnLine (ohne Lojzík, mit Vertretungen und Ausfällen), lese ihn von einem Foto oder PDF (1 Lojzík), oder du gibst ihn von Hand ein.",
+     "Tippe auf dem Bildschirm Heute unten noch einmal auf **Heute** und öffne in der Schublade den **Stundenplan** und wähle ein Kind. Ich lade ihn aus dem verbundenen Bakaláři, EduPage oder Škola OnLine (ohne Lojzík, mit Vertretungen und Ausfällen), lese ihn von einem Foto oder PDF (1 Lojzík), oder du gibst ihn von Hand ein.",
      "Du siehst, wann wer anfängt und aufhört und was gerade dran ist. Notiere zu einem Fach, was mitkommt, und ich erinnere dich am Abend davor. Wenn sich für heute oder morgen Beginn oder Ende ändert, sage ich Bescheid (nur beim Stundenplan aus der Schule). Deinem Kind schickst du ihn als Bild.",
      "Der **Stundenplan** ist ab dem Tarif Familie enthalten."
     ]
@@ -267,7 +267,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Wie funktionieren Taschengeld und Papa-Bank?",
     "a": [
-     "Öffne unter **Module** das **Taschengeld** und stell beim Kind ein, wie viel es wann bekommt. Am Auszahlungstag erinnere ich dich morgens und du tippst nur auf Auszahlen. Du wählst, wo das Geld bleibt. **Auf die Hand**: Das Kind nimmt es mit. **In den Tresor**: Du hebst es auf und notierst, wofür du es herausgibst. **Auf die Bank** (Papa-Bank): Du hebst es auf und zahlst zusätzlich Zinsen. Die Zinsen legst du fest: Sie werden täglich vom Kontostand berechnet, wöchentlich oder monatlich gutgeschrieben und dann mitverzinst. Bei jedem Sparziel zeige ich, wie lange es noch dauert.",
+     "Tippe auf dem Bildschirm Heute unten noch einmal auf **Heute** und öffne in der Schublade das **Taschengeld** und stell beim Kind ein, wie viel es wann bekommt. Am Auszahlungstag erinnere ich dich morgens und du tippst nur auf Auszahlen. Du wählst, wo das Geld bleibt. **Auf die Hand**: Das Kind nimmt es mit. **In den Tresor**: Du hebst es auf und notierst, wofür du es herausgibst. **Auf die Bank** (Papa-Bank): Du hebst es auf und zahlst zusätzlich Zinsen. Die Zinsen legst du fest: Sie werden täglich vom Kontostand berechnet, wöchentlich oder monatlich gutgeschrieben und dann mitverzinst. Bei jedem Sparziel zeige ich, wie lange es noch dauert.",
      "Auf der Bank lässt sich Geld eine Zeit lang zu höheren Zinsen einschließen (Festgeld). Mit **Dem Kind zeigen** verschwinden die Knöpfe für Eltern und du kannst dem Kind das Handy geben. Das Geld ist nur notiert, das echte bleibt bei dir. Das **Taschengeld** ist ab dem Tarif Familie enthalten.",
      "Du kannst auch **Belohnung für Arbeiten** anlegen. Dein Kind erledigt die Arbeit, du tippst auf Erledigt und die Belohnung kommt zum nächsten Taschengeld, oder du zahlst sie sofort aus. Über den **Link für dein Kind** sieht es seine Ersparnisse, Ziele und Arbeiten auf dem eigenen Handy, ohne Konto. Den Link kannst du jederzeit aufheben."
     ]
@@ -276,7 +276,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Kann ich Kundenkarten in Aloiz speichern?",
     "a": [
-     "Ja. Öffne unter **Module** die **Kundenkarten**, fotografiere die Karte oder lade einen Screenshot aus der App des Geschäfts hoch, und ich übernehme den Strichcode oder QR-Code. Du kannst die Nummer auch abtippen. An der Kasse öffnest du die Karte und lässt den Code scannen, das geht auch ohne Empfang.",
+     "Ja. Tippe auf dem Bildschirm Heute unten noch einmal auf **Heute** und öffne in der Schublade die **Kundenkarten**, fotografiere die Karte oder lade einen Screenshot aus der App des Geschäfts hoch, und ich übernehme den Strichcode oder QR-Code. Du kannst die Nummer auch abtippen. An der Kasse öffnest du die Karte und lässt den Code scannen, das geht auch ohne Empfang.",
      "Du kannst beliebig viele Karten speichern, kostenlos. Nur du siehst sie, die Familie nicht. Wenn ein Geschäft den Code in seiner App regelmäßig ändert, funktioniert die gespeicherte Karte dort nicht."
     ]
    },
@@ -284,7 +284,7 @@ const FAQ: FaqCat[] = [
     "id": "hlidac-terminu",
     "q": "Was kann der Fristenwächter?",
     "a": [
-     "Öffne in den **Modulen** den **Fristenwächter** und trage ein, wie lange Ausweis, Reisepass oder Führerschein gelten oder wann es Zeit für Vorsorge, Zahnarzt oder Impfung ist. Das geht für Kinder und Erwachsene. Ich lege dir rechtzeitig eine Aufgabe an. Das Datum kann ich auch von einem Foto des Dokuments lesen (1 Lojzík), Foto und Dokumentnummer speichere ich nicht.",
+     "Tippe auf dem Bildschirm Heute unten noch einmal auf **Heute** und öffne in der Schublade den **Fristenwächter** und trage ein, wie lange Ausweis, Reisepass oder Führerschein gelten oder wann es Zeit für Vorsorge, Zahnarzt oder Impfung ist. Das geht für Kinder und Erwachsene. Ich lege dir rechtzeitig eine Aufgabe an. Das Datum kann ich auch von einem Foto des Dokuments lesen (1 Lojzík), Foto und Dokumentnummer speichere ich nicht.",
      "Gesundheitstermine speichere ich nur mit deiner Einwilligung, die du jederzeit widerrufen kannst. Babysitter und Großeltern mit Lesezugriff sehen den Fristenwächter nicht. Der **Fristenwächter** gehört zu den Tarifen ab Familie.",
      "Ich behalte auch Haushaltstermine im Blick: Hausversicherung, Heizungswartung, Schornsteinfeger und Prüfungen. Hakst du die Aufgabe ab, frage ich nach dem nächsten Termin."
     ]

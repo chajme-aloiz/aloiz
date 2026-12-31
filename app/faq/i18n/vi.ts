@@ -70,7 +70,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Nhấn **Thêm** rồi chọn:",
      "- **Chụp ảnh** – tờ thông báo, bảng tin, vở (tối đa 3 ảnh một lần),",
-     "- **Tải lên** – ảnh, ảnh chụp màn hình hoặc PDF,",
+     "- **Tải lên** – ảnh, ảnh chụp màn hình, PDF hoặc Word (.docx),",
      "- **Tự viết** – dán tin nhắn đã sao chép,",
      "- **Tin nhắn thoại** – nhấn vào micrô rồi nói (“Minh khám răng lúc mười giờ sáng thứ Tư”),",
      "- **Nhập tay** – tự điền vào mẫu, không dùng AI."
@@ -241,7 +241,7 @@ const FAQ: FaqCat[] = [
     "id": "vydaje",
     "q": "Chi tiêu, Hóa đơn và Gói đăng ký làm được gì?",
     "a": [
-     "Trong **Mô-đun**, mở **Chi tiêu**. Ở một nơi bạn thấy gia đình thu vào bao nhiêu, chi ra bao nhiêu và chi cho gì. Bạn tải sao kê ngân hàng lên dạng CSV hoặc PDF; không có gì kết nối với ngân hàng.",
+     "Ở màn hình Hôm nay, chạm **Hôm nay** ở dưới thêm lần nữa và trong ngăn kéo, mở **Chi tiêu**. Ở một nơi bạn thấy gia đình thu vào bao nhiêu, chi ra bao nhiêu và chi cho gì. Bạn tải sao kê ngân hàng lên dạng CSV hoặc PDF; không có gì kết nối với ngân hàng.",
      "- **Hóa đơn**: chụp hoặc chuyển tiếp hóa đơn, Aloiz đọc (1 Lojzík), lưu lại và nhắc bạn trước khi hết bảo hành.",
      "- **Gói đăng ký**: bạn trả bao nhiêu, khi nào đến kỳ thanh toán tiếp theo và khi nào nên hủy. Hóa đơn điện, ga cũng nằm ở đây.",
      "**Hóa đơn** có trong mọi gói trả phí; **Chi tiêu** và **Gói đăng ký** có từ gói Gia đình."
@@ -258,7 +258,7 @@ const FAQ: FaqCat[] = [
     "id": "rozvrh",
     "q": "Làm sao đưa thời khóa biểu của con vào Aloiz?",
     "a": [
-     "Trong **Mô-đun**, mở **Thời khóa biểu** và chọn con. Tôi tải thời khóa biểu từ Bakaláři, EduPage hoặc Škola OnLine đã kết nối (không tốn Lojzík, có cả tiết dạy thay và tiết bị hủy), đọc từ ảnh hoặc PDF (1 Lojzík), hoặc bạn nhập tay.",
+     "Ở màn hình Hôm nay, chạm **Hôm nay** ở dưới thêm lần nữa và trong ngăn kéo, mở **Thời khóa biểu** và chọn con. Tôi tải thời khóa biểu từ Bakaláři, EduPage hoặc Škola OnLine đã kết nối (không tốn Lojzík, có cả tiết dạy thay và tiết bị hủy), đọc từ ảnh hoặc PDF (1 Lojzík), hoặc bạn nhập tay.",
      "Bạn thấy ai bắt đầu và tan học lúc nào và giờ đang học gì. Ghi những gì cần mang cho môn học, tôi sẽ nhắc vào tối hôm trước. Khi giờ vào học hoặc tan học của hôm nay hay ngày mai thay đổi, tôi sẽ báo (chỉ với thời khóa biểu tải từ trường). Bạn gửi cho con dưới dạng ảnh.",
      "**Thời khóa biểu** có từ gói Gia đình trở lên."
     ]
@@ -267,7 +267,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Tiền tiêu vặt và Ngân hàng Bố hoạt động thế nào?",
     "a": [
-     "Trong **Mô-đun**, mở **Tiền tiêu vặt** và đặt con nhận bao nhiêu, khi nào. Đến ngày phát tiền mình nhắc bạn vào buổi sáng, bạn chỉ cần chạm Phát tiền. Bạn chọn tiền để ở đâu. **Đưa tận tay**: con cầm luôn. **Vào két sắt**: bạn giữ và ghi lại đã đưa để làm gì. **Vào ngân hàng** (Ngân hàng Bố): bạn giữ và còn trả lãi. Mức lãi do bạn quyết định: tính mỗi ngày theo số dư, cộng hằng tuần hoặc hằng tháng rồi tiếp tục sinh lãi. Với mỗi mục tiêu, mình cho thấy còn bao lâu nữa.",
+     "Ở màn hình Hôm nay, chạm **Hôm nay** ở dưới thêm lần nữa và trong ngăn kéo, mở **Tiền tiêu vặt** và đặt con nhận bao nhiêu, khi nào. Đến ngày phát tiền mình nhắc bạn vào buổi sáng, bạn chỉ cần chạm Phát tiền. Bạn chọn tiền để ở đâu. **Đưa tận tay**: con cầm luôn. **Vào két sắt**: bạn giữ và ghi lại đã đưa để làm gì. **Vào ngân hàng** (Ngân hàng Bố): bạn giữ và còn trả lãi. Mức lãi do bạn quyết định: tính mỗi ngày theo số dư, cộng hằng tuần hoặc hằng tháng rồi tiếp tục sinh lãi. Với mỗi mục tiêu, mình cho thấy còn bao lâu nữa.",
      "Ở ngân hàng có thể khóa tiền một thời gian với lãi cao hơn (Tiền gửi có kỳ hạn). **Cho con xem** ẩn các nút dành cho bố mẹ để bạn đưa điện thoại cho con. Tiền chỉ được ghi lại, tiền thật bạn giữ. **Tiền tiêu vặt** có từ gói Gia đình.",
      "Bạn cũng có thể thêm **Thưởng cho việc nhà**. Con làm việc, bạn chạm Xong và tiền thưởng được cộng vào lần tiền tiêu vặt tới, hoặc bạn trả ngay. Với **Liên kết cho con**, con xem được tiền tiết kiệm, mục tiêu và việc nhà trên điện thoại của mình mà không cần tài khoản. Bạn có thể hủy liên kết bất cứ lúc nào."
     ]
@@ -276,7 +276,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Mình có thể lưu thẻ khách hàng của cửa hàng trong Aloiz không?",
     "a": [
-     "Có. Trong **Mô-đun**, mở **Thẻ khách hàng**, chụp thẻ hoặc tải ảnh chụp màn hình từ ứng dụng của cửa hàng, mình sẽ lấy mã vạch hoặc mã QR từ đó. Bạn cũng có thể nhập số. Ở quầy thu ngân, bạn mở thẻ và để họ quét mã, không có sóng vẫn dùng được.",
+     "Có. Ở màn hình Hôm nay, chạm **Hôm nay** ở dưới thêm lần nữa và trong ngăn kéo, mở **Thẻ khách hàng**, chụp thẻ hoặc tải ảnh chụp màn hình từ ứng dụng của cửa hàng, mình sẽ lấy mã vạch hoặc mã QR từ đó. Bạn cũng có thể nhập số. Ở quầy thu ngân, bạn mở thẻ và để họ quét mã, không có sóng vẫn dùng được.",
      "Bạn có thể lưu bao nhiêu thẻ tùy thích, miễn phí. Chỉ bạn thấy các thẻ, gia đình thì không. Nếu cửa hàng thường xuyên đổi mã trong ứng dụng của họ, thẻ đã lưu sẽ không dùng được ở đó."
     ]
    },
@@ -284,7 +284,7 @@ const FAQ: FaqCat[] = [
     "id": "hlidac-terminu",
     "q": "Theo dõi hạn giấy tờ làm được gì?",
     "a": [
-     "Trong **Mô-đun**, mở **Theo dõi hạn giấy tờ** và ghi căn cước, hộ chiếu hoặc bằng lái còn hạn đến khi nào, hoặc khi nào đến lúc khám sức khỏe, đi nha sĩ hay tiêm chủng. Dùng được cho cả trẻ em và người lớn. Tôi sẽ chuẩn bị sẵn việc cần làm cho bạn kịp lúc. Tôi cũng có thể đọc ngày từ ảnh giấy tờ (1 Lojzík); tôi không lưu ảnh và số giấy tờ.",
+     "Ở màn hình Hôm nay, chạm **Hôm nay** ở dưới thêm lần nữa và trong ngăn kéo, mở **Theo dõi hạn giấy tờ** và ghi căn cước, hộ chiếu hoặc bằng lái còn hạn đến khi nào, hoặc khi nào đến lúc khám sức khỏe, đi nha sĩ hay tiêm chủng. Dùng được cho cả trẻ em và người lớn. Tôi sẽ chuẩn bị sẵn việc cần làm cho bạn kịp lúc. Tôi cũng có thể đọc ngày từ ảnh giấy tờ (1 Lojzík); tôi không lưu ảnh và số giấy tờ.",
      "Tôi chỉ lưu các mốc sức khỏe khi bạn đồng ý, và bạn có thể rút lại bất cứ lúc nào. Người trông trẻ hoặc bà chỉ có quyền xem sẽ không thấy mô-đun này. **Theo dõi hạn giấy tờ** có từ gói Gia đình.",
      "Mình cũng theo dõi các hạn của nhà cửa: bảo hiểm nhà, bảo dưỡng nồi hơi, vệ sinh ống khói và các đợt kiểm tra. Khi bạn đánh dấu xong việc, mình sẽ hỏi ngày tiếp theo."
     ]

@@ -70,7 +70,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Tap **Add** and choose:",
      "- **Take photo** – a note, a noticeboard, an exercise book (up to 3 photos at once),",
-     "- **Upload** – an image, screenshot or PDF,",
+     "- **Upload** – an image, screenshot, PDF or Word (.docx),",
      "- **Your own text** – paste a copied message,",
      "- **Voice message** – tap the microphone and say it (“Kuba has the dentist on Wednesday at ten”),",
      "- **Enter manually** – fill in the form yourself, without AI."
@@ -241,7 +241,7 @@ const FAQ: FaqCat[] = [
     "id": "vydaje",
     "q": "What can Expenses, Receipts and Subscriptions do?",
     "a": [
-     "In **Modules**, open **Expenses**. In one place you see what came into the family, what went out and what for. You upload a bank statement as CSV or PDF; nothing connects to your bank.",
+     "On the Today screen, tap **Today** at the bottom once more and in the drawer open **Expenses**. In one place you see what came into the family, what went out and what for. You upload a bank statement as CSV or PDF; nothing connects to your bank.",
      "- **Receipts**: photograph or forward a receipt, and Aloiz reads it (1 Lojzík), saves it and reminds you before the warranty ends.",
      "- **Subscriptions**: what you pay, when the next payment is due and when to cancel. Energy bills belong here too.",
      "**Receipts** are in every paid plan; **Expenses** and **Subscriptions** are included from the Family plan up."
@@ -258,7 +258,7 @@ const FAQ: FaqCat[] = [
     "id": "rozvrh",
     "q": "How do I get the kids' timetable into Aloiz?",
     "a": [
-     "Open **Timetable** in **Modules** and pick a child. I download the timetable from connected Bakaláři, EduPage or Škola OnLine (no Lojzík needed, including substitutions and cancelled lessons), read it from a photo or PDF (1 Lojzík), or you enter it by hand.",
+     "On the Today screen, tap **Today** at the bottom once more, open **Timetable** in the drawer and pick a child. I download the timetable from connected Bakaláři, EduPage or Škola OnLine (no Lojzík needed, including substitutions and cancelled lessons), read it from a photo or PDF (1 Lojzík), or you enter it by hand.",
      "You see when each child starts and finishes and what's on now. Note what to bring for a subject and I'll remind you the evening before. When the start or end changes for today or tomorrow, I'll let you know (only for a timetable downloaded from school). You can send it to your child as an image.",
      "**Timetable** is included from the Family plan up."
     ]
@@ -267,7 +267,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "How do Pocket money and the Bank of Dad work?",
     "a": [
-     "In **Modules**, open **Pocket money** and set how much each child gets and when. I’ll remind you on the morning of payday and you just tap Pay. You choose where the money goes. **In hand**: the child takes it. **Into the vault**: you hold it and note what it’s spent on. **Into the bank** (Bank of Dad): you hold it and pay interest too. You choose the interest; it’s worked out daily from the balance, added weekly or monthly, and then earns interest too. For each thing your child is saving for, I’ll show how long it will take.",
+     "On the Today screen, tap **Today** at the bottom once more and in the drawer open **Pocket money** and set how much each child gets and when. I’ll remind you on the morning of payday and you just tap Pay. You choose where the money goes. **In hand**: the child takes it. **Into the vault**: you hold it and note what it’s spent on. **Into the bank** (Bank of Dad): you hold it and pay interest too. You choose the interest; it’s worked out daily from the balance, added weekly or monthly, and then earns interest too. For each thing your child is saving for, I’ll show how long it will take.",
      "In the bank, money can be locked for a while at higher interest (Term deposit). **Show to the child** hides the parents’ buttons so you can hand over the phone. The money is only recorded; the real cash stays with you. **Pocket money** is included from the Family plan up.",
      "You can also add **Reward for chores**. Your child does the chore, you tap Done and the reward is added to the next pocket money, or you pay it right away. With the **Link for your child** they can check their savings, goals and chores on their own phone, without an account. You can cancel the link at any time."
     ]
@@ -276,7 +276,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Can I keep my store loyalty cards in Aloiz?",
     "a": [
-     "Yes. In **Modules**, open **Loyalty cards**, photograph the card or upload a screenshot from the store’s app, and I’ll take the barcode or QR code from it. You can also type in the number. At the till, open the card and have the code scanned; it works without signal too.",
+     "Yes. On the Today screen, tap **Today** at the bottom once more and in the drawer open **Loyalty cards**, photograph the card or upload a screenshot from the store’s app, and I’ll take the barcode or QR code from it. You can also type in the number. At the till, open the card and have the code scanned; it works without signal too.",
      "You can have as many cards as you like, for free. Only you can see them, not your family. If a store regularly changes the code in its app, a saved card won’t work there."
     ]
    },
@@ -284,7 +284,7 @@ const FAQ: FaqCat[] = [
     "id": "hlidac-terminu",
     "q": "What can the Expiry tracker do?",
     "a": [
-     "In **Modules**, open **Expiry tracker** and enter when an ID card, passport or driving licence expires, or when it’s time for a check-up, the dentist or a vaccination. It works for children and adults. I’ll prepare a task for you in good time. I can also read the date from a photo of the document (1 Lojzík); I don’t save the photo or the document number.",
+     "On the Today screen, tap **Today** at the bottom once more and in the drawer open **Expiry tracker** and enter when an ID card, passport or driving licence expires, or when it’s time for a check-up, the dentist or a vaccination. It works for children and adults. I’ll prepare a task for you in good time. I can also read the date from a photo of the document (1 Lojzík); I don’t save the photo or the document number.",
      "I only save health dates with your consent, which you can withdraw at any time. A babysitter or grandparent with read-only access can’t see the tracker. **Expiry tracker** is included from the Family plan up.",
      "I also track household dates: home insurance, boiler service, chimney sweep and inspections. When you tick the task off, I ask about the next date."
     ]

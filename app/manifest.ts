@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
       action: "/share",
       method: "post",
       enctype: "multipart/form-data",
-      params: { title: "title", text: "text", url: "url", files: [{ name: "files", accept: ["image/*", "application/pdf", ".pdf"] }] },
+      params: { title: "title", text: "text", url: "url", files: [{ name: "files", accept: ["image/*", "application/pdf", ".pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx"] }] },
     },
     // Podržením ikony na ploše (Android): rychlé zkratky
     shortcuts: [

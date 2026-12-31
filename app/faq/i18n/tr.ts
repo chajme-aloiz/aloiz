@@ -70,7 +70,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "**Ekle**’ye dokun ve seç:",
      "- **Fotoğraf çek** – bir not, bir pano, bir defter (aynı anda en fazla 3 fotoğraf),",
-     "- **Yükle** – bir görsel, ekran görüntüsü veya PDF,",
+     "- **Yükle** – bir görsel, ekran görüntüsü, PDF veya Word (.docx),",
      "- **Kendi metnin** – kopyaladığın bir mesajı yapıştırırsın,",
      "- **Sesli mesaj** – mikrofona dokunup söylersin («Kuba’nın çarşamba saat onda dişçisi var»),",
      "- **Elle gir** – formu yapay zekâ olmadan kendin doldurursun."
@@ -241,7 +241,7 @@ const FAQ: FaqCat[] = [
     "id": "vydaje",
     "q": "Giderler, Fişler ve Abonelikler ne yapar?",
     "a": [
-     "**Modüller** içinde **Giderler**i aç. Aileye ne kadar girdiğini, ne kadar çıktığını ve nereye gittiğini tek yerde görürsün. Banka ekstresini CSV veya PDF olarak yüklersin; bankana hiçbir şey bağlanmaz.",
+     "Bugün ekranında aşağıdaki **Bugün**’e bir kez daha dokun ve çekmecede **Giderler**i aç. Aileye ne kadar girdiğini, ne kadar çıktığını ve nereye gittiğini tek yerde görürsün. Banka ekstresini CSV veya PDF olarak yüklersin; bankana hiçbir şey bağlanmaz.",
      "- **Fişler**: fişin fotoğrafını çek ya da ilet; Aloiz onu okur (1 Lojzík), kaydeder ve garanti bitmeden önce hatırlatır.",
      "- **Abonelikler**: ne kadar ödediğin, sonraki ödemenin tarihi ve ne zaman iptal edeceğin. Enerji faturaları da buraya girer.",
      "**Fişler** her ücretli planda, **Giderler** ve **Abonelikler** Aile planından itibaren vardır."
@@ -258,7 +258,7 @@ const FAQ: FaqCat[] = [
     "id": "rozvrh",
     "q": "Çocukların ders programını Aloiz’e nasıl eklerim?",
     "a": [
-     "**Modüller**’de **Ders programı**’nı aç ve çocuğu seç. Programı bağlı Bakaláři, EduPage veya Škola OnLine’dan indiririm (Lojzík harcamadan, vekil ve iptal edilen derslerle), fotoğraftan veya PDF’den okurum (1 Lojzík) ya da sen elle girersin.",
+     "Bugün ekranında aşağıdaki **Bugün**’e bir kez daha dokun ve çekmecede **Ders programı**’nı aç ve çocuğu seç. Programı bağlı Bakaláři, EduPage veya Škola OnLine’dan indiririm (Lojzík harcamadan, vekil ve iptal edilen derslerle), fotoğraftan veya PDF’den okurum (1 Lojzík) ya da sen elle girersin.",
      "Kimin ne zaman başlayıp bitirdiğini ve şimdi hangi dersin olduğunu görürsün. Derse ne götürüleceğini yaz, önceki akşam hatırlatırım. Bugün veya yarın için başlangıç ya da bitiş değişirse haber veririm (yalnızca okuldan indirilen programda). Çocuğuna resim olarak gönderirsin.",
      "**Ders programı** Aile planından itibaren dahildir."
     ]
@@ -267,7 +267,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Harçlık ve Baba Bankası nasıl çalışır?",
     "a": [
-     "**Modüller** içinde **Harçlık**’ı aç ve çocuğun ne kadar, ne zaman alacağını ayarla. Ödeme günü sabah hatırlatırım, sen yalnızca Öde’ye dokunursun. Paranın nerede duracağını sen seçersin. **Eline**: çocuk alır. **Kasaya**: sende durur, ne için verdiğini yazarsın. **Bankaya** (Baba Bankası): sende durur, üstüne faiz de verirsin. Faizi sen belirlersin: her gün bakiyeden hesaplanır, haftalık ya da aylık eklenir ve o da faiz kazanır. Her hedef için ne kadar süre kaldığını gösteririm.",
+     "Bugün ekranında aşağıdaki **Bugün**’e bir kez daha dokun ve çekmecede **Harçlık**’ı aç ve çocuğun ne kadar, ne zaman alacağını ayarla. Ödeme günü sabah hatırlatırım, sen yalnızca Öde’ye dokunursun. Paranın nerede duracağını sen seçersin. **Eline**: çocuk alır. **Kasaya**: sende durur, ne için verdiğini yazarsın. **Bankaya** (Baba Bankası): sende durur, üstüne faiz de verirsin. Faizi sen belirlersin: her gün bakiyeden hesaplanır, haftalık ya da aylık eklenir ve o da faiz kazanır. Her hedef için ne kadar süre kaldığını gösteririm.",
      "Bankada para bir süreliğine daha yüksek faizle kilitlenebilir (Vadeli hesap). **Çocuğa göster** ebeveyn düğmelerini gizler, telefonu çocuğa verebilirsin. Para yalnızca yazılıdır, gerçeği sende kalır. **Harçlık**, Aile planından itibaren dahildir.",
      "**İş karşılığı ödül** de ekleyebilirsin. Çocuk işi yapar, sen Tamam’a dokunursun ve ödül bir sonraki harçlığa eklenir ya da hemen ödersin. **Çocuk için bağlantı** ile çocuk birikimini, hedeflerini ve işlerini kendi telefonunda, hesap olmadan görür. Bağlantıyı istediğin zaman iptal edebilirsin."
     ]
@@ -276,7 +276,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Mağaza kartlarımı Aloiz’de tutabilir miyim?",
     "a": [
-     "Evet. **Modüller** içinde **Mağaza kartları**’nı aç, kartın fotoğrafını çek ya da mağaza uygulamasından ekran görüntüsü yükle; barkodu veya QR kodu ben alırım. Numarayı elle de yazabilirsin. Kasada kartı açıp kodu okutursun, çekmese bile çalışır.",
+     "Evet. Bugün ekranında aşağıdaki **Bugün**’e bir kez daha dokun ve çekmecede **Mağaza kartları**’nı aç, kartın fotoğrafını çek ya da mağaza uygulamasından ekran görüntüsü yükle; barkodu veya QR kodu ben alırım. Numarayı elle de yazabilirsin. Kasada kartı açıp kodu okutursun, çekmese bile çalışır.",
      "İstediğin kadar kart ekleyebilirsin, ücretsiz. Kartları yalnızca sen görürsün, ailen görmez. Bir mağaza uygulamasındaki kodu düzenli olarak değiştiriyorsa kayıtlı kart orada çalışmaz."
     ]
    },
@@ -284,7 +284,7 @@ const FAQ: FaqCat[] = [
     "id": "hlidac-terminu",
     "q": "Süre takibi ne yapar?",
     "a": [
-     "**Modüller** içinde **Süre takibi**ni aç ve kimlik, pasaport ya da ehliyetin ne zamana kadar geçerli olduğunu veya kontrol, diş hekimi ya da aşı zamanını yaz. Çocuklar ve yetişkinler için çalışır. Zamanında senin için bir görev hazırlarım. Tarihi belgenin fotoğrafından da okuyabilirim (1 Lojzík); fotoğrafı ve belge numarasını kaydetmem.",
+     "Bugün ekranında aşağıdaki **Bugün**’e bir kez daha dokun ve çekmecede **Süre takibi**ni aç ve kimlik, pasaport ya da ehliyetin ne zamana kadar geçerli olduğunu veya kontrol, diş hekimi ya da aşı zamanını yaz. Çocuklar ve yetişkinler için çalışır. Zamanında senin için bir görev hazırlarım. Tarihi belgenin fotoğrafından da okuyabilirim (1 Lojzík); fotoğrafı ve belge numarasını kaydetmem.",
      "Sağlık tarihlerini yalnızca onayınla kaydederim, onayını istediğin zaman geri çekebilirsin. Salt okunur erişimi olan bakıcı veya büyükanne bu modülü görmez. **Süre takibi** Aile planından itibaren dahildir.",
      "Ev tarihlerini de takip ederim: konut sigortası, kombi bakımı, baca temizliği ve kontroller. Görevi işaretlediğinde bir sonraki tarihi sorarım."
     ]

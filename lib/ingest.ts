@@ -30,6 +30,8 @@ export type Profile = Record<string, any> & { id: string };
 
 /** direct = uloženo rovnou, review = čeká na kontrolu, same = už v kalendáři bylo, updated = upravená uložená položka */
 export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; same: Found[]; updated: Found[]; kids: Kid[];
+  /** Uložená zpráva, ze které záznamy jsou (aplikace podle ní pozná, co si člověk vložil sám). */
+  sourceId?: string;
   /** Uložilo záznamy označené tečkou do prvního otevření. */
   needsCheck?: boolean;
   /** Cíl pro upozornění po uložení; položky s tečkou se nesměrují na Ke kontrole. */
@@ -249,6 +251,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const needSource = rest.length > 0 || found.length > 0 || foundSubs.length > 0 || carFound.some((c) => c.kind !== "km") || same.some((i) => !byId.get(i.matchId)?.source_id);
   // Zdroj s účtenkou se nešifruje klíčem v zařízení: musí ho otevřít celá rodina kdekoli i za dva roky (uživatel 15. 12.)
   const sourceId = needSource ? await saveSource(db, profile.id, input.kind, input.label, input.text || "", input.note || "", input.files || [], found.length > 0 || foundSubs.length > 0) : null;
+  const from = sourceId ? { sourceId } : {};
   if (usage && sourceId) await db.from("ai_usage").update({ source_id: sourceId }).eq("id", usage);
   if (sourceId) {
     const ids = same.filter((i) => !byId.get(i.matchId)?.source_id).map((i) => i.matchId);
@@ -274,7 +277,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   if (carFound.length && carList) {
     cars = (await saveCarEntries(db, profile.id, carFound, carList, sourceId, captureMode("car"))) || undefined;
   }
-  if (!rest.length) return { ...empty, same, receipts, receiptDuplicates, subs, cars };
+  if (!rest.length) return { ...empty, same, receipts, receiptDuplicates, subs, cars, ...from };
 
   // Každý typ se podle nastavení uloží bez tečky, s tečkou, nebo se zařadí ke schválení.
   const auto: string[] = school ? [] : autoTypes;
@@ -338,7 +341,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     }
     const needsCheck = certainDirect.length < stored.length || updated.length > 0
       || rest.some((i) => i.action === "cancel" && byId.has(i.matchId));
-    return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, ...mine, ...(usage ? { usage } : {}), needsCheck };
+    return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, ...from, ...mine, ...(usage ? { usage } : {}), needsCheck };
   }
 
   // Kde není poznat, pro koho to je, patří záznam tomu, kdo ho zadal („Já“)
@@ -367,7 +370,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
       if (r.error) throw new Error("approval inbox insert failed: " + r.error.message);
     }
   }
-  return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, ...mine, ...(usage ? { usage } : {}) };
+  return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, ...from, ...mine, ...(usage ? { usage } : {}) };
 }
 
 /** Značka ke kontrole: druh[@datum][:text] (stejně jako v aplikaci, lib/aloiz-app.js parseReview). */

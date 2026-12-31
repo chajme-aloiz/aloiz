@@ -75,7 +75,8 @@
           "name": "files",
           "accept": [
             "image/*",
-            "application/pdf"
+            "application/pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           ]
         }
       ]

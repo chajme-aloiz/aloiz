@@ -1,5 +1,6 @@
 "use client";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { faqHit } from "@/lib/faq-search";
 import type { FaqCat } from "./data";
 import type { FaqUi } from "./faq-lang";
 
@@ -29,12 +30,10 @@ function answer(lines: string[]) {
   flush();
   return out;
 }
-const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
 export default function FaqList({ faq: FAQ, ui }: { faq: FaqCat[]; ui: FaqUi }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<Set<string>>(new Set());
-  const index = useMemo(() => FAQ.map((c) => ({ ...c, items: c.items.map((it) => ({ ...it, text: norm(it.q + " " + it.a.join(" ")) })) })), [FAQ]);
+  const index = useMemo(() => FAQ.map((c) => ({ ...c, items: c.items.map((it) => ({ ...it, text: it.q + " " + it.a.join(" ") })) })), [FAQ]);
 
   // Odkaz na konkrétní otázku (/faq#lojzici): otevřít ji a posunout k ní
   useEffect(() => {
@@ -49,9 +48,8 @@ export default function FaqList({ faq: FAQ, ui }: { faq: FaqCat[]; ui: FaqUi }) 
     return () => window.removeEventListener("hashchange", go);
   }, [FAQ]);
 
-  const words = norm(q).split(/\s+/).filter(Boolean);
-  const found = index.map((c) => ({ ...c, items: c.items.filter((it) => words.every((w) => it.text.includes(w))) })).filter((c) => c.items.length);
-  const searching = words.length > 0;
+    const found = index.map((c) => ({ ...c, items: c.items.filter((it) => faqHit(it.text, q)) })).filter((c) => c.items.length);
+  const searching = q.trim() !== "";
   const toggle = (id: string, on: boolean) => setOpen((o) => { const n = new Set(o); if (on) n.add(id); else n.delete(id); return n; });
 
   return (

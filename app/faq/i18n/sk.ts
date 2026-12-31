@@ -70,7 +70,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Ťukni na **Pridať** a vyber:",
      "- **Odfotiť** – lístoček, nástenku, zošit (naraz až 3 fotky),",
-     "- **Nahrať** – obrázok, screenshot alebo PDF,",
+     "- **Nahrať** – obrázok, screenshot, PDF alebo Word (.docx),",
      "- **Vlastný text** – vložíš skopírovanú správu,",
      "- **Hlasovka** – ťukneš na mikrofón a povieš to („Kubo má v stredu o desiatej zubára“),",
      "- **Zadať ručne** – vyplníš formulár sám, bez AI."
@@ -241,7 +241,7 @@ const FAQ: FaqCat[] = [
     "id": "vydaje",
     "q": "Čo vedia Výdavky, Bločky a Predplatné?",
     "a": [
-     "V **Moduloch** otvor **Výdavky**. Na jednom mieste vidíš, koľko do rodiny prišlo, koľko odišlo a za čo. Výpis z banky nahráš v CSV alebo PDF, k banke sa nič nepripája.",
+     "Na obrazovke Dnes ťukni dole ešte raz na **Dnes** a v zásuvke otvor **Výdavky**. Na jednom mieste vidíš, koľko do rodiny prišlo, koľko odišlo a za čo. Výpis z banky nahráš v CSV alebo PDF, k banke sa nič nepripája.",
      "- **Bločky**: bloček odfotíš alebo prepošleš, Aloiz ho prečíta (1 Lojzík), uloží a pred koncom záruky ti pripomenie.",
      "- **Predplatné**: koľko platíš, kedy je ďalšia platba a kedy zmluvu zrušiť. Patria sem aj zálohy na energie.",
      "**Bločky** má každý platený tarif, **Výdavky** a **Predplatné** sú od Zlatej klasiky."
@@ -258,7 +258,7 @@ const FAQ: FaqCat[] = [
     "id": "rozvrh",
     "q": "Ako dostanem do Aloiza rozvrh detí?",
     "a": [
-     "V **Moduloch** otvor **Rozvrh** a vyber dieťa. Rozvrh stiahnem z pripojených Bakalárov, EduPage alebo Školy OnLine (bez Lojzíka, aj so suplovaním a odpadnutými hodinami), prečítam ho z fotky alebo PDF (1 Lojzík), alebo ho zadáš ručne.",
+     "Na obrazovke Dnes ťukni dole ešte raz na **Dnes** a v zásuvke otvor **Rozvrh** a vyber dieťa. Rozvrh stiahnem z pripojených Bakalárov, EduPage alebo Školy OnLine (bez Lojzíka, aj so suplovaním a odpadnutými hodinami), prečítam ho z fotky alebo PDF (1 Lojzík), alebo ho zadáš ručne.",
      "Uvidíš, kedy kto začína a končí a čo má teraz. K predmetom si napíšeš, čo sa nosí, a večer vopred to pripomeniem. Keď sa na dnes alebo zajtra zmení začiatok alebo koniec, dám vedieť (len pri rozvrhu stiahnutom zo školy). Dieťaťu ho pošleš ako obrázok.",
      "**Rozvrh** patrí k tarifom od Zlatej klasiky."
     ]
@@ -267,7 +267,7 @@ const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Ako funguje Vreckové a Tato Banka?",
     "a": [
-     "V **Moduloch** otvor **Vreckové** a pri dieťati nastav, koľko a kedy dostáva. V deň výplaty to ráno pripomeniem a ty len ťukneš na Vyplatiť. Vyberieš, kde peniaze budú. **Na ruku**: dieťa si ich vezme. **Do trezoru**: máš ich u seba a zapisuješ, za čo ich vydáš. **Do banky** (Tato Banka): máš ich u seba a navyše ich úročíš. Úrok určíš ty, počíta sa každý deň zo zostatku, pripisuje sa týždenne alebo mesačne a ďalej sa úročí. Pri želaní, na ktoré dieťa šetrí, ukážem, za ako dlho naň bude mať.",
+     "Na obrazovke Dnes ťukni dole ešte raz na **Dnes** a v zásuvke otvor **Vreckové** a pri dieťati nastav, koľko a kedy dostáva. V deň výplaty to ráno pripomeniem a ty len ťukneš na Vyplatiť. Vyberieš, kde peniaze budú. **Na ruku**: dieťa si ich vezme. **Do trezoru**: máš ich u seba a zapisuješ, za čo ich vydáš. **Do banky** (Tato Banka): máš ich u seba a navyše ich úročíš. Úrok určíš ty, počíta sa každý deň zo zostatku, pripisuje sa týždenne alebo mesačne a ďalej sa úročí. Pri želaní, na ktoré dieťa šetrí, ukážem, za ako dlho naň bude mať.",
      "V banke sa dajú peniaze na čas zamknúť za vyšší úrok (Termínovaný vklad). Cez **Ukázať dieťaťu** sa skryjú tlačidlá pre rodičov a telefón môžeš dieťaťu podať. Peniaze sú len zapísané, skutočné zostávajú u teba. **Vreckové** patrí k tarifám od Zlatej klasiky.",
      "Môžeš pridať aj **Odmenu za prácu**. Dieťa prácu urobí, ty klepneš na Hotovo a odmena sa pridá k najbližšiemu vreckovému, alebo ju vyplatíš hneď. A cez **Odkaz pre dieťa** si dieťa pozrie svoje úspory, ciele a prácu na svojom telefóne, bez účtu. Odkaz môžeš kedykoľvek zrušiť."
     ]
@@ -276,7 +276,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Môžem mať v Aloizovi zákaznícke karty z obchodov?",
     "a": [
-     "Áno. V **Moduloch** otvor **Zákaznícke karty**, odfoť kartičku alebo nahraj snímku obrazovky z aplikácie obchodu a ja z nej vezmem čiarový alebo QR kód. Číslo môžeš aj odpísať. Pri pokladni kartu otvoríš a necháš kód načítať, funguje to aj bez signálu.",
+     "Áno. Na obrazovke Dnes ťukni dole ešte raz na **Dnes** a v zásuvke otvor **Zákaznícke karty**, odfoť kartičku alebo nahraj snímku obrazovky z aplikácie obchodu a ja z nej vezmem čiarový alebo QR kód. Číslo môžeš aj odpísať. Pri pokladni kartu otvoríš a necháš kód načítať, funguje to aj bez signálu.",
      "Kariet môže byť, koľko chceš, a sú zadarmo. Vidíš ich len ty, rodina nie. Ak obchod kód vo svojej aplikácii pravidelne mení, uložená karta uňho fungovať nebude."
     ]
    },
@@ -284,7 +284,7 @@ const FAQ: FaqCat[] = [
     "id": "hlidac-terminu",
     "q": "Čo vie Strážca termínov?",
     "a": [
-     "V **Moduloch** otvor **Strážca termínov** a zapíš, dokedy platí občiansky preukaz, pas alebo vodičák, prípadne kedy je čas na prehliadku, zubára alebo očkovanie. Ide to pri deťoch aj dospelých. Včas ti z toho pripravím úlohu. Dátum viem prečítať aj z fotky dokladu (1 Lojzík), fotku ani číslo dokladu neuložím.",
+     "Na obrazovke Dnes ťukni dole ešte raz na **Dnes** a v zásuvke otvor **Strážca termínov** a zapíš, dokedy platí občiansky preukaz, pas alebo vodičák, prípadne kedy je čas na prehliadku, zubára alebo očkovanie. Ide to pri deťoch aj dospelých. Včas ti z toho pripravím úlohu. Dátum viem prečítať aj z fotky dokladu (1 Lojzík), fotku ani číslo dokladu neuložím.",
      "Zdravotné termíny ukladám len s tvojím súhlasom, ktorý môžeš kedykoľvek odvolať. Opatrovateľka a babička s prístupom na čítanie Strážcu nevidia. **Strážca termínov** patrí k tarifom od Zlatej klasiky.",
      "Postrážim aj termíny domácnosti: poistenie domu, servis kotla, kominára a revízie. Keď úlohu odškrtneš, opýtam sa na ďalší termín."
     ]

@@ -73,7 +73,7 @@ export const FAQ: FaqCat[] = [
     "a": [
      "Klepni na **Přidat** a vyber:",
      "- **Vyfotit** – lísteček, nástěnku, sešit (najednou až 3 fotky),",
-     "- **Nahrát** – obrázek, screenshot nebo PDF,",
+     "- **Nahrát** – obrázek, screenshot, PDF nebo Word (.docx),",
      "- **Vlastní text** – vložíš zkopírovanou zprávu,",
      "- **Hlasovka** – klepneš na mikrofon a řekneš to („Kuba má ve středu v deset zubaře“),",
      "- **Zadat ručně** – vyplníš formulář sám, bez AI."
@@ -244,7 +244,7 @@ export const FAQ: FaqCat[] = [
     "id": "vydaje",
     "q": "Co umí Výdaje, Účtenky a Předplatné?",
     "a": [
-     "V **Modulech** otevři **Výdaje**. Na jednom místě vidíš, kolik do rodiny přišlo, kolik odešlo a za co. Výpis z banky nahraješ v CSV nebo PDF, k bance se nic nepřipojuje.",
+     "Na obrazovce Dnes klepni dole ještě jednou na **Dnes** a v zásuvce otevři **Výdaje**. Na jednom místě vidíš, kolik do rodiny přišlo, kolik odešlo a za co. Výpis z banky nahraješ v CSV nebo PDF, k bance se nic nepřipojuje.",
      "- **Účtenky**: účtenku vyfotíš nebo přepošleš, Aloiz ji přečte (1 Lojzík), uloží a před koncem záruky ti připomene.",
      "- **Předplatné**: kolik platíš, kdy je další platba a kdy smlouvu zrušit. Patří sem i zálohy na energie.",
      "**Účtenky** má každý placený tarif, **Výdaje** a **Předplatné** jsou od Zlaté klasiky."
@@ -261,7 +261,7 @@ export const FAQ: FaqCat[] = [
     "id": "rozvrh",
     "q": "Jak dostanu do Aloize rozvrh dětí?",
     "a": [
-     "V **Modulech** otevři **Rozvrh** a vyber dítě. Rozvrh stáhnu z připojených Bakalářů, EduPage nebo Školy OnLine (bez Lojzíka, i se suplováním a odpadlými hodinami), přečtu ho z fotky nebo PDF (1 Lojzík), nebo ho zadáš ručně.",
+     "Na obrazovce Dnes klepni dole ještě jednou na **Dnes** a v zásuvce otevři **Rozvrh** a vyber dítě. Rozvrh stáhnu z připojených Bakalářů, EduPage nebo Školy OnLine (bez Lojzíka, i se suplováním a odpadlými hodinami), přečtu ho z fotky nebo PDF (1 Lojzík), nebo ho zadáš ručně.",
      "Uvidíš, kdy kdo začíná a končí a co má teď. K předmětům si napíšeš, co se nosí, a večer předem to připomenu. Když se na dnešek nebo zítřek změní začátek nebo konec, dám vědět (jen u rozvrhu staženého ze školy). Dítěti ho pošleš jako obrázek.",
      "**Rozvrh** patří k tarifům od Zlaté klasiky."
     ]
@@ -270,7 +270,7 @@ export const FAQ: FaqCat[] = [
     "id": "kapesne",
     "q": "Jak funguje Kapesné a Táta Banka?",
     "a": [
-     "V **Modulech** otevři **Kapesné** a u dítěte nastav, kolik a kdy dostává. V den výplaty to ráno připomenu a ty jen klepneš na Vyplatit. Vybereš, kde peníze budou. **Na ruku**: dítě si je vezme. **Do trezoru**: máš je u sebe a zapisuješ, za co je vydáš. **Do banky** (Táta Banka): máš je u sebe a navíc je úročíš. Úrok určíš ty, počítá se každý den ze zůstatku, připisuje se týdně nebo měsíčně a dál se úročí. U přání, na které dítě šetří, ukážu, za jak dlouho na něj bude mít.",
+     "Na obrazovce Dnes klepni dole ještě jednou na **Dnes** a v zásuvce otevři **Kapesné** a u dítěte nastav, kolik a kdy dostává. V den výplaty to ráno připomenu a ty jen klepneš na Vyplatit. Vybereš, kde peníze budou. **Na ruku**: dítě si je vezme. **Do trezoru**: máš je u sebe a zapisuješ, za co je vydáš. **Do banky** (Táta Banka): máš je u sebe a navíc je úročíš. Úrok určíš ty, počítá se každý den ze zůstatku, připisuje se týdně nebo měsíčně a dál se úročí. U přání, na které dítě šetří, ukážu, za jak dlouho na něj bude mít.",
      "V bance jde peníze na čas zamknout za vyšší úrok (Termínovaný vklad). Přes **Ukázat dítěti** se skryjí tlačítka pro rodiče a telefon můžeš dítěti podat. Peníze jsou jen zapsané, opravdové zůstávají u tebe. **Kapesné** patří k tarifům od Zlaté klasiky.",
      "Můžeš přidat i **Odměnu za práci**. Dítě práci udělá, ty klepneš na Hotovo a odměna se přidá k příštímu kapesnému, nebo ji vyplatíš hned. A přes **Odkaz pro dítě** se dítě podívá na svoje úspory, cíle a práce na svém telefonu, bez účtu. Odkaz můžeš kdykoli zrušit."
     ]
@@ -279,7 +279,7 @@ export const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Můžu mít v Aloizovi zákaznické karty z obchodů?",
     "a": [
-     "Ano. V **Modulech** otevři **Zákaznické karty**, vyfoť kartičku nebo nahraj snímek obrazovky z aplikace obchodu a já z něj vezmu čárový nebo QR kód. Číslo můžeš i opsat. U pokladny kartu otevřeš a necháš kód načíst, funguje to i bez signálu.",
+     "Ano. Na obrazovce Dnes klepni dole ještě jednou na **Dnes** a v zásuvce otevři **Zákaznické karty**, vyfoť kartičku nebo nahraj snímek obrazovky z aplikace obchodu a já z něj vezmu čárový nebo QR kód. Číslo můžeš i opsat. U pokladny kartu otevřeš a necháš kód načíst, funguje to i bez signálu.",
      "Karet může být, kolik chceš, a jsou zdarma. Vidíš je jen ty, rodina ne. Pokud obchod kód ve své aplikaci pravidelně mění, uložená karta u něj fungovat nebude."
     ]
    },
@@ -287,7 +287,7 @@ export const FAQ: FaqCat[] = [
     "id": "hlidac-terminu",
     "q": "Co umí Hlídač termínů?",
     "a": [
-     "V **Modulech** otevři **Hlídač termínů** a zapiš, do kdy platí občanka, pas nebo řidičák, případně kdy je čas na prohlídku, zubaře nebo očkování. Jde to u dětí i u dospělých. Včas ti z toho připravím úkol. Datum umím přečíst i z fotky dokladu (1 Lojzík), fotku ani číslo dokladu neuložím.",
+     "Na obrazovce Dnes klepni dole ještě jednou na **Dnes** a v zásuvce otevři **Hlídač termínů** a zapiš, do kdy platí občanka, pas nebo řidičák, případně kdy je čas na prohlídku, zubaře nebo očkování. Jde to u dětí i u dospělých. Včas ti z toho připravím úkol. Datum umím přečíst i z fotky dokladu (1 Lojzík), fotku ani číslo dokladu neuložím.",
      "Zdravotní termíny ukládám jen s tvým souhlasem, který můžeš kdykoli odvolat. Chůva a babička s přístupem ke čtení Hlídač nevidí. **Hlídač termínů** patří k tarifům od Zlaté klasiky.",
      "Pohlídám i termíny domácnosti: pojištění domu, servis kotle, kominíka a revize. Když úkol odškrtneš, zeptám se na další termín."
     ]
