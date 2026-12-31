@@ -2195,3 +2195,127 @@ html.applocked body>:not(.applock),html.applocked body>:not(.applock) *{visibili
 .btn.danger,.btn:has(> .ico-trash),.iconbtn:has(> .ico-trash),.qrow:has(> .ico-trash),.titledd .whoitem:has(> .ico-trash){color:var(--del);font-weight:700}
 .btn .ico-trash,.iconbtn.iconbtn .ico-trash,.qrow .ico-trash,.titledd .whoitem .ico-trash{color:var(--del);stroke:currentColor;stroke-width:2.1}
 .btn.primary.danger{background:var(--del-btn);color:#fff;box-shadow:0 10px 30px color-mix(in srgb,var(--del-btn) 25%,transparent)}
+
+/* Barevná hlava (uživatel 31. 12.): editovací okna mají nahoře plochu v barvě schématu, pod ní řádky s ikonou v kolečku.
+   Hlavu a list skládá heroWrap v lib/aloiz-app.js, řádek .ff dělá field(); mimo editovací okna jsou ikony schované. */
+.ffic{display:none}
+html.hashero body{padding-inline:0}
+html.hashero .app{max-width:512px;padding-top:0;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+html.hashero .trialbar,html.hashero .offbar{margin-top:12px}
+.hero{--hi:var(--on-rasp);position:relative;z-index:3;margin-inline:-16px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 46px;background:var(--rasp-btn);color:var(--hi)}
+.hero:not(:first-child){margin-top:12px;border-radius:28px 28px 0 0}
+.hero::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:29px;border-radius:28px 28px 0 0;background:var(--paper)}
+.heromark{position:absolute;inset-inline-end:14px;top:calc(8px + env(safe-area-inset-top,0px));color:var(--hi);opacity:.24;pointer-events:none}
+.heromark svg{display:block;width:100px;height:100px}
+.hero>:not(.heromark){position:relative}
+.app .hero h1.h,.app .hero h1.krcalh{margin-top:2px!important;max-width:calc(100% - 92px);color:var(--hi);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding-bottom:.08em}
+.hero .edithead{margin-top:2px;flex-wrap:nowrap;align-items:flex-start}
+.hero .edithead h1.h{margin-top:0!important;flex:1}
+.hero:has(.edithead-actions:not(:empty)) .edithead{position:static}
+.hero .edithead-actions:not(:empty){position:absolute;z-index:1;inset-inline-end:16px;top:calc(15px + env(safe-area-inset-top,0px));margin:0}
+.hero:has(.edithead-actions:not(:empty)) .heromark{top:calc(58px + env(safe-area-inset-top,0px))}
+.hero .krtop{margin-inline-start:0;flex-direction:column;align-items:flex-start;gap:0}
+.hero .iconbtn{color:var(--hi)}
+.hero .note,.hero .herosub,.hero .exwhat,.hero .exbig,.hero .exbig *{color:var(--hi)}
+.hero .note{margin:6px 0 0!important;opacity:.9}
+.hero .chiplink{color:inherit;text-decoration:underline;background:none;border-color:transparent;padding-inline:0}
+.herosub{margin:6px 0 0;font-size:16px}
+html.hashero .fab:not(.open){z-index:2}
+.hero .seg{display:flex;width:100%;max-width:none;margin:16px 0 0!important;background:color-mix(in srgb,var(--hi) 17%,transparent)}
+.hero div:has(>.seg:only-child){margin:0!important}
+.hero .seg button{flex:1;min-width:0;padding-inline:6px;color:var(--hi)}
+.hero .seg button[aria-pressed="true"]{background:var(--hi);color:var(--rasp-btn)}
+.hero .btn.ghost.small{background:color-mix(in srgb,var(--hi) 17%,transparent);border-color:transparent;color:var(--hi)}
+.hero .private-toggle{background:color-mix(in srgb,var(--hi) 17%,transparent);border-color:transparent;color:var(--hi)}
+.hero .private-toggle.active{background:var(--hi);border-color:var(--hi);color:var(--rasp-btn)}
+.hero :focus-visible{outline-color:var(--hi)}
+.hero .kindstrip{margin-inline:auto}
+.hero .kindtile,.hero .kindtile[aria-pressed="true"]{color:var(--hi)}
+.hero .kindic{background:color-mix(in srgb,var(--hi) 17%,transparent);border-color:transparent;color:var(--hi)}
+.hero .kindtile[aria-pressed="true"] .kindic{background:var(--hi);border-color:var(--hi);color:var(--rasp-btn)}
+.hero .whomenu{color:var(--ink)}
+.sheet>.card:has(>.fields),.sheet>.newcard{margin-top:0!important;padding:0;background:none;box-shadow:none;border:0;border-radius:0}
+.sheet .kindttl{margin-top:0}
+
+/* Řádek pole: ikona, malý popisek nahoře, hodnota pod ním; klepnout jde kamkoli */
+:is(.sheet,.sickdlg,.editdlg) .fields{display:block;margin-top:0!important}
+:is(.sheet,.sickdlg,.editdlg) .ffic{position:absolute;inset-inline-start:0;top:12px;display:grid;place-items:center;width:42px;height:42px;border-radius:21px;color:var(--rasp);background:color-mix(in srgb,var(--rasp) 12%,var(--paper))}
+:is(.sheet,.sickdlg,.editdlg) .ffic svg{width:20px;height:20px}
+:is(.sheet,.sickdlg,.editdlg) .ffic.face{background:var(--m);color:#17171A;font-size:16px;font-weight:600}
+:is(.sheet,.sickdlg,.editdlg) .ff{position:relative;margin:0;padding-inline-start:56px;min-height:66px}
+:is(.sheet,.sickdlg,.editdlg) .fields>:is(.ff,.when,.wrow,.privatedonerow,.typerow)+:is(.ff,.when,.privatedonerow),:is(.sheet,.sickdlg,.editdlg) .fields+.fields>.ff:first-child,.sheet .wrow.wall+.wrow.wall,.sheet .fields+.wrow.wall,.sheet .wrow.wall+.fields>.ff:first-child{border-top:1px solid var(--line)}
+:is(.sheet,.sickdlg,.editdlg) .ff>:is(label.f,div.f),:is(.sheet,.sickdlg,.editdlg) .ff .fl>label.f{position:absolute;z-index:1;inset-inline-start:0;top:11px;margin:0;max-width:calc(100% - 30px);font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+:is(.sheet,.sickdlg,.editdlg) .ff>:is(label.f,div.f){inset-inline-start:56px;max-width:calc(100% - 86px)}
+:is(.sheet,.sickdlg,.editdlg) .ff .fl{margin:0}
+:is(.sheet,.sickdlg,.editdlg) .ff :is(.fl>input,.fl>textarea,.selbtn,.pickbtn,.dtbtn){width:100%;min-height:66px;padding:27px 0 9px;border:0;border-radius:0;background:transparent;font-size:17px;font-weight:500}
+:is(.sheet,.sickdlg,.editdlg) .ff :is(.selbtn,.pickbtn,.dtbtn):is(.ph,.ph .selval,.ph .dtval){color:var(--rasp)}
+:is(.sheet,.sickdlg,.editdlg) .ff :is(.selbtn.ph .selval,.dtbtn.ph .dtval){color:var(--rasp)}
+:is(.sheet,.sickdlg,.editdlg) .ff :is(.selbtn,.pickbtn,.dtbtn)>svg:last-child{margin-top:-18px;margin-inline-end:4px}
+:is(.sheet,.sickdlg,.editdlg) .ff .dtbtn>svg{display:none}
+:is(.sheet,.sickdlg,.editdlg) .ff .dtbtn::after{content:"";flex:none;width:7px;height:7px;margin:-20px 10px 0;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+:is(.sheet,.sickdlg,.editdlg) .ff .fl>input:placeholder-shown:not(:focus):not(:-webkit-autofill)+label.f{top:50%;font-size:17px}
+:is(.sheet,.sickdlg,.editdlg) .ff .fl>textarea{font-weight:400;line-height:1.4}
+:is(.sheet,.sickdlg,.editdlg) .ff .fl>textarea:placeholder-shown:not(:focus)+label.f{top:22px;font-size:17px}
+:is(.sheet,.sickdlg,.editdlg) .ff:focus-within{border-color:var(--line)}
+:is(.sheet,.sickdlg,.editdlg) .ff>.note{margin:-2px 0 10px!important}
+:is(.sheet,.sickdlg,.editdlg) .ff:has(>.face) .selbtn .dot{display:none}
+:is(.sheet,.sickdlg,.editdlg) .fields>.note{margin:4px 0 12px!important;padding-inline:56px 0}
+.sheet .mapgo{top:0;height:66px;bottom:auto;inset-inline-end:-6px}
+.sheet .mapwrap .fl>input,.editdlg .mapwrap .fl>input{padding-inline-end:44px}
+/* Den a čas pod jednou ikonou */
+:is(.sheet,.editdlg) .when{position:relative;margin:0;padding:8px 0;padding-inline-start:56px;border-bottom:0;min-height:66px}
+:is(.sheet,.editdlg) .when .wpick{font-size:17px;font-weight:500}
+:is(.sheet,.editdlg) .when .wpick.unset span{color:var(--rasp)}
+:is(.sheet,.editdlg) .when .wrow{justify-content:flex-start}
+:is(.sheet,.editdlg) .when .wall{justify-content:space-between}
+:is(.sheet,.editdlg) .when .seg{margin:2px 0 4px}
+/* Upozornění: každé na svém řádku pod popiskem */
+:is(.sheet,.editdlg) .optrem{gap:0;padding-top:27px;padding-bottom:6px}
+:is(.sheet,.editdlg) .optrem .optbtn{min-height:36px;padding:0;border:0;background:none;font-size:17px;font-weight:500}
+:is(.sheet,.editdlg) .optrem .optmain{min-height:36px;padding:0;font-size:17px;font-weight:500}
+:is(.sheet,.editdlg) .optrem .optx{height:36px;margin-inline-end:-12px}
+:is(.sheet,.editdlg) .optrem :is(.optmain,.optbtn:not(.optadd))>svg:first-child{display:none}
+:is(.sheet,.editdlg) .optrem .optadd :is(span,svg){color:var(--rasp)}
+/* Přepínače v řádku */
+.sheet .wrow.wall:has(>.ffic),:is(.sheet,.editdlg) .giftfield{position:relative;margin:0!important;padding-inline-start:56px;min-height:66px;font-size:17px;font-weight:500}
+:is(.sheet,.editdlg) .giftfield>.wrow{min-height:66px;font-size:17px}
+:is(.sheet,.editdlg) .giftfield .giftlab svg,.giftfield .ff>.ffic{display:none!important}
+:is(.sheet,.editdlg) .giftfield .ff{padding-inline-start:0;border-top:1px solid var(--line)}
+.sheet .privatedonerow.single{margin:0}
+.sheet .privatedonerow .donerow{justify-content:space-between}
+/* Den, měsíc a rok narozenin v jednom řádku */
+:is(.sheet,.sickdlg) .anndate{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) minmax(0,.9fr)}
+:is(.sheet,.sickdlg) .anndate .fl:is(:has(.selval:empty),:has(option[value=""]:checked))>label.f{top:22px;font-size:17px}
+:is(.sheet,.sickdlg) .anndate .ff{padding:0;border:0}
+:is(.sheet,.sickdlg) .anndate .fl>label.f{max-width:100%}
+:is(.sheet,.sickdlg) .anndate .ff>.ffic{display:none}
+.sickdlg .anndate .fl.pick>label.f{position:absolute;top:11px;inset-inline-start:0;margin:0;font-size:13px}
+.sickdlg .anndate .fl.pick .pickbtn{min-height:66px;padding:27px 0 9px;border:0;background:none;font-size:17px}
+/* Auto: datum a olej jako ostatní řádky */
+.sheet .car-oil-field{padding-block:27px 8px;padding-inline-end:0;border:0;border-radius:0;background:none}
+.sheet .car-oil-field>label{position:absolute;top:11px;inset-inline-start:56px;font-size:13px}
+.sheet .car-oil-control>input{padding:0;font-size:17px;font-weight:500}
+
+/* Okna s formulářem: stejná barevná hlava přes celou šířku okna */
+:is(.sickdlg,.editdlg)>.dlgq:first-child{position:relative;margin:-24px -24px 18px;padding:22px 24px 44px;background:var(--rasp-btn);color:var(--on-rasp);font-size:26px;font-weight:400;letter-spacing:-.02em;line-height:1.15}
+:is(.sickdlg,.editdlg)>.dlgq:first-child::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:25px;border-radius:24px 24px 0 0;background:var(--card)}
+
+.editdlg>.dlgq:first-child{margin:-20px -20px 14px}
+.economy .editdlg>.dlgq:first-child{margin:-16px -16px 10px}
+.compact .hero{padding-bottom:42px}
+.compact .hero .seg{margin-top:12px!important}
+.economy .hero{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:38px}
+.economy .hero .seg{margin-top:10px!important}
+.economy .heromark svg{width:84px;height:84px}
+.economy :is(.sheet,.sickdlg,.editdlg) .ff{min-height:56px}
+.economy :is(.sheet,.sickdlg,.editdlg) .ffic{top:9px;width:38px;height:38px}
+.economy :is(.sheet,.sickdlg,.editdlg) .ff :is(.fl>input,.fl>textarea,.selbtn,.pickbtn,.dtbtn){min-height:56px;padding-block:23px 5px;font-size:16px}
+.economy :is(.sheet,.sickdlg,.editdlg) .ff>:is(label.f,div.f),.economy :is(.sheet,.sickdlg,.editdlg) .ff .fl>label.f{top:7px}
+.economy :is(.sheet,.sickdlg,.editdlg) .ff .fl>textarea:placeholder-shown:not(:focus)+label.f,.economy :is(.sheet,.sickdlg) .anndate .fl:is(:has(.selval:empty),:has(option[value=""]:checked))>label.f{top:17px}
+.economy .hero .edithead-actions:not(:empty){top:calc(7px + env(safe-area-inset-top,0px))}
+.economy .hero:has(.edithead-actions:not(:empty)) .heromark{top:calc(48px + env(safe-area-inset-top,0px))}
+.economy .sickdlg .anndate :is(.fl>input,.fl.pick .pickbtn,select){min-height:56px;height:56px;padding-block:23px 5px;font-size:16px}
+.economy .sheet .mapgo{height:56px}
+.economy :is(.sheet,.editdlg) .optrem{padding-top:23px}
+.economy :is(.sheet,.editdlg) .giftfield>.wrow,.economy .sheet .wrow.wall:has(>.ffic){min-height:56px}
+@media (min-width:560px){html.hashero .app{padding-top:20px}html.hashero .hero{border-radius:28px 28px 0 0}}
