@@ -8,9 +8,10 @@ import { subsFor, saveSubs } from "@/lib/subs-server";
 import { carFor, familyCars, saveCarEntries } from "@/lib/cars";
 import { chronicleFor, saveChronEntries } from "@/lib/chronicle-server";
 import { expensesFor, hasConsent, ownCats, saveFound } from "@/lib/expenses-server";
-import { timetableFor } from "@/lib/timetable-server";
+import { saveNotes, timetableFor, workTables, type FoundWork } from "@/lib/timetable-server";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
+import { dictText } from "@/lib/i18n-dict";
 import { accessFor, namesOf, inScope, privateToOtherUser, scopeOf } from "@/lib/family";
 import { findDup } from "@/lib/dup.js";
 import { planChange } from "@/lib/change.js";
@@ -49,6 +50,10 @@ export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; s
   chron?: { n: number; day: string };
   /** Napsané výdaje a příjmy uložené do Výdajů */
   expenses?: { n: number; month: string };
+  /** Písemky a úkoly zapsané k hodinám v Rozvrhu (dítě a den prvního zápisu) */
+  work?: { n: number; kid: string; day: string };
+  /** Písemky, u kterých se nepoznalo dítě nebo den: uložily se jako úkol (id), aplikace se zeptá a přesune je do Rozvrhu */
+  workAsk?: (FoundWork & { id: string })[];
   /** V příloze je školní rozvrh hodin: přečte ho až modul Rozvrh, když aplikace ví, čí je */
   timetable?: boolean;
   /** Zápis o přečtení (ai_usage) */
@@ -99,9 +104,9 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
     || r.review.some((i) => i.action === "new" && approvalTypes.includes(i.type));
   const needsCheck = !!r.needsCheck || (!!rc && !autoTypes.includes("receipt"))
     || (!!sb && !autoTypes.includes("sub")) || (!!car && !autoTypes.includes("car"));
-  const kr = r.chron?.n || 0, ex = r.expenses?.n || 0;
+  const kr = r.chron?.n || 0, ex = r.expenses?.n || 0, wk = r.work?.n || 0;
   const itemIds = [...r.direct, ...r.updated].map((i) => i.id).filter(Boolean);
-  const moduleUrl = rc ? "/?uctenky=1" : sb ? "/?predplatne=1" : car ? "/?auto=1" : r.chron ? "/?kronika=" + (r.chron.day || "1") : r.expenses ? "/?vydaje=" + r.expenses.month : "/";
+  const moduleUrl = rc ? "/?uctenky=1" : sb ? "/?predplatne=1" : car ? "/?auto=1" : r.chron ? "/?kronika=" + (r.chron.day || "1") : r.expenses ? "/?vydaje=" + r.expenses.month : r.work ? "/?rozvrh=" + r.work.day + "&dite=" + encodeURIComponent(r.work.kid) : "/";
   const notificationUrl = needsApproval
     ? "/?kontrola=1"
     : n === 1 && itemIds.length === 1 ? "/?polozka=" + encodeURIComponent(itemIds[0])
@@ -114,7 +119,7 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
     } catch (e) { console.error("announce failed", e instanceof Error ? e.message : e); }
   }
   // Osobní deník nesmí prozradit ani signál, proto o Kronice a Výdajích ví jen ten, kdo je zapsal
-  if (kr || ex) await broadcastNews([profile.id], { n: 0, ...(kr ? { kr } : {}), ...(ex ? { ex } : {}) });
+  if (kr || ex || wk) await broadcastNews([profile.id], { n: 0, ...(kr ? { kr } : {}), ...(ex ? { ex } : {}), ...(wk ? { wk } : {}) });
   return { ...r, needsCheck, notificationUrl };
 }
 
@@ -211,15 +216,19 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   let timetable = false;
   const chron = books && books !== "plan" ? { books: books.books, on: (r: FoundChron[]) => { chronFound = r; } } : undefined;
   const expenses = consent ? { cats: await ownCats(db, profile.id), on: (r: FoundExpense[]) => { spent = r; } } : undefined;
+  // Písemky a domácí úkoly jdou k hodinám v Rozvrhu, když ho aspoň jedno dítě má; jinak zůstanou obyčejným úkolem
+  const tables = own && await timetableFor(db, profile) ? await workTables(db, profile.id) : [];
+  let workFound: FoundWork[] = [];
+  const work = tables.length ? { kids: tables.map((x) => ({ id: x.id, name: x.kid.name, subjects: x.subjects })), on: (r: FoundWork[]) => { workFound = r; } } : undefined;
   const offer = offered.length ? { mods: offered, on: (m: Mod[]) => { for (const x of m) if (x === "timetable" && ttAllowed) timetable = true; else blocked.push(x === "timetable" ? "tt.needPlan" : x === "chron" ? "kr.plan" : exp?.add ? "ex.needOk" : "ex.plan"); } } : undefined;
   const target = own ? input.target : undefined;
   // Vybraný modul účet nemá nebo ještě nedal souhlas: nic se nečte ani nestrhne, aplikace řekne proč
   const cannot = target === "chron" && !chron ? (books === "plan" ? "kr.plan" : "kr.saveFail")
-    : target === "expenses" && !consent ? (exp?.add ? "ex.needOk" : "ex.plan") : "";
+    : target === "expenses" && !consent ? (exp?.add ? "ex.needOk" : "ex.plan") : target === "work" && !work ? "tt.workFail" : "";
   if (cannot) return { items: [], direct: [], review: [], same: [], updated: [], kids, blocked: [cannot] };
   // Účtenka nebo faktura poslaná do Výdajů patří mezi účtenky a předplatné, Výdaje je počítají odtamtud
-  const mods = !target ? { onReceipts, onSubs, car, chron, expenses, offer }
-    : target === "chron" ? { chron } : target === "car" ? { car } : target === "expenses" ? { expenses, ...(files ? { onReceipts, onSubs } : {}) } : {};
+  const mods = !target ? { onReceipts, onSubs, car, chron, expenses, work, offer }
+    : target === "chron" ? { chron } : target === "car" ? { car } : target === "work" ? { work } : target === "expenses" ? { expenses, ...(files ? { onReceipts, onSubs } : {}) } : {};
   const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, tz: profile.tz, target, ...mods }))
     .filter((i) => (i.action && i.action !== "new") || !isOfficialHoliday(i));
   // Školní systémy (Bakaláři, EduPage, Škola OnLine, Twigsee) se stahují samy, Lojzík se u nich strhne, jen když AI najde něco nového (níže)
@@ -239,9 +248,22 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     try { savedSpent = await saveFound(db, profile, spent); }
     catch (e) { failed = e; blocked.push("ex.saveFail"); console.error(e instanceof Error ? e.message : e); }
   }
-  const mine = { chron: savedChron, expenses: savedSpent, ...(blocked.length ? { blocked } : {}), ...(timetable ? { timetable } : {}) };
+  let savedWork: IngestResult["work"], workAsk: IngestResult["workAsk"];
+  if (workFound.length) {
+    try {
+      const w = await saveNotes(db, tables, workFound, todayIn(profile.tz), lang, String(profile.district || ""));
+      if (w.n) savedWork = { n: w.n, kid: w.kid, day: w.day };
+      // Neví se čí nebo na kdy: ať se to neztratí, je to zatím úkol ke kontrole
+      for (const x of w.ask) {
+        const i = workTask(x, lang);
+        items.push(i);
+        (workAsk ||= []).push({ ...x, id: i.id });
+      }
+    } catch (e) { failed = e; blocked.push("tt.workFail"); console.error(e instanceof Error ? e.message : e); }
+  }
+  const mine = { chron: savedChron, expenses: savedSpent, work: savedWork, ...(workAsk ? { workAsk } : {}), ...(blocked.length ? { blocked } : {}), ...(timetable ? { timetable } : {}) };
   // Nic jiného ve zprávě není a uložení selhalo: ať to jde zkusit znovu
-  if (failed && !savedChron && !savedSpent && !items.length && !found.length && !foundSubs.length && !carFound.length) throw failed;
+  if (failed && !savedChron && !savedSpent && !savedWork && !items.length && !found.length && !foundSubs.length && !carFound.length) throw failed;
   const empty = { ...mine, items, direct: [], review: [], same: [], updated: [], kids, ...(usage ? { usage } : {}) };
   if (!items.length && !found.length && !foundSubs.length && !carFound.length) return empty;
 
@@ -373,6 +395,14 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   }
   return { items, direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, ...from, ...mine, ...(usage ? { usage } : {}) };
 }
+
+/** Písemka jako obyčejný úkol, když se nepozná, do čího rozvrhu patří */
+const workTask = (w: FoundWork, lang: ReturnType<typeof normLang>): Found => ({
+  id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4), parentId: "", type: "ukol",
+  title: (dictText(lang, w.k === "test" ? "tt.test" : "tt.hw") + (w.s ? ": " + w.s : "")).slice(0, 140), date: w.d, time: "", endDate: "", endTime: "", place: "",
+  childId: w.kid, forParents: false, note: w.x.slice(0, 240), uncertain: w.kid ? dictText(lang, "review.noDate") : dictText(lang, "tt.workWho"),
+  repeat: "", until: "", action: "new", matchId: "", change: "", occurrence: "", kind: "", remind: "",
+});
 
 /** Značka ke kontrole: druh[@datum][:text] (stejně jako v aplikaci, lib/aloiz-app.js parseReview). */
 const mark = (k: string, text?: string, occ?: string) =>

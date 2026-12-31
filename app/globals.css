@@ -1837,6 +1837,10 @@ p.exwhat{margin:4px 0 0}
 .ttkids{background:var(--card);border-radius:20px;overflow:hidden}
 .ttkids .carwatch{padding:11px 16px}
 .ttkids .carwatch[aria-pressed="true"]{background:color-mix(in srgb,var(--rasp) 8%,var(--card))}
+.ttkids .carwatch svg{flex:none;color:var(--muted);transition:transform .18s}
+.ttkids.open .carwatch svg{transform:rotate(180deg)}
+.ttkids:not(.open) .carwatch[aria-pressed="true"]{background:none}
+.ttkids.open .carwatch:not([aria-expanded]){padding-inline-end:42px}
 .ttkids .carwatch .dot{width:10px;height:10px;flex:none}
 .ttkids .carwatch[aria-pressed="true"] span{font-weight:600}
 .ttkids .carwatch[aria-pressed="false"] b{font-weight:400}

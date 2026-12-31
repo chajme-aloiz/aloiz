@@ -260,6 +260,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "En la pantalla Hoy, toca otra vez **Hoy** abajo y en el cajón abre **Horario escolar** y elige un niño. Descargo el horario de Bakaláři, EduPage o Škola OnLine si están conectados (sin gastar Lojzíks, con sustituciones y clases canceladas), lo leo de una foto o PDF (1 Lojzík) o lo introduces a mano.",
      "Verás cuándo entra y sale cada uno y qué tiene ahora. Anota qué hay que llevar a cada asignatura y te lo recordaré la noche anterior. Si cambia la hora de entrada o salida de hoy o mañana, te aviso (solo con el horario descargado del colegio). A tu hijo se lo envías como imagen.",
+     "También puedes añadir un examen o deberes con **+**: pon una captura, una foto o un mensaje y lo apunto en el Horario escolar en su asignatura (1 Lojzík).",
      "El **Horario escolar** está incluido desde el plan Familia."
     ]
    },

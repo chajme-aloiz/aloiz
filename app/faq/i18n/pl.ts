@@ -260,6 +260,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Na ekranie Dziś stuknij na dole jeszcze raz **Dziś** i w szufladzie otwórz **Plan lekcji** i wybierz dziecko. Pobiorę plan z połączonego systemu Bakaláři, EduPage lub Škola OnLine (bez Lojzíka, razem z zastępstwami i odwołanymi lekcjami), odczytam go ze zdjęcia lub PDF (1 Lojzík) albo wpiszesz go ręcznie.",
      "Zobaczysz, kiedy kto zaczyna i kończy i co ma teraz. Przy przedmiocie zapiszesz, co zabrać, a ja przypomnę wieczorem dzień wcześniej. Gdy na dziś lub jutro zmieni się początek albo koniec lekcji, dam znać (tylko przy planie pobranym ze szkoły). Dziecku wyślesz go jako obraz.",
+     "Sprawdzian lub pracę domową dodasz też przez **+**: wklej zrzut ekranu, zdjęcie lub wiadomość, a ja wpiszę to do Planu lekcji przy właściwym przedmiocie (1 Lojzík).",
      "**Plan lekcji** jest dostępny od planu Rodzina."
     ]
    },

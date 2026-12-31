@@ -15,6 +15,8 @@ export async function broadcastNews(userIds: string[], payload: { n: number; url
   src?: string;
   /** Zápisy do Kroniky, pohyby do Výdajů a proč se tam něco nezapsalo (klíče textů aplikace) */
   kr?: number; ex?: number; blocked?: string[];
+  /** Písemky zapsané do Rozvrhu a ty, u kterých se aplikace zeptá, čí jsou (id = úkol, jako který se zatím uložily) */
+  wk?: number; wkAsk?: { id: string; kid: string; k: string; d: string; s: string; x: string }[];
   /** V poslané fotce je školní rozvrh: aplikace ho pošle modulu Rozvrh */
   rz?: number;
   /** Rozvrh z fotky dočtený na pozadí */

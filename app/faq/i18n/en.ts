@@ -260,6 +260,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "On the Today screen, tap **Today** at the bottom once more, open **Timetable** in the drawer and pick a child. I download the timetable from connected Bakaláři, EduPage or Škola OnLine (no Lojzík needed, including substitutions and cancelled lessons), read it from a photo or PDF (1 Lojzík), or you enter it by hand.",
      "You see when each child starts and finishes and what's on now. Note what to bring for a subject and I'll remind you the evening before. When the start or end changes for today or tomorrow, I'll let you know (only for a timetable downloaded from school). You can send it to your child as an image.",
+     "You can also add a test or homework with **+**: drop in a screenshot, photo or message and I'll put it in the Timetable under the right subject (1 Lojzík).",
      "**Timetable** is included from the Family plan up."
     ]
    },

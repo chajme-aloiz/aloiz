@@ -1,7 +1,7 @@
 // Modul Rozvrh: pravidla (lib/timetable.js) a čtení odpovědí školních systémů.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectAbbr, subjectsOf, tableFromDays, ttDay, ttGaps, cleanWork, placeWork, workOn, withGaps, ttHit, ttNow, ttStrip, weekKind, weekNo, ttParts, ttPick } from "../lib/timetable.js";
+import { nextLesson, shareWork, bringGuess, bringOn, busyRows, cleanTable, fillGaps, gridGaps, readCells, readRows, splitDoubles, dayShift, mondayOf, nextSchoolDay, planDay, subjectAbbr, subjectsOf, tableFromDays, ttDay, ttGaps, cleanWork, placeWork, workOn, withGaps, ttHit, ttNow, ttStrip, weekKind, weekNo, ttParts, ttPick } from "../lib/timetable.js";
 import { parsePermanent, parseWeek } from "../lib/bakalari.ts";
 import { parseTimetable } from "../lib/skolaonline.ts";
 import { parseCards } from "../lib/edupage.ts";
@@ -214,4 +214,23 @@ test("písemky a domácí úkoly: úklid, den a hodina, ke které patří", () =
   assert.deepEqual(at.map((l) => l.map((y) => y.id)), [["a", "3", "5"], [], ["2"]]);
   assert.deepEqual(rest.map((y) => y.id), ["4"]);
   assert.deepEqual(workOn({ work: [w({})], notes: [w({ id: "n" }), w({ id: "z", d: "2027-01-06" })] }, "2027-01-05").map((y) => [y.id, !!y.hand]), [["a", false], ["n", true]]);
+});
+
+test("písemky ze zprávy: předmět, dítě, nejbližší hodina a duplicity", () => {
+  const tt = (s2, notes = []) => ({ hours: [], notes, lessons: [{ d: 1, n: "1", w: 0, s: "Matematika", a: "M" }, { d: 3, n: "2", w: 0, ...s2 }] });
+  const free = () => "", kuba = { id: "k", tt: tt({ s: "Fyzika", a: "F" }), freeOn: free }, ema = { id: "e", tt: tt({ s: "Anglický jazyk", a: "Aj" }), freeOn: free };
+  let i = 0; const id = () => "n" + ++i, w = (o) => ({ kid: "", k: "test", d: "", s: "", x: "", ...o }), today = "2027-01-04"; // pondělí
+  assert.equal(nextLesson(kuba.tt, "m", "2027-01-05", free), "2027-01-11");
+  // Fyziku má jen Kuba, den se vezme z jeho rozvrhu; předmět se uloží jako v rozvrhu
+  let r = shareWork([w({ s: "F", x: "síly" })], [kuba, ema], today, id);
+  assert.deepEqual([r.n, r.kid, r.day, r.put[0].id, r.put[0].notes[0].s], [1, "k", "2027-01-06", "k", "Fyzika"]);
+  // Matematiku mají oba: zeptat se. Známé dítě se zapíše, neznámý předmět bez dne ne.
+  r = shareWork([w({ s: "Matematika" }), w({ kid: "e", s: "Matematika", d: "2027-01-11" }), w({ kid: "e", x: "strana 5" })], [kuba, ema], today, id);
+  assert.deepEqual([r.n, r.kid, r.ask.length, r.ask[1].kid], [1, "e", 2, "e"]);
+  // Totéž podruhé: nic se nezdvojí, jen se doplní text
+  const had = { ...kuba, tt: tt({ s: "Fyzika", a: "F" }, [{ id: "a", k: "test", d: "2027-01-06", s: "Fyzika", a: "F", n: "", x: "síly" }]) };
+  r = shareWork([w({ s: "Fyzika", x: "síly" })], [had], today, id);
+  assert.deepEqual([r.n, r.put.length, r.ask.length], [1, 0, 0]);
+  r = shareWork([w({ s: "Fyzika", x: "tlak" })], [had], today, id);
+  assert.deepEqual(r.put[0].notes.map((y) => y.x), ["síly; tlak"]);
 });

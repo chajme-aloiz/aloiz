@@ -260,6 +260,7 @@ const FAQ: FaqCat[] = [
     "a": [
      "Di layar Hari ini, ketuk **Hari ini** di bawah sekali lagi, lalu di laci buka **Jadwal pelajaran** dan pilih anak. Aku mengunduhnya dari Bakaláři, EduPage, atau Škola OnLine yang terhubung (tanpa Lojzík, termasuk guru pengganti dan pelajaran yang dibatalkan), membacanya dari foto atau PDF (1 Lojzík), atau kamu mengisinya sendiri.",
      "Kamu melihat kapan tiap anak mulai dan selesai serta pelajaran apa sekarang. Tulis barang yang perlu dibawa untuk suatu pelajaran, aku ingatkan malam sebelumnya. Jika jam mulai atau selesai untuk hari ini atau besok berubah, aku beri tahu (hanya untuk jadwal yang diunduh dari sekolah). Kirim ke anakmu sebagai gambar.",
+     "Ulangan atau PR juga bisa ditambahkan lewat **+**: masukkan tangkapan layar, foto, atau pesan, dan aku mencatatnya di Jadwal pelajaran pada pelajaran yang tepat (1 Lojzík).",
      "**Jadwal pelajaran** tersedia mulai paket Keluarga."
     ]
    },

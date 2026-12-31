@@ -17,7 +17,8 @@ import { sendToUser, pushConfigured } from "@/lib/push";
 import { addDays, localNow } from "@/lib/notify";
 import { docOwner } from "@/lib/hlidac.js";
 import { holidayName, holidaysBetween, isDistrict, memberDistrict } from "@/lib/holidays.js";
-import { bringOn, cleanTable, cleanWork, dayShift, mondayOf, splitDoubles, tableFromDays, ttDay, workOn } from "@/lib/timetable.js";
+import { randomUUID } from "node:crypto";
+import { bringOn, cleanTable, cleanWork, dayShift, mondayOf, shareWork, splitDoubles, subjectsOf, tableFromDays, ttDay, workOn } from "@/lib/timetable.js";
 
 /** Od kterého tarifu je modul Rozvrh (2 = Zlatá klasika) */
 export const TT_TIER = 2;
@@ -48,6 +49,27 @@ async function kidsOf(db: SupabaseClient, userId: string): Promise<Kid[]> {
 export async function editableKid(db: SupabaseClient, userId: string, childId: string) {
   if (!(await accessFor(db, userId)).full) return null;
   return (await kidsOf(db, userId)).find((k) => k.id === childId) || null;
+}
+
+/** Písemka nebo úkol ze zprávy: kid "" = nejde poznat čí, d "" = den zpráva neříká */
+export type FoundWork = { kid: string; k: "test" | "hw"; d: string; s: string; x: string };
+/** Rozvrhy, do kterých jde písemky zapisovat (děti, které účet smí měnit). Prázdné i bez spuštěného rozvrh-ukoly.sql. */
+export async function workTables(db: SupabaseClient, userId: string) {
+  if (!(await accessFor(db, userId)).full) return [];
+  const kids = await kidsOf(db, userId);
+  if (!kids.length) return [];
+  const { data, error } = await db.from("timetables").select("*").in("child_id", kids.map((k) => k.id));
+  if (error) { console.error("timetable work failed", error.message); return []; }
+  return ((data || []) as Timetable[]).filter((tt) => Array.isArray(tt.notes)).map((tt) => ({ id: tt.child_id, tt, kid: kids.find((k) => k.id === tt.child_id)!, subjects: subjectsOf(tt) as string[] }));
+}
+/** Zapíše písemky a úkoly k rozvrhům; ask = to, u čeho se nepozná dítě nebo den */
+export async function saveNotes(db: SupabaseClient, tables: Awaited<ReturnType<typeof workTables>>, found: FoundWork[], today: string, lang: Lang, base: string) {
+  const r = shareWork(found, tables.map((x) => ({ id: x.id, tt: x.tt, freeOn: (d: string) => freeName(d, lang, base, x.kid.district) })), today, randomUUID);
+  for (const p of r.put) {
+    const u = await db.from("timetables").update({ notes: p.notes }).eq("child_id", p.id);
+    if (u.error) throw new Error("timetable work save failed: " + u.error.message);
+  }
+  return { n: r.n, kid: r.kid, day: r.day, ask: r.ask as FoundWork[] };
 }
 
 /** Příznaky pro aplikaci: timetable = modul ukázat, timetableAdd = smí měnit. Bez tabulky (nespuštěné rozvrh.sql) nic. */
