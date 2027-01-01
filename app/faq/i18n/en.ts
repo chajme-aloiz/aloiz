@@ -466,7 +466,8 @@ const FAQ: FaqCat[] = [
      "Settings > **Calendar on your phone**. Choose what you want: **All, Events only, or Tasks only** (tasks have ☐ in their title). Then:",
      "- **iPhone and Mac**: tap iPhone and Mac and confirm Subscribe.",
      "- **Google Calendar**: a subscription can only be added in a browser (ideally on a computer). Aloiz copies the address and you paste it into “From URL”. The calendar then shows up on your phone too.",
-     "Tip: add Events and Tasks separately and give each a different colour."
+     "Tip: add Events and Tasks separately and give each a different colour.",
+     "Below that you choose what else to send: switch off warranties or birthdays, for example, or switch on habits or sick days. This also applies to a calendar you already subscribe to."
     ]
    },
    {

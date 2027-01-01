@@ -466,7 +466,8 @@ const FAQ: FaqCat[] = [
      "Configurações > **Calendário no celular**. Escolha o que quer: **Tudo, Só eventos ou Só tarefas** (as tarefas têm ☐ no título). Depois:",
      "- **iPhone e Mac**: toque em iPhone e Mac e confirme Assinar.",
      "- **Google Agenda**: a assinatura só pode ser adicionada no navegador (de preferência no computador). O Aloiz copia o endereço e você cola em “Do URL”. Depois a agenda aparece também no celular.",
-     "Dica: adicione Eventos e Tarefas separadamente e dê a cada um uma cor diferente."
+     "Dica: adicione Eventos e Tarefas separadamente e dê a cada um uma cor diferente.",
+     "Logo abaixo você escolhe o que mais enviar: por exemplo, desative garantias ou aniversários e ative hábitos ou doença. Vale também para um calendário que você já assina."
     ]
    },
    {

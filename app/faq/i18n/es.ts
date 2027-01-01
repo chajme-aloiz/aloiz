@@ -466,7 +466,8 @@ const FAQ: FaqCat[] = [
      "Ajustes > **Calendario en el móvil**. Elige lo que quieres: **Todo, solo Eventos o solo Tareas** (las tareas llevan ☐ en el título). Luego:",
      "- **iPhone y Mac**: toca iPhone y Mac y confirma Suscribirse.",
      "- **Google Calendar**: la suscripción solo se puede añadir en el navegador (mejor en el ordenador). Aloiz copia la dirección y tú la pegas en «Desde URL». Después el calendario aparece también en el móvil.",
-     "Consejo: añade Eventos y Tareas por separado y pon a cada uno un color distinto."
+     "Consejo: añade Eventos y Tareas por separado y pon a cada uno un color distinto.",
+     "Debajo eliges qué más enviar: por ejemplo, desactivas las garantías o los cumpleaños y activas los hábitos o la enfermedad. También vale para un calendario al que ya estás suscrito."
     ]
    },
    {

@@ -25,3 +25,6 @@ export function dictText(lang: Lang, key: string, ...args: (string | number)[]):
   const v = DICTS[lang]?.[key] ?? DICTS.cs[key] ?? key;
   return typeof v === "function" ? v(...args) : v;
 }
+
+/** Všechny jazykové podoby jednoho textu (zdroj záznamu uložený v jazyce toho, komu vznikl). */
+export const allDictTexts = (key: string): string[] => Object.values(DICTS).map((d) => d[key]).filter((v): v is string => typeof v === "string");

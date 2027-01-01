@@ -469,7 +469,8 @@ export const FAQ: FaqCat[] = [
      "Nastavení > **Kalendář v telefonu**. Vyber, co chceš: **Vše, jen Události, nebo jen Úkoly** (úkoly mají v názvu ☐). Pak:",
      "- **iPhone a Mac**: klepni na iPhone a Mac a potvrď Odebírat.",
      "- **Google kalendář**: odběr jde přidat jen v prohlížeči (nejlépe na počítači). Aloiz zkopíruje adresu, ty ji vložíš do „URL kalendáře“. Pak se kalendář ukáže i v mobilu.",
-     "Tip: přidej Události a Úkoly zvlášť a nastav každému jinou barvu."
+     "Tip: přidej Události a Úkoly zvlášť a nastav každému jinou barvu.",
+     "Pod tím si vybereš, co ještě posílat: třeba záruční lhůty nebo narozeniny vypneš, návyky nebo nemoc zapneš. Platí to i pro kalendář, který už odebíráš."
     ]
    },
    {

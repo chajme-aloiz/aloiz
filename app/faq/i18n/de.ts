@@ -466,7 +466,8 @@ const FAQ: FaqCat[] = [
      "Einstellungen > **Kalender auf dem Handy**. Wähle, was du willst: **Alles, nur Termine oder nur Aufgaben** (Aufgaben haben ☐ im Titel). Dann:",
      "- **iPhone und Mac**: tippe auf iPhone und Mac und bestätige Abonnieren.",
      "- **Google Kalender**: Ein Abo lässt sich nur im Browser hinzufügen (am besten am Computer). Aloiz kopiert die Adresse, du fügst sie unter „Per URL“ ein. Danach erscheint der Kalender auch auf dem Handy.",
-     "Tipp: Füge Termine und Aufgaben getrennt hinzu und gib jedem eine andere Farbe."
+     "Tipp: Füge Termine und Aufgaben getrennt hinzu und gib jedem eine andere Farbe.",
+     "Darunter wählst du, was noch in den Kalender soll: Garantiefristen oder Geburtstage kannst du zum Beispiel ausschalten, Gewohnheiten oder Krankheit einschalten. Das gilt auch für einen Kalender, den du schon abonniert hast."
     ]
    },
    {

@@ -2,17 +2,20 @@
 import { adminClient } from "@/lib/supabase-server";
 import { normLang } from "@/lib/i18n-server";
 import { accessFor, kidsAsSeenBy, inScope, scopeOf, seesItem } from "@/lib/family";
-import { dictText } from "@/lib/i18n-dict";
+import { allDictTexts, dictText } from "@/lib/i18n-dict";
 import { allRows } from "@/lib/rows";
 import { icsWhen } from "@/lib/span.js";
 import { safeTz, todayIn, tzBlock, untilUtc } from "@/lib/tz.js";
-import { familyHolidays, holidayName, memberDistrict } from "@/lib/holidays.js";
+import { familyHolidays, holidayName, memberDistrict, schoolOff } from "@/lib/holidays.js";
 import { isRepeat, rrule } from "@/lib/repeat.js";
+import { feedKind, feedPrefs, habitWhen } from "@/lib/feed.js";
+import { habitsPaid, type Habit } from "@/lib/habits-server";
+import { modsOffIn } from "@/lib/modules-off";
 
 type Row = {
   id: string; child_id: string | null; also_ids?: string[] | null; type: string; title: string; due_date: string; due_time: string;
   place: string; note: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[]; remind?: string;
-  end_date?: string; end_time?: string; parent_id?: string | null; kind?: string;
+  end_date?: string; end_time?: string; parent_id?: string | null; kind?: string; source?: string;
 };
 
 const esc = (s: string) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
@@ -50,6 +53,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
   const { data: profile } = await db.from("profiles").select("*").eq("feed_token", clean).maybeSingle();
   if (!profile) return new Response("not found", { status: 404 });
 
+  // Co si člověk v Nastavení vypnul. Když se volba nenačte, radši chyba: kalendář si nechá poslední stav a nic mu v něm nepřibude.
+  const { data: account } = await db.auth.admin.getUserById(profile.id);
+  if (!account?.user) return new Response("try again later", { status: 503, headers: { "Retry-After": "600" } });
+  const on = feedPrefs(account.user.user_metadata), habitsOn = on.habits && part !== "events" && !modsOffIn(account.user.user_metadata).includes("habits");
+
   const scope = await scopeOf(db, profile.id);
   const [{ data: kids }, all, acc] = await Promise.all([
     inScope(db.from("children").select("*"), scope, "id"),
@@ -70,12 +78,26 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
   // Jarní prázdniny podle okresu dětí, které ho mají zadaný, a podle výchozího okresu z Nastavení
   const withOwn = ((kids || []) as { id: string; name: string }[]).filter((k) => own.get(k.id))
     .map((k) => ({ name: name.get(k.id) || k.name, district: districtOf(k.id) }));
-  const holidays = part === "tasks" ? [] : familyHolidays(shift(today, -30), to, base, [...withOwn, { name: "", district: memberDistrict(base, "") }]).map((x) => [
+  const holidays = part === "tasks" || !on.hol ? [] : familyHolidays(shift(today, -30), to, base, [...withOwn, { name: "", district: memberDistrict(base, "") }]).map((x) => [
     "BEGIN:VEVENT", "UID:" + x.id + "@aloiz", "DTSTAMP:" + stamp, ...icsWhen(x.date, "", x.endDate, ""),
     fold("SUMMARY:" + esc(holidayName(x.key, lang) + (x.who ? " (" + x.who + ")" : ""))), "TRANSP:TRANSPARENT", "END:VEVENT"].join("\r\n"));
 
-  // Nemoc (celodenní záznam z okna Nemocné dítě) do odebíraného kalendáře neposíláme, jen by ho zaplevelila
-  const events = ((items || []) as Row[]).filter((it) => !(it.type !== "udalost" && it.done) && it.kind !== "sick")
+  // Návyky s pevnými dny, jen když si je člověk zapnul: svoje (i soukromé), dětí a ty, které mu ostatní ukazují
+  const habits: string[] = [];
+  if (habitsOn && acc.full && await habitsPaid(db, { id: profile.id, email: profile.email })) {
+    const { data, error } = await db.from("habits").select("*").eq(scope.col, scope.val).order("created_at").limit(200);
+    if (error) console.error("calendar habits failed", error.message);
+    for (const h of (data || []) as Habit[]) {
+      if ((h.is_private && h.user_id !== profile.id) || !name.has(h.child_id)) continue;
+      const when = habitWhen(h, today, tz, (d) => schoolOff(d, districtOf(h.child_id)));
+      if (when) habits.push(["BEGIN:VEVENT", "UID:habit-" + h.id + "@aloiz", "DTSTAMP:" + stamp, ...when,
+        fold("SUMMARY:" + esc(TASK_MARK + name.get(h.child_id) + ": " + h.name)), "TRANSP:TRANSPARENT", "END:VEVENT"].join("\r\n"));
+    }
+  }
+
+  // Druhy, které jde vypnout (lib/feed.js); nemoc se posílá, jen když si ji člověk zapne
+  const events = ((items || []) as Row[]).filter((it) => !(it.type !== "udalost" && it.done))
+    .filter((it) => { const k = feedKind(it, allDictTexts); return !k || on[k]; })
     .filter((it) => part === "all" || (part === "events") === (it.type === "udalost")).map((it) => {
     const kid = [it.child_id, ...(it.also_ids || [])].filter((x, k, a) => !!x && a.indexOf(x) === k).map((id) => name.get(id as string)).filter(Boolean).join(", ");
     const prefix = it.type === "udalost" ? "" : TASK_MARK; // dřívější „donest“ je teď úkol
@@ -111,7 +133,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
 
   const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Aloiz//CS", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     fold("X-WR-CALNAME:" + esc(part === "all" ? "Aloiz" : "Aloiz · " + (CAL_NAME[lang] || CAL_NAME.en)[part])), "X-WR-TIMEZONE:" + tz, "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
-    ...tzBlock(tz), ...events, ...holidays, "END:VCALENDAR"].join("\r\n") + "\r\n";
+    ...tzBlock(tz), ...events, ...habits, ...holidays, "END:VCALENDAR"].join("\r\n") + "\r\n";
 
   return new Response(body, {
     headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-store", "Content-Disposition": 'inline; filename="aloiz' + (part === "all" ? "" : "-" + part) + '.ics"' },

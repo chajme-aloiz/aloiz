@@ -466,7 +466,8 @@ const FAQ: FaqCat[] = [
      "Impostazioni > **Calendario sul telefono**. Scegli cosa vuoi: **Tutto, solo Eventi o solo Attività** (le attività hanno ☐ nel titolo). Poi:",
      "- **iPhone e Mac**: tocca iPhone e Mac e conferma Iscriviti.",
      "- **Google Calendar**: l’iscrizione si può aggiungere solo nel browser (meglio dal computer). Aloiz copia l’indirizzo e tu lo incolli in «Da URL». Poi il calendario compare anche sul telefono.",
-     "Consiglio: aggiungi Eventi e Attività separatamente e dai a ciascuno un colore diverso."
+     "Consiglio: aggiungi Eventi e Attività separatamente e dai a ciascuno un colore diverso.",
+     "Sotto scegli cos’altro inviare: per esempio disattivi le garanzie o i compleanni e attivi le abitudini o la malattia. Vale anche per un calendario a cui sei già iscritto."
     ]
    },
    {

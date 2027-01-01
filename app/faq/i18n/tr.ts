@@ -466,7 +466,8 @@ const FAQ: FaqCat[] = [
      "Ayarlar > **Telefondaki takvim**. Ne istediğini seç: **Hepsi, yalnızca Etkinlikler veya yalnızca Görevler** (görevlerin başlığında ☐ vardır). Sonra:",
      "- **iPhone ve Mac**: iPhone ve Mac’e dokun ve Abone ol’u onayla.",
      "- **Google Takvim**: abonelik yalnızca tarayıcıda (tercihen bilgisayarda) eklenebilir. Aloiz adresi kopyalar, sen de «URL ile» alanına yapıştırırsın. Ardından takvim telefonda da görünür.",
-     "İpucu: Etkinlikleri ve Görevleri ayrı ekle ve her birine farklı bir renk ver."
+     "İpucu: Etkinlikleri ve Görevleri ayrı ekle ve her birine farklı bir renk ver.",
+     "Altında başka nelerin gönderileceğini seçersin: örneğin garanti sürelerini veya doğum günlerini kapat, alışkanlıkları veya hastalığı aç. Bu, zaten abone olduğun takvim için de geçerlidir."
     ]
    },
    {

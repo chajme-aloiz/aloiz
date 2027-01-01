@@ -466,7 +466,8 @@ const FAQ: FaqCat[] = [
      "Nastavenia > **Kalendár v telefóne**. Vyber, čo chceš: **Všetko, len Udalosti, alebo len Úlohy** (úlohy majú v názve ☐). Potom:",
      "- **iPhone a Mac**: ťukni na iPhone a Mac a potvrď Odoberať.",
      "- **Google kalendár**: odber sa dá pridať len v prehliadači (najlepšie na počítači). Aloiz skopíruje adresu, ty ju vložíš do „URL kalendára“. Potom sa kalendár ukáže aj v mobile.",
-     "Tip: pridaj Udalosti a Úlohy zvlášť a nastav každému inú farbu."
+     "Tip: pridaj Udalosti a Úlohy zvlášť a nastav každému inú farbu.",
+     "Pod tým si vyberieš, čo ešte posielať: napríklad záručné lehoty alebo narodeniny vypneš, návyky alebo chorobu zapneš. Platí to aj pre kalendár, ktorý už odoberáš."
     ]
    },
    {
