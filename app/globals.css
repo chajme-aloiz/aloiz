@@ -1235,6 +1235,16 @@ html.today-sticky-on .todayview .datehead .dateright{opacity:0;pointer-events:no
 .bgbar{position:sticky;z-index:44;inset-block-start:max(10px,env(safe-area-inset-top,0px))}
 html.today-sticky-on .bgbar{inset-block-start:calc(max(24px,env(safe-area-inset-top,0px)) + 64px)}
 .bgbar.act{cursor:pointer}
+/* Kam se to přidalo: každé místo je tlačítko s ikonou modulu */
+.bgbar.into{flex-direction:column;gap:8px;padding:10px 14px 12px;border-radius:18px;min-width:min(260px,100%)}
+.intohead{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:24px}
+.intohead .iconbtn{width:32px;height:32px;min-width:0;min-height:0;margin:-4px -8px -4px 0}
+.intohead .iconbtn svg{width:16px;height:16px}
+.intorow{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.intob{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:start}
+.intob svg{flex:none;width:20px;height:20px;color:var(--brand)}
+.bgbar.into small{width:100%;font-size:13px;line-height:1.4}
+.bgbar.into .bgbtn{border:0;background:none;font:inherit;font-weight:600;padding:8px;cursor:pointer}
 .bgdot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--brand);animation:bg-pulse 1.2s ease-in-out infinite}
 .bgbtn{font-weight:600;color:var(--brand);white-space:nowrap}
 @keyframes bg-pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}

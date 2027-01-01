@@ -2,13 +2,15 @@
 // přečíst přes AI, uložit zdroj, jisté položky uložit rovnou, zbytek nechat ke kontrole.
 import { todayIn } from "./tz.js";
 import { isOfficialHoliday } from "./holidays.js";
-import { extractItems, isCertain, type Found, type FoundCar, type FoundChron, type FoundExpense, type FoundReceipt, type FoundSub, type ImageInput, type Kid, type KnownCar, type Mod, type PdfInput, type Target } from "@/lib/extract";
+import { extractItems, isCertain, type Found, type FoundCar, type FoundChron, type FoundExpense, type FoundReceipt, type FoundSub, type ImageInput, type Kid, type KnownCar, type Mod, type OwnRaw, type PdfInput, type Target } from "@/lib/extract";
 import { receiptsFor, saveReceipts } from "@/lib/receipts";
 import { subsFor, saveSubs } from "@/lib/subs-server";
 import { carFor, familyCars, saveCarEntries } from "@/lib/cars";
 import { chronicleFor, saveChronEntries } from "@/lib/chronicle-server";
 import { expensesFor, hasConsent, ownCats, saveFound } from "@/lib/expenses-server";
 import { saveNotes, timetableFor, workTables, type FoundWork } from "@/lib/timetable-server";
+import { ownCount, ownFor, saveDone, saveOwn, splitOwn, type OwnAsk, type Place } from "@/lib/own-server";
+import { placesOf } from "@/lib/own-entries.js";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
 import { dictText } from "@/lib/i18n-dict";
@@ -54,6 +56,12 @@ export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; s
   work?: { n: number; kid: string; day: string };
   /** Písemky, u kterých se nepoznalo dítě nebo den: uložily se jako úkol (id), aplikace se zeptá a přesune je do Rozvrhu */
   workAsk?: (FoundWork & { id: string })[];
+  /** Kam se co zapsalo, v pořadí pro řádek po přidání a odpověď v chatu (Kalendář, Úkoly, Nákup, Narozeniny…) */
+  places?: Place[];
+  /** Zápisy vlastní větou do Narozenin, Dárků, Nemoci, Hlídače a Kapesného a odškrtnuté úkoly */
+  own?: Place[];
+  /** Narozeniny bez dne a nemoc bez dítěte: uložily se jako úkol (id), aplikace se na zbytek zeptá */
+  asks?: OwnAsk[];
   /** V příloze je školní rozvrh hodin: přečte ho až modul Rozvrh, když aplikace ví, čí je */
   timetable?: boolean;
   /** Zápis o přečtení (ai_usage) */
@@ -91,6 +99,9 @@ type IngestInput = {
 
 export async function ingest(db: Db, profile: Profile, input: IngestInput): Promise<IngestResult> {
   const r = await ingestCore(db, profile, input);
+  const asked = new Set((r.asks || []).map((a) => a.id)), one = (m: string, n = 0, url = ""): Place[] => (n ? [{ m, n, ...(url ? { url } : {}) }] : []);
+  r.places = [...placesOf([...r.direct, ...r.updated].filter((i) => !asked.has(i.id))) as Place[], ...(r.own || []), ...one("rc", r.receipts?.length), ...one("sb", r.subs?.length), ...one("car", r.cars),
+    ...one("kr", r.chron?.n, "/?kronika=" + (r.chron?.day || "1")), ...one("ex", r.expenses?.n, "/?vydaje=" + r.expenses?.month), ...one("wk", r.work?.n, "/?rozvrh=" + r.work?.day + "&dite=" + encodeURIComponent(r.work?.kid || ""))];
   // Otevřená aplikace si záznamy znovu načte; a ukáže okno Nové záznamy.
   const n = r.direct.length + r.updated.length + r.review.length;
   const rc = r.receipts?.length || 0, sb = r.subs?.length || 0, car = r.cars || 0;
@@ -118,6 +129,12 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
         familyId: scope.col === "family_id" ? String(scope.val) : undefined });
     } catch (e) { console.error("announce failed", e instanceof Error ? e.message : e); }
   }
+  // Ostatním v rodině se narozeniny, nemoc a hotové úkoly jen znovu načtou
+  const shared = (r.own || []).filter((p) => p.m !== "gifts" && p.m !== "pocket");
+  if (shared.length) try {
+    const scope = await scopeOf(db, profile.id);
+    await announceNew(db, profile, { n: 0, quiet: true, familyId: scope.col === "family_id" ? String(scope.val) : undefined });
+  } catch (e) { console.error("announce failed", e instanceof Error ? e.message : e); }
   // Osobní deník nesmí prozradit ani signál, proto o Kronice a Výdajích ví jen ten, kdo je zapsal
   if (kr || ex || wk) await broadcastNews([profile.id], { n: 0, ...(kr ? { kr } : {}), ...(ex ? { ex } : {}), ...(wk ? { wk } : {}) });
   return { ...r, needsCheck, notificationUrl };
@@ -220,14 +237,18 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const tables = own && await timetableFor(db, profile) ? await workTables(db, profile.id) : [];
   let workFound: FoundWork[] = [];
   const work = tables.length ? { kids: tables.map((x) => ({ id: x.id, name: x.kid.name, subjects: x.subjects })), on: (r: FoundWork[]) => { workFound = r; } } : undefined;
-  const offer = offered.length ? { mods: offered, on: (m: Mod[]) => { for (const x of m) if (x === "timetable" && ttAllowed) timetable = true; else blocked.push(x === "timetable" ? "tt.needPlan" : x === "chron" ? "kr.plan" : exp?.add ? "ex.needOk" : "ex.plan"); } } : undefined;
+  // Narozeniny, nápady na dárky, nemoc, Hlídač termínů a Kapesné (lib/own-server.ts) a odškrtnutí úkolu
+  const setup = own && kids.length ? await ownFor(db, profile, scope, kids) : null;
+  let ownRaw: OwnRaw = {}, doneFound: { id: string }[] = [];
+  if (setup) offered.push(...setup.offer);
+  const offer = offered.length ? { mods: offered, on: (m: Mod[]) => { for (const x of m) if (x === "timetable" && ttAllowed) timetable = true; else blocked.push(x === "timetable" ? "tt.needPlan" : x === "docs" ? "hl.needPlan" : x === "chron" ? "kr.plan" : exp?.add ? "ex.needOk" : "ex.plan"); } } : undefined;
   const target = own ? input.target : undefined;
   // Vybraný modul účet nemá nebo ještě nedal souhlas: nic se nečte ani nestrhne, aplikace řekne proč
   const cannot = target === "chron" && !chron ? (books === "plan" ? "kr.plan" : "kr.saveFail")
     : target === "expenses" && !consent ? (exp?.add ? "ex.needOk" : "ex.plan") : target === "work" && !work ? "tt.workFail" : "";
   if (cannot) return { items: [], direct: [], review: [], same: [], updated: [], kids, blocked: [cannot] };
   // Účtenka nebo faktura poslaná do Výdajů patří mezi účtenky a předplatné, Výdaje je počítají odtamtud
-  const mods = !target ? { onReceipts, onSubs, car, chron, expenses, work, offer }
+  const mods = !target ? { onReceipts, onSubs, car, chron, expenses, work, offer, ...(setup ? { own: { mods: setup.mods, pocket: setup.pocket, on: (o: OwnRaw) => { ownRaw = o; } }, onDone: (d: { id: string }[]) => { doneFound = d; } } : {}) }
     : target === "chron" ? { chron } : target === "car" ? { car } : target === "work" ? { work } : target === "expenses" ? { expenses, ...(files ? { onReceipts, onSubs } : {}) } : {};
   const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, tz: profile.tz, target, ...mods }))
     .filter((i) => (i.action && i.action !== "new") || !isOfficialHoliday(i));
@@ -237,6 +258,17 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   // Propojený účet (Bakaláři, EduPage, Škola OnLine, Twigsee): pro koho rozhodla AI; kde nikoho neurčila, doplníme člena z propojení.
   if (owner) for (const i of items) ownPersonal(i, owner, kids, input.text || "");
   if (linked) for (const i of items) { assignToLink(i, linked, kids); (i as Found & { linked?: boolean }).linked = true; }
+  const today0 = todayIn(profile.tz);
+  const mineOwn = setup ? splitOwn(ownRaw, setup, kids, self || kids[0].id, today0, lang) : null, ownN = mineOwn ? ownCount(mineOwn.put) : 0;
+  const ownPlaces: Place[] = [], asks = mineOwn?.asks || [];
+  if (mineOwn) items.push(...mineOwn.items);
+  // Hotové jen to, co rodič vidí mezi uloženými (doneFound už je z nich)
+  if (doneFound.length) {
+    const d = await saveDone(db, profile.id, doneFound.filter((x) => byId.has(x.id)), today0);
+    if (d.place.n) ownPlaces.push(d.place);
+    // Zaplacený úkol se ve Výdajích počítá sám
+    spent = spent.filter((x) => x.income || !d.paid.includes(x.amount));
+  }
   // Útrata, kterou už nese účtenka, předplatné nebo záznam auta, by se ve Výdajích počítala dvakrát
   spent = spent.filter((x) => ![...found.map((r) => r.total), ...foundSubs.map((s) => s.amount), ...carFound.map((c) => c.price)].includes(x.amount));
   let savedChron: IngestResult["chron"], savedSpent: IngestResult["expenses"], failed: unknown;
@@ -261,17 +293,17 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
       }
     } catch (e) { failed = e; blocked.push("tt.workFail"); console.error(e instanceof Error ? e.message : e); }
   }
-  const mine = { chron: savedChron, expenses: savedSpent, work: savedWork, ...(workAsk ? { workAsk } : {}), ...(blocked.length ? { blocked } : {}), ...(timetable ? { timetable } : {}) };
+  const mine = { chron: savedChron, expenses: savedSpent, work: savedWork, ...(workAsk ? { workAsk } : {}), ...(ownPlaces.length ? { own: ownPlaces } : {}), ...(asks.length ? { asks } : {}), ...(blocked.length ? { blocked } : {}), ...(timetable ? { timetable } : {}) };
   // Nic jiného ve zprávě není a uložení selhalo: ať to jde zkusit znovu
-  if (failed && !savedChron && !savedSpent && !savedWork && !items.length && !found.length && !foundSubs.length && !carFound.length) throw failed;
+  if (failed && !ownPlaces.length && !ownN && !savedChron && !savedSpent && !savedWork && !items.length && !found.length && !foundSubs.length && !carFound.length) throw failed;
   const empty = { ...mine, items, direct: [], review: [], same: [], updated: [], kids, ...(usage ? { usage } : {}) };
-  if (!items.length && !found.length && !foundSubs.length && !carFound.length) return empty;
+  if (!items.length && !found.length && !foundSubs.length && !carFound.length && !ownN) return empty;
 
   // Co už v kalendáři je, se neuloží znovu. Uložené položce jen doplníme odkaz na zdroj, když ho nemá.
   const same = items.filter((i) => i.action === "same" && byId.has(i.matchId));
   const rest = items.filter((i) => !same.includes(i));
   if (school && rest.length) usage = await spendLojzik(db, profile.id, { kind: input.kind, label: input.label, meter });
-  const needSource = rest.length > 0 || found.length > 0 || foundSubs.length > 0 || carFound.some((c) => c.kind !== "km") || same.some((i) => !byId.get(i.matchId)?.source_id);
+  const needSource = rest.length > 0 || ownN > 0 || found.length > 0 || foundSubs.length > 0 || carFound.some((c) => c.kind !== "km") || same.some((i) => !byId.get(i.matchId)?.source_id);
   // Zdroj s účtenkou se nešifruje klíčem v zařízení: musí ho otevřít celá rodina kdekoli i za dva roky (uživatel 15. 12.)
   const sourceId = needSource ? await saveSource(db, profile.id, input.kind, input.label, input.text || "", input.note || "", input.files || [], found.length > 0 || foundSubs.length > 0) : null;
   const from = sourceId ? { sourceId } : {};
@@ -279,6 +311,14 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   if (sourceId) {
     const ids = same.filter((i) => !byId.get(i.matchId)?.source_id).map((i) => i.matchId);
     if (ids.length) await db.from("items").update({ source_id: sourceId }).in("id", ids);
+  }
+  if (mineOwn && setup && ownN) {
+    const o = await saveOwn({ db, profile, scope, kids, self, today: today0, lang, label: input.label, sourceId, setup, review: captureMode("udalost") === "direct" ? "" : mark("new") }, mineOwn.put);
+    ownPlaces.push(...o.places);
+    blocked.push(...o.blocked);
+    // Výsledek výš vznikl dřív, než se ukládalo
+    const late = { ...(ownPlaces.length ? { own: ownPlaces } : {}), ...(blocked.length ? { blocked } : {}) };
+    Object.assign(mine, late); Object.assign(empty, late);
   }
   let receipts: FoundReceipt[] | undefined;
   let receiptDuplicates: FoundReceipt[] | undefined;
