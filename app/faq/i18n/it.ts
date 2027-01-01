@@ -266,6 +266,15 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "navyky",
+    "q": "Come funzionano le Abitudini?",
+    "a": [
+     "Nella schermata Oggi tocca ancora una volta **Oggi** in basso e nel cassetto apri **Abitudini**. Con **+** ne aggiungi una nuova: **Fare** (allenarsi, leggere), **Quantità** (8 bicchieri d’acqua) o **Limitare** (dolci al massimo due volte a settimana). Scegli i giorni o quante volte a settimana e, se vuoi, l’ora del promemoria. Nella notifica basta toccare Fatto.",
+     "Ogni giorno metti solo la spunta. Nell’abitudine vedi la percentuale, la serie più lunga e il mese giorno per giorno, e nel menu **≡** anche il riepilogo dell’anno. I giorni di malattia non contano e le vacanze le salti con **Non contare dei giorni**. Puoi anche scrivere «oggi ho fatto ginnastica» in **+** o su WhatsApp e lo segno io (1 Lojzík).",
+     "Puoi seguire anche le abitudini dei bambini e aggiungere in Paghetta un premio per una settimana riuscita (Paghetta è dal piano Famiglia). In Oggi c’è solo un breve accenno che per quel giorno ci sono abitudini. Le **Abitudini** sono in ogni piano a pagamento, già da Standard."
+    ]
+   },
+   {
     "id": "kapesne",
     "q": "Come funzionano la Paghetta e la Banca di Papà?",
     "a": [
@@ -673,7 +682,7 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz è gratis?",
     "a": [
      "Sì. Sono gratis: calendario, attività, elenchi, famiglia e condivisione, notifiche, collegamento di scuole, mense, email, WhatsApp e calendario, inserimento manuale. È limitato solo l’uso dell’intelligenza artificiale (Lojzík).",
-     "I piani a pagamento comprendono i moduli **Scontrini** (ogni piano) e **Spese, Abbonamenti, Auto, Diario, Paghetta, Orario scolastico e Controllo scadenze** (dal piano Famiglia).",
+     "I piani a pagamento comprendono i moduli **Scontrini e Abitudini** (ogni piano) e **Spese, Abbonamenti, Auto, Diario, Paghetta, Orario scolastico e Controllo scadenze** (dal piano Famiglia).",
      "Sono gratis anche le **Carte fedeltà** e i **compleanni e anniversari**."
     ]
    },
@@ -717,6 +726,7 @@ const FAQ: FaqCat[] = [
      "**Offerta di lancio:** chi si abbona entro il **30/06/2027** paga il primo mese un quarto del prezzo: Standard 12 CZK, Famiglia 22 CZK, Famiglia+ 50 CZK. Vale per l’abbonamento mensile, una volta per ogni nuovo abbonato. Dal secondo mese paghi il prezzo normale.",
      "I prezzi includono l’IVA. Pagamento annuale = 2 mesi gratis. I Lojzík del piano si rinnovano ogni mese e quelli non usati scadono a fine mese. Con Famiglia+ una tutela di uso corretto fa sì che nessuno abusi dell’IA: in un giorno la famiglia può usare al massimo 20 Lojzík, il giorno dopo di nuovo 20, finché non esaurite i 500 Lojzík del mese. Con un normale uso familiare non la incontrerai.",
      "**Bonus con ogni piano a pagamento: Scontrini e controllo delle garanzie.** Fotografa o inoltra uno scontrino e Aloiz lo salva, somma le spese e un mese prima della scadenza della garanzia te lo ricorda. Leggere uno scontrino costa un Lojzík. Con Famiglia e Famiglia+ gli Scontrini li ha tutta la famiglia. Quando il piano finisce, gli scontrini salvati restano consultabili, solo che Aloiz non ne legge di nuovi.",
+     "**Abitudini in ogni piano a pagamento.** Allenarsi, leggere o bere più acqua: Aloiz te lo ricorda, tu metti la spunta e vedi come va. Mettere la spunta non costa nessun Lojzík.",
      "**Da Famiglia in su, le Spese complete.** Vedi in un unico posto quanto è entrato, quanto è uscito e per cosa. Gli abbonamenti (Netflix) e i pagamenti ricorrenti (energia, telefono) hanno ciascuno il proprio totale. Le spese arrivano dagli scontrini e dalle attività pagate; il resto lo aggiungi a mano o carichi un estratto conto in CSV o PDF. Alle categorie pronte puoi aggiungere le tue. Un estratto conto può avere fino a 500 movimenti e 60 pagine con Famiglia, e fino a 1500 movimenti e 100 pagine con Famiglia+."
     ]
    },

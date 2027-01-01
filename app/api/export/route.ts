@@ -99,6 +99,10 @@ export async function GET(req: Request) {
   const [pocketAccounts, pocketMoves, pocketGoals, pocketChores] = await Promise.all([
     pocketOf("pocket_accounts", "child_id,currency,amount,period,pay_day,pay_from,bank_on,bank,to_bank,to_stash,rate,rate_period,cap,created_at"),
     pocketOf("pocket_moves", "child_id,day,kind,amount,stash,cash,extra,rate,until,note"), pocketOf("pocket_goals", "child_id,name,amount,created_at"), pocketOf("pocket_chores", "child_id,name,amount,repeat,created_at")]);
+  // Návyky (bez tabulek prostě prázdné): cizí soukromé ne
+  const habitRows = ((await pocketOf("habits", "id,user_id,child_id,name,kind,target,unit,freq,days,times,start_day,end_day,remind,is_private,reward,created_at")) as unknown as { id: string; user_id: string; child_id: string; is_private: boolean }[])
+    .filter((h) => !h.is_private || h.user_id === user.id);
+  const habitDays = (await pocketOf("habit_days", "habit_id,day,n,skip")) as unknown as { habit_id: string; day: string; n: number; skip: boolean }[];
   // Hlasování o termínu (bez tabulky polls prostě prázdné); kód hosta z prohlížeče se nevypisuje
   const polls = role === "full" ? await db.from("polls").select("title,options,picked,created_at,poll_votes(name,answers,updated_at)").eq(scope.col, scope.val).order("created_at") : null;
   const byMember = (l: { child_id: string }[]) => l.map(({ child_id, ...x }) => ({ member_id: child_id, ...x }));
@@ -131,6 +135,7 @@ export async function GET(req: Request) {
     loyalty_cards: (cards.data || []).map((c) => ({ name: c.name, code: c.code, format: c.format, web: c.web || "", created_at: c.created_at })),
     date_polls: polls?.data || [],
     pocket_money: { accounts: byMember(pocketAccounts), moves: byMember(pocketMoves), goals: byMember(pocketGoals), chores: byMember(pocketChores) },
+    habits: habitRows.map(({ id, user_id: _u, child_id, ...x }) => ({ member_id: child_id, ...x, days: habitDays.filter((d) => d.habit_id === id).map(({ day, n, skip }) => ({ day, n, skip })).sort((a, b) => a.day.localeCompare(b.day)) })),
     receipts: plain(receipts), subscriptions: plain(subs), cars: plain(cars), car_log: plain(carLog),
     trash: trash.filter((x) => !privateToOtherUser(x.item || {}, user.id) && !(x.item?.is_private && x.user_id !== user.id)).map((x) => ({ deleted_at: x.deleted_at, item: x.item })),
     google_play_purchases: purchases,

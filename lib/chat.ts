@@ -126,13 +126,13 @@ export async function gatherChat<T>(db: Db, who: string, id: string, msg: T, wai
   return rows.filter((r) => mine.has(r.id)).map((r) => r.msg as T);
 }
 
-export function chatReply({ direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, chron, expenses, work, own, asks, blocked }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
+export function chatReply({ direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, chron, expenses, work, habits, own, asks, blocked }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
   // Účtenky (placené tarify), předplatné a záznamy do auta (Zlatá klasika a vyšší)
   const rc = [receipts?.length ? RC[lang].head(receipts.length) + "\n" + receipts.map((r) => receiptLine(r, lang)).join("\n") : "",
     receiptDuplicates?.length ? S[lang].shareSame : "",
     subs?.length ? dictText(lang, "sb.head") + "\n" + subs.map((s) => subLine(s, lang)).join("\n") : "",
     cars ? dictText(lang, "car.saved", cars) : "",
-    chron ? dictText(lang, "kr.saved") : "", expenses ? dictText(lang, "ex.savedTo") : "", work ? dictText(lang, "tt.workSaved") : "",
+    chron ? dictText(lang, "kr.saved") : "", expenses ? dictText(lang, "ex.savedTo") : "", work ? dictText(lang, "tt.workSaved") : "", habits ? dictText(lang, "hb.savedTo") : "",
     // Narozeniny a výročí: Babička, 12. května
     ...(own || []).map((p) => (p.m === "done" ? dictText(lang, "add.done", p.n) : dictText(lang, "add.into") + " " + dictText(lang, PLACE_TITLE[p.m as keyof typeof PLACE_TITLE])) + (p.lines || []).map((l) => "\n• " + l).join("")),
     ...(asks || []).filter((a) => a.m === "days").map((a) => a.name + ": " + dictText(lang, "review.noDate")),

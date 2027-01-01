@@ -7,6 +7,7 @@ import { addDays, parseSnooze, snoozeKey } from "@/lib/notify";
 import { readDoneTicket } from "@/lib/push-act";
 import { markAuthor } from "@/lib/item-author";
 import { isRepeat } from "@/lib/repeat.js";
+import { markHabitDone } from "@/lib/habits-server";
 
 const bad = (error: string, status = 400) => Response.json({ error }, { status });
 
@@ -22,6 +23,10 @@ async function markDone(token: unknown) {
   // Rodič mohl mezitím z rodiny odejít nebo přijít o právo měnit záznamy
   const [scope, access] = await Promise.all([scopeOf(db, t.u), accessFor(db, t.u)]);
   if (!access.full) return bad("read", 403);
+  if (t.k === "h") {
+    const r = await markHabitDone(db, t.u, t.i, t.o);
+    return r === "ok" ? Response.json({ ok: true }) : bad(r, r === "gone" ? 404 : 500);
+  }
   const { data: it, error } = await inScope(db.from("items").select("*").eq("id", t.i), scope, "child_id").maybeSingle();
   if (error) { console.error("push done", error.message); return bad("db", 500); }
   if (!it || it.type === "udalost" || privateToOtherUser(it, t.u)) return bad("gone", 404);
@@ -41,7 +46,7 @@ async function snooze(req: Request, b: { item?: unknown; occ?: unknown; kind?: u
   const user = await userFromRequest(req);
   if (!user) return bad("login", 401);
   if (isAnon(user)) return registerOnly();
-  const key = snoozeKey(b?.kind === "p" ? "p" : "i", String(b?.item || ""), String(b?.occ || ""));
+  const key = snoozeKey(b?.kind === "p" || b?.kind === "h" ? b.kind : "i", String(b?.item || ""), String(b?.occ || ""));
   const at = Number(b?.at), now = Date.now();
   if (!parseSnooze(key) || !(at > now - 60_000) || at > now + 366 * 86400_000) return bad("bad");
   const { error } = await adminClient().from("notify_log")

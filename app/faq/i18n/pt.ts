@@ -266,6 +266,15 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "navyky",
+    "q": "Como funcionam os Hábitos?",
+    "a": [
+     "Na tela Hoje, toque mais uma vez em **Hoje** embaixo e, na gaveta, abra **Hábitos**. Com **+** você adiciona um novo: **Cumprir** (fazer exercício, ler), **Quantidade** (8 copos de água) ou **Limitar** (doces no máximo duas vezes por semana). Escolha os dias ou quantas vezes por semana e, se quiser, o horário do lembrete. Na notificação é só tocar em Feito.",
+     "Todo dia é só marcar. No hábito você vê o percentual, a maior sequência e o mês dia a dia, e no menu **≡** também o resumo do ano. Dias de doença não contam, e as férias você pula com **Não contar dias**. Você também pode escrever “hoje fiz exercício” em **+** ou no WhatsApp e eu anoto (1 Lojzík).",
+     "Você também pode acompanhar hábitos das crianças e dar na Mesada um prêmio por semana cumprida (a Mesada é a partir do plano Família). Em Hoje aparece só uma breve menção de que há hábitos no dia. Os **Hábitos** estão em todos os planos pagos, já no Padrão."
+    ]
+   },
+   {
     "id": "kapesne",
     "q": "Como funcionam a Mesada e o Banco do Papai?",
     "a": [
@@ -673,7 +682,7 @@ const FAQ: FaqCat[] = [
     "q": "O Aloiz é grátis?",
     "a": [
      "Sim. São grátis: calendário, tarefas, listas, família e compartilhamento, notificações, conexão com escolas, cantinas, e-mail, WhatsApp e calendário, cadastro manual. Só o uso da inteligência artificial (Lojzíks) é limitado.",
-     "Os planos pagos incluem os módulos **Notas fiscais** (todos os planos) e **Gastos, Assinaturas, Carro, Diário, Mesada, Horário escolar e Controle de validade** (a partir do plano Família).",
+     "Os planos pagos incluem os módulos **Notas fiscais e Hábitos** (todos os planos) e **Gastos, Assinaturas, Carro, Diário, Mesada, Horário escolar e Controle de validade** (a partir do plano Família).",
      "Também são grátis os **Cartões de fidelidade** e os **aniversários e datas especiais**."
     ]
    },
@@ -717,6 +726,7 @@ const FAQ: FaqCat[] = [
      "**Oferta de lançamento:** quem assinar até **30/06/2027** paga um quarto do preço no primeiro mês: Padrão 12 CZK, Família 22 CZK, Família+ 50 CZK. Vale para a assinatura mensal, uma vez por novo assinante. A partir do segundo mês você paga o preço normal.",
      "Os preços incluem impostos. Pagamento anual = 2 meses grátis. Os Lojzíks do plano se renovam todo mês, e os não usados expiram no fim do mês. No plano Família+, uma proteção de uso justo garante que ninguém abuse da IA: a família pode usar no máximo 20 Lojzíks em um dia, no dia seguinte são 20 de novo, até acabarem os 500 Lojzíks do mês. No uso normal de uma família, você não vai chegar nesse limite.",
      "**Bônus em todo plano pago: Notas fiscais e controle de garantias.** Fotografe ou encaminhe uma nota fiscal e o Aloiz a salva, soma seus gastos e lembra você um mês antes de a garantia acabar. Ler uma nota fiscal custa um Lojzík. No plano Família e no Família+, a família toda tem as Notas fiscais. Quando o plano acaba, você continua vendo as notas salvas, só que o Aloiz não lê mais as novas.",
+     "**Hábitos em todo plano pago.** Fazer exercício, ler ou beber mais água: o Aloiz lembra, você marca e vê como está indo. Marcar não custa nenhum Lojzík.",
      "**A partir do Família, os Gastos completos.** Você vê em um só lugar quanto entrou, quanto saiu e com quê. As assinaturas (Netflix) e as contas recorrentes (energia, telefone) têm cada uma o seu total. Os gastos vêm das notas fiscais e das tarefas pagas; o resto você adiciona à mão ou envia um extrato do banco em CSV ou PDF. Você pode adicionar suas próprias categorias às que já existem. Um extrato pode ter até 500 movimentações e 60 páginas com Família, e até 1.500 movimentações e 100 páginas com Família+."
     ]
    },

@@ -7,7 +7,7 @@
 // Cookie čte pravidlo v next.config.ts; sessionStorage brání smyčce bez signálu.
 try {
   var own = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /[#&](access_token|error|error_code)=/.test(location.hash)
-    || /[?&](go|share|zabalit|kontrola|dnes|polozka|pozvanka|tyden|odlozit|uctenky|predplatne|auto|kronika|vydaje|code|error|error_code)=/.test(location.search);
+    || /[?&](go|share|zabalit|kontrola|dnes|polozka|pozvanka|tyden|odlozit|uctenky|predplatne|auto|kronika|vydaje|navyky|code|error|error_code)=/.test(location.search);
   for (var i = 0; !own && i < localStorage.length; i++) own = /^sb-.+-auth-token$|^aloiz-had-account$/.test(localStorage.key(i));
   if (own && location.pathname === "/" && !sessionStorage.getItem("aloiz-to-app")) {
     sessionStorage.setItem("aloiz-to-app", "1");
@@ -174,7 +174,7 @@ try {
 
   <section class="mods" id="moduly" aria-labelledby="h-moduly">
     <h2 id="h-moduly">Rodinný asistent <span>od <b class="lg"><em>a</em><svg viewBox="106 316 188 184" aria-hidden="true"><circle cx="200" cy="410" r="84"/><path d="M286 320V500"/></svg></b> do <b class="lg"><em>z</em><svg viewBox="582 316 140 184" aria-hidden="true"><path d="M585.5 326H709L588.5 494H718"/></svg></b></span></h2>
-    <p class="lead">Školou to nekončí. Aloiz má čtrnáct modulů. Klepni na některý a uvidíš, jak vypadá v aplikaci. <span class="test" hidden>Do 5. 1. 2027 jsou všechny zdarma.</span></p>
+    <p class="lead">Školou to nekončí. Aloiz má patnáct modulů. Klepni na některý a uvidíš, jak vypadá v aplikaci. <span class="test" hidden>Do 5. 1. 2027 jsou všechny zdarma.</span></p>
     <div class="mlist">
       <details name="modul" open><summary><span>Kalendář</span></summary>
         <p>Události a úkoly celé rodiny po dnech a měsících, každý má svou barvu. Prázdniny a státní svátky už v něm jsou. Klepneš na den a hned vidíš, co koho čeká.</p><div class="vi"><figure class="shot"><img src="/web/img/moduly/calendar1.webp" width="736" height="1306" loading="lazy" alt="Kalendář na prosinec 2026: barevné tečky ukazují, který den koho něco čeká, vánoční prázdniny jsou podbarvené."></figure></div></details>
@@ -188,6 +188,8 @@ try {
         <p>Plastové kartičky můžou zůstat doma. Kartu vyfotíš a u pokladny ukážeš kód rovnou z telefonu. Funguje to i bez signálu a nemusíš mít aplikaci každého obchodu zvlášť.</p><div class="vi duo"><figure class="shot"><img src="/web/img/moduly/cards1.webp" width="736" height="1306" loading="lazy" alt="Zákaznické karty: čtyři barevné karty, drogerie, knihkupectví, lékárna a potraviny."></figure><figure class="shot"><img src="/web/img/moduly/cards2.webp" width="736" height="1306" loading="lazy" alt="Otevřená karta drogerie s velkým čárovým kódem pro pokladnu."></figure></div></details>
       <details name="modul"><summary><span>Narozeniny a výročí</span></summary>
         <p>Narozeniny a výročí rodiny i přátel na jednom místě. Načteš je z kontaktů nebo zapíšeš ručně. Vidíš, kolik komu bude, a Aloiz ti ráno připomene, komu popřát.</p><div class="vi"><figure class="shot"><img src="/web/img/moduly/days1.webp" width="736" height="1306" loading="lazy" alt="Narozeniny a výročí: babička Marie slaví 11. 12. sedmdesátiny, teta Lucka má 22. 12. narozeniny a 17. 1. je výročí."></figure></div></details>
+      <details name="modul"><summary><span>Návyky<small>od Pohodindy</small></span></summary>
+        <p>Cvičit třikrát týdně, číst si před spaním, pít víc vody nebo omezit sladké. Aloiz to připomene, ty jen odškrtneš a vidíš, jak se ti daří. Jeden vynechaný den nic nezkazí. Hodí se pro tebe i pro děti.</p><div class="vi duo"><figure class="shot"><img src="/web/img/moduly/habits1.webp" width="736" height="1306" loading="lazy" alt="Návyky na dnešek: cvičení, čtení, voda a sladké, u každého dny v týdnu a kolečko k odškrtnutí"></figure><figure class="shot"><img src="/web/img/moduly/habits2.webp" width="736" height="1306" loading="lazy" alt="Návyk Číst si před spaním: úspěšnost v procentech, nejdelší řada a prosinec po dnech"></figure></div></details>
       <details name="modul"><summary><span>Účtenky<small>od Pohodindy</small></span></summary>
         <p>Účtenku vyfotíš hned po nákupu a papír můžeš klidně ztratit. Aloiz přečte obchod, cenu i záruku a ozve se, než záruka skončí. Při reklamaci najdeš všechno během chvilky.</p><div class="vi"><figure class="shot"><img src="/web/img/moduly/rc1.webp" width="736" height="1306" loading="lazy" alt="Účtenky: pračka za 11 990 Kč, zimní bunda a stavebnice, u každé zbývá 23 měsíců záruky."></figure></div></details>
       <details name="modul"><summary><span>Výdaje<small>od Zlaté klasiky</small></span></summary>
@@ -231,7 +233,7 @@ try {
     </div>
     <ol class="plans">
       <li><div><h3>Zdarma</h3><p class="cost">0 Kč</p><p>4 Lojzíci měsíčně</p><p class="incl">Kalendář, úkoly, nákup, obědy, škola, rodina, zákaznické karty i narozeniny</p></div><i class="dots d4" aria-hidden="true"></i></li>
-      <li><div><h3>Pohodinda</h3><p class="cost" data-m="49 Kč měsíčně" data-y="490 Kč ročně">49 Kč měsíčně</p><p>25 Lojzíků měsíčně, jen pro platící účet</p><p class="incl">K tomu účtenky a hlídání záruk</p></div><i class="dots d25" aria-hidden="true"></i></li>
+      <li><div><h3>Pohodinda</h3><p class="cost" data-m="49 Kč měsíčně" data-y="490 Kč ročně">49 Kč měsíčně</p><p>25 Lojzíků měsíčně, jen pro platící účet</p><p class="incl">K tomu Návyky a Účtenky s hlídáním záruk</p></div><i class="dots d25" aria-hidden="true"></i></li>
       <li><div><h3>Zlatá klasika</h3><p class="cost" data-m="89 Kč měsíčně" data-y="890 Kč ročně">89 Kč měsíčně</p><p>50 Lojzíků měsíčně pro celou rodinu</p><p class="incl">K tomu Výdaje, Předplatné, Auto, Kronika, Rozvrh, Kapesné a Hlídač termínů</p></div><i class="dots d50" aria-hidden="true"></i></li>
       <li class="big"><div><h3>Jedu bomby</h3><p class="cost" data-m="199 Kč měsíčně" data-y="1 990 Kč ročně">199 Kč měsíčně</p><p>500 Lojzíků měsíčně pro celou rodinu, nejvýš 20 za den</p><p class="incl">Stejné moduly jako Zlatá klasika, v Kronice víc deníků a fotek</p></div><div class="field" aria-hidden="true"><i class="dots d500"></i><span>jeden den</span></div></li>
     </ol>
@@ -253,7 +255,7 @@ try {
       <details><summary>Zvládne střídavou péči?</summary><p>Ano. Pozveš druhého rodiče a vybereš společné děti. Oba upravujete jen jejich záznamy, ostatní věci má každý zvlášť.</p></details>
       <details><summary>Kdy mi pošle upozornění?</summary><p>Ráno v 7.00, co je dnes. Večer v 19.00, co tě čeká zítra a co zabalit. Den před akcí, co k ní ještě chybí, a v neděli přehled týdne. Každé jde vypnout.</p></details>
       <h3>Peníze</h3>
-      <details><summary>Co je zdarma?</summary><p>Kalendář, úkoly, nákup, obědy, zákaznické karty, narozeniny, připojení školy, upozornění i sdílení s rodinou. K tomu čtyři Lojzíci měsíčně. Placené tarify přidávají Lojzíky a moduly Účtenky, Výdaje, Předplatné, Auto, Kronika, Rozvrh, Kapesné a Hlídač termínů.</p></details>
+      <details><summary>Co je zdarma?</summary><p>Kalendář, úkoly, nákup, obědy, zákaznické karty, narozeniny, připojení školy, upozornění i sdílení s rodinou. K tomu čtyři Lojzíci měsíčně. Placené tarify přidávají Lojzíky a moduly Návyky, Účtenky, Výdaje, Předplatné, Auto, Kronika, Rozvrh, Kapesné a Hlídač termínů.</p></details>
       <details><summary>Co když mi Lojzíci dojdou?</summary><p>Aloiz běží dál, jen bez AI. Kalendář i úkoly fungují a nové záznamy přidáš ručně. Další Lojzíci přijdou se začátkem měsíce.</p></details>
       <details><summary>Přijdu o data, když přestanu platit?</summary><p>Ne. Vrátíš se na tarif Zdarma a co máš uložené, ti zůstane ke čtení.</p></details>
       <h3>Soukromí</h3>

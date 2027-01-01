@@ -52,7 +52,7 @@ export async function POST(req: Request) {
   ];
 
   after(async () => {
-    let n = 0, rc = 0, sb = 0, car = 0, kr = 0, ex = 0, wk = 0, wkAsk: { id: string; kid: string; k: string; d: string; s: string; x: string }[] = [], blocked: string[] = [], into: { m: string; n: number; id?: string; url?: string }[] = [], asks: NonNullable<Parameters<typeof broadcastNews>[1]["asks"]> = [], u = "", src = "", duplicate = false, timetable = false, notificationUrl = "/", result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
+    let n = 0, rc = 0, sb = 0, car = 0, kr = 0, ex = 0, wk = 0, hb = 0, wkAsk: { id: string; kid: string; k: string; d: string; s: string; x: string }[] = [], blocked: string[] = [], into: { m: string; n: number; id?: string; url?: string }[] = [], asks: NonNullable<Parameters<typeof broadcastNews>[1]["asks"]> = [], u = "", src = "", duplicate = false, timetable = false, notificationUrl = "/", result: "added" | "same" | "none" | "fail" | "noLojzik" = "fail";
     try {
       const kind = pdfs.length ? "pdf" : images.length ? "foto" : body.kind === "hlas" ? "hlas" : "text";
       const r = await ingest(db, profile as Profile, { text, note, images, pdfs: pdfs.map((p) => ({ data: p.data })), files, label, kind, target, again, timetable: true });
@@ -64,13 +64,14 @@ export async function POST(req: Request) {
       kr = r.chron?.n || 0;
       ex = r.expenses?.n || 0;
       wk = r.work?.n || 0;
+      hb = r.habits?.n || 0;
       wkAsk = (r.workAsk || []).filter((w) => r.direct.some((i) => i.id === w.id));
       blocked = r.blocked || [];
       into = (r.places || []).map((p) => ({ m: p.m, n: p.n, ...(p.id ? { id: p.id } : {}), ...(p.url ? { url: p.url } : {}) }));
       asks = (r.asks || []).filter((a) => r.direct.some((i) => i.id === a.id));
       notificationUrl = r.notificationUrl || "/";
       src = r.sourceId || "";
-      result = n || rc || sb || car || kr || ex || wk || into.length ? "added" : (r.receiptDuplicates?.length || r.same.length) ? "same" : "none";
+      result = n || rc || sb || car || kr || ex || wk || hb || into.length ? "added" : (r.receiptDuplicates?.length || r.same.length) ? "same" : "none";
       timetable = !!r.timetable;
       if ((result === "none" || timetable) && !target && !blocked.length && r.usage) u = againToken(profile.id, r.usage);
     } catch (e) {
@@ -78,7 +79,7 @@ export async function POST(req: Request) {
       console.error("share failed", e instanceof Error ? e.message : e);
     }
     // Otevřená aplikace ukáže výsledek; uložené záznamy se neoznamují push notifikací.
-    await broadcastNews([profile.id], { n, share: result, url: notificationUrl, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(kr ? { kr } : {}), ...(ex ? { ex } : {}), ...(wk ? { wk } : {}), ...(wkAsk.length ? { wkAsk } : {}), ...(into.length ? { into } : {}), ...(asks.length ? { asks } : {}), ...(blocked.length ? { blocked } : {}), ...(u ? { u } : {}), ...(duplicate ? { duplicate: true } : {}), ...(timetable ? { rz: 1 } : {}), ...(bg ? { bg: 1 } : {}), ...(bg && src ? { src } : {}) });
+    await broadcastNews([profile.id], { n, share: result, url: notificationUrl, ...(rc ? { rc } : {}), ...(sb ? { sb } : {}), ...(car ? { car } : {}), ...(kr ? { kr } : {}), ...(ex ? { ex } : {}), ...(wk ? { wk } : {}), ...(hb ? { hb } : {}), ...(wkAsk.length ? { wkAsk } : {}), ...(into.length ? { into } : {}), ...(asks.length ? { asks } : {}), ...(blocked.length ? { blocked } : {}), ...(u ? { u } : {}), ...(duplicate ? { duplicate: true } : {}), ...(timetable ? { rz: 1 } : {}), ...(bg ? { bg: 1 } : {}), ...(bg && src ? { src } : {}) });
     // Po sdílení se aplikace zavře: když se nic neuložilo, jinak by se to rodič nedozvěděl (public/sw.js to v otevřené aplikaci neukáže)
     if (body.shared === true && (["none", "fail", "noLojzik"].includes(result) || blocked.length || timetable) && pushConfigured()) {
       const lang = normLang(profile.lang), L = S[lang];

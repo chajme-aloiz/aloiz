@@ -266,6 +266,15 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "navyky",
+    "q": "Jak działają Nawyki?",
+    "a": [
+     "Na ekranie Dziś stuknij na dole jeszcze raz **Dziś** i w szufladzie otwórz **Nawyki**. Przez **+** dodasz nowy: **Wykonać** (ćwiczyć, czytać), **Ilość** (8 szklanek wody) albo **Ograniczyć** (słodycze najwyżej dwa razy w tygodniu). Wybierasz dni albo ile razy w tygodniu, a jeśli chcesz, także godzinę przypomnienia. W powiadomieniu wystarczy stuknąć Zrobione.",
+     "Codziennie tylko odhaczasz. W nawyku zobaczysz skuteczność, najdłuższą serię i miesiąc dzień po dniu, a w menu **≡** także przegląd roku. Dni choroby się nie liczą, a urlop pominiesz przez **Nie licz dni**. Możesz też napisać w **+** albo na WhatsAppie „dziś był trening”, a ja to zapiszę (1 Lojzík).",
+     "Nawyki możesz prowadzić także dzieciom i w Kieszonkowym dodać im nagrodę za zaliczony tydzień (Kieszonkowe jest od planu Rodzina). Na Dziś jest tylko krótka wzmianka, że na ten dzień są jakieś nawyki. **Nawyki** należą do każdego płatnego planu, już od planu Standard."
+    ]
+   },
+   {
     "id": "kapesne",
     "q": "Jak działają Kieszonkowe i Bank Taty?",
     "a": [
@@ -673,7 +682,7 @@ const FAQ: FaqCat[] = [
     "q": "Czy Aloiz jest za darmo?",
     "a": [
      "Tak. Za darmo są: kalendarz, zadania, listy, rodzina i udostępnianie, powiadomienia, łączenie szkół, stołówek, e-maila, WhatsAppa i kalendarza, ręczne wpisywanie. Ograniczone jest tylko korzystanie ze sztucznej inteligencji (Lojzíki).",
-     "Do płatnych planów należą moduły **Paragony** (każdy plan) oraz **Wydatki, Subskrypcje, Samochód, Kronika, Kieszonkowe, Plan lekcji i Strażnik terminów** (od planu Rodzina).",
+     "Do płatnych planów należą moduły **Paragony i Nawyki** (każdy plan) oraz **Wydatki, Subskrypcje, Samochód, Kronika, Kieszonkowe, Plan lekcji i Strażnik terminów** (od planu Rodzina).",
      "Za darmo są też **Karty lojalnościowe** oraz **urodziny i rocznice**."
     ]
    },
@@ -717,6 +726,7 @@ const FAQ: FaqCat[] = [
      "**Oferta na start:** kto zamówi subskrypcję do **30.06.2027**, płaci za pierwszy miesiąc ćwierć ceny: Standard 12 CZK, Rodzina 22 CZK, Rodzina+ 50 CZK. Dotyczy subskrypcji miesięcznej, raz dla każdego nowego subskrybenta. Od drugiego miesiąca płacisz zwykłą cenę.",
      "Ceny zawierają VAT. Płatność roczna = 2 miesiące gratis. Lojzíki z planu odnawiają się co miesiąc, a niewykorzystane przepadają na koniec miesiąca. W planie Rodzina+ zabezpieczenie uczciwego korzystania pilnuje, żeby nikt nie nadużywał AI: w ciągu jednego dnia rodzina może wykorzystać najwyżej 20 Lojzíków, następnego dnia znowu 20, dopóki nie wyczerpiecie 500 Lojzíków w miesiącu. Przy zwykłym rodzinnym korzystaniu na nie nie trafisz.",
      "**Bonus do każdego płatnego planu: Paragony i pilnowanie gwarancji.** Zrób zdjęcie paragonu albo go prześlij, a Aloiz go zapisze, podliczy wydatki i miesiąc przed końcem gwarancji przypomni, że się kończy. Przeczytanie paragonu kosztuje jednego Lojzíka. W planach Rodzina i Rodzina+ Paragony ma cała rodzina. Gdy plan się skończy, zapisane paragony nadal przeczytasz, tylko nowych Aloiz już nie czyta.",
+     "**Nawyki w każdym płatnym planie.** Ćwiczyć, czytać albo pić więcej wody: Aloiz ci przypomni, ty odhaczysz i widzisz, jak ci idzie. Odhaczenie nie kosztuje Lojzíka.",
      "**Od planu Rodzina pełne Wydatki.** W jednym miejscu widzisz, ile do rodziny przyszło, ile wyszło i na co. Subskrypcje (Netflix) i stałe opłaty (energia, telefon) mają osobne sumy. Wydatki pochodzą z paragonów i opłaconych zadań, resztę dopiszesz ręcznie albo wgrasz wyciąg z banku w CSV lub PDF. Do gotowych kategorii dodasz własne. Jeden wyciąg może mieć w planie Rodzina do 500 transakcji i 60 stron, a w planie Rodzina+ do 1500 transakcji i 100 stron."
     ]
    },

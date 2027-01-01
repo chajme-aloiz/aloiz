@@ -266,6 +266,15 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "navyky",
+    "q": "Comment fonctionnent les Habitudes ?",
+    "a": [
+     "Sur l’écran Aujourd’hui, touche encore une fois **Aujourd’hui** en bas et, dans le tiroir, ouvre **Habitudes**. Avec **+**, tu en ajoutes une : **Faire** (sport, lecture), **Quantité** (8 verres d’eau) ou **Limiter** (sucreries deux fois par semaine au maximum). Tu choisis les jours ou combien de fois par semaine et, si tu veux, l’heure du rappel. Dans la notification, il suffit de toucher Fait.",
+     "Chaque jour, tu coches. Dans l’habitude, tu vois le taux de réussite, la plus longue série et le mois jour par jour, et dans le menu **≡** le bilan de l’année. Les jours de maladie ne comptent pas et tu sautes les vacances avec **Ne pas compter des jours**. Tu peux aussi écrire « sport fait aujourd’hui » dans **+** ou sur WhatsApp et je le note (1 Lojzík).",
+     "Tu peux aussi suivre les habitudes des enfants et leur ajouter dans Argent de poche une récompense pour une semaine réussie (Argent de poche à partir de la formule Famille). Aujourd’hui n’affiche qu’une courte mention qu’il y a des habitudes ce jour-là. Les **Habitudes** sont dans chaque formule payante, dès Standard."
+    ]
+   },
+   {
     "id": "kapesne",
     "q": "Comment fonctionnent l’Argent de poche et la Banque de Papa ?",
     "a": [
@@ -673,7 +682,7 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz est-il gratuit ?",
     "a": [
      "Oui. Sont gratuits : calendrier, tâches, listes, famille et partage, notifications, connexion des écoles, cantines, e-mail, WhatsApp et calendrier, saisie manuelle. Seule l’utilisation de l’intelligence artificielle (Lojzíks) est limitée.",
-     "Les formules payantes comprennent les modules **Tickets de caisse** (toutes les formules) et **Dépenses, Abonnements, Voiture, Journal, Argent de poche, Emploi du temps et Suivi des échéances** (à partir de la formule Famille).",
+     "Les formules payantes comprennent les modules **Tickets de caisse et Habitudes** (toutes les formules) et **Dépenses, Abonnements, Voiture, Journal, Argent de poche, Emploi du temps et Suivi des échéances** (à partir de la formule Famille).",
      "Les **Cartes de fidélité** et les **anniversaires et dates à fêter** sont gratuits aussi."
     ]
    },
@@ -717,6 +726,7 @@ const FAQ: FaqCat[] = [
      "**Offre de lancement :** toute personne qui s’abonne d’ici le **30/06/2027** paie le premier mois au quart du prix : Standard 12 CZK, Famille 22 CZK, Famille+ 50 CZK. Valable pour l’abonnement mensuel, une fois par nouvel abonné. À partir du deuxième mois, tu paies le prix normal.",
      "Les prix incluent la TVA. Paiement annuel = 2 mois offerts. Les Lojzíks d’une formule se renouvellent chaque mois et ceux non utilisés expirent à la fin du mois. Avec Famille+, une protection d’usage équitable veille à ce que personne n’abuse de l’IA : en une journée, la famille peut utiliser au maximum 20 Lojzíks, le lendemain de nouveau 20, jusqu’à épuisement des 500 Lojzíks du mois. Avec un usage familial normal, tu ne la croiseras pas.",
      "**Bonus avec chaque formule payante : Tickets de caisse et suivi des garanties.** Prends en photo ou transfère un ticket de caisse : Aloiz l’enregistre, additionne tes dépenses et te rappelle un mois avant la fin de la garantie. La lecture d’un ticket coûte un Lojzík. Avec Famille et Famille+, toute la famille a les Tickets de caisse. Quand la formule se termine, tu peux toujours consulter tes tickets enregistrés, Aloiz ne lit simplement plus les nouveaux.",
+     "**Habitudes dans chaque formule payante.** Faire du sport, lire ou boire plus d’eau : Aloiz te le rappelle, tu coches et tu vois où tu en es. Cocher ne coûte aucun Lojzík.",
      "**À partir de Famille, les Dépenses complètes.** Tu vois au même endroit ce qui est entré, ce qui est sorti et pour quoi. Les abonnements (Netflix) et les paiements réguliers (énergie, téléphone) ont chacun leur total. Les dépenses viennent des tickets et des tâches payées ; tu ajoutes le reste à la main ou tu importes un relevé bancaire en CSV ou PDF. Tu peux ajouter tes propres catégories à celles qui existent. Un relevé peut compter jusqu’à 500 opérations et 60 pages avec Famille, et jusqu’à 1 500 opérations et 100 pages avec Famille+."
     ]
    },
