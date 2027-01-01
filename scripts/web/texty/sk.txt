@@ -1,0 +1,154 @@
+k1: Ema
+k2: Kubko
+pa: Peter
+title: Aloiz: pusť to z hlavy, on sa postará
+desc: Odfoť lístoček zo školy, prepošli e-mail alebo nahovor hlasovku. Aloiz vyberie, čo je dôležité, a včas ti to pripomenie. Postráži aj obedy, doklady, auto a výdavky. Vyskúšaš ho bez registrácie.
+skip: Preskočiť na obsah
+logo: Aloiz, na začiatok stránky
+nav: Hlavné
+lang: Jazyk
+n.can: Čo vie
+n.how: Ako na to
+n.mod: Moduly
+n.price: Cenník
+n.faq: Otázky
+try: Vyskúšať
+h1: Pusť to <br>z hlavy. <span>Aloiz sa <br>postará</span>
+hero: Odfoť lístoček zo školy, prepošli <span class="nw">e-mail</span> alebo nahovor hlasovku. Aloiz vyberie, čo je dôležité, a včas ti to pripomenie. Postráži aj obedy, doklady, auto a výdavky.
+btn: Vyskúšať bez registrácie
+soon: Na Google Play už čoskoro
+month: December ako kruh bodiek. Ôsmeho je zapísaná exkurzia do planetária.
+when: utorok 8. 12. o 8.00
+q.h: Čo všetko vie
+q1.h: Číta za teba
+q1: Fotku, <span class="nw">e-mail</span>, správu aj hlasovku. Vyberie termíny, úlohy aj to, čo má dieťa priniesť.
+q2.h: Sťahuje zo školy
+q2: Z Bakalárov, EduPage, Školy OnLine aj Twigsee. Novinky nájde sám, ty ich len schváliš.
+q3.h: Pripomenie včas
+q3: Ráno, čo je dnes. Večer, čo zabaliť na zajtra. V nedeľu prehľad celého týždňa.
+q4.h: Má prehľad o celej rodine
+q4: Partner upravuje, babka len číta. Zvládne aj striedavú starostlivosť.
+q5.h: Pomôže, keď dieťa ochorie
+q5: Zapíše chorobu, pripraví ospravedlnenku a v pripojenej jedálni zruší obedy.
+q6.h: Pripraví platbu
+q6: V správe nájde sumu aj číslo účtu a urobí z nich QR kód na jednoduchšiu platbu.
+q7.h: Všetko zapíše do tvojho kalendára
+q7: Google, iPhone aj Outlook. Pozerať sa môžeš tam, kde si na to zvyknutý.
+q.next: A ďalších 14 vychytávok, od analýzy výdavkov po kontrolu STK
+fr.h: Chladnička to už neunesie. <span>Aloiz áno.</span>
+fr: Niečo prišlo <span class="nw">e-mailom</span>, niečo visí v skupine a zvyšok je na papieriku vo vrecku. A ty to celé držíš v hlave.
+sf.b: Súhlas s výletom
+sf: Súhlasím, aby sa môj syn / moja dcéra <u></u> zúčastnil/a výletu.
+sf.s: podpis rodičov
+sc.b: 3. B rodičia, 21:47
+sc1: Nevie niekto, čo majú mať zajtra so sebou???
+sc2: Desiatu a 5 €. Snáď.
+sc3: A nie je to až v stredu?
+sv: Hlasovka od babky
+sm.b: Jedálny lístok
+sm: Po šošovica nakyslo | Ut kura, ryža | St odhlásiť!
+sp.b: Plávanie
+sp: každý pondelok o 16.00 | plavky, čiapka, 2× uterák
+st.h: Škola píše romány. <span>Aloiz zapíše termíny.</span>
+letter: Vážení rodičia,<br>v rámci tematického plánu a s ohľadom na priaznivú dopravnú situáciu sa trieda 3. B [day:v utorok 8. 12.] zúčastní [what:exkurzie do planetária.] Žiaci sa zhromaždia [time:o 8.00] pred hlavným vchodom, a to včas a riadne oblečení. So sebou prosíme [bring:desiatu a 5 €] na vstupné, najlepšie v podpísanej obálke. Ďakujeme za spoluprácu a tešíme sa na spoločne strávené dopoludnie.
+time: 8.00
+r.day: utorok, december
+r.ev: Exkurzia do planetária
+r.e: udalosť
+r.bl: so sebou
+r.br: Desiata a 5 €
+r.u: úloha
+a.check: Obrazovka Na kontrolu: Aloiz našiel jednu udalosť a dve úlohy, pri každej sú tlačidlá na potvrdenie, úpravu a zmazanie.
+a.today: Obrazovka Dnes: deň celej rodiny po poradí, ráno fotenie, popoludní odvoz na plávanie.
+ck.h: On zapíše, <span>ty na to len mrkneš.</span>
+ck: Aloiz sa môže pomýliť. Preto nové záznamy nosia bodku, kým ich nepotvrdíš alebo neopravíš. Pri dôležitých termínoch si ju nechaj na chvíľku, keď máš voľnú hlavu.
+t.h: Ako na to?
+t.prev: Predchádzajúca karta
+t.nextc: Ďalšia karta
+t.aria: Karty z prehliadky aplikácie
+t.list: Výlet do ZOO=pi 8.00 | Priniesť prezuvky= | Rodičovské združenie=ut 17.00
+t1.h: Zdieľaj mi čokoľvek
+t1: Fotku, text, hlasovku, WhatsApp, Messenger, Telegram alebo <span class="nw">e-mail</span>. Úlohy a udalosti zapíšem sám.
+t2.h: Všetko v tvojom kalendári
+t2: Pripoj ma k svojmu kalendáru Google, Apple alebo Outlook.
+t3.h: Zo školy ti už nič neujde
+t3: Pripoj školský systém a novinky ti sám prinesiem. Ty ich len schváliš.
+t4.h: Obedy na jednom mieste
+t4: Pripoj jedáleň a obedy objednávaj aj odhlasuj u mňa.
+t5.h: Preposielaj mi <span class="nw">e-maily</span>
+t5: Nájdeš tam adresu, na ktorú mi prepošleš <span class="nw">e-mail</span> zo školy.
+t6.h: Pripoj WhatsApp
+t6: Potom mi do chatu posielaj fotky, správy aj hlasovky. Rovnako ide aj Messenger a Telegram.
+t7.h: Pripoj školu
+t7: Vyber svoj systém a prihlás sa. Správy a akcie zo školy si potom stiahnem sám.
+t8.h: Pripoj svoj kalendár
+t8: Vyber Google, iPhone alebo Outlook a všetko uvidíš aj tam.
+f.photo: fotenie v škôlke
+f.drive: odviezť Emu na plávanie
+f.free: dnes nič
+f.meL: Ja
+f.out: Babka<br>a opatrovateľka
+f.h: Babka vie. <span>Babka neprepíše.</span>
+f: Dospelí s plným prístupom kalendár spoločne dopĺňajú a upravujú. Babka alebo opatrovateľka ho majú len na čítanie: vidia, kedy koho vyzdvihnúť, a nič omylom nezmažú.
+md.h: Rodinný asistent <span>od {a} do {z}</span>
+md: Školou to nekončí. Aloiz má pätnásť modulov. Ťukni na niektorý a sám ti ho predstaví, aj s ukážkou z aplikácie.
+md.test: Do 5. 1. 2027 sú všetky zadarmo.
+m.calendar: Udalosti a úlohy celej rodiny po dňoch a mesiacoch, každý má svoju farbu. Prázdniny a štátne sviatky už v ňom sú. Ťukneš na deň a hneď vidíš, čo koho čaká.
+m.tasks: Čo treba zariadiť, kto to má na starosti a koľko dní zostáva. Úlohy zo školských správ sem zapíšem sám. Hotové stačí odškrtnúť, hoci aj priamo v upozornení.
+m.alt: obrazovka z aplikácie Aloiz
+p.h: Čo je zamknuté <span>a čo nie.</span>
+p1.h: Originály
+p1: Pôvodné fotky, dokumenty a správy ukladáme šifrované kľúčom, ktorý je len v tvojom zariadení.
+p2.h: Termíny a úlohy
+p2: To, čo z nich Aloiz vytiahne, takto šifrované nie je.
+p.f1: Správy číta AI Claude od spoločnosti Anthropic. Na tvojich dátach sa neučí.
+p.f2: Žiadne reklamné ani analytické cookies.
+p.all: Celé zásady ochrany súkromia
+c.h: Lojzík je <span>jedna bodka</span>
+c: A tiež jedno použitie AI: prečítaná fotka, <span class="nw">e-mail</span> alebo hlasovka, prípadne odpoveď na otázku. Čo zapíšeš ručne, Lojzíka nestojí.
+c.leg: Ako chceš platiť
+c.day: jeden deň
+c.vat: Ceny sú v českých korunách a s DPH. Tarify sa kupujú v aplikácii Aloiz z Google Play, ktorý pred platbou ukáže konečnú cenu.
+o.h: Skôr než sa opýtaš <span>v skupine</span>
+o.g1: Na začiatok
+o1.h: Môže sa Aloiz pomýliť?
+o1: Áno. Číta za teba AI a tá občas niečo prehliadne alebo pochopí inak. Dôležité termíny si preto vždy skontroluj podľa pôvodnej správy. Každý záznam sa dá upraviť aj zmazať.
+o2.h: Ako vyzerá skúška bez registrácie?
+o2: Otvoríš Aloiza a necháš si prečítať jednu fotku alebo dokument. Funkcie sú obmedzené a AI použiješ raz. Dáta zo skúšky do 24 hodín zmažeme.
+o3.h: Musím si niečo inštalovať?
+o3: Nie. Aloiz funguje v prehliadači na iPhone, Androide aj počítači a môžeš si ho pridať na plochu. Na iPhone chodia upozornenia, len keď ho otváraš z ikony na ploche. Aplikácia na Google Play čoskoro pribudne.
+o4.h: Na čo sa ho môžem opýtať?
+o4: Na čokoľvek z kalendára a úloh: „Kedy má Ema nabudúce plávanie?“ alebo „Čo mám tento týždeň zaplatiť?“. Môžeš písať, hovoriť aj poslať otázku cez WhatsApp. Odpoveď stojí jedného Lojzíka.
+o5.h: Je Aloiz hotový?
+o5: Je v skúšobnej prevádzke. Funguje, ale ešte sa ladí. Keď niečo viazne, napíš na {mail}.
+o.g2: Škola a rodina
+o6.h: Ktoré školské systémy a jedálne vie?
+o6: Bakalárov, EduPage, Školu OnLine a pre škôlky Twigsee. Z jedální Strava.cz, iCanteen a MobilKredit. Zo školy sťahuje správy a akcie zhruba každé štyri hodiny.
+o7.h: Môžem pozvať babku, aby sa len pozerala?
+o7: Áno. Babka, dedko alebo opatrovateľka majú prístup len na čítanie a vidia len deti, ktoré vyberieš.
+o8.h: Zvládne striedavú starostlivosť?
+o8: Áno. Pozveš druhého rodiča a vyberieš spoločné deti. Obaja upravujete len ich záznamy, ostatné veci má každý zvlášť.
+o9.h: Kedy mi pošle upozornenie?
+o9: Ráno o 7.00, čo je dnes. Večer o 19.00, čo ťa čaká zajtra a čo zabaliť. Deň pred akciou, čo k nej ešte chýba, a v nedeľu prehľad týždňa. Každé sa dá vypnúť.
+o.g3: Peniaze
+o10.h: Čo je zadarmo?
+o10: Kalendár, úlohy, nákup, obedy, zákaznícke karty, narodeniny, pripojenie školy, upozornenia aj zdieľanie s rodinou. K tomu štyria Lojzíci mesačne. Platené tarify pridávajú Lojzíkov a ďalšie moduly.
+o11.h: Čo keď mi Lojzíci dôjdu?
+o11: Aloiz beží ďalej, len bez AI. Kalendár aj úlohy fungujú a nové záznamy pridáš ručne. Ďalší Lojzíci prídu so začiatkom mesiaca.
+o12.h: Prídem o dáta, keď prestanem platiť?
+o12: Nie. Vrátiš sa na tarif Zadarmo a čo máš uložené, ti zostane na čítanie.
+o.g4: Súkromie
+o13.h: Kto vidí moje dáta?
+o13: Ty a ľudia, ktorých do rodiny pozveš. Správu pri čítaní spracuje AI Claude od spoločnosti Anthropic, na tvojich dátach sa však neučí. Dáta sú uložené na serveroch v EÚ.
+o14.h: Ako dlho si Aloiz necháva fotky a správy?
+o14: Len kým sú potrebné. Zmaže ich deň po skončení poslednej akcie, ktorá z nich vznikla, pri úlohách po ich splnení.
+o.all: Všetky otázky a odpovede
+e.h: Máš poruke jednu správu zo školy?
+e: Odfoť ju a uvidíš, čo z nej Aloiz zapíše.
+z: Aloiz je v skúšobnej prevádzke.<br>Prevádzkovateľ Jakub Sluka
+z.p: Súkromie
+z.t: Podmienky
+x1: Podpísať súhlas s výletom
+x2: Zaplatiť školu v prírode
+x3: Vianočný koncert
+sep: .

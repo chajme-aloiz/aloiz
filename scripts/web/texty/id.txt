@@ -1,0 +1,146 @@
+k1: Putri
+k2: Raka
+pa: Budi
+title: Aloiz: lepaskan dari pikiran, biar dia yang urus
+desc: Foto surat dari sekolah, teruskan email, atau rekam pesan suara. Aloiz memilih yang penting dan mengingatkanmu tepat waktu. Dia juga memantau dokumen, mobil, dan pengeluaran. Coba tanpa mendaftar.
+skip: Langsung ke konten
+logo: Aloiz, kembali ke atas
+nav: Utama
+lang: Bahasa
+n.can: Fitur
+n.how: Caranya
+n.mod: Modul
+n.price: Harga
+n.faq: Tanya
+try: Coba
+h1: Lepaskan dari pikiran. <span>Biar Aloiz yang urus</span>
+hero: Foto surat dari sekolah, teruskan email, atau rekam pesan suara. Aloiz memilih yang penting dan mengingatkanmu tepat waktu. Dia juga memantau dokumen, mobil, dan pengeluaran.
+btn: Coba tanpa mendaftar
+soon: Segera di Google Play
+month: Desember sebagai lingkaran titik. Tanggal delapan tercatat kunjungan ke planetarium.
+when: Selasa 8 Des pukul 8:00
+q.h: Semua yang dia bisa
+q1.h: Membaca untukmu
+q1: Foto, email, pesan, dan pesan suara. Dia menemukan jadwal, tugas, dan apa yang harus dibawa anak.
+q2.h: Menjawab pertanyaanmu
+q2: “Kapan Putri renang lagi?” Cukup tulis atau ucapkan, bisa juga lewat WhatsApp.
+q3.h: Mengingatkan tepat waktu
+q3: Pagi, ada apa hari ini. Malam, apa yang disiapkan untuk besok. Minggu, ringkasan seluruh pekan.
+q4.h: Memantau seluruh keluarga
+q4: Pasangan bisa mengubah, Nenek hanya melihat. Cocok juga untuk pengasuhan bersama.
+q5.h: Membantu saat anak sakit
+q5: Dia mencatat sakitnya, menyiapkan surat izin, dan menunjukkan apa yang perlu dibatalkan.
+q6.h: Menangkap perubahan dan bentrokan
+q6: Rapat dipindah atau dua acara bersamaan? Dia menyadarinya dan memberi tahu kamu.
+q7.h: Mencatat semuanya di kalendermu
+q7: Google, iPhone, dan Outlook. Lihat di tempat yang biasa kamu buka.
+q.next: Dan 13 fitur lain, dari analisis pengeluaran sampai servis mobil
+fr.h: Kulkas sudah tidak sanggup. <span>Aloiz sanggup.</span>
+fr: Ada yang datang lewat email, ada yang di grup, sisanya di secarik kertas di saku. Dan semuanya kamu simpan di kepala.
+sf.b: Izin ikut wisata
+sf: Saya mengizinkan putra / putri saya <u></u> mengikuti wisata.
+sf.s: tanda tangan orang tua
+sc.b: Orang tua 3B, 21:47
+sc1: Ada yang tahu besok mereka harus bawa apa???
+sc2: Bekal dan Rp50.000. Kayaknya.
+sc3: Bukannya itu hari Rabu?
+sv: Pesan suara dari Nenek
+sm.b: Menu makan
+sm: Sen sup lentil | Sel ayam, nasi | Rab batalkan!
+sp.b: Renang
+sp: setiap Senin pukul 16:00 | baju renang, topi, 2 handuk
+st.h: Sekolah menulis novel. <span>Aloiz mencatat jadwal.</span>
+letter: Bapak/Ibu yang terhormat,<br>dalam rangka rencana tematik kami dan dengan mempertimbangkan kondisi lalu lintas yang mendukung, kelas 3B [day:pada Selasa, 8 Desember,] akan mengikuti [what:kunjungan ke planetarium.] Para siswa berkumpul [time:pukul 8:00] di depan pintu utama, tepat waktu dan berpakaian rapi. Mohon membawa [bring:bekal dan Rp50.000] untuk tiket masuk, sebaiknya dalam amplop yang ditandatangani. Terima kasih atas kerja samanya. Kami menantikan pagi yang kita lewatkan bersama.
+r.day: Selasa, Desember
+r.ev: Kunjungan ke planetarium
+r.e: acara
+r.bl: dibawa
+r.br: Bekal dan Rp50.000
+r.u: tugas
+a.check: Layar Perlu diperiksa: Aloiz menemukan satu acara dan dua tugas, masing-masing dengan tombol konfirmasi, edit, dan hapus.
+a.today: Layar Hari ini: hari seluruh keluarga secara berurutan, sesi foto di pagi hari dan renang di sore hari.
+ck.h: Dia mencatat, <span>kamu cukup melirik.</span>
+ck: Aloiz bisa keliru. Karena itu catatan baru diberi titik sampai kamu mengonfirmasi atau memperbaikinya. Simpan jadwal penting untuk saat pikiranmu sedang tenang.
+t.h: Bagaimana caranya?
+t.prev: Kartu sebelumnya
+t.nextc: Kartu berikutnya
+t.aria: Kartu dari tur aplikasi
+t.list: Wisata ke kebun binatang=Jum 8:00 | Bawa sandal= | Pertemuan orang tua=Sel 17:00
+t1.h: Bagikan apa saja kepadaku
+t1: Foto, teks, pesan suara, WhatsApp, Messenger, Telegram, atau email. Tugas dan acara kucatat sendiri.
+t2.h: Semua di kalendermu
+t2: Hubungkan aku ke kalender Google, Apple, atau Outlook milikmu.
+t5.h: Teruskan email kepadaku
+t5: Di sana ada alamat untuk meneruskan email dari sekolah kepadaku.
+t6.h: Hubungkan WhatsApp
+t6: Lalu kirimi aku foto, pesan, dan pesan suara lewat chat. Messenger dan Telegram juga sama.
+t8.h: Hubungkan kalendermu
+t8: Pilih Google, iPhone, atau Outlook dan lihat semuanya di sana juga.
+f.photo: sesi foto di TK
+f.drive: antar Putri renang
+f.free: hari ini kosong
+f.meL: Aku
+f.out: Nenek dan<br>pengasuh
+f.h: Nenek tahu. <span>Nenek tidak bisa menghapus.</span>
+f: Orang dewasa dengan akses penuh mengisi dan mengubah kalender bersama. Nenek atau pengasuh hanya bisa membacanya: mereka tahu siapa yang dijemput dan kapan, dan tidak akan menghapus apa pun tanpa sengaja.
+md.h: Asisten keluarga <span>dari {a} sampai {z}</span>
+md: Tidak berhenti di sekolah. Aloiz punya empat belas modul. Ketuk salah satunya dan dia akan memperkenalkannya sendiri, persis seperti di aplikasi.
+md.test: Sampai 5/1/2027 semuanya gratis.
+m.calendar: Acara dan tugas seluruh keluarga per hari dan per bulan, masing-masing dengan warnanya sendiri. Ketuk satu hari dan langsung lihat siapa punya acara apa.
+m.tasks: Apa yang harus dibereskan, siapa yang mengurus, dan tinggal berapa hari. Tugas dari pesan sekolah kucatat sendiri di sini. Yang selesai cukup dicentang, bisa langsung dari notifikasi.
+m.alt: layar dari aplikasi Aloiz
+p.h: Apa yang terkunci <span>dan apa yang tidak.</span>
+p1.h: Aslinya
+p1: Foto, dokumen, dan pesan asli kami simpan terenkripsi dengan kunci yang hanya ada di perangkatmu.
+p2.h: Jadwal dan tugas
+p2: Yang diambil Aloiz dari sana tidak dienkripsi dengan cara ini.
+p.f1: Pesan dibaca oleh AI Claude dari Anthropic. AI ini tidak belajar dari datamu.
+p.f2: Tanpa cookie iklan atau analitik.
+p.all: Kebijakan privasi lengkap
+c.h: Satu Lojzík adalah <span>satu titik</span>
+c: Dan satu kali pemakaian AI: foto, email, atau pesan suara yang dibaca, atau jawaban atas pertanyaan. Yang kamu tulis sendiri tidak memakai Lojzík.
+c.leg: Cara membayar
+c.day: satu hari
+c.vat: Harga dalam koruna Ceko, sudah termasuk pajak. Paket dibeli di aplikasi Aloiz dari Google Play, yang menampilkan harga akhir sebelum pembayaran.
+o.h: Sebelum bertanya <span>di grup</span>
+o.g1: Untuk memulai
+o1.h: Apakah Aloiz bisa keliru?
+o1: Bisa. Yang membaca untukmu adalah AI, dan kadang ada yang terlewat atau dipahami berbeda. Selalu cocokkan jadwal penting dengan pesan aslinya. Setiap catatan bisa diubah dan dihapus.
+o2.h: Seperti apa mencoba tanpa mendaftar?
+o2: Kamu buka Aloiz dan memintanya membaca satu foto atau dokumen. Fiturnya terbatas dan AI bisa dipakai satu kali. Data percobaan kami hapus dalam 24 jam.
+o3.h: Apakah perlu memasang sesuatu?
+o3: Tidak. Aloiz berjalan di browser pada iPhone, Android, dan komputer, dan bisa ditambahkan ke layar utama. Di iPhone, notifikasi hanya masuk jika dibuka dari ikon di layar utama. Aplikasi di Google Play segera hadir.
+o4.h: Apa yang bisa kutanyakan?
+o4: Apa saja tentang kalender dan tugas: “Kapan Putri renang lagi?” atau “Apa yang harus kubayar minggu ini?”. Kamu bisa menulis, berbicara, atau bertanya lewat WhatsApp. Satu jawaban memakai satu Lojzík.
+o5.h: Apakah Aloiz sudah jadi?
+o5: Dia masih dalam masa uji coba. Sudah berfungsi, tetapi masih kami sempurnakan. Kalau ada yang tersendat, tulis ke {mail}.
+o.g2: Sekolah dan keluarga
+o6.h: Bisakah terhubung ke sistem sekolah kami?
+o6: Untuk saat ini hanya ke sistem di Ceko dan Slowakia. Di tempat lain cukup teruskan email sekolah, kirim tangkapan layar, atau foto suratnya.
+o7.h: Bisakah mengundang Nenek hanya untuk melihat?
+o7: Bisa. Kakek, nenek, dan pengasuh hanya punya akses baca dan hanya melihat anak yang kamu pilih.
+o8.h: Cocok untuk pengasuhan bersama?
+o8: Cocok. Undang orang tua yang lain dan pilih anak-anak bersama. Kalian berdua hanya mengubah catatan mereka, sisanya tetap terpisah.
+o9.h: Kapan dia mengirim notifikasi?
+o9: Pukul 7:00, ada apa hari ini. Pukul 19:00, apa yang menunggumu besok dan apa yang disiapkan. Sehari sebelum acara, apa yang masih kurang, dan hari Minggu ringkasan pekan. Semuanya bisa dimatikan.
+o.g3: Uang
+o10.h: Apa saja yang gratis?
+o10: Kalender, tugas, belanja, kartu toko, ulang tahun, notifikasi, dan berbagi dengan keluarga. Ditambah empat Lojzík per bulan. Paket berbayar menambah Lojzík dan modul lainnya.
+o11.h: Bagaimana kalau Lojzík-ku habis?
+o11: Aloiz tetap berjalan, hanya tanpa AI. Kalender dan tugas tetap berfungsi dan catatan baru kamu tambahkan sendiri. Lojzík baru datang di awal bulan.
+o12.h: Apakah dataku hilang kalau berhenti membayar?
+o12: Tidak. Kamu kembali ke paket Gratis dan yang sudah tersimpan tetap bisa dibaca.
+o.g4: Privasi
+o13.h: Siapa yang melihat dataku?
+o13: Kamu dan orang yang kamu undang ke keluarga. Pesan diproses oleh AI Claude dari Anthropic, tetapi AI ini tidak belajar dari datamu. Data disimpan di server di Uni Eropa.
+o14.h: Berapa lama Aloiz menyimpan foto dan pesan?
+o14: Hanya selama diperlukan. Dia menghapusnya sehari setelah acara terakhir yang berasal darinya, dan untuk tugas setelah selesai.
+o.all: Semua tanya jawab
+e.h: Ada pesan dari sekolah di dekatmu?
+e: Foto saja dan lihat apa yang dicatat Aloiz.
+z: Aloiz dalam masa uji coba.<br>Pengelola: Jakub Sluka
+z.p: Privasi
+z.t: Ketentuan
+x1: Tanda tangani izin wisata
+x2: Bayar perjalanan sekolah
+x3: Pentas musik sekolah

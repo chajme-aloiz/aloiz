@@ -1,0 +1,146 @@
+k1: Lucía
+k2: Mateo
+pa: Pablo
+title: Aloiz: quítatelo de la cabeza, él se encarga
+desc: Haz una foto de la nota del cole, reenvía un correo o graba un audio. Aloiz detecta lo importante y te lo recuerda a tiempo. También vigila los documentos, el coche y los gastos. Pruébalo sin registrarte.
+skip: Ir al contenido
+logo: Aloiz, volver al inicio
+nav: Principal
+lang: Idioma
+n.can: Qué hace
+n.how: Cómo va
+n.mod: Módulos
+n.price: Precios
+n.faq: Preguntas
+try: Probar
+h1: Quítatelo de la cabeza. <span>Aloiz se encarga</span>
+hero: Haz una foto de la nota del cole, reenvía un correo o graba un audio. Aloiz detecta lo importante y te lo recuerda a tiempo. También vigila los documentos, el coche y los gastos.
+btn: Probar sin registrarse
+soon: Muy pronto en Google Play
+month: Diciembre como un círculo de puntos. El día ocho hay apuntada una excursión al planetario.
+when: martes 8 dic, 8:00
+q.h: Todo lo que sabe hacer
+q1.h: Lee por ti
+q1: Fotos, correos, mensajes y audios. Saca las fechas, las tareas y lo que hay que llevar.
+q2.h: Responde a tus preguntas
+q2: «¿Cuándo tiene Lucía natación?» Escríbelo o dilo, también por WhatsApp.
+q3.h: Avisa a tiempo
+q3: Por la mañana, lo de hoy. Por la noche, qué preparar para mañana. El domingo, la semana entera.
+q4.h: Tiene a toda la familia al día
+q4: Tu pareja edita, la abuela solo mira. También se apaña con la custodia compartida.
+q5.h: Ayuda cuando un niño enferma
+q5: Apunta la enfermedad, prepara el justificante y te muestra qué hay que cancelar.
+q6.h: Detecta cambios y solapes
+q6: ¿Han movido la reunión o coinciden dos cosas? Se da cuenta y te avisa.
+q7.h: Lo apunta todo en tu calendario
+q7: Google, iPhone y Outlook. Míralo donde siempre lo miras.
+q.next: Y 13 cosas más, desde analizar los gastos hasta la ITV
+fr.h: La nevera ya no puede más. <span>Aloiz sí.</span>
+fr: Algo llegó por correo, algo está en el grupo y el resto, en un papelito en el bolsillo. Y tú lo llevas todo en la cabeza.
+sf.b: Permiso de excursión
+sf: Autorizo a mi hijo / hija <u></u> a participar en la excursión.
+sf.s: firma de los padres
+sc.b: Familias 3.º B, 21:47
+sc1: ¿Alguien sabe qué tienen que llevar mañana???
+sc2: Almuerzo y 5 €. Creo.
+sc3: ¿Y eso no es el miércoles?
+sv: Audio de la abuela
+sm.b: Menú del comedor
+sm: Lu lentejas | Ma pollo, arroz | Mi ¡cancelar!
+sp.b: Natación
+sp: todos los lunes a las 16:00 | bañador, gorro, 2 toallas
+st.h: El cole escribe novelas. <span>Aloiz apunta las fechas.</span>
+letter: Estimadas familias:<br>en el marco de nuestra programación temática y dada la favorable situación del tráfico, la clase de 3.º B realizará [day:el martes 8 de diciembre] una [what:excursión al planetario.] Los alumnos se reunirán [time:a las 8:00] ante la entrada principal, con puntualidad y debidamente vestidos. Rogamos que traigan [bring:almuerzo y 5 €] para la entrada, preferiblemente en un sobre firmado. Agradecemos su colaboración y esperamos con ilusión la mañana que pasaremos juntos.
+r.day: martes, diciembre
+r.ev: Excursión al planetario
+r.e: evento
+r.bl: para llevar
+r.br: Almuerzo y 5 €
+r.u: tarea
+a.check: Pantalla Por revisar: Aloiz ha encontrado un evento y dos tareas, cada uno con botones para confirmar, editar o eliminar.
+a.today: Pantalla Hoy: el día de toda la familia en orden, por la mañana las fotos y por la tarde la natación.
+ck.h: Él lo apunta, <span>tú solo echas un vistazo.</span>
+ck: Aloiz puede equivocarse. Por eso las entradas nuevas llevan un punto hasta que las confirmas o corriges. Deja las fechas importantes para un momento con la cabeza despejada.
+t.h: ¿Cómo funciona?
+t.prev: Tarjeta anterior
+t.nextc: Tarjeta siguiente
+t.aria: Tarjetas del recorrido por la app
+t.list: Excursión al zoo=vi 8:00 | Llevar zapatillas= | Reunión de padres=ma 17:00
+t1.h: Comparte conmigo lo que quieras
+t1: Foto, texto, audio, WhatsApp, Messenger, Telegram o correo. Las tareas y los eventos los apunto yo.
+t2.h: Todo en tu calendario
+t2: Conéctame a tu calendario de Google, Apple u Outlook.
+t5.h: Reenvíame tus correos
+t5: Ahí encontrarás la dirección a la que reenviarme el correo del cole.
+t6.h: Conecta WhatsApp
+t6: Después mándame al chat fotos, mensajes y audios. Con Messenger y Telegram funciona igual.
+t8.h: Conecta tu calendario
+t8: Elige Google, iPhone u Outlook y también lo verás todo allí.
+f.photo: fotos en la guardería
+f.drive: llevar a Lucía a natación
+f.free: hoy nada
+f.meL: Yo
+f.out: La abuela<br>y la canguro
+f.h: La abuela lo sabe. <span>La abuela no lo borra.</span>
+f: Los adultos con acceso completo rellenan y editan juntos el calendario. La abuela o la canguro solo pueden leerlo: ven a quién recoger y cuándo, y no borran nada sin querer.
+md.h: Asistente familiar <span>de la {a} a la {z}</span>
+md: La cosa no acaba en el cole. Aloiz tiene catorce módulos. Toca uno y él mismo te lo presenta, tal como se ve en la app.
+md.test: Hasta el 5/1/2027 son todos gratis.
+m.calendar: Los eventos y tareas de toda la familia por días y meses, cada uno con su color. Tocas un día y ves al momento qué le espera a cada cual.
+m.tasks: Qué hay que hacer, quién se encarga y cuántos días quedan. Las tareas de los mensajes del cole las apunto yo. Lo hecho se marca con un toque, incluso desde el propio aviso.
+m.alt: pantalla de la app Aloiz
+p.h: Qué está bajo llave <span>y qué no.</span>
+p1.h: Originales
+p1: Guardamos las fotos, los documentos y los mensajes originales cifrados con una clave que solo está en tu dispositivo.
+p2.h: Fechas y tareas
+p2: Lo que Aloiz saca de ellos no está cifrado de este modo.
+p.f1: Los mensajes los lee Claude, la IA de Anthropic. No aprende de tus datos.
+p.f2: Ninguna cookie publicitaria ni analítica.
+p.all: Política de privacidad completa
+c.h: Un Lojzík es <span>un punto</span>
+c: Y un uso de la IA: una foto, un correo o un audio leído, o la respuesta a una pregunta. Lo que escribes a mano no gasta Lojzíks.
+c.leg: Cómo quieres pagar
+c.day: un día
+c.vat: Precios en coronas checas, IVA incluido. Los planes se compran en la app Aloiz de Google Play, que muestra el precio final antes de pagar.
+o.h: Antes de preguntar <span>en el grupo</span>
+o.g1: Para empezar
+o1.h: ¿Puede equivocarse Aloiz?
+o1: Sí. Quien lee por ti es una IA y a veces se le escapa algo o lo entiende de otra forma. Comprueba siempre las fechas importantes en el mensaje original. Todas las entradas se pueden editar y eliminar.
+o2.h: ¿Cómo es la prueba sin registro?
+o2: Abres Aloiz y le das a leer una foto o un documento. Las funciones son limitadas y puedes usar la IA una vez. Borramos los datos de la prueba en 24 horas.
+o3.h: ¿Tengo que instalar algo?
+o3: No. Aloiz funciona en el navegador del iPhone, de Android y del ordenador, y puedes añadirlo a la pantalla de inicio. En el iPhone los avisos solo llegan si lo abres desde ese icono. La app de Google Play llegará pronto.
+o4.h: ¿Qué le puedo preguntar?
+o4: Cualquier cosa del calendario y las tareas: «¿Cuándo tiene Lucía natación?» o «¿Qué tengo que pagar esta semana?». Puedes escribir, hablar o preguntar por WhatsApp. Cada respuesta cuesta un Lojzík.
+o5.h: ¿Aloiz está terminado?
+o5: Está en fase de pruebas. Funciona, pero aún lo estamos afinando. Si algo falla, escribe a {mail}.
+o.g2: Cole y familia
+o6.h: ¿Se conecta al sistema de nuestro colegio?
+o6: De momento, solo a sistemas de Chequia y Eslovaquia. En los demás sitios basta con reenviar el correo del cole, mandar una captura o hacer una foto de la nota.
+o7.h: ¿Puedo invitar a la abuela solo para que mire?
+o7: Sí. Los abuelos y canguros tienen acceso de solo lectura y ven únicamente a los niños que elijas.
+o8.h: ¿Sirve para la custodia compartida?
+o8: Sí. Invitas al otro progenitor y eliges a los hijos en común. Los dos editáis solo sus entradas; lo demás queda por separado.
+o9.h: ¿Cuándo me enviará avisos?
+o9: A las 7:00, lo de hoy. A las 19:00, qué te espera mañana y qué preparar. El día antes de un evento, lo que aún falta, y el domingo, el resumen de la semana. Puedes desactivar cualquiera.
+o.g3: Dinero
+o10.h: ¿Qué es gratis?
+o10: Calendario, tareas, compras, tarjetas de cliente, cumpleaños, avisos y compartir con la familia. Además, cuatro Lojzíks al mes. Los planes de pago añaden Lojzíks y los demás módulos.
+o11.h: ¿Y si se me acaban los Lojzíks?
+o11: Aloiz sigue funcionando, solo que sin IA. El calendario y las tareas van igual y añades las entradas a mano. A principios de mes llegan más Lojzíks.
+o12.h: ¿Pierdo mis datos si dejo de pagar?
+o12: No. Vuelves al plan Gratis y puedes seguir leyendo lo que tengas guardado.
+o.g4: Privacidad
+o13.h: ¿Quién ve mis datos?
+o13: Tú y las personas que invites a tu familia. Los mensajes los procesa Claude, la IA de Anthropic, pero no aprende de tus datos. Los datos se guardan en servidores de la UE.
+o14.h: ¿Cuánto tiempo guarda Aloiz las fotos y los mensajes?
+o14: Solo mientras hacen falta. Los borra el día después del último evento que salió de ellos y, en el caso de las tareas, cuando están hechas.
+o.all: Todas las preguntas y respuestas
+e.h: ¿Tienes a mano algún mensaje del cole?
+e: Hazle una foto y verás lo que apunta Aloiz.
+z: Aloiz está en fase de pruebas.<br>Responsable: Jakub Sluka
+z.p: Privacidad
+z.t: Condiciones
+x1: Firmar el permiso de la excursión
+x2: Pagar las colonias del cole
+x3: Concierto de Navidad

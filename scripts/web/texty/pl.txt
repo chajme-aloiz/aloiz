@@ -1,0 +1,146 @@
+k1: Zosia
+k2: Kuba
+pa: Piotr
+title: Aloiz: wyrzuć to z głowy, on się tym zajmie
+desc: Zrób zdjęcie kartki ze szkoły, prześlij e-mail albo nagraj głosówkę. Aloiz wybierze to, co ważne, i przypomni na czas. Dopilnuje też dokumentów, samochodu i wydatków. Wypróbujesz go bez rejestracji.
+skip: Przejdź do treści
+logo: Aloiz, na początek strony
+nav: Główne
+lang: Język
+n.can: Co umie
+n.how: Jak zacząć
+n.mod: Moduły
+n.price: Cennik
+n.faq: Pytania
+try: Wypróbuj
+h1: Wyrzuć to <br>z głowy. <span>Aloiz się <br>tym zajmie</span>
+hero: Zrób zdjęcie kartki ze szkoły, prześlij <span class="nw">e-mail</span> albo nagraj głosówkę. Aloiz wybierze to, co ważne, i przypomni na czas. Dopilnuje też dokumentów, samochodu i wydatków.
+btn: Wypróbuj bez rejestracji
+soon: Wkrótce w Google Play
+month: Grudzień jako krąg kropek. Ósmego zapisana jest wycieczka do planetarium.
+when: wtorek 8.12 o 8:00
+q.h: Co potrafi
+q1.h: Czyta za ciebie
+q1: Zdjęcie, <span class="nw">e-mail</span>, wiadomość i głosówkę. Wybierze terminy, zadania i to, co dziecko ma przynieść.
+q2.h: Odpowiada na pytania
+q2: „Kiedy Zosia ma następny basen?” Wystarczy napisać lub powiedzieć, także przez WhatsApp.
+q3.h: Przypomina na czas
+q3: Rano, co dziś. Wieczorem, co spakować na jutro. W niedzielę przegląd całego tygodnia.
+q4.h: Ogarnia całą rodzinę
+q4: Partner edytuje, babcia tylko czyta. Radzi sobie też z opieką naprzemienną.
+q5.h: Pomaga, gdy dziecko zachoruje
+q5: Zapisze chorobę, przygotuje usprawiedliwienie i pokaże, co trzeba odwołać.
+q6.h: Wyłapuje zmiany i kolizje
+q6: Przesunęli zebranie albo dwie rzeczy wypadają naraz? Zauważy to i da ci znać.
+q7.h: Wpisze wszystko do twojego kalendarza
+q7: Google, iPhone i Outlook. Zaglądasz tam, gdzie zwykle.
+q.next: I jeszcze 13 udogodnień, od analizy wydatków po przegląd samochodu
+fr.h: Lodówka już nie da rady. <span>Aloiz da.</span>
+fr: Coś przyszło <span class="nw">e-mailem</span>, coś wisi na grupie, a reszta jest na karteczce w kieszeni. A ty trzymasz to wszystko w głowie.
+sf.b: Zgoda na wycieczkę
+sf: Wyrażam zgodę na udział syna / córki <u></u> w wycieczce.
+sf.s: podpis rodziców
+sc.b: Rodzice 3B, 21:47
+sc1: Wie ktoś, co mają mieć jutro ze sobą???
+sc2: Drugie śniadanie i 20 zł. Chyba.
+sc3: A to nie jest dopiero w środę?
+sv: Głosówka od babci
+sm.b: Jadłospis
+sm: Pn zupa z soczewicy | Wt kurczak, ryż | Śr odwołać!
+sp.b: Basen
+sp: w każdy poniedziałek o 16:00 | strój, czepek, 2× ręcznik
+st.h: Szkoła pisze powieści. <span>Aloiz zapisuje terminy.</span>
+letter: Szanowni Rodzice,<br>w ramach planu tematycznego i z uwagi na sprzyjającą sytuację drogową klasa 3B weźmie [day:we wtorek 8 grudnia] udział w [what:wycieczce do planetarium.] Uczniowie zbiorą się [time:o 8:00] przed głównym wejściem, punktualnie i odpowiednio ubrani. Prosimy o [bring:drugie śniadanie i 20 zł] na bilet, najlepiej w podpisanej kopercie. Dziękujemy za współpracę i cieszymy się na wspólnie spędzone przedpołudnie.
+r.day: wtorek, grudzień
+r.ev: Wycieczka do planetarium
+r.e: wydarzenie
+r.bl: ze sobą
+r.br: Drugie śniadanie i 20 zł
+r.u: zadanie
+a.check: Ekran Do sprawdzenia: Aloiz znalazł jedno wydarzenie i dwa zadania, przy każdym są przyciski potwierdzenia, edycji i usunięcia.
+a.today: Ekran Dziś: dzień całej rodziny po kolei, rano zdjęcia, po południu wyjazd na basen.
+ck.h: On zapisze, <span>ty tylko rzucisz okiem.</span>
+ck: Aloiz może się pomylić. Dlatego nowe wpisy mają kropkę, dopóki ich nie potwierdzisz lub nie poprawisz. Ważne terminy zostaw na chwilę, gdy masz wolną głowę.
+t.h: Jak to zrobić?
+t.prev: Poprzednia karta
+t.nextc: Następna karta
+t.aria: Karty z prezentacji aplikacji
+t.list: Wycieczka do zoo=pt 8:00 | Przynieść kapcie= | Zebranie rodziców=wt 17:00
+t1.h: Udostępnij mi, co chcesz
+t1: Zdjęcie, tekst, głosówkę, WhatsApp, Messenger, Telegram albo <span class="nw">e-mail</span>. Zadania i wydarzenia zapiszę sam.
+t2.h: Wszystko w twoim kalendarzu
+t2: Połącz mnie ze swoim kalendarzem Google, Apple albo Outlook.
+t5.h: Przesyłaj mi <span class="nw">e-maile</span>
+t5: Znajdziesz tam adres, na który prześlesz mi <span class="nw">e-mail</span> ze szkoły.
+t6.h: Połącz WhatsApp
+t6: Potem wysyłaj mi na czacie zdjęcia, wiadomości i głosówki. Tak samo działa Messenger i Telegram.
+t8.h: Połącz swój kalendarz
+t8: Wybierz Google, iPhone albo Outlook, a wszystko zobaczysz też tam.
+f.photo: zdjęcia w przedszkolu
+f.drive: zawieźć Zosię na basen
+f.free: dziś nic
+f.meL: Ja
+f.out: Babcia<br>i niania
+f.h: Babcia wie. <span>Babcia nie nadpisze.</span>
+f: Dorośli z pełnym dostępem wspólnie uzupełniają i edytują kalendarz. Babcia albo niania mogą go tylko czytać: widzą, kogo i kiedy odebrać, i niczego przypadkiem nie usuną.
+md.h: Rodzinny asystent <span>od {a} do {z}</span>
+md: Na szkole się nie kończy. Aloiz ma czternaście modułów. Dotknij jednego, a sam ci go przedstawi, razem z widokiem z aplikacji.
+md.test: Do 5.01.2027 wszystkie są za darmo.
+m.calendar: Wydarzenia i zadania całej rodziny dzień po dniu i miesiąc po miesiącu, każdy ma swój kolor. Dotykasz dnia i od razu widzisz, co kogo czeka.
+m.tasks: Co trzeba załatwić, kto się tym zajmuje i ile dni zostało. Zadania z wiadomości ze szkoły wpisuję tu sam. Gotowe wystarczy odhaczyć, nawet prosto z powiadomienia.
+m.alt: ekran z aplikacji Aloiz
+p.h: Co jest zamknięte, <span>a co nie.</span>
+p1.h: Oryginały
+p1: Oryginalne zdjęcia, dokumenty i wiadomości przechowujemy zaszyfrowane kluczem, który jest tylko na twoim urządzeniu.
+p2.h: Terminy i zadania
+p2: To, co Aloiz z nich wyciągnie, nie jest tak szyfrowane.
+p.f1: Wiadomości czyta AI Claude firmy Anthropic. Nie uczy się na twoich danych.
+p.f2: Żadnych reklamowych ani analitycznych plików cookie.
+p.all: Pełna polityka prywatności
+c.h: Lojzík to <span>jedna kropka</span>
+c: I jedno użycie AI: przeczytane zdjęcie, <span class="nw">e-mail</span> lub głosówka albo odpowiedź na pytanie. To, co wpiszesz ręcznie, nie kosztuje Lojzíka.
+c.leg: Jak chcesz płacić
+c.day: jeden dzień
+c.vat: Ceny są w koronach czeskich i zawierają VAT. Plany kupuje się w aplikacji Aloiz z Google Play, który przed płatnością pokaże ostateczną cenę.
+o.h: Zanim zapytasz <span>na grupie</span>
+o.g1: Na początek
+o1.h: Czy Aloiz może się pomylić?
+o1: Tak. Czyta za ciebie AI, która czasem coś przeoczy albo zrozumie inaczej. Ważne terminy zawsze sprawdź w oryginalnej wiadomości. Każdy wpis można edytować i usunąć.
+o2.h: Jak wygląda próba bez rejestracji?
+o2: Otwierasz Aloiza i dajesz mu do przeczytania jedno zdjęcie lub dokument. Funkcje są ograniczone, a AI użyjesz raz. Dane z próby usuwamy w ciągu 24 godzin.
+o3.h: Czy muszę coś instalować?
+o3: Nie. Aloiz działa w przeglądarce na iPhonie, Androidzie i komputerze, możesz go też dodać do ekranu głównego. Na iPhonie powiadomienia przychodzą tylko wtedy, gdy otwierasz go z ikony na ekranie. Aplikacja w Google Play pojawi się wkrótce.
+o4.h: O co mogę go zapytać?
+o4: O wszystko z kalendarza i zadań: „Kiedy Zosia ma następny basen?” albo „Co mam zapłacić w tym tygodniu?”. Możesz pisać, mówić albo zapytać przez WhatsApp. Odpowiedź kosztuje jednego Lojzíka.
+o5.h: Czy Aloiz jest gotowy?
+o5: Jest w fazie próbnej. Działa, ale jeszcze go dopracowujemy. Jeśli coś nie gra, napisz na {mail}.
+o.g2: Szkoła i rodzina
+o6.h: Czy połączy się z naszym systemem szkolnym?
+o6: Na razie tylko z systemami używanymi w Czechach i na Słowacji. Gdzie indziej wystarczy przesłać e-mail ze szkoły, zrzut ekranu albo zdjęcie kartki.
+o7.h: Czy mogę zaprosić babcię, żeby tylko patrzyła?
+o7: Tak. Babcia, dziadek lub niania mają dostęp tylko do odczytu i widzą tylko wybrane przez ciebie dzieci.
+o8.h: Czy poradzi sobie z opieką naprzemienną?
+o8: Tak. Zapraszasz drugiego rodzica i wybierasz wspólne dzieci. Oboje edytujecie tylko ich wpisy, resztę każdy ma osobno.
+o9.h: Kiedy wyśle mi powiadomienie?
+o9: O 7:00, co dziś. O 19:00, co czeka cię jutro i co spakować. Dzień przed wydarzeniem, czego jeszcze brakuje, a w niedzielę przegląd tygodnia. Każde można wyłączyć.
+o.g3: Pieniądze
+o10.h: Co jest za darmo?
+o10: Kalendarz, zadania, zakupy, karty lojalnościowe, urodziny, powiadomienia i udostępnianie rodzinie. Do tego cztery Lojzíki miesięcznie. Płatne plany dodają Lojzíki i pozostałe moduły.
+o11.h: Co, jeśli skończą mi się Lojzíki?
+o11: Aloiz działa dalej, tylko bez AI. Kalendarz i zadania działają, a nowe wpisy dodasz ręcznie. Kolejne Lojzíki pojawią się z początkiem miesiąca.
+o12.h: Czy stracę dane, gdy przestanę płacić?
+o12: Nie. Wracasz do planu darmowego, a to, co masz zapisane, nadal możesz czytać.
+o.g4: Prywatność
+o13.h: Kto widzi moje dane?
+o13: Ty i osoby, które zaprosisz do rodziny. Wiadomość przetwarza AI Claude firmy Anthropic, ale nie uczy się na twoich danych. Dane są przechowywane na serwerach w UE.
+o14.h: Jak długo Aloiz przechowuje zdjęcia i wiadomości?
+o14: Tylko tak długo, jak są potrzebne. Usuwa je dzień po zakończeniu ostatniego wydarzenia, które z nich powstało, a przy zadaniach po ich wykonaniu.
+o.all: Wszystkie pytania i odpowiedzi
+e.h: Masz pod ręką wiadomość ze szkoły?
+e: Zrób jej zdjęcie i zobacz, co Aloiz z niej zapisze.
+z: Aloiz jest w fazie próbnej.<br>Operator: Jakub Sluka
+z.p: Prywatność
+z.t: Regulamin
+x1: Podpisać zgodę na wycieczkę
+x2: Zapłacić za zieloną szkołę
+x3: Koncert świąteczny

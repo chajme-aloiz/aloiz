@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script>
+// Kdo má na aloiz.eu aplikaci (přihlášení, ikona na ploše, návrat z přihlášení), jde rovnou do ní.
+// Cookie čte pravidlo v next.config.ts; sessionStorage brání smyčce bez signálu.
+try {
+  var own = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /[#&](access_token|error|error_code)=/.test(location.hash)
+    || /[?&](go|share|zabalit|kontrola|dnes|polozka|pozvanka|tyden|odlozit|uctenky|predplatne|auto|kronika|vydaje|navyky|code|error|error_code)=/.test(location.search);
+  for (var i = 0; !own && i < localStorage.length; i++) own = /^sb-.+-auth-token$|^aloiz-had-account$/.test(localStorage.key(i));
+  if (own && location.pathname === "/" && !sessionStorage.getItem("aloiz-to-app")) {
+    sessionStorage.setItem("aloiz-to-app", "1");
+    document.cookie = "aloiz-app=1; path=/; max-age=31536000; SameSite=Lax; Secure";
+    location.reload();
+  }
+} catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aloiz: أرِح بالك، هو يتولى الأمر</title>
+<meta name="description" content="صوّر ورقة المدرسة أو أعد توجيه بريد أو سجّل رسالة صوتية. يستخرج Aloiz المهم ويذكّرك في الوقت المناسب، ويتابع أيضًا الوثائق والسيارة والمصروفات. جرّبه دون تسجيل.">
+<meta name="facebook-domain-verification" content="wo59cp5fkmlsysl1i8cqph6vwmo80t">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://aloiz.eu/ar">
+<link rel="alternate" hreflang="cs" href="https://aloiz.eu/">
+<link rel="alternate" hreflang="en" href="https://aloiz.eu/en">
+<link rel="alternate" hreflang="sk" href="https://aloiz.eu/sk">
+<link rel="alternate" hreflang="pl" href="https://aloiz.eu/pl">
+<link rel="alternate" hreflang="de" href="https://aloiz.eu/de">
+<link rel="alternate" hreflang="es" href="https://aloiz.eu/es">
+<link rel="alternate" hreflang="fr" href="https://aloiz.eu/fr">
+<link rel="alternate" hreflang="it" href="https://aloiz.eu/it">
+<link rel="alternate" hreflang="pt" href="https://aloiz.eu/pt">
+<link rel="alternate" hreflang="tr" href="https://aloiz.eu/tr">
+<link rel="alternate" hreflang="ar" href="https://aloiz.eu/ar">
+<link rel="alternate" hreflang="hi" href="https://aloiz.eu/hi">
+<link rel="alternate" hreflang="id" href="https://aloiz.eu/id">
+<link rel="alternate" hreflang="vi" href="https://aloiz.eu/vi">
+<link rel="alternate" hreflang="uk" href="https://aloiz.eu/uk">
+<link rel="alternate" hreflang="x-default" href="https://aloiz.eu/en">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:url" content="https://aloiz.eu/ar">
+<meta property="og:title" content="أرِح بالك. Aloiz يتولى الأمر.">
+<meta property="og:description" content="صوّر ورقة المدرسة أو أعد توجيه بريد أو سجّل رسالة صوتية. يستخرج Aloiz المهم ويذكّرك في الوقت المناسب، ويتابع أيضًا الوثائق والسيارة والمصروفات. جرّبه دون تسجيل.">
+<meta property="og:image" content="https://aloiz.eu/web/img/ar/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/web/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/web/img/apple-icon.png">
+<link rel="preload" href="/web/fonts/noto-sans-arabic-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/web/css/style.css">
+</head>
+<body>
+<a class="skip" href="#obsah">الانتقال إلى المحتوى</a>
+
+<header class="top">
+  <a class="logo" href="#obsah"><img src="/web/img/logo.svg" width="614" height="260" alt="Aloiz، العودة إلى أعلى الصفحة"></a>
+  <nav aria-label="القائمة الرئيسية">
+    <a href="#umi">ماذا يفعل</a>
+    <a href="#jak">كيف يعمل</a>
+    <a href="#moduly">الوحدات</a>
+    <a href="#cenik">الأسعار</a>
+    <a href="#otazky">الأسئلة</a>
+  </nav>
+  <details class="langs">
+    <summary aria-label="اللغة: العربية"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><b>العربية</b><i>AR</i></summary>
+    <ul><li><a href="/cs" lang="cs" hreflang="cs" data-lang="cs">Čeština</a></li><li><a href="/en" lang="en" hreflang="en" data-lang="en">English</a></li><li><a href="/sk" lang="sk" hreflang="sk" data-lang="sk">Slovenčina</a></li><li><a href="/pl" lang="pl" hreflang="pl" data-lang="pl">Polski</a></li><li><a href="/de" lang="de" hreflang="de" data-lang="de">Deutsch</a></li><li><a href="/es" lang="es" hreflang="es" data-lang="es">Español</a></li><li><a href="/fr" lang="fr" hreflang="fr" data-lang="fr">Français</a></li><li><a href="/it" lang="it" hreflang="it" data-lang="it">Italiano</a></li><li><a href="/pt" lang="pt" hreflang="pt" data-lang="pt">Português</a></li><li><a href="/tr" lang="tr" hreflang="tr" data-lang="tr">Türkçe</a></li><li><a href="/ar" lang="ar" hreflang="ar" data-lang="ar" aria-current="true">العربية</a></li><li><a href="/hi" lang="hi" hreflang="hi" data-lang="hi">हिन्दी</a></li><li><a href="/id" lang="id" hreflang="id" data-lang="id">Bahasa Indonesia</a></li><li><a href="/vi" lang="vi" hreflang="vi" data-lang="vi">Tiếng Việt</a></li><li><a href="/uk" lang="uk" hreflang="uk" data-lang="uk">Українська</a></li></ul>
+  </details>
+  <a class="try" href="https://aloiz.vercel.app/?lang=ar">جرّبه</a>
+</header>
+
+<main id="obsah">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>أرِح بالك. <span>Aloiz يتولى الأمر<i class="dot"></i></span></h1>
+      <p>صوّر ورقة المدرسة أو أعد توجيه بريد أو سجّل رسالة صوتية. يستخرج Aloiz المهم ويذكّرك في الوقت المناسب، ويتابع أيضًا الوثائق والسيارة والمصروفات.</p>
+      <div class="act"><a class="btn" href="https://aloiz.vercel.app/?lang=ar">جرّبه دون تسجيل</a><span>قريبًا على Google Play</span></div>
+    </div>
+    <div class="month" data-ev="رحلة إلى القبة الفلكية" data-when="الثلاثاء 8 ديسمبر، 8:00" role="img" aria-label="شهر ديسمبر على شكل دائرة من النقاط. في اليوم الثامن رحلة إلى القبة الفلكية."></div>
+  </section>
+
+  <section class="quick" id="umi" aria-labelledby="h-umi">
+    <h2 id="h-umi">كل ما يستطيع فعله</h2>
+    <ul>
+      <li><h3>يقرأ بدلًا منك</h3><p>صورة أو بريد أو رسالة أو تسجيل صوتي. يستخرج المواعيد والمهام وما على الطفل إحضاره.</p></li>
+      <li><h3>يجيب عن أسئلتك</h3><p>«متى سباحة ليلى القادمة؟» اكتب أو تحدّث، حتى عبر WhatsApp.</p></li>
+      <li><h3>يذكّرك في الوقت المناسب</h3><p>صباحًا ما لديك اليوم. مساءً ما يجب تجهيزه للغد. ويوم الأحد نظرة على الأسبوع كله.</p></li>
+      <li><h3>يتابع العائلة كلها</h3><p>شريكك يعدّل، والجدة تقرأ فقط. ويناسب الحضانة المشتركة أيضًا.</p></li>
+      <li><h3>يساعدك عندما يمرض الطفل</h3><p>يسجّل المرض ويجهّز رسالة العذر ويعرض ما يجب إلغاؤه.</p></li>
+      <li><h3>ينتبه إلى التغييرات والتداخل</h3><p>تغيّر موعد الاجتماع أو تزامن أمران؟ يلاحظ ذلك ويخبرك.</p></li>
+      <li><h3>يكتب كل شيء في تقويمك</h3><p>Google وiPhone وOutlook. تابع من المكان الذي اعتدت عليه.</p></li>
+      <li class="next"><a href="#moduly">و13 ميزة أخرى، من تحليل المصروفات إلى فحص السيارة</a></li>
+    </ul>
+  </section>
+
+  <section class="fridge" aria-labelledby="h-lednice">
+    <div class="door">
+      <h2 id="h-lednice">الثلاجة لم تعد تحتمل. <span>Aloiz يحتمل.</span></h2>
+      <p class="lead">شيء وصل بالبريد، وشيء في المجموعة، والباقي على ورقة في جيبك. وأنت تحمل كل ذلك في رأسك.</p>
+      <ul class="slips">
+        <li class="s-form"><div>
+          <b>موافقة على الرحلة</b>
+          <span>أوافق على مشاركة ابني / ابنتي <u></u> في الرحلة.</span>
+          <span class="sign">توقيع ولي الأمر</span></div></li>
+        <li class="s-chat"><div>
+          <small>أولياء أمور 3-ب، 21:47</small>
+          <q>هل يعرف أحد ماذا يُحضرون غدًا؟؟؟</q>
+          <q>وجبة خفيفة و20 ريالًا. أظن.</q>
+          <q>أليس ذلك يوم الأربعاء؟</q></div></li>
+        <li class="s-voice"><div>
+          <small>رسالة صوتية من الجدة</small>
+          <span class="wave" aria-hidden="true"></span>
+          <small>2:36</small></div></li>
+        <li class="s-food"><div>
+          <b>قائمة الطعام</b>
+          <span>الاثنين عدس</span><span>الثلاثاء دجاج وأرز</span><span class="ringed">الأربعاء إلغاء!</span></div></li>
+        <li class="s-swim"><div>
+          <b>السباحة</b>
+          <span>كل يوم اثنين 16:00</span><span>ملابس سباحة، قبعة، منشفتان</span></div></li>
+      </ul>
+      <i class="handle" aria-hidden="true"></i>
+    </div>
+  </section>
+
+  <section class="story" id="ukazka" aria-labelledby="h-ukazka">
+    <div class="stage">
+      <h2 id="h-ukazka">المدرسة تكتب روايات. <span>Aloiz يكتب المواعيد.</span></h2>
+      <div class="scene">
+        <p class="letter" data-time="8:00">أولياء الأمور الكرام،<br>في إطار خطتنا الدراسية ونظرًا إلى حالة المرور المناسبة، يشارك الصف 3-ب <mark data-k="day">يوم الثلاثاء 8 ديسمبر</mark> في <mark data-k="what">رحلة إلى القبة الفلكية.</mark> يتجمع التلاميذ <mark data-k="time">الساعة 8:00</mark> أمام المدخل الرئيسي، في الموعد وبملابس لائقة. نرجو إحضار <mark data-k="bring">وجبة خفيفة و20 ريالًا</mark> لرسم الدخول، ويفضَّل في ظرف موقَّع. نشكركم على تعاونكم ونتطلع إلى قضاء هذا الصباح معًا.</p>
+        <div class="result">
+          <p class="r-day"><b data-t="day">8</b><span>الثلاثاء، ديسمبر</span></p>
+          <p class="r-row"><small>8:00, ليلى</small><strong><span data-t="what">رحلة إلى القبة الفلكية</span></strong><em>حدث</em><i data-t="time" hidden></i></p>
+          <p class="r-row"><small>للإحضار، ليلى</small><strong><span data-t="bring">وجبة خفيفة و20 ريالًا</span></strong><em>مهمة</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="check" aria-labelledby="h-mrkni">
+    <figure class="shot low"><img src="/web/img/ar/kontrola.webp" width="736" height="1316" loading="lazy" alt="شاشة «للمراجعة»: وجد Aloiz حدثًا ومهمتين، ولكلٍّ منها أزرار للتأكيد والتعديل والحذف."></figure>
+    <div>
+      <h2 id="h-mrkni">هو يكتب، <span>وأنت تلقي نظرة فقط.</span></h2>
+      <p class="lead">قد يخطئ Aloiz. لذلك تحمل السجلات الجديدة نقطة إلى أن تؤكدها أو تصححها. اترك المواعيد المهمة للحظة يكون فيها ذهنك صافيًا.</p>
+    </div>
+    <figure class="shot"><img src="/web/img/ar/dnes.webp" width="736" height="1316" loading="lazy" alt="شاشة «اليوم»: يوم العائلة كلها بالترتيب، التصوير صباحًا والسباحة بعد الظهر."></figure>
+  </section>
+
+  <section class="tour" id="jak" aria-labelledby="h-jak">
+    <div class="tour-head">
+      <h2 id="h-jak">كيف يعمل؟</h2>
+      <div class="arrows"><button type="button" data-d="-1" aria-label="البطاقة السابقة"></button><button type="button" data-d="1" aria-label="البطاقة التالية"></button></div>
+    </div>
+    <ul class="cards" tabindex="0" aria-label="بطاقات من جولة التطبيق">
+      <li><div class="art read"><div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <ul><li class="kid"><i></i>رحلة إلى حديقة الحيوان<small>الجمعة 8:00</small></li><li><i></i>إحضار حذاء داخلي</li><li class="me"><i></i>اجتماع أولياء الأمور<small>الثلاثاء 17:00</small></li></ul></div>
+        <h3>شارك معي ما تشاء</h3><p>صورة أو نصًا أو تسجيلًا صوتيًا أو من WhatsApp أو Messenger أو Telegram أو البريد. أكتب المهام والأحداث بنفسي.</p></li>
+      <li><ul class="art names"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Google</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Apple</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Outlook</li></ul>
+        <h3>كل شيء في تقويمك</h3><p>اربطني بتقويم Google أو Apple أو Outlook.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>الإعدادات</li><li class="on"><span>إعادة توجيه البريد</span></li></ol>
+        <h3>أعد توجيه بريدك إليّ</h3><p>ستجد هناك العنوان الذي تعيد توجيه بريد المدرسة إليه.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>الإعدادات</li><li class="on">WhatsApp</li></ol>
+        <h3>اربط WhatsApp</h3><p>ثم أرسل إليّ في الدردشة الصور والرسائل والتسجيلات الصوتية. ويعمل Messenger وTelegram بالطريقة نفسها.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>الإعدادات</li><li class="on">التقويم في الهاتف</li></ol>
+        <h3>اربط تقويمك</h3><p>اختر Google أو iPhone أو Outlook وسترى كل شيء هناك أيضًا.</p></li>
+    </ul>
+    <p class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></p>
+  </section>
+
+  <section class="family" id="rodina" aria-labelledby="h-rodina">
+    <div class="ring">
+      <ul>
+        <li class="p1 kid"><i></i><div><b>عمر</b><span>9:00 تصوير في الروضة</span></div></li>
+        <li class="p2"><i></i><div><b>أنا</b><span>15:30 توصيل ليلى إلى السباحة</span></div></li>
+        <li class="p3 kid"><i></i><div><b>ليلى</b><span>16:00 السباحة</span></div></li>
+        <li class="p4"><i></i><div><b>أحمد</b><span>لا شيء اليوم</span></div></li>
+      </ul>
+      <p class="out">الجدة<br>والمربية<i></i></p>
+    </div>
+    <div class="fam-text">
+      <h2 id="h-rodina">الجدة تعرف. <span>الجدة لا تمحو شيئًا.</span></h2>
+      <p class="lead">البالغون ذوو الوصول الكامل يملؤون التقويم ويعدّلونه معًا. أما الجدة أو المربية فتقرؤه فقط: ترى مَن تصطحب ومتى، ولا تحذف شيئًا بالخطأ.</p>
+    </div>
+  </section>
+
+  <section class="mods" id="moduly" aria-labelledby="h-moduly">
+    <h2 id="h-moduly">مساعد العائلة <span>من <b class="lg"><em>a</em><svg viewBox="106 316 188 184" aria-hidden="true"><circle cx="200" cy="410" r="84"/><path d="M286 320V500"/></svg></b> إلى <b class="lg"><em>z</em><svg viewBox="582 316 140 184" aria-hidden="true"><path d="M585.5 326H709L588.5 494H718"/></svg></b></span></h2>
+    <p class="lead">الأمر لا ينتهي عند المدرسة. لدى Aloiz أربع عشرة وحدة. المس إحداها وسيعرّفك بها بنفسه كما تبدو في التطبيق. <span class="test" hidden>كلها مجانية حتى 5/1/2027.</span></p>
+    <div class="mlist">
+      <details name="modul" open><summary><span>التقويم</span></summary>
+        <p>أحداث العائلة كلها ومهامها حسب الأيام والشهور، ولكل شخص لونه. المس يومًا وسترى فورًا ما ينتظر كل واحد.</p><div class="vi"><figure class="shot"><img src="/moduly/ar/calendar1.webp" width="736" height="1306" loading="lazy" alt="التقويم: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>المهام</span></summary>
+        <p>ما يجب إنجازه ومَن المسؤول عنه وكم يومًا بقي. أكتب المهام الواردة في رسائل المدرسة بنفسي. يكفي أن تضع علامة على ما أُنجز، حتى من الإشعار مباشرة.</p><div class="vi"><figure class="shot"><img src="/moduly/ar/tasks1.webp" width="736" height="1306" loading="lazy" alt="المهام: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>التسوق</span></summary>
+        <p>قائمة تسوق مشتركة لكل العائلة. أضيف إليها بنفسي ما يجب شراؤه من المهام والرسائل، مثل الورق الملون للمدرسة. يكتب أحدكم في البيت فيراه الآخر فورًا في المتجر ويضع علامة عليه.</p><div class="vi"><figure class="shot"><img src="/moduly/ar/shop1.webp" width="736" height="1306" loading="lazy" alt="التسوق: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>بطاقات المتاجر</span></summary>
+        <p>يمكن للبطاقات البلاستيكية أن تبقى في البيت. صوّر البطاقة واعرض الرمز عند الدفع من هاتفك مباشرة. يعمل ذلك دون اتصال أيضًا، ولا تحتاج إلى تطبيق لكل متجر.</p><div class="vi duo"><figure class="shot"><img src="/moduly/ar/cards1.webp" width="736" height="1306" loading="lazy" alt="بطاقات المتاجر: شاشة من تطبيق Aloiz"></figure><figure class="shot"><img src="/moduly/ar/cards2.webp" width="736" height="1306" loading="lazy" alt="بطاقات المتاجر: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>أعياد الميلاد والذكريات السنوية</span></summary>
+        <p>أعياد ميلاد العائلة والأصدقاء وذكرياتهم في مكان واحد. استوردها من جهات الاتصال أو اكتبها بنفسك. ترى كم سيبلغ كل شخص، وفي الصباح أذكّرك بمن تهنئه.</p><div class="vi"><figure class="shot"><img src="/moduly/ar/days1.webp" width="736" height="1306" loading="lazy" alt="أعياد الميلاد والذكريات السنوية: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>العادات <small>ابتداءً من خطة «قياسي»</small></span></summary>
+        <p>التمرين ثلاث مرات في الأسبوع، أو القراءة قبل النوم، أو شرب ماء أكثر، أو تقليل الحلويات. أنا أذكّرك، وأنت تضع علامة فقط وترى كيف تسير الأمور. يوم فائت واحد لا يفسد شيئًا. يناسبك ويناسب الأطفال.</p><div class="vi duo"><figure class="shot"><img src="/moduly/ar/habits1.webp" width="736" height="1306" loading="lazy" alt="العادات: شاشة من تطبيق Aloiz"></figure><figure class="shot"><img src="/moduly/ar/habits2.webp" width="736" height="1306" loading="lazy" alt="العادات: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>الإيصالات <small>ابتداءً من خطة «قياسي»</small></span></summary>
+        <p>صوّر الإيصال بعد الشراء مباشرة ولا بأس إن ضاعت الورقة. أقرأ المتجر والسعر والضمان وأنبّهك قبل انتهائه. وعند المطالبة بالضمان تجد كل شيء في لحظة.</p><div class="vi"><figure class="shot"><img src="/moduly/ar/rc1.webp" width="736" height="1306" loading="lazy" alt="الإيصالات: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>المصروفات <small>ابتداءً من خطة «العائلة»</small></span></summary>
+        <p>ارفع كشف حساب بنكي وسأصنّف المدفوعات: الطعام والمنزل والأطفال والسيارة. ترى فورًا كم بقي هذا الشهر، وما المدفوعات القادمة، وأين تنفق أكثر من المرة السابقة.</p><div class="vi duo"><figure class="shot"><img src="/moduly/ar/exp1.webp" width="736" height="1306" loading="lazy" alt="المصروفات: شاشة من تطبيق Aloiz"></figure><figure class="shot"><img src="/moduly/ar/exp2.webp" width="736" height="1306" loading="lazy" alt="المصروفات: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>الاشتراكات <small>ابتداءً من خطة «العائلة»</small></span></summary>
+        <p>الأفلام والموسيقى والنادي والهاتف والطاقة معًا. ترى كم تكلّفك شهريًا وسنويًا ومتى موعد كل دفعة. وأذكّرك بآخر موعد للإلغاء حتى لا يتجدد أي عقد دون علمك.</p><div class="vi"><figure class="shot"><img src="/moduly/ar/subs1.webp" width="736" height="1306" loading="lazy" alt="الاشتراكات: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>جدول الحصص <small>ابتداءً من خطة «العائلة»</small></span></summary>
+        <p>أقرأ جدول الحصص من صورة. ترى أي حصة لدى كل طفل الآن ومتى ينتهي. وفي المساء أذكّرك بما يجب تجهيزه للغد، مثل بدلة الرياضة.</p><div class="vi duo"><figure class="shot"><img src="/moduly/ar/tt1.webp" width="736" height="1306" loading="lazy" alt="جدول الحصص: شاشة من تطبيق Aloiz"></figure><figure class="shot"><img src="/moduly/ar/tt2.webp" width="736" height="1306" loading="lazy" alt="جدول الحصص: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>المصروف <small>ابتداءً من خطة «العائلة»</small></span></summary>
+        <p>نظرة على مصروف الأطفال ومعها بنك بابا: يدّخر الأطفال أموالهم لديك وتمنحهم أنت فائدة. يرون بأنفسهم متى يكفي المبلغ لدراجة جديدة وكم أضافت الفائدة. المال يبقى عندك، وأنا أحسبه فقط.</p><div class="vi duo"><figure class="shot"><img src="/moduly/ar/pocket1.webp" width="736" height="1306" loading="lazy" alt="المصروف: شاشة من تطبيق Aloiz"></figure><figure class="shot"><img src="/moduly/ar/pocket2.webp" width="736" height="1306" loading="lazy" alt="المصروف: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>متابع المواعيد <small>ابتداءً من خطة «العائلة»</small></span></summary>
+        <p>الهويات والجوازات ورخص القيادة والفحوصات وطبيب الأسنان وتطعيمات العائلة كلها. أذكّرك مبكرًا ليكون لديك وقت لطلب وثيقة جديدة أو حجز موعد. لا جواز سفر منتهيًا قبل الإجازة بعد اليوم.</p><div class="vi"><figure class="shot"><img src="/moduly/ar/docs1.webp" width="736" height="1306" loading="lazy" alt="متابع المواعيد: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>السيارة <small>ابتداءً من خطة «العائلة»</small></span></summary>
+        <p>الفحص الفني وتغيير الزيت وتبديل الإطارات والتأمين وملصق الطرق السريعة في مكان واحد. يكفي أن تصوّر عداد المسافة أحيانًا لأتابع أيضًا ما يعتمد على الكيلومترات. وترى كذلك كم تكلّفك السيارة.</p><div class="vi duo"><figure class="shot"><img src="/moduly/ar/car1.webp" width="736" height="1306" loading="lazy" alt="السيارة: شاشة من تطبيق Aloiz"></figure><figure class="shot"><img src="/moduly/ar/car2.webp" width="736" height="1306" loading="lazy" alt="السيارة: شاشة من تطبيق Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>اليوميات <small>ابتداءً من خطة «العائلة»</small></span></summary>
+        <p>يوميات عائلية ستعودون إليها دائمًا. أضف إلى اليوم صورة وبضع كلمات، وإلى جانبها يومياتك الخاصة. وبعد سنوات أذكّرك بما عشتموه في ذلك اليوم، ويمكنك حفظ كل شيء بصيغة PDF.</p><div class="vi"><figure class="shot"><img src="/moduly/ar/chron1.webp" width="736" height="1306" loading="lazy" alt="اليوميات: شاشة من تطبيق Aloiz"></figure></div></details>
+    </div>
+  </section>
+
+  <section class="privacy" id="soukromi" aria-labelledby="h-soukromi">
+    <h2 id="h-soukromi">ما هو مقفل <span>وما ليس كذلك.</span></h2>
+    <div class="locks">
+      <div class="closed"><h3>النسخ الأصلية</h3><p>نخزّن الصور والوثائق والرسائل الأصلية مشفّرة بمفتاح موجود على جهازك فقط.</p></div>
+      <div class="open"><h3>المواعيد والمهام</h3><p>ما يستخرجه Aloiz منها ليس مشفّرًا بهذه الطريقة.</p></div>
+    </div>
+    <ul class="facts">
+      <li>يقرأ الرسائل الذكاء الاصطناعي Claude من شركة Anthropic، ولا يتعلّم من بياناتك.</li>
+      <li>لا ملفات تعريف ارتباط للإعلانات أو التحليلات.</li>
+      <li><a href="https://aloiz.eu/soukromi">سياسة الخصوصية كاملة</a></li>
+    </ul>
+  </section>
+
+  <section class="price" id="cenik" aria-labelledby="h-cenik">
+    <div class="price-head">
+      <h2 id="h-cenik">وحدة Lojzík هي <span>نقطة واحدة<i class="dot"></i></span></h2>
+      <p class="lead">وهي أيضًا استخدام واحد للذكاء الاصطناعي: قراءة صورة أو بريد أو تسجيل صوتي، أو إجابة عن سؤال. ما تكتبه يدويًا لا يستهلك Lojzík.</p>
+      <fieldset><legend>كيف تريد الدفع</legend>
+        <label><input type="radio" name="per" value="m" checked><span>شهريًا</span></label>
+        <label><input type="radio" name="per" value="y"><span>سنويًا</span></label>
+      </fieldset>
+    </div>
+    <ol class="plans">
+      <li><div><h3>مجاني</h3><p class="cost">0 CZK</p><p>4 وحدات Lojzík كل شهر</p><p class="incl">التقويم، المهام، التسوق، بطاقات المتاجر، أعياد الميلاد والذكريات السنوية</p></div><i class="dots d4" aria-hidden="true"></i></li>
+      <li><div><h3>قياسي</h3><p class="cost" data-m="49 CZK شهريًا" data-y="490 CZK سنويًا">49 CZK شهريًا</p><p>25 وحدة Lojzík كل شهر، لك وحدك</p><p class="incl">كل ما في الخطة المجانية. العادات، الإيصالات</p></div><i class="dots d25" aria-hidden="true"></i></li>
+      <li><div><h3>العائلة</h3><p class="cost" data-m="89 CZK شهريًا" data-y="890 CZK سنويًا">89 CZK شهريًا</p><p>50 وحدة Lojzík كل شهر للعائلة كلها</p><p class="incl">كل ما في خطة «قياسي». المصروفات، الاشتراكات، جدول الحصص، المصروف، متابع المواعيد، السيارة، اليوميات</p></div><i class="dots d50" aria-hidden="true"></i></li>
+      <li class="big"><div><h3>العائلة+</h3><p class="cost" data-m="199 CZK شهريًا" data-y="1 990 CZK سنويًا">199 CZK شهريًا</p><p>500 وحدة Lojzík كل شهر للعائلة كلها، بحد أقصى 20 يوميًا</p><p class="incl">كل ما في خطة «العائلة». اليوميات: أي عدد تريده، وحتى 5 صور في التدوينة</p></div><div class="field" aria-hidden="true"><i class="dots d500"></i><span>يوم واحد</span></div></li>
+    </ol>
+    <p class="vat">الأسعار بالكورونة التشيكية وتشمل الضريبة. تُشترى الخطط من تطبيق Aloiz على Google Play الذي يعرض السعر النهائي قبل الدفع.</p>
+  </section>
+
+  <section class="faq" id="otazky" aria-labelledby="h-otazky">
+    <h2 id="h-otazky">قبل أن تسأل <span>في المجموعة</span></h2>
+    <div>
+      <h3>للبداية</h3>
+      <details open><summary>هل يمكن أن يخطئ Aloiz؟</summary><p>نعم. يقرأ بدلًا منك ذكاء اصطناعي، وقد يفوته شيء أو يفهمه بشكل مختلف. لذلك راجع المواعيد المهمة دائمًا في الرسالة الأصلية. يمكن تعديل كل سجل وحذفه.</p></details>
+      <details><summary>كيف تكون التجربة دون تسجيل؟</summary><p>تفتح Aloiz وتدعه يقرأ صورة أو وثيقة واحدة. الميزات محدودة ويمكنك استخدام الذكاء الاصطناعي مرة واحدة. نحذف بيانات التجربة خلال 24 ساعة.</p></details>
+      <details><summary>هل عليّ تثبيت شيء؟</summary><p>لا. يعمل Aloiz في المتصفح على iPhone وAndroid والحاسوب، ويمكنك إضافته إلى الشاشة الرئيسية. على iPhone تصل الإشعارات فقط عندما تفتحه من أيقونته على الشاشة الرئيسية. تطبيق Google Play قادم قريبًا.</p></details>
+      <details><summary>عمَّ يمكنني أن أسأله؟</summary><p>عن أي شيء في التقويم والمهام: «متى سباحة ليلى القادمة؟» أو «ماذا عليّ أن أدفع هذا الأسبوع؟». يمكنك الكتابة أو التحدث أو السؤال عبر WhatsApp. الإجابة تكلّف وحدة Lojzík واحدة.</p></details>
+      <details><summary>هل Aloiz مكتمل؟</summary><p>هو في مرحلة تجريبية. يعمل، لكننا ما زلنا نحسّنه. إذا واجهتك مشكلة فاكتب إلى <a href="mailto:support@aloiz.eu">support@aloiz.eu</a>.</p></details>
+      <h3>المدرسة والعائلة</h3>
+      <details><summary>هل يرتبط بنظام مدرستنا؟</summary><p>حاليًا فقط بالأنظمة المستخدمة في التشيك وسلوفاكيا. في غيرهما يكفي أن تعيد توجيه بريد المدرسة أو ترسل لقطة شاشة أو تصوّر الورقة.</p></details>
+      <details><summary>هل يمكنني دعوة الجدة للمشاهدة فقط؟</summary><p>نعم. للأجداد والمربيات وصول للقراءة فقط، ولا يرون إلا الأطفال الذين تختارهم.</p></details>
+      <details><summary>هل يناسب الحضانة المشتركة؟</summary><p>نعم. تدعو الوالد الآخر وتختار الأطفال المشتركين. يعدّل كل منكما سجلاتهم فقط، ويبقى الباقي منفصلًا.</p></details>
+      <details><summary>متى يرسل إليّ الإشعارات؟</summary><p>في 7:00 ما لديك اليوم. في 19:00 ما ينتظرك غدًا وما يجب تجهيزه. قبل الحدث بيوم ما الذي ما زال ناقصًا، ويوم الأحد ملخص الأسبوع. يمكن إيقاف كل منها.</p></details>
+      <h3>المال</h3>
+      <details><summary>ما المجاني؟</summary><p>التقويم والمهام والتسوق وبطاقات المتاجر وأعياد الميلاد والإشعارات والمشاركة مع العائلة، إضافة إلى أربع وحدات Lojzík شهريًا. تضيف الخطط المدفوعة وحدات Lojzík وبقية الأقسام.</p></details>
+      <details><summary>ماذا لو نفدت وحدات Lojzík؟</summary><p>يواصل Aloiz عمله، لكن دون ذكاء اصطناعي. يعمل التقويم والمهام وتضيف السجلات يدويًا. تصل وحدات جديدة مع بداية الشهر.</p></details>
+      <details><summary>هل أفقد بياناتي إذا توقفت عن الدفع؟</summary><p>لا. تعود إلى الخطة المجانية ويبقى ما حفظته متاحًا للقراءة.</p></details>
+      <h3>الخصوصية</h3>
+      <details><summary>مَن يرى بياناتي؟</summary><p>أنت ومَن تدعوهم إلى العائلة. يعالج الرسائل الذكاء الاصطناعي Claude من شركة Anthropic، لكنه لا يتعلّم من بياناتك. تُخزَّن البيانات على خوادم في الاتحاد الأوروبي.</p></details>
+      <details><summary>كم يحتفظ Aloiz بالصور والرسائل؟</summary><p>فقط ما دامت هناك حاجة إليها. يحذفها في اليوم التالي لآخر حدث نتج عنها، وفي حالة المهام بعد إنجازها.</p></details>
+      <p class="all"><a href="https://aloiz.eu/faq">كل الأسئلة والأجوبة</a></p>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="h-konec">
+    <div>
+      <h2 id="h-konec">هل لديك رسالة من المدرسة الآن؟</h2>
+      <p>صوّرها وشاهد ما يكتبه Aloiz منها.</p>
+      <a class="btn inv" href="https://aloiz.vercel.app/?lang=ar">جرّبه دون تسجيل</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Aloiz في مرحلة تجريبية.<br>المشغّل: Jakub Sluka</p>
+  <p><a href="mailto:support@aloiz.eu">support@aloiz.eu</a></p>
+  <p><a href="https://aloiz.eu/soukromi">الخصوصية</a><a href="https://aloiz.eu/podminky">الشروط</a></p>
+</footer>
+<script src="/web/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<script>
+// Kdo má na aloiz.eu aplikaci (přihlášení, ikona na ploše, návrat z přihlášení), jde rovnou do ní.
+// Cookie čte pravidlo v next.config.ts; sessionStorage brání smyčce bez signálu.
+try {
+  var own = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /[#&](access_token|error|error_code)=/.test(location.hash)
+    || /[?&](go|share|zabalit|kontrola|dnes|polozka|pozvanka|tyden|odlozit|uctenky|predplatne|auto|kronika|vydaje|navyky|code|error|error_code)=/.test(location.search);
+  for (var i = 0; !own && i < localStorage.length; i++) own = /^sb-.+-auth-token$|^aloiz-had-account$/.test(localStorage.key(i));
+  if (own && location.pathname === "/" && !sessionStorage.getItem("aloiz-to-app")) {
+    sessionStorage.setItem("aloiz-to-app", "1");
+    document.cookie = "aloiz-app=1; path=/; max-age=31536000; SameSite=Lax; Secure";
+    location.reload();
+  }
+} catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aloiz: викинь це з голови, він подбає</title>
+<meta name="description" content="Сфотографуй записку зі школи, перешли лист або запиши голосове. Aloiz вибере важливе й вчасно нагадає. Він стежить і за документами, авто та витратами. Спробуй без реєстрації.">
+<meta name="facebook-domain-verification" content="wo59cp5fkmlsysl1i8cqph6vwmo80t">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://aloiz.eu/uk">
+<link rel="alternate" hreflang="cs" href="https://aloiz.eu/">
+<link rel="alternate" hreflang="en" href="https://aloiz.eu/en">
+<link rel="alternate" hreflang="sk" href="https://aloiz.eu/sk">
+<link rel="alternate" hreflang="pl" href="https://aloiz.eu/pl">
+<link rel="alternate" hreflang="de" href="https://aloiz.eu/de">
+<link rel="alternate" hreflang="es" href="https://aloiz.eu/es">
+<link rel="alternate" hreflang="fr" href="https://aloiz.eu/fr">
+<link rel="alternate" hreflang="it" href="https://aloiz.eu/it">
+<link rel="alternate" hreflang="pt" href="https://aloiz.eu/pt">
+<link rel="alternate" hreflang="tr" href="https://aloiz.eu/tr">
+<link rel="alternate" hreflang="ar" href="https://aloiz.eu/ar">
+<link rel="alternate" hreflang="hi" href="https://aloiz.eu/hi">
+<link rel="alternate" hreflang="id" href="https://aloiz.eu/id">
+<link rel="alternate" hreflang="vi" href="https://aloiz.eu/vi">
+<link rel="alternate" hreflang="uk" href="https://aloiz.eu/uk">
+<link rel="alternate" hreflang="x-default" href="https://aloiz.eu/en">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://aloiz.eu/uk">
+<meta property="og:title" content="Викинь це з голови. Aloiz подбає.">
+<meta property="og:description" content="Сфотографуй записку зі школи, перешли лист або запиши голосове. Aloiz вибере важливе й вчасно нагадає. Він стежить і за документами, авто та витратами. Спробуй без реєстрації.">
+<meta property="og:image" content="https://aloiz.eu/web/img/uk/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/web/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/web/img/apple-icon.png">
+<link rel="preload" href="/web/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/web/css/style.css">
+</head>
+<body>
+<a class="skip" href="#obsah">Перейти до вмісту</a>
+
+<header class="top">
+  <a class="logo" href="#obsah"><img src="/web/img/logo.svg" width="614" height="260" alt="Aloiz, на початок сторінки"></a>
+  <nav aria-label="Головне">
+    <a href="#umi">Що вміє</a>
+    <a href="#jak">Як почати</a>
+    <a href="#moduly">Модулі</a>
+    <a href="#cenik">Ціни</a>
+    <a href="#otazky">Питання</a>
+  </nav>
+  <details class="langs">
+    <summary aria-label="Мова: Українська"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><b>Українська</b><i>UK</i></summary>
+    <ul><li><a href="/cs" lang="cs" hreflang="cs" data-lang="cs">Čeština</a></li><li><a href="/en" lang="en" hreflang="en" data-lang="en">English</a></li><li><a href="/sk" lang="sk" hreflang="sk" data-lang="sk">Slovenčina</a></li><li><a href="/pl" lang="pl" hreflang="pl" data-lang="pl">Polski</a></li><li><a href="/de" lang="de" hreflang="de" data-lang="de">Deutsch</a></li><li><a href="/es" lang="es" hreflang="es" data-lang="es">Español</a></li><li><a href="/fr" lang="fr" hreflang="fr" data-lang="fr">Français</a></li><li><a href="/it" lang="it" hreflang="it" data-lang="it">Italiano</a></li><li><a href="/pt" lang="pt" hreflang="pt" data-lang="pt">Português</a></li><li><a href="/tr" lang="tr" hreflang="tr" data-lang="tr">Türkçe</a></li><li><a href="/ar" lang="ar" hreflang="ar" data-lang="ar">العربية</a></li><li><a href="/hi" lang="hi" hreflang="hi" data-lang="hi">हिन्दी</a></li><li><a href="/id" lang="id" hreflang="id" data-lang="id">Bahasa Indonesia</a></li><li><a href="/vi" lang="vi" hreflang="vi" data-lang="vi">Tiếng Việt</a></li><li><a href="/uk" lang="uk" hreflang="uk" data-lang="uk" aria-current="true">Українська</a></li></ul>
+  </details>
+  <a class="try" href="https://aloiz.vercel.app/?lang=uk">Спробувати</a>
+</header>
+
+<main id="obsah">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Викинь це з голови. <span>Aloiz подбає<i class="dot"></i></span></h1>
+      <p>Сфотографуй записку зі школи, перешли лист або запиши голосове. Aloiz вибере важливе й вчасно нагадає. Він стежить і за документами, авто та витратами.</p>
+      <div class="act"><a class="btn" href="https://aloiz.vercel.app/?lang=uk">Спробувати без реєстрації</a><span>Незабаром у Google Play</span></div>
+    </div>
+    <div class="month" data-ev="Екскурсія до планетарію" data-when="вівторок, 8.12 о 8:00" role="img" aria-label="Грудень як коло з крапок. На восьме записано екскурсію до планетарію."></div>
+  </section>
+
+  <section class="quick" id="umi" aria-labelledby="h-umi">
+    <h2 id="h-umi">Що він уміє</h2>
+    <ul>
+      <li><h3>Читає за тебе</h3><p>Фото, лист, повідомлення й голосове. Знаходить дати, завдання і те, що дитині треба принести.</p></li>
+      <li><h3>Відповідає на запитання</h3><p>«Коли в Софії плавання?» Просто напиши або скажи, можна й у WhatsApp.</p></li>
+      <li><h3>Нагадує вчасно</h3><p>Вранці, що сьогодні. Увечері, що зібрати на завтра. У неділю огляд усього тижня.</p></li>
+      <li><h3>Бачить справи всієї родини</h3><p>Партнер редагує, бабуся лише читає. Підходить і для спільної опіки.</p></li>
+      <li><h3>Допомагає, коли дитина захворіла</h3><p>Запише хворобу, підготує пояснювальну записку й покаже, що треба скасувати.</p></li>
+      <li><h3>Помічає зміни та накладки</h3><p>Збори перенесли або дві справи припали на один час? Він помітить і дасть знати.</p></li>
+      <li><h3>Записує все у твій календар</h3><p>Google, iPhone та Outlook. Дивись там, де звично.</p></li>
+      <li class="next"><a href="#moduly">І ще 13 корисних речей, від аналізу витрат до техогляду авто</a></li>
+    </ul>
+  </section>
+
+  <section class="fridge" aria-labelledby="h-lednice">
+    <div class="door">
+      <h2 id="h-lednice">Холодильник уже не витримує. <span>Aloiz витримає.</span></h2>
+      <p class="lead">Щось прийшло поштою, щось висить у групі, а решта на папірці в кишені. І все це ти тримаєш у голові.</p>
+      <ul class="slips">
+        <li class="s-form"><div>
+          <b>Згода на екскурсію</b>
+          <span>Даю згоду на участь мого сина / моєї доньки <u></u> в екскурсії.</span>
+          <span class="sign">підпис батьків</span></div></li>
+        <li class="s-chat"><div>
+          <small>Батьки 3-Б, 21:47</small>
+          <q>Хтось знає, що їм завтра взяти із собою???</q>
+          <q>Перекус і 100 грн. Здається.</q>
+          <q>А хіба це не в середу?</q></div></li>
+        <li class="s-voice"><div>
+          <small>Голосове від бабусі</small>
+          <span class="wave" aria-hidden="true"></span>
+          <small>2:36</small></div></li>
+        <li class="s-food"><div>
+          <b>Меню їдальні</b>
+          <span>Пн сочевиця</span><span>Вт курка, рис</span><span class="ringed">Ср скасувати!</span></div></li>
+        <li class="s-swim"><div>
+          <b>Плавання</b>
+          <span>щопонеділка о 16:00</span><span>купальник, шапочка, 2 рушники</span></div></li>
+      </ul>
+      <i class="handle" aria-hidden="true"></i>
+    </div>
+  </section>
+
+  <section class="story" id="ukazka" aria-labelledby="h-ukazka">
+    <div class="stage">
+      <h2 id="h-ukazka">Школа пише романи. <span>Aloiz записує дати.</span></h2>
+      <div class="scene">
+        <p class="letter" data-time="8:00">Шановні батьки!<br>У межах тематичного плану та з огляду на сприятливу дорожню ситуацію 3-Б клас <mark data-k="day">у вівторок, 8 грудня,</mark> вирушить на <mark data-k="what">екскурсію до планетарію.</mark> Учні збираються <mark data-k="time">о 8:00</mark> перед головним входом, вчасно й належно вдягнені. Просимо взяти із собою <mark data-k="bring">перекус і 100 грн</mark> на вхід, бажано в підписаному конверті. Дякуємо за співпрацю й з нетерпінням чекаємо на спільно проведений ранок.</p>
+        <div class="result">
+          <p class="r-day"><b data-t="day">8</b><span>вівторок, грудень</span></p>
+          <p class="r-row"><small>8:00, Софія</small><strong><span data-t="what">Екскурсія до планетарію</span></strong><em>подія</em><i data-t="time" hidden></i></p>
+          <p class="r-row"><small>із собою, Софія</small><strong><span data-t="bring">Перекус і 100 грн</span></strong><em>завдання</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="check" aria-labelledby="h-mrkni">
+    <figure class="shot low"><img src="/web/img/uk/kontrola.webp" width="736" height="1316" loading="lazy" alt="Екран «На перевірку»: Aloiz знайшов одну подію і два завдання, біля кожного є кнопки підтвердження, редагування й видалення."></figure>
+    <div>
+      <h2 id="h-mrkni">Він записує, <span>ти лише поглянеш.</span></h2>
+      <p class="lead">Aloiz може помилитися. Тому нові записи мають крапку, доки ти їх не підтвердиш або не виправиш. Важливі дати залиш на хвилину, коли голова вільна.</p>
+    </div>
+    <figure class="shot"><img src="/web/img/uk/dnes.webp" width="736" height="1316" loading="lazy" alt="Екран «Сьогодні»: день усієї родини по порядку, вранці фотосесія, після обіду плавання."></figure>
+  </section>
+
+  <section class="tour" id="jak" aria-labelledby="h-jak">
+    <div class="tour-head">
+      <h2 id="h-jak">Як це працює?</h2>
+      <div class="arrows"><button type="button" data-d="-1" aria-label="Попередня картка"></button><button type="button" data-d="1" aria-label="Наступна картка"></button></div>
+    </div>
+    <ul class="cards" tabindex="0" aria-label="Картки з огляду застосунку">
+      <li><div class="art read"><div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <ul><li class="kid"><i></i>Похід до зоопарку<small>пт 8:00</small></li><li><i></i>Принести змінне взуття</li><li class="me"><i></i>Батьківські збори<small>вт 17:00</small></li></ul></div>
+        <h3>Ділися зі мною чим завгодно</h3><p>Фото, текст, голосове, WhatsApp, Messenger, Telegram або лист. Завдання й події запишу сам.</p></li>
+      <li><ul class="art names"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Google</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Apple</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Outlook</li></ul>
+        <h3>Усе у твоєму календарі</h3><p>Під’єднай мене до свого календаря Google, Apple або Outlook.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Налаштування</li><li class="on"><span>Пересилання листів</span></li></ol>
+        <h3>Пересилай мені листи</h3><p>Там знайдеш адресу, на яку переслати мені лист зі школи.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Налаштування</li><li class="on">WhatsApp</li></ol>
+        <h3>Під’єднай WhatsApp</h3><p>Потім надсилай мені в чат фото, повідомлення й голосові. Так само працюють Messenger і Telegram.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Налаштування</li><li class="on">Календар у телефоні</li></ol>
+        <h3>Під’єднай свій календар</h3><p>Вибери Google, iPhone або Outlook і бачитимеш усе й там.</p></li>
+    </ul>
+    <p class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></p>
+  </section>
+
+  <section class="family" id="rodina" aria-labelledby="h-rodina">
+    <div class="ring">
+      <ul>
+        <li class="p1 kid"><i></i><div><b>Марко</b><span>9:00 фотосесія в садочку</span></div></li>
+        <li class="p2"><i></i><div><b>Я</b><span>15:30 відвезти Софію на плавання</span></div></li>
+        <li class="p3 kid"><i></i><div><b>Софія</b><span>16:00 плавання</span></div></li>
+        <li class="p4"><i></i><div><b>Андрій</b><span>сьогодні нічого</span></div></li>
+      </ul>
+      <p class="out">Бабуся<br>та няня<i></i></p>
+    </div>
+    <div class="fam-text">
+      <h2 id="h-rodina">Бабуся знає. <span>Бабуся нічого не зітре.</span></h2>
+      <p class="lead">Дорослі з повним доступом разом доповнюють і редагують календар. Бабуся чи няня можуть лише читати: бачать, кого й коли забрати, і нічого випадково не видалять.</p>
+    </div>
+  </section>
+
+  <section class="mods" id="moduly" aria-labelledby="h-moduly">
+    <h2 id="h-moduly">Родинний помічник <span>від <b class="lg"><em>a</em><svg viewBox="106 316 188 184" aria-hidden="true"><circle cx="200" cy="410" r="84"/><path d="M286 320V500"/></svg></b> до <b class="lg"><em>z</em><svg viewBox="582 316 140 184" aria-hidden="true"><path d="M585.5 326H709L588.5 494H718"/></svg></b></span></h2>
+    <p class="lead">Школою все не закінчується. Aloiz має чотирнадцять модулів. Торкнися одного, і він сам тобі його представить, разом з екраном із застосунку. <span class="test" hidden>До 5.1.2027 усі вони безкоштовні.</span></p>
+    <div class="mlist">
+      <details name="modul" open><summary><span>Календар</span></summary>
+        <p>Події та завдання всієї родини по днях і місяцях, у кожного свій колір. Торкаєшся дня й одразу бачиш, що на кого чекає.</p><div class="vi"><figure class="shot"><img src="/moduly/uk/calendar1.webp" width="736" height="1306" loading="lazy" alt="Календар: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Завдання</span></summary>
+        <p>Що треба зробити, хто за це відповідає і скільки днів лишилося. Завдання зі шкільних повідомлень я записую сюди сам. Готове досить позначити, навіть просто в сповіщенні.</p><div class="vi"><figure class="shot"><img src="/moduly/uk/tasks1.webp" width="736" height="1306" loading="lazy" alt="Завдання: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Покупки</span></summary>
+        <p>Спільний список покупок для всієї родини. Я сам додаю в нього те, що треба купити, із завдань і повідомлень, наприклад кольоровий папір до школи. Хтось дописує вдома, а інший одразу бачить це в магазині й викреслює.</p><div class="vi"><figure class="shot"><img src="/moduly/uk/shop1.webp" width="736" height="1306" loading="lazy" alt="Покупки: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Картки магазинів</span></summary>
+        <p>Пластикові картки можуть лишитися вдома. Фотографуєш картку, а на касі показуєш код просто з телефона. Працює й без зв’язку, і не потрібен окремий застосунок кожного магазину.</p><div class="vi duo"><figure class="shot"><img src="/moduly/uk/cards1.webp" width="736" height="1306" loading="lazy" alt="Картки магазинів: екран із застосунку Aloiz"></figure><figure class="shot"><img src="/moduly/uk/cards2.webp" width="736" height="1306" loading="lazy" alt="Картки магазинів: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Дні народження й річниці</span></summary>
+        <p>Дні народження й річниці родини та друзів в одному місці. Завантажуєш їх із контактів або вписуєш вручну. Бачиш, кому скільки виповниться, а зранку я нагадаю, кого привітати.</p><div class="vi"><figure class="shot"><img src="/moduly/uk/days1.webp" width="736" height="1306" loading="lazy" alt="Дні народження й річниці: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Звички<small>Від тарифу Стандарт</small></span></summary>
+        <p>Тренуватися тричі на тиждень, читати перед сном, пити більше води чи їсти менше солодкого. Я нагадаю, а ти лише позначиш і побачиш, як виходить. Один пропущений день нічого не зіпсує. Підійде і тобі, і дітям.</p><div class="vi duo"><figure class="shot"><img src="/moduly/uk/habits1.webp" width="736" height="1306" loading="lazy" alt="Звички: екран із застосунку Aloiz"></figure><figure class="shot"><img src="/moduly/uk/habits2.webp" width="736" height="1306" loading="lazy" alt="Звички: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Чеки<small>Від тарифу Стандарт</small></span></summary>
+        <p>Фотографуєш чек одразу після покупки, і папірець можна сміливо загубити. Я прочитаю магазин, ціну й гарантію та нагадаю, перш ніж вона закінчиться. Якщо доведеться повертати товар, знайдеш усе за мить.</p><div class="vi"><figure class="shot"><img src="/moduly/uk/rc1.webp" width="736" height="1306" loading="lazy" alt="Чеки: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Витрати<small>Від тарифу Родина</small></span></summary>
+        <p>Завантажуєш виписку з банку, а я розкладаю платежі: їжа, дім, діти, авто. Одразу видно, скільки лишається до кінця місяця, що треба оплатити й на що йде більше, ніж минулого разу.</p><div class="vi duo"><figure class="shot"><img src="/moduly/uk/exp1.webp" width="736" height="1306" loading="lazy" alt="Витрати: екран із застосунку Aloiz"></figure><figure class="shot"><img src="/moduly/uk/exp2.webp" width="736" height="1306" loading="lazy" alt="Витрати: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Підписки<small>Від тарифу Родина</small></span></summary>
+        <p>Фільми, музика, спортзал, телефон і комунальні разом. Бачиш, скільки це коштує на місяць і на рік та коли що платити. Нагадаю, доки розірвати договір, щоб він не продовжився без твого відома.</p><div class="vi"><figure class="shot"><img src="/moduly/uk/subs1.webp" width="736" height="1306" loading="lazy" alt="Підписки: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Розклад<small>Від тарифу Родина</small></span></summary>
+        <p>Розклад уроків прочитаю з фото. Бачиш, у кого зараз який урок і коли він закінчиться. Увечері нагадаю, що взяти на завтра, наприклад форму на фізкультуру.</p><div class="vi duo"><figure class="shot"><img src="/moduly/uk/tt1.webp" width="736" height="1306" loading="lazy" alt="Розклад: екран із застосунку Aloiz"></figure><figure class="shot"><img src="/moduly/uk/tt2.webp" width="736" height="1306" loading="lazy" alt="Розклад: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Кишенькові гроші<small>Від тарифу Родина</small></span></summary>
+        <p>Облік кишенькових грошей і до нього Банк тата: діти відкладають у тебе гроші, а ти нараховуєш їм відсотки. Вони самі бачать, коли назбирають на новий велосипед і скільки додадуть відсотки. Гроші лишаються в тебе, я їх тільки рахую.</p><div class="vi duo"><figure class="shot"><img src="/moduly/uk/pocket1.webp" width="736" height="1306" loading="lazy" alt="Кишенькові гроші: екран із застосунку Aloiz"></figure><figure class="shot"><img src="/moduly/uk/pocket2.webp" width="736" height="1306" loading="lazy" alt="Кишенькові гроші: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Вартовий термінів<small>Від тарифу Родина</small></span></summary>
+        <p>Паспорти, ID-картки, водійські посвідчення, огляди, стоматолог і щеплення всієї родини. Нагадаю заздалегідь, щоб був час подати на новий документ або записатися на прийом. Жодного простроченого паспорта перед відпусткою.</p><div class="vi"><figure class="shot"><img src="/moduly/uk/docs1.webp" width="736" height="1306" loading="lazy" alt="Вартовий термінів: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Авто<small>Від тарифу Родина</small></span></summary>
+        <p>Техогляд, заміна оливи й шин, страхування та віньєтка в одному місці. Достатньо часом сфотографувати одометр, і я простежу й за тим, що залежить від пробігу. Також бачиш, скільки коштує тобі авто.</p><div class="vi duo"><figure class="shot"><img src="/moduly/uk/car1.webp" width="736" height="1306" loading="lazy" alt="Авто: екран із застосунку Aloiz"></figure><figure class="shot"><img src="/moduly/uk/car2.webp" width="736" height="1306" loading="lazy" alt="Авто: екран із застосунку Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Хроніка<small>Від тарифу Родина</small></span></summary>
+        <p>Сімейний щоденник, до якого ви будете повертатися. До дня додаєш фото й кілька слів, а поруч маєш і свій особистий щоденник. За роки нагадаю, що ви пережили того дня, а всю хроніку збережеш як PDF.</p><div class="vi"><figure class="shot"><img src="/moduly/uk/chron1.webp" width="736" height="1306" loading="lazy" alt="Хроніка: екран із застосунку Aloiz"></figure></div></details>
+    </div>
+  </section>
+
+  <section class="privacy" id="soukromi" aria-labelledby="h-soukromi">
+    <h2 id="h-soukromi">Що під замком, <span>а що ні.</span></h2>
+    <div class="locks">
+      <div class="closed"><h3>Оригінали</h3><p>Оригінальні фото, документи й повідомлення ми зберігаємо зашифрованими ключем, який є лише на твоєму пристрої.</p></div>
+      <div class="open"><h3>Дати й завдання</h3><p>Те, що Aloiz із них вибере, так не шифрується.</p></div>
+    </div>
+    <ul class="facts">
+      <li>Повідомлення читає ШІ Claude від компанії Anthropic. На твоїх даних він не навчається.</li>
+      <li>Жодних рекламних чи аналітичних cookies.</li>
+      <li><a href="https://aloiz.eu/soukromi">Повна політика приватності</a></li>
+    </ul>
+  </section>
+
+  <section class="price" id="cenik" aria-labelledby="h-cenik">
+    <div class="price-head">
+      <h2 id="h-cenik">Лойзик це <span>одна крапка<i class="dot"></i></span></h2>
+      <p class="lead">А також одне використання ШІ: прочитане фото, лист чи голосове або відповідь на запитання. Те, що запишеш вручну, Лойзика не коштує.</p>
+      <fieldset><legend>Як хочеш платити</legend>
+        <label><input type="radio" name="per" value="m" checked><span>Щомісяця</span></label>
+        <label><input type="radio" name="per" value="y"><span>Щороку</span></label>
+      </fieldset>
+    </div>
+    <ol class="plans">
+      <li><div><h3>Безкоштовно</h3><p class="cost">0 CZK</p><p>4 Лойзики щомісяця</p><p class="incl">Календар, Завдання, Покупки, Картки магазинів, Дні народження й річниці</p></div><i class="dots d4" aria-hidden="true"></i></li>
+      <li><div><h3>Стандарт</h3><p class="cost" data-m="49 CZK на місяць" data-y="490 CZK на рік">49 CZK на місяць</p><p>25 Лойзиків щомісяця, лише для тебе</p><p class="incl">Усе з тарифу Безкоштовно. Звички, Чеки</p></div><i class="dots d25" aria-hidden="true"></i></li>
+      <li><div><h3>Родина</h3><p class="cost" data-m="89 CZK на місяць" data-y="890 CZK на рік">89 CZK на місяць</p><p>50 Лойзиків щомісяця для всієї родини</p><p class="incl">Усе з тарифу Стандарт. Витрати, Підписки, Розклад, Кишенькові гроші, Вартовий термінів, Авто, Хроніка</p></div><i class="dots d50" aria-hidden="true"></i></li>
+      <li class="big"><div><h3>Родина+</h3><p class="cost" data-m="199 CZK на місяць" data-y="1 990 CZK на рік">199 CZK на місяць</p><p>500 Лойзиків щомісяця для всієї родини, щонайбільше 20 на день</p><p class="incl">Усе з тарифу Родина. Хроніка: скільки завгодно щоденників, до 5 фото в записі</p></div><div class="field" aria-hidden="true"><i class="dots d500"></i><span>один день</span></div></li>
+    </ol>
+    <p class="vat">Ціни вказано в чеських кронах із ПДВ. Тарифи купують у застосунку Aloiz із Google Play, який перед оплатою покаже остаточну ціну.</p>
+  </section>
+
+  <section class="faq" id="otazky" aria-labelledby="h-otazky">
+    <h2 id="h-otazky">Перш ніж питати <span>у групі</span></h2>
+    <div>
+      <h3>Для початку</h3>
+      <details open><summary>Чи може Aloiz помилитися?</summary><p>Так. За тебе читає ШІ, а він іноді щось пропускає або розуміє інакше. Тому важливі дати завжди звіряй з оригінальним повідомленням. Кожен запис можна змінити й видалити.</p></details>
+      <details><summary>Як виглядає спроба без реєстрації?</summary><p>Відкриваєш Aloiz і даєш йому прочитати одне фото або документ. Функції обмежені, ШІ можна використати один раз. Дані спроби видаляємо протягом 24 годин.</p></details>
+      <details><summary>Чи треба щось встановлювати?</summary><p>Ні. Aloiz працює в браузері на iPhone, Android і комп’ютері, його можна додати на головний екран. На iPhone сповіщення приходять лише тоді, коли відкриваєш його з іконки на головному екрані. Застосунок у Google Play з’явиться незабаром.</p></details>
+      <details><summary>Про що його можна запитати?</summary><p>Про будь-що з календаря та завдань: «Коли в Софії плавання?» або «Що мені треба оплатити цього тижня?». Можна писати, говорити або питати через WhatsApp. Відповідь коштує одного Лойзика.</p></details>
+      <details><summary>Aloiz уже готовий?</summary><p>Він працює в тестовому режимі. Усе діє, але ми ще його вдосконалюємо. Якщо щось не так, напиши на <a href="mailto:support@aloiz.eu">support@aloiz.eu</a>.</p></details>
+      <h3>Школа й родина</h3>
+      <details><summary>Чи під’єднається він до системи нашої школи?</summary><p>Поки що лише до систем, які використовують у Чехії та Словаччині. В інших країнах досить переслати лист зі школи, надіслати знімок екрана або сфотографувати записку.</p></details>
+      <details><summary>Чи можна запросити бабусю, щоб вона лише дивилася?</summary><p>Так. Бабуся, дідусь або няня мають доступ лише для читання й бачать тільки тих дітей, яких ти вибереш.</p></details>
+      <details><summary>Чи підходить для спільної опіки?</summary><p>Так. Запрошуєш другого з батьків і вибираєш спільних дітей. Ви обоє редагуєте лише їхні записи, решта в кожного окремо.</p></details>
+      <details><summary>Коли він надсилатиме сповіщення?</summary><p>О 7:00, що сьогодні. О 19:00, що чекає завтра і що зібрати. За день до події, чого ще бракує, а в неділю огляд тижня. Кожне можна вимкнути.</p></details>
+      <h3>Гроші</h3>
+      <details><summary>Що безкоштовно?</summary><p>Календар, завдання, покупки, картки магазинів, дні народження, сповіщення та спільний доступ для родини. А ще чотири Лойзики на місяць. Платні тарифи додають Лойзиків та решту модулів.</p></details>
+      <details><summary>А якщо Лойзики закінчаться?</summary><p>Aloiz працює далі, тільки без ШІ. Календар і завдання діють, нові записи додаєш вручну. Нові Лойзики з’являться на початку місяця.</p></details>
+      <details><summary>Чи втрачу я дані, якщо перестану платити?</summary><p>Ні. Повернешся до безкоштовного тарифу, а збережене залишиться доступним для читання.</p></details>
+      <h3>Приватність</h3>
+      <details><summary>Хто бачить мої дані?</summary><p>Ти й люди, яких запросиш до родини. Повідомлення обробляє ШІ Claude від компанії Anthropic, але на твоїх даних він не навчається. Дані зберігаються на серверах у ЄС.</p></details>
+      <details><summary>Як довго Aloiz зберігає фото й повідомлення?</summary><p>Лише доки вони потрібні. Видаляє їх наступного дня після останньої події, що з них виникла, а для завдань після їх виконання.</p></details>
+      <p class="all"><a href="https://aloiz.eu/faq">Усі запитання та відповіді</a></p>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="h-konec">
+    <div>
+      <h2 id="h-konec">Маєш під рукою повідомлення зі школи?</h2>
+      <p>Сфотографуй його й побач, що запише Aloiz.</p>
+      <a class="btn inv" href="https://aloiz.vercel.app/?lang=uk">Спробувати без реєстрації</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Aloiz працює в тестовому режимі.<br>Оператор Jakub Sluka</p>
+  <p><a href="mailto:support@aloiz.eu">support@aloiz.eu</a></p>
+  <p><a href="https://aloiz.eu/soukromi">Приватність</a><a href="https://aloiz.eu/podminky">Умови</a></p>
+</footer>
+<script src="/web/js/main.js"></script>
+</body>
+</html>

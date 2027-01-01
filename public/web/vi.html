@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<script>
+// Kdo má na aloiz.eu aplikaci (přihlášení, ikona na ploše, návrat z přihlášení), jde rovnou do ní.
+// Cookie čte pravidlo v next.config.ts; sessionStorage brání smyčce bez signálu.
+try {
+  var own = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /[#&](access_token|error|error_code)=/.test(location.hash)
+    || /[?&](go|share|zabalit|kontrola|dnes|polozka|pozvanka|tyden|odlozit|uctenky|predplatne|auto|kronika|vydaje|navyky|code|error|error_code)=/.test(location.search);
+  for (var i = 0; !own && i < localStorage.length; i++) own = /^sb-.+-auth-token$|^aloiz-had-account$/.test(localStorage.key(i));
+  if (own && location.pathname === "/" && !sessionStorage.getItem("aloiz-to-app")) {
+    sessionStorage.setItem("aloiz-to-app", "1");
+    document.cookie = "aloiz-app=1; path=/; max-age=31536000; SameSite=Lax; Secure";
+    location.reload();
+  }
+} catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aloiz: cứ để đầu óc nhẹ nhõm, Aloiz lo</title>
+<meta name="description" content="Chụp giấy báo của trường, chuyển tiếp email hoặc ghi âm lời nhắn. Aloiz chọn ra điều quan trọng và nhắc bạn đúng lúc, lại còn theo dõi giấy tờ, xe và chi tiêu. Dùng thử không cần đăng ký.">
+<meta name="facebook-domain-verification" content="wo59cp5fkmlsysl1i8cqph6vwmo80t">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://aloiz.eu/vi">
+<link rel="alternate" hreflang="cs" href="https://aloiz.eu/">
+<link rel="alternate" hreflang="en" href="https://aloiz.eu/en">
+<link rel="alternate" hreflang="sk" href="https://aloiz.eu/sk">
+<link rel="alternate" hreflang="pl" href="https://aloiz.eu/pl">
+<link rel="alternate" hreflang="de" href="https://aloiz.eu/de">
+<link rel="alternate" hreflang="es" href="https://aloiz.eu/es">
+<link rel="alternate" hreflang="fr" href="https://aloiz.eu/fr">
+<link rel="alternate" hreflang="it" href="https://aloiz.eu/it">
+<link rel="alternate" hreflang="pt" href="https://aloiz.eu/pt">
+<link rel="alternate" hreflang="tr" href="https://aloiz.eu/tr">
+<link rel="alternate" hreflang="ar" href="https://aloiz.eu/ar">
+<link rel="alternate" hreflang="hi" href="https://aloiz.eu/hi">
+<link rel="alternate" hreflang="id" href="https://aloiz.eu/id">
+<link rel="alternate" hreflang="vi" href="https://aloiz.eu/vi">
+<link rel="alternate" hreflang="uk" href="https://aloiz.eu/uk">
+<link rel="alternate" hreflang="x-default" href="https://aloiz.eu/en">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="https://aloiz.eu/vi">
+<meta property="og:title" content="Cứ để đầu óc nhẹ nhõm. Aloiz lo.">
+<meta property="og:description" content="Chụp giấy báo của trường, chuyển tiếp email hoặc ghi âm lời nhắn. Aloiz chọn ra điều quan trọng và nhắc bạn đúng lúc, lại còn theo dõi giấy tờ, xe và chi tiêu. Dùng thử không cần đăng ký.">
+<meta property="og:image" content="https://aloiz.eu/web/img/vi/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/web/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/web/img/apple-icon.png">
+<link rel="preload" href="/web/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/web/fonts/plus-jakarta-sans-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/web/css/style.css">
+</head>
+<body>
+<a class="skip" href="#obsah">Tới nội dung</a>
+
+<header class="top">
+  <a class="logo" href="#obsah"><img src="/web/img/logo.svg" width="614" height="260" alt="Aloiz, về đầu trang"></a>
+  <nav aria-label="Chính">
+    <a href="#umi">Tính năng</a>
+    <a href="#jak">Cách dùng</a>
+    <a href="#moduly">Mô-đun</a>
+    <a href="#cenik">Giá</a>
+    <a href="#otazky">Hỏi đáp</a>
+  </nav>
+  <details class="langs">
+    <summary aria-label="Ngôn ngữ: Tiếng Việt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><b>Tiếng Việt</b><i>VI</i></summary>
+    <ul><li><a href="/cs" lang="cs" hreflang="cs" data-lang="cs">Čeština</a></li><li><a href="/en" lang="en" hreflang="en" data-lang="en">English</a></li><li><a href="/sk" lang="sk" hreflang="sk" data-lang="sk">Slovenčina</a></li><li><a href="/pl" lang="pl" hreflang="pl" data-lang="pl">Polski</a></li><li><a href="/de" lang="de" hreflang="de" data-lang="de">Deutsch</a></li><li><a href="/es" lang="es" hreflang="es" data-lang="es">Español</a></li><li><a href="/fr" lang="fr" hreflang="fr" data-lang="fr">Français</a></li><li><a href="/it" lang="it" hreflang="it" data-lang="it">Italiano</a></li><li><a href="/pt" lang="pt" hreflang="pt" data-lang="pt">Português</a></li><li><a href="/tr" lang="tr" hreflang="tr" data-lang="tr">Türkçe</a></li><li><a href="/ar" lang="ar" hreflang="ar" data-lang="ar">العربية</a></li><li><a href="/hi" lang="hi" hreflang="hi" data-lang="hi">हिन्दी</a></li><li><a href="/id" lang="id" hreflang="id" data-lang="id">Bahasa Indonesia</a></li><li><a href="/vi" lang="vi" hreflang="vi" data-lang="vi" aria-current="true">Tiếng Việt</a></li><li><a href="/uk" lang="uk" hreflang="uk" data-lang="uk">Українська</a></li></ul>
+  </details>
+  <a class="try" href="https://aloiz.vercel.app/?lang=vi">Dùng thử</a>
+</header>
+
+<main id="obsah">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Cứ để đầu óc nhẹ nhõm. <span>Aloiz lo<i class="dot"></i></span></h1>
+      <p>Chụp giấy báo của trường, chuyển tiếp email hoặc ghi âm lời nhắn. Aloiz chọn ra điều quan trọng và nhắc bạn đúng lúc, lại còn theo dõi giấy tờ, xe và chi tiêu.</p>
+      <div class="act"><a class="btn" href="https://aloiz.vercel.app/?lang=vi">Dùng thử không cần đăng ký</a><span>Sắp có trên Google Play</span></div>
+    </div>
+    <div class="month" data-ev="Tham quan nhà chiếu hình" data-when="Thứ Ba 8/12 lúc 8:00" role="img" aria-label="Tháng Mười Hai là một vòng tròn các chấm. Ngày mùng tám có chuyến tham quan nhà chiếu hình vũ trụ."></div>
+  </section>
+
+  <section class="quick" id="umi" aria-labelledby="h-umi">
+    <h2 id="h-umi">Aloiz làm được gì</h2>
+    <ul>
+      <li><h3>Đọc thay bạn</h3><p>Ảnh, email, tin nhắn và lời nhắn thoại. Aloiz tìm ra lịch, việc cần làm và những gì con phải mang theo.</p></li>
+      <li><h3>Trả lời câu hỏi</h3><p>“Khi nào Mai đi bơi?” Chỉ cần gõ hoặc nói, cả qua WhatsApp.</p></li>
+      <li><h3>Nhắc đúng lúc</h3><p>Buổi sáng, hôm nay có gì. Buổi tối, chuẩn bị gì cho ngày mai. Chủ nhật, tổng quan cả tuần.</p></li>
+      <li><h3>Nắm việc của cả nhà</h3><p>Vợ hoặc chồng bạn sửa được, bà chỉ xem. Dùng tốt cả khi cha mẹ thay nhau nuôi con.</p></li>
+      <li><h3>Giúp khi con ốm</h3><p>Ghi lại ngày ốm, soạn sẵn đơn xin nghỉ và cho biết cần hủy những gì.</p></li>
+      <li><h3>Nhận ra thay đổi và trùng lịch</h3><p>Cuộc họp bị dời hay hai việc trùng giờ? Aloiz nhận ra và báo cho bạn.</p></li>
+      <li><h3>Ghi hết vào lịch của bạn</h3><p>Google, iPhone và Outlook. Bạn cứ xem ở nơi quen thuộc.</p></li>
+      <li class="next"><a href="#moduly">Và 13 tiện ích nữa, từ phân tích chi tiêu đến đăng kiểm xe</a></li>
+    </ul>
+  </section>
+
+  <section class="fridge" aria-labelledby="h-lednice">
+    <div class="door">
+      <h2 id="h-lednice">Tủ lạnh hết chỗ dán rồi. <span>Aloiz thì còn.</span></h2>
+      <p class="lead">Cái thì gửi qua email, cái nằm trong nhóm chat, phần còn lại trên mẩu giấy trong túi. Còn bạn thì phải nhớ hết trong đầu.</p>
+      <ul class="slips">
+        <li class="s-form"><div>
+          <b>Giấy đồng ý đi tham quan</b>
+          <span>Tôi đồng ý cho con trai / con gái tôi <u></u> tham gia chuyến đi.</span>
+          <span class="sign">chữ ký phụ huynh</span></div></li>
+        <li class="s-chat"><div>
+          <small>Phụ huynh 3B, 21:47</small>
+          <q>Có ai biết mai các con phải mang gì không???</q>
+          <q>Đồ ăn nhẹ và 50.000 đ. Hình như vậy.</q>
+          <q>Cái đó thứ Tư mà?</q></div></li>
+        <li class="s-voice"><div>
+          <small>Lời nhắn thoại của bà</small>
+          <span class="wave" aria-hidden="true"></span>
+          <small>2:36</small></div></li>
+        <li class="s-food"><div>
+          <b>Thực đơn</b>
+          <span>T2 canh đậu</span><span>T3 gà, cơm</span><span class="ringed">T4 báo nghỉ!</span></div></li>
+        <li class="s-swim"><div>
+          <b>Bơi</b>
+          <span>thứ Hai hằng tuần lúc 16:00</span><span>đồ bơi, mũ, 2 khăn</span></div></li>
+      </ul>
+      <i class="handle" aria-hidden="true"></i>
+    </div>
+  </section>
+
+  <section class="story" id="ukazka" aria-labelledby="h-ukazka">
+    <div class="stage">
+      <h2 id="h-ukazka">Trường viết cả cuốn tiểu thuyết. <span>Aloiz ghi lại lịch.</span></h2>
+      <div class="scene">
+        <p class="letter" data-time="8:00">Kính gửi quý phụ huynh,<br>trong khuôn khổ kế hoạch chuyên đề và xét tình hình giao thông thuận lợi, lớp 3B <mark data-k="day">vào thứ Ba 8/12</mark> sẽ tham gia <mark data-k="what">tham quan nhà chiếu hình.</mark> Học sinh tập trung <mark data-k="time">lúc 8:00</mark> trước cổng chính, đúng giờ và ăn mặc chỉnh tề. Kính mong phụ huynh chuẩn bị <mark data-k="bring">đồ ăn nhẹ và 50.000 đ</mark> tiền vé, tốt nhất là trong phong bì có chữ ký. Xin cảm ơn sự hợp tác và mong chờ một buổi sáng cùng nhau.</p>
+        <div class="result">
+          <p class="r-day"><b data-t="day">8</b><span>Thứ Ba, tháng Mười Hai</span></p>
+          <p class="r-row"><small>8:00, Mai</small><strong><span data-t="what">Tham quan nhà chiếu hình</span></strong><em>sự kiện</em><i data-t="time" hidden></i></p>
+          <p class="r-row"><small>mang theo, Mai</small><strong><span data-t="bring">Đồ ăn nhẹ và 50.000 đ</span></strong><em>việc</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="check" aria-labelledby="h-mrkni">
+    <figure class="shot low"><img src="/web/img/vi/kontrola.webp" width="736" height="1316" loading="lazy" alt="Màn hình cần kiểm tra: Aloiz tìm thấy một sự kiện và hai việc, mỗi mục có nút xác nhận, sửa và xóa."></figure>
+    <div>
+      <h2 id="h-mrkni">Aloiz ghi, <span>bạn chỉ liếc qua.</span></h2>
+      <p class="lead">Aloiz có thể nhầm. Vì vậy mục mới có dấu chấm cho đến khi bạn xác nhận hoặc sửa. Hãy để dành lịch quan trọng cho lúc đầu óc thảnh thơi.</p>
+    </div>
+    <figure class="shot"><img src="/web/img/vi/dnes.webp" width="736" height="1316" loading="lazy" alt="Màn hình Hôm nay: một ngày của cả nhà theo thứ tự, buổi sáng chụp ảnh, buổi chiều đi bơi."></figure>
+  </section>
+
+  <section class="tour" id="jak" aria-labelledby="h-jak">
+    <div class="tour-head">
+      <h2 id="h-jak">Cách dùng thế nào?</h2>
+      <div class="arrows"><button type="button" data-d="-1" aria-label="Thẻ trước"></button><button type="button" data-d="1" aria-label="Thẻ sau"></button></div>
+    </div>
+    <ul class="cards" tabindex="0" aria-label="Các thẻ giới thiệu ứng dụng">
+      <li><div class="art read"><div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <ul><li class="kid"><i></i>Đi sở thú<small>T6 8:00</small></li><li><i></i>Mang dép đi trong lớp</li><li class="me"><i></i>Họp phụ huynh<small>T3 17:00</small></li></ul></div>
+        <h3>Chia sẻ với mình bất cứ thứ gì</h3><p>Ảnh, văn bản, lời nhắn thoại, WhatsApp, Messenger, Telegram hoặc email. Việc và sự kiện mình tự ghi.</p></li>
+      <li><ul class="art names"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Google</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Apple</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Outlook</li></ul>
+        <h3>Tất cả trong lịch của bạn</h3><p>Kết nối mình với lịch Google, Apple hoặc Outlook của bạn.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Cài đặt</li><li class="on"><span>Chuyển tiếp email</span></li></ol>
+        <h3>Chuyển tiếp email cho mình</h3><p>Ở đó có địa chỉ để bạn chuyển tiếp email của trường cho mình.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Cài đặt</li><li class="on">WhatsApp</li></ol>
+        <h3>Kết nối WhatsApp</h3><p>Rồi gửi cho mình ảnh, tin nhắn và lời nhắn thoại trong khung chat. Messenger và Telegram cũng vậy.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Cài đặt</li><li class="on">Lịch trên điện thoại</li></ol>
+        <h3>Kết nối lịch của bạn</h3><p>Chọn Google, iPhone hoặc Outlook và xem mọi thứ cả ở đó.</p></li>
+    </ul>
+    <p class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></p>
+  </section>
+
+  <section class="family" id="rodina" aria-labelledby="h-rodina">
+    <div class="ring">
+      <ul>
+        <li class="p1 kid"><i></i><div><b>Nam</b><span>9:00 chụp ảnh ở lớp mẫu giáo</span></div></li>
+        <li class="p2"><i></i><div><b>Mình</b><span>15:30 đưa Mai đi bơi</span></div></li>
+        <li class="p3 kid"><i></i><div><b>Mai</b><span>16:00 bơi</span></div></li>
+        <li class="p4"><i></i><div><b>Minh</b><span>hôm nay rảnh</span></div></li>
+      </ul>
+      <p class="out">Bà và<br>cô trông trẻ<i></i></p>
+    </div>
+    <div class="fam-text">
+      <h2 id="h-rodina">Bà biết hết. <span>Bà không lỡ tay xóa.</span></h2>
+      <p class="lead">Người lớn có toàn quyền cùng nhau bổ sung và chỉnh sửa lịch. Bà hoặc cô trông trẻ chỉ được xem: biết đón ai lúc nào và không lỡ tay xóa mất gì.</p>
+    </div>
+  </section>
+
+  <section class="mods" id="moduly" aria-labelledby="h-moduly">
+    <h2 id="h-moduly">Trợ lý gia đình <span>từ <b class="lg"><em>a</em><svg viewBox="106 316 188 184" aria-hidden="true"><circle cx="200" cy="410" r="84"/><path d="M286 320V500"/></svg></b> đến <b class="lg"><em>z</em><svg viewBox="582 316 140 184" aria-hidden="true"><path d="M585.5 326H709L588.5 494H718"/></svg></b></span></h2>
+    <p class="lead">Không chỉ có chuyện trường lớp. Aloiz có mười bốn mô-đun. Chạm vào một mô-đun và Aloiz sẽ tự giới thiệu, đúng như trong ứng dụng. <span class="test" hidden>Đến hết 5/1/2027 tất cả đều miễn phí.</span></p>
+    <div class="mlist">
+      <details name="modul" open><summary><span>Lịch</span></summary>
+        <p>Sự kiện và việc của cả nhà theo ngày và tháng, mỗi người một màu. Chạm vào một ngày là thấy ngay ai có việc gì.</p><div class="vi"><figure class="shot"><img src="/moduly/vi/calendar1.webp" width="736" height="1306" loading="lazy" alt="Lịch: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Việc cần làm</span></summary>
+        <p>Cần làm gì, ai lo và còn mấy ngày. Việc trong tin nhắn của trường mình tự ghi vào đây. Xong thì chỉ cần đánh dấu, ngay trong thông báo cũng được.</p><div class="vi"><figure class="shot"><img src="/moduly/vi/tasks1.webp" width="736" height="1306" loading="lazy" alt="Việc cần làm: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Mua sắm</span></summary>
+        <p>Một danh sách mua sắm chung cho cả nhà. Tôi tự thêm những thứ cần mua từ việc cần làm và tin nhắn, ví dụ giấy màu cho lớp học. Một người ghi ở nhà, người kia thấy ngay ở cửa hàng và đánh dấu.</p><div class="vi"><figure class="shot"><img src="/moduly/vi/shop1.webp" width="736" height="1306" loading="lazy" alt="Mua sắm: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Thẻ khách hàng</span></summary>
+        <p>Thẻ nhựa cứ để ở nhà. Chụp ảnh thẻ rồi đưa mã ở quầy ngay từ điện thoại. Dùng được cả khi không có mạng, và không cần ứng dụng riêng của từng cửa hàng.</p><div class="vi duo"><figure class="shot"><img src="/moduly/vi/cards1.webp" width="736" height="1306" loading="lazy" alt="Thẻ khách hàng: màn hình ứng dụng Aloiz"></figure><figure class="shot"><img src="/moduly/vi/cards2.webp" width="736" height="1306" loading="lazy" alt="Thẻ khách hàng: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Sinh nhật và ngày kỷ niệm</span></summary>
+        <p>Sinh nhật và ngày kỷ niệm của gia đình và bạn bè ở một chỗ. Nhập từ danh bạ hoặc tự ghi. Bạn thấy ai sắp bao nhiêu tuổi, và buổi sáng tôi nhắc cần chúc mừng ai.</p><div class="vi"><figure class="shot"><img src="/moduly/vi/days1.webp" width="736" height="1306" loading="lazy" alt="Sinh nhật và ngày kỷ niệm: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Thói quen<small>Từ gói Tiêu chuẩn</small></span></summary>
+        <p>Tập thể dục ba lần một tuần, đọc sách trước khi ngủ, uống nhiều nước hơn hoặc bớt đồ ngọt. Mình nhắc, bạn chỉ cần đánh dấu và xem tiến triển. Lỡ một ngày cũng không hỏng gì. Hợp với cả bạn và các con.</p><div class="vi duo"><figure class="shot"><img src="/moduly/vi/habits1.webp" width="736" height="1306" loading="lazy" alt="Thói quen: màn hình ứng dụng Aloiz"></figure><figure class="shot"><img src="/moduly/vi/habits2.webp" width="736" height="1306" loading="lazy" alt="Thói quen: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Hóa đơn<small>Từ gói Tiêu chuẩn</small></span></summary>
+        <p>Chụp hóa đơn ngay sau khi mua, lỡ mất tờ giấy cũng không sao. Tôi đọc cửa hàng, giá và bảo hành, rồi báo trước khi hết hạn. Khi cần bảo hành, bạn tìm thấy mọi thứ trong chốc lát.</p><div class="vi"><figure class="shot"><img src="/moduly/vi/rc1.webp" width="736" height="1306" loading="lazy" alt="Hóa đơn: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Chi tiêu<small>Từ gói Gia đình</small></span></summary>
+        <p>Tải sao kê ngân hàng lên và tôi phân loại các khoản: ăn uống, nhà cửa, con cái, ô tô. Bạn thấy ngay tháng này còn bao nhiêu, sắp phải trả gì và khoản nào chi nhiều hơn lần trước.</p><div class="vi duo"><figure class="shot"><img src="/moduly/vi/exp1.webp" width="736" height="1306" loading="lazy" alt="Chi tiêu: màn hình ứng dụng Aloiz"></figure><figure class="shot"><img src="/moduly/vi/exp2.webp" width="736" height="1306" loading="lazy" alt="Chi tiêu: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Gói đăng ký<small>Từ gói Gia đình</small></span></summary>
+        <p>Phim, nhạc, phòng gym, điện thoại và điện, ga ở cùng một chỗ. Bạn thấy mỗi tháng, mỗi năm tốn bao nhiêu và khi nào phải trả. Tôi nhắc hạn chót để hủy, để không hợp đồng nào tự gia hạn mà bạn không biết.</p><div class="vi"><figure class="shot"><img src="/moduly/vi/subs1.webp" width="736" height="1306" loading="lazy" alt="Gói đăng ký: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Thời khóa biểu<small>Từ gói Gia đình</small></span></summary>
+        <p>Tôi đọc thời khóa biểu từ ảnh chụp. Bạn thấy con nào đang học môn gì và khi nào tan. Buổi tối tôi nhắc cần chuẩn bị gì cho ngày mai, ví dụ đồ thể thao cho giờ thể dục.</p><div class="vi duo"><figure class="shot"><img src="/moduly/vi/tt1.webp" width="736" height="1306" loading="lazy" alt="Thời khóa biểu: màn hình ứng dụng Aloiz"></figure><figure class="shot"><img src="/moduly/vi/tt2.webp" width="736" height="1306" loading="lazy" alt="Thời khóa biểu: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Tiền tiêu vặt<small>Từ gói Gia đình</small></span></summary>
+        <p>Tiền tiêu vặt rõ ràng, kèm Ngân hàng Bố: con gửi tiền ở chỗ bạn và bạn trả lãi cho con. Con tự thấy khi nào đủ tiền mua xe đạp mới và lãi thêm được bao nhiêu. Tiền vẫn ở chỗ bạn, tôi chỉ tính giúp.</p><div class="vi duo"><figure class="shot"><img src="/moduly/vi/pocket1.webp" width="736" height="1306" loading="lazy" alt="Tiền tiêu vặt: màn hình ứng dụng Aloiz"></figure><figure class="shot"><img src="/moduly/vi/pocket2.webp" width="736" height="1306" loading="lazy" alt="Tiền tiêu vặt: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Theo dõi hạn giấy tờ<small>Từ gói Gia đình</small></span></summary>
+        <p>Căn cước, hộ chiếu, bằng lái, khám định kỳ, nha sĩ và tiêm chủng của cả nhà. Tôi nhắc sớm để kịp làm giấy tờ mới hoặc đặt lịch. Không còn cảnh hộ chiếu hết hạn ngay trước kỳ nghỉ.</p><div class="vi"><figure class="shot"><img src="/moduly/vi/docs1.webp" width="736" height="1306" loading="lazy" alt="Theo dõi hạn giấy tờ: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Ô tô<small>Từ gói Gia đình</small></span></summary>
+        <p>Đăng kiểm, thay dầu, thay lốp, bảo hiểm và tem đường cao tốc ở một chỗ. Chỉ cần thỉnh thoảng chụp đồng hồ công tơ mét, tôi theo dõi cả những việc tính theo số km. Bạn cũng thấy ô tô tốn bao nhiêu.</p><div class="vi duo"><figure class="shot"><img src="/moduly/vi/car1.webp" width="736" height="1306" loading="lazy" alt="Ô tô: màn hình ứng dụng Aloiz"></figure><figure class="shot"><img src="/moduly/vi/car2.webp" width="736" height="1306" loading="lazy" alt="Ô tô: màn hình ứng dụng Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Nhật ký<small>Từ gói Gia đình</small></span></summary>
+        <p>Cuốn nhật ký gia đình mà cả nhà sẽ muốn xem lại. Thêm một tấm ảnh và vài dòng cho mỗi ngày, bên cạnh đó là nhật ký riêng của bạn. Nhiều năm sau tôi nhắc hôm đó đã có gì, và bạn có thể lưu tất cả thành PDF.</p><div class="vi"><figure class="shot"><img src="/moduly/vi/chron1.webp" width="736" height="1306" loading="lazy" alt="Nhật ký: màn hình ứng dụng Aloiz"></figure></div></details>
+    </div>
+  </section>
+
+  <section class="privacy" id="soukromi" aria-labelledby="h-soukromi">
+    <h2 id="h-soukromi">Cái gì được khóa <span>và cái gì không.</span></h2>
+    <div class="locks">
+      <div class="closed"><h3>Bản gốc</h3><p>Ảnh, giấy tờ và tin nhắn gốc được lưu ở dạng mã hóa bằng chìa khóa chỉ có trên thiết bị của bạn.</p></div>
+      <div class="open"><h3>Lịch và việc</h3><p>Những gì Aloiz rút ra từ đó không được mã hóa theo cách này.</p></div>
+    </div>
+    <ul class="facts">
+      <li>Tin nhắn do AI Claude của Anthropic đọc. AI không học từ dữ liệu của bạn.</li>
+      <li>Không có cookie quảng cáo hay phân tích.</li>
+      <li><a href="https://aloiz.eu/soukromi">Toàn văn chính sách quyền riêng tư</a></li>
+    </ul>
+  </section>
+
+  <section class="price" id="cenik" aria-labelledby="h-cenik">
+    <div class="price-head">
+      <h2 id="h-cenik">Một Lojzík là <span>một chấm<i class="dot"></i></span></h2>
+      <p class="lead">Và là một lần dùng AI: đọc một ảnh, email hoặc lời nhắn thoại, hoặc trả lời một câu hỏi. Những gì bạn tự nhập không tốn Lojzík.</p>
+      <fieldset><legend>Bạn muốn trả thế nào</legend>
+        <label><input type="radio" name="per" value="m" checked><span>Hằng tháng</span></label>
+        <label><input type="radio" name="per" value="y"><span>Hằng năm</span></label>
+      </fieldset>
+    </div>
+    <ol class="plans">
+      <li><div><h3>Miễn phí</h3><p class="cost">0 CZK</p><p>4 Lojzík mỗi tháng</p><p class="incl">Lịch, Việc cần làm, Mua sắm, Thẻ khách hàng, Sinh nhật và ngày kỷ niệm</p></div><i class="dots d4" aria-hidden="true"></i></li>
+      <li><div><h3>Tiêu chuẩn</h3><p class="cost" data-m="49 CZK mỗi tháng" data-y="490 CZK mỗi năm">49 CZK mỗi tháng</p><p>25 Lojzík mỗi tháng, chỉ cho bạn</p><p class="incl">Mọi thứ của gói Miễn phí. Thói quen, Hóa đơn</p></div><i class="dots d25" aria-hidden="true"></i></li>
+      <li><div><h3>Gia đình</h3><p class="cost" data-m="89 CZK mỗi tháng" data-y="890 CZK mỗi năm">89 CZK mỗi tháng</p><p>50 Lojzík mỗi tháng cho cả gia đình</p><p class="incl">Mọi thứ của gói Tiêu chuẩn. Chi tiêu, Gói đăng ký, Thời khóa biểu, Tiền tiêu vặt, Theo dõi hạn giấy tờ, Ô tô, Nhật ký</p></div><i class="dots d50" aria-hidden="true"></i></li>
+      <li class="big"><div><h3>Gia đình+</h3><p class="cost" data-m="199 CZK mỗi tháng" data-y="1 990 CZK mỗi năm">199 CZK mỗi tháng</p><p>500 Lojzík mỗi tháng cho cả gia đình, tối đa 20 mỗi ngày</p><p class="incl">Mọi thứ của gói Gia đình. Nhật ký: bao nhiêu cuốn cũng được, tối đa 5 ảnh mỗi mục</p></div><div class="field" aria-hidden="true"><i class="dots d500"></i><span>một ngày</span></div></li>
+    </ol>
+    <p class="vat">Giá tính bằng koruna Séc, đã gồm thuế. Các gói được mua trong ứng dụng Aloiz từ Google Play, nơi hiển thị giá cuối cùng trước khi thanh toán.</p>
+  </section>
+
+  <section class="faq" id="otazky" aria-labelledby="h-otazky">
+    <h2 id="h-otazky">Trước khi hỏi <span>trong nhóm</span></h2>
+    <div>
+      <h3>Bắt đầu</h3>
+      <details open><summary>Aloiz có thể nhầm không?</summary><p>Có. AI đọc thay bạn và đôi khi bỏ sót hoặc hiểu khác. Vì vậy hãy luôn đối chiếu lịch quan trọng với tin nhắn gốc. Mục nào cũng sửa và xóa được.</p></details>
+      <details><summary>Dùng thử không đăng ký là thế nào?</summary><p>Bạn mở Aloiz và cho đọc một ảnh hoặc giấy tờ. Tính năng bị giới hạn và bạn dùng AI được một lần. Dữ liệu dùng thử sẽ được xóa trong vòng 24 giờ.</p></details>
+      <details><summary>Có cần cài đặt gì không?</summary><p>Không. Aloiz chạy trong trình duyệt trên iPhone, Android và máy tính, và bạn có thể thêm vào màn hình chính. Trên iPhone, thông báo chỉ đến khi bạn mở từ biểu tượng trên màn hình chính. Ứng dụng trên Google Play sắp ra mắt.</p></details>
+      <details><summary>Mình có thể hỏi gì?</summary><p>Bất cứ điều gì về lịch và việc: “Khi nào Mai đi bơi?” hoặc “Tuần này mình phải trả khoản nào?”. Bạn có thể gõ, nói hoặc hỏi qua WhatsApp. Một câu trả lời tốn một Lojzík.</p></details>
+      <details><summary>Aloiz đã hoàn thiện chưa?</summary><p>Aloiz đang chạy thử nghiệm. Mọi thứ hoạt động nhưng vẫn đang được tinh chỉnh. Nếu có gì trục trặc, hãy viết tới <a href="mailto:support@aloiz.eu">support@aloiz.eu</a>.</p></details>
+      <h3>Trường học và gia đình</h3>
+      <details><summary>Có kết nối được với hệ thống của trường không?</summary><p>Hiện chỉ với các hệ thống ở Séc và Slovakia. Ở nơi khác, bạn chỉ cần chuyển tiếp email của trường, gửi ảnh chụp màn hình hoặc chụp tờ giấy báo.</p></details>
+      <details><summary>Mời bà vào chỉ để xem được không?</summary><p>Được. Ông bà và người trông trẻ chỉ có quyền xem và chỉ thấy những bé bạn chọn.</p></details>
+      <details><summary>Có dùng được khi cha mẹ thay nhau nuôi con không?</summary><p>Được. Bạn mời phụ huynh kia và chọn các con chung. Cả hai chỉ sửa mục của các con, những thứ khác vẫn riêng.</p></details>
+      <details><summary>Khi nào Aloiz gửi thông báo?</summary><p>Lúc 7:00, hôm nay có gì. Lúc 19:00, ngày mai có gì và cần chuẩn bị gì. Một ngày trước sự kiện, còn thiếu gì, và Chủ nhật là tổng quan tuần. Thông báo nào cũng tắt được.</p></details>
+      <h3>Tiền</h3>
+      <details><summary>Những gì miễn phí?</summary><p>Lịch, việc, mua sắm, thẻ cửa hàng, sinh nhật, thông báo và chia sẻ với gia đình. Thêm bốn Lojzík mỗi tháng. Các gói trả phí có thêm Lojzík và những mô-đun còn lại.</p></details>
+      <details><summary>Nếu hết Lojzík thì sao?</summary><p>Aloiz vẫn chạy, chỉ là không có AI. Lịch và việc vẫn dùng được, mục mới bạn tự thêm. Lojzík mới sẽ có vào đầu tháng.</p></details>
+      <details><summary>Ngừng trả tiền thì có mất dữ liệu không?</summary><p>Không. Bạn trở về gói Miễn phí và vẫn đọc được những gì đã lưu.</p></details>
+      <h3>Quyền riêng tư</h3>
+      <details><summary>Ai xem được dữ liệu của mình?</summary><p>Bạn và những người bạn mời vào gia đình. Tin nhắn được AI Claude của Anthropic xử lý nhưng AI không học từ dữ liệu của bạn. Dữ liệu được lưu trên máy chủ ở EU.</p></details>
+      <details><summary>Aloiz giữ ảnh và tin nhắn bao lâu?</summary><p>Chỉ khi còn cần. Aloiz xóa chúng một ngày sau sự kiện cuối cùng được tạo ra từ đó, còn với việc thì sau khi hoàn thành.</p></details>
+      <p class="all"><a href="https://aloiz.eu/faq">Tất cả câu hỏi và trả lời</a></p>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="h-konec">
+    <div>
+      <h2 id="h-konec">Có sẵn tin nhắn nào của trường không?</h2>
+      <p>Chụp lại và xem Aloiz ghi được gì.</p>
+      <a class="btn inv" href="https://aloiz.vercel.app/?lang=vi">Dùng thử không cần đăng ký</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Aloiz đang chạy thử nghiệm.<br>Người vận hành: Jakub Sluka</p>
+  <p><a href="mailto:support@aloiz.eu">support@aloiz.eu</a></p>
+  <p><a href="https://aloiz.eu/soukromi">Quyền riêng tư</a><a href="https://aloiz.eu/podminky">Điều khoản</a></p>
+</footer>
+<script src="/web/js/main.js"></script>
+</body>
+</html>

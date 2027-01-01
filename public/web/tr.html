@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script>
+// Kdo má na aloiz.eu aplikaci (přihlášení, ikona na ploše, návrat z přihlášení), jde rovnou do ní.
+// Cookie čte pravidlo v next.config.ts; sessionStorage brání smyčce bez signálu.
+try {
+  var own = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /[#&](access_token|error|error_code)=/.test(location.hash)
+    || /[?&](go|share|zabalit|kontrola|dnes|polozka|pozvanka|tyden|odlozit|uctenky|predplatne|auto|kronika|vydaje|navyky|code|error|error_code)=/.test(location.search);
+  for (var i = 0; !own && i < localStorage.length; i++) own = /^sb-.+-auth-token$|^aloiz-had-account$/.test(localStorage.key(i));
+  if (own && location.pathname === "/" && !sessionStorage.getItem("aloiz-to-app")) {
+    sessionStorage.setItem("aloiz-to-app", "1");
+    document.cookie = "aloiz-app=1; path=/; max-age=31536000; SameSite=Lax; Secure";
+    location.reload();
+  }
+} catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aloiz: kafandan at, o ilgilenir</title>
+<meta name="description" content="Okuldan gelen notun fotoğrafını çek, e-postayı ilet ya da sesli mesaj kaydet. Aloiz önemli olanı bulur ve zamanında hatırlatır. Belgeleri, arabayı ve giderleri de takip eder. Kayıt olmadan dene.">
+<meta name="facebook-domain-verification" content="wo59cp5fkmlsysl1i8cqph6vwmo80t">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://aloiz.eu/tr">
+<link rel="alternate" hreflang="cs" href="https://aloiz.eu/">
+<link rel="alternate" hreflang="en" href="https://aloiz.eu/en">
+<link rel="alternate" hreflang="sk" href="https://aloiz.eu/sk">
+<link rel="alternate" hreflang="pl" href="https://aloiz.eu/pl">
+<link rel="alternate" hreflang="de" href="https://aloiz.eu/de">
+<link rel="alternate" hreflang="es" href="https://aloiz.eu/es">
+<link rel="alternate" hreflang="fr" href="https://aloiz.eu/fr">
+<link rel="alternate" hreflang="it" href="https://aloiz.eu/it">
+<link rel="alternate" hreflang="pt" href="https://aloiz.eu/pt">
+<link rel="alternate" hreflang="tr" href="https://aloiz.eu/tr">
+<link rel="alternate" hreflang="ar" href="https://aloiz.eu/ar">
+<link rel="alternate" hreflang="hi" href="https://aloiz.eu/hi">
+<link rel="alternate" hreflang="id" href="https://aloiz.eu/id">
+<link rel="alternate" hreflang="vi" href="https://aloiz.eu/vi">
+<link rel="alternate" hreflang="uk" href="https://aloiz.eu/uk">
+<link rel="alternate" hreflang="x-default" href="https://aloiz.eu/en">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://aloiz.eu/tr">
+<meta property="og:title" content="Kafandan at gitsin. Aloiz ilgilenir.">
+<meta property="og:description" content="Okuldan gelen notun fotoğrafını çek, e-postayı ilet ya da sesli mesaj kaydet. Aloiz önemli olanı bulur ve zamanında hatırlatır. Belgeleri, arabayı ve giderleri de takip eder. Kayıt olmadan dene.">
+<meta property="og:image" content="https://aloiz.eu/web/img/tr/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/web/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/web/img/apple-icon.png">
+<link rel="preload" href="/web/fonts/urbanist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/web/fonts/urbanist-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/web/css/style.css">
+</head>
+<body>
+<a class="skip" href="#obsah">İçeriğe geç</a>
+
+<header class="top">
+  <a class="logo" href="#obsah"><img src="/web/img/logo.svg" width="614" height="260" alt="Aloiz, sayfanın başına dön"></a>
+  <nav aria-label="Ana menü">
+    <a href="#umi">Neler yapar</a>
+    <a href="#jak">Nasıl</a>
+    <a href="#moduly">Modüller</a>
+    <a href="#cenik">Fiyatlar</a>
+    <a href="#otazky">Sorular</a>
+  </nav>
+  <details class="langs">
+    <summary aria-label="Dil: Türkçe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><b>Türkçe</b><i>TR</i></summary>
+    <ul><li><a href="/cs" lang="cs" hreflang="cs" data-lang="cs">Čeština</a></li><li><a href="/en" lang="en" hreflang="en" data-lang="en">English</a></li><li><a href="/sk" lang="sk" hreflang="sk" data-lang="sk">Slovenčina</a></li><li><a href="/pl" lang="pl" hreflang="pl" data-lang="pl">Polski</a></li><li><a href="/de" lang="de" hreflang="de" data-lang="de">Deutsch</a></li><li><a href="/es" lang="es" hreflang="es" data-lang="es">Español</a></li><li><a href="/fr" lang="fr" hreflang="fr" data-lang="fr">Français</a></li><li><a href="/it" lang="it" hreflang="it" data-lang="it">Italiano</a></li><li><a href="/pt" lang="pt" hreflang="pt" data-lang="pt">Português</a></li><li><a href="/tr" lang="tr" hreflang="tr" data-lang="tr" aria-current="true">Türkçe</a></li><li><a href="/ar" lang="ar" hreflang="ar" data-lang="ar">العربية</a></li><li><a href="/hi" lang="hi" hreflang="hi" data-lang="hi">हिन्दी</a></li><li><a href="/id" lang="id" hreflang="id" data-lang="id">Bahasa Indonesia</a></li><li><a href="/vi" lang="vi" hreflang="vi" data-lang="vi">Tiếng Việt</a></li><li><a href="/uk" lang="uk" hreflang="uk" data-lang="uk">Українська</a></li></ul>
+  </details>
+  <a class="try" href="https://aloiz.vercel.app/?lang=tr">Dene</a>
+</header>
+
+<main id="obsah">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Kafandan at gitsin. <span>Aloiz ilgilenir<i class="dot"></i></span></h1>
+      <p>Okuldan gelen notun fotoğrafını çek, e-postayı ilet ya da sesli mesaj kaydet. Aloiz önemli olanı bulur ve zamanında hatırlatır. Belgeleri, arabayı ve giderleri de takip eder.</p>
+      <div class="act"><a class="btn" href="https://aloiz.vercel.app/?lang=tr">Kayıt olmadan dene</a><span>Çok yakında Google Play’de</span></div>
+    </div>
+    <div class="month" data-ev="Planetaryum gezisi" data-when="8 Aralık Salı, 8:00" role="img" aria-label="Noktalardan bir çember olarak aralık ayı. Ayın sekizinde planetaryum gezisi yazılı."></div>
+  </section>
+
+  <section class="quick" id="umi" aria-labelledby="h-umi">
+    <h2 id="h-umi">Neler yapabilir</h2>
+    <ul>
+      <li><h3>Senin yerine okur</h3><p>Fotoğraf, e-posta, mesaj ve ses kaydı. Tarihleri, görevleri ve çocuğun ne getireceğini bulur.</p></li>
+      <li><h3>Sorularını yanıtlar</h3><p>“Elif’in yüzmesi ne zaman?” Yaz ya da söyle, WhatsApp’tan bile olur.</p></li>
+      <li><h3>Zamanında hatırlatır</h3><p>Sabah bugün ne var. Akşam yarın için ne hazırlanacak. Pazar günü bütün hafta.</p></li>
+      <li><h3>Bütün aileyi takip eder</h3><p>Eşin düzenler, anneanne yalnızca bakar. Ortak velayette de işe yarar.</p></li>
+      <li><h3>Çocuk hastalanınca yardım eder</h3><p>Hastalığı kaydeder, mazeret yazısını hazırlar ve nelerin iptal edileceğini gösterir.</p></li>
+      <li><h3>Değişiklik ve çakışmaları fark eder</h3><p>Toplantı ertelendi ya da iki iş aynı saate mi geldi? Fark eder ve haber verir.</p></li>
+      <li><h3>Hepsini takvimine yazar</h3><p>Google, iPhone ve Outlook. Alıştığın yerden bakarsın.</p></li>
+      <li class="next"><a href="#moduly">Ve gider analizinden araç muayenesine 13 özellik daha</a></li>
+    </ul>
+  </section>
+
+  <section class="fridge" aria-labelledby="h-lednice">
+    <div class="door">
+      <h2 id="h-lednice">Buzdolabı artık kaldırmıyor. <span>Aloiz kaldırır.</span></h2>
+      <p class="lead">Biri e-postayla geldi, biri grupta duruyor, kalanı da cebindeki kâğıtta. Sen ise hepsini kafanda tutuyorsun.</p>
+      <ul class="slips">
+        <li class="s-form"><div>
+          <b>Gezi izin belgesi</b>
+          <span>Oğlumun / kızımın <u></u> geziye katılmasına izin veriyorum.</span>
+          <span class="sign">veli imzası</span></div></li>
+        <li class="s-chat"><div>
+          <small>3-B veliler, 21:47</small>
+          <q>Yarın yanlarında ne olacak, bilen var mı???</q>
+          <q>Atıştırmalık ve 100 TL. Galiba.</q>
+          <q>O çarşamba değil miydi?</q></div></li>
+        <li class="s-voice"><div>
+          <small>Anneanneden ses kaydı</small>
+          <span class="wave" aria-hidden="true"></span>
+          <small>2:36</small></div></li>
+        <li class="s-food"><div>
+          <b>Yemek listesi</b>
+          <span>Pzt mercimek</span><span>Sal tavuk, pilav</span><span class="ringed">Çar iptal et!</span></div></li>
+        <li class="s-swim"><div>
+          <b>Yüzme</b>
+          <span>her pazartesi 16:00</span><span>mayo, bone, 2 havlu</span></div></li>
+      </ul>
+      <i class="handle" aria-hidden="true"></i>
+    </div>
+  </section>
+
+  <section class="story" id="ukazka" aria-labelledby="h-ukazka">
+    <div class="stage">
+      <h2 id="h-ukazka">Okul roman yazar. <span>Aloiz tarihi not eder.</span></h2>
+      <div class="scene">
+        <p class="letter" data-time="8:00">Sayın veliler,<br>tematik planımız kapsamında ve elverişli trafik durumu göz önünde bulundurularak 3-B sınıfı <mark data-k="day">8 Aralık Salı günü</mark> bir <mark data-k="what">planetaryum gezisine</mark> katılacaktır. Öğrenciler <mark data-k="time">saat 8:00’de</mark> ana girişin önünde, zamanında ve uygun kıyafetle toplanacaktır. Giriş için yanlarında <mark data-k="bring">atıştırmalık ve 100 TL</mark> bulundurmalarını, tercihen imzalı bir zarf içinde, rica ederiz. İş birliğiniz için teşekkür eder, birlikte geçireceğimiz öğleden önceyi sabırsızlıkla bekleriz.</p>
+        <div class="result">
+          <p class="r-day"><b data-t="day">8</b><span>salı, aralık</span></p>
+          <p class="r-row"><small>8:00, Elif</small><strong><span data-t="what">Planetaryum gezisi</span></strong><em>etkinlik</em><i data-t="time" hidden></i></p>
+          <p class="r-row"><small>yanında, Elif</small><strong><span data-t="bring">Atıştırmalık ve 100 TL</span></strong><em>görev</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="check" aria-labelledby="h-mrkni">
+    <figure class="shot low"><img src="/web/img/tr/kontrola.webp" width="736" height="1316" loading="lazy" alt="Kontrol edilecek ekranı: Aloiz bir etkinlik ve iki görev buldu, her birinde onaylama, düzenleme ve silme düğmeleri var."></figure>
+    <div>
+      <h2 id="h-mrkni">O yazar, <span>sen sadece göz atarsın.</span></h2>
+      <p class="lead">Aloiz yanılabilir. Bu yüzden yeni kayıtlar, sen onaylayana ya da düzeltene kadar bir nokta taşır. Önemli tarihleri kafanın rahat olduğu bir ana bırak.</p>
+    </div>
+    <figure class="shot"><img src="/web/img/tr/dnes.webp" width="736" height="1316" loading="lazy" alt="Bugün ekranı: bütün ailenin günü sırayla, sabah fotoğraf çekimi, öğleden sonra yüzme."></figure>
+  </section>
+
+  <section class="tour" id="jak" aria-labelledby="h-jak">
+    <div class="tour-head">
+      <h2 id="h-jak">Nasıl çalışır?</h2>
+      <div class="arrows"><button type="button" data-d="-1" aria-label="Önceki kart"></button><button type="button" data-d="1" aria-label="Sonraki kart"></button></div>
+    </div>
+    <ul class="cards" tabindex="0" aria-label="Uygulama turundan kartlar">
+      <li><div class="art read"><div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <ul><li class="kid"><i></i>Hayvanat bahçesi<small>Cum 8:00</small></li><li><i></i>Terlik getir</li><li class="me"><i></i>Veli toplantısı<small>Sal 17:00</small></li></ul></div>
+        <h3>Benimle ne istersen paylaş</h3><p>Fotoğraf, metin, ses kaydı, WhatsApp, Messenger, Telegram ya da e-posta. Görevleri ve etkinlikleri ben yazarım.</p></li>
+      <li><ul class="art names"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Google</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Apple</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Outlook</li></ul>
+        <h3>Her şey takviminde</h3><p>Beni Google, Apple ya da Outlook takvimine bağla.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Ayarlar</li><li class="on"><span>E-posta iletme</span></li></ol>
+        <h3>E-postalarını bana ilet</h3><p>Okuldan gelen e-postayı ileteceğin adresi orada bulursun.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Ayarlar</li><li class="on">WhatsApp</li></ol>
+        <h3>WhatsApp’ı bağla</h3><p>Sonra sohbete fotoğraf, mesaj ve ses kaydı gönder. Messenger ve Telegram da aynı şekilde çalışır.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Ayarlar</li><li class="on">Telefondaki takvim</li></ol>
+        <h3>Takvimini bağla</h3><p>Google, iPhone ya da Outlook’u seç, her şeyi orada da gör.</p></li>
+    </ul>
+    <p class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></p>
+  </section>
+
+  <section class="family" id="rodina" aria-labelledby="h-rodina">
+    <div class="ring">
+      <ul>
+        <li class="p1 kid"><i></i><div><b>Can</b><span>9:00 kreşte fotoğraf çekimi</span></div></li>
+        <li class="p2"><i></i><div><b>Ben</b><span>15:30 Elif’i yüzmeye götür</span></div></li>
+        <li class="p3 kid"><i></i><div><b>Elif</b><span>16:00 yüzme</span></div></li>
+        <li class="p4"><i></i><div><b>Mehmet</b><span>bugün bir şey yok</span></div></li>
+      </ul>
+      <p class="out">Anneanne<br>ve bakıcı<i></i></p>
+    </div>
+    <div class="fam-text">
+      <h2 id="h-rodina">Anneanne bilir. <span>Anneanne silemez.</span></h2>
+      <p class="lead">Tam erişimi olan yetişkinler takvimi birlikte doldurur ve düzenler. Anneanne ya da bakıcı yalnızca okuyabilir: Kimi ne zaman alacağını görür, yanlışlıkla hiçbir şey silmez.</p>
+    </div>
+  </section>
+
+  <section class="mods" id="moduly" aria-labelledby="h-moduly">
+    <h2 id="h-moduly">Aile asistanı, <span><b class="lg"><em>a</em><svg viewBox="106 316 188 184" aria-hidden="true"><circle cx="200" cy="410" r="84"/><path d="M286 320V500"/></svg></b> ile <b class="lg"><em>z</em><svg viewBox="582 316 140 184" aria-hidden="true"><path d="M585.5 326H709L588.5 494H718"/></svg></b> arası</span></h2>
+    <p class="lead">İş okulla bitmiyor. Aloiz’in on dört modülü var. Birine dokun, uygulamadaki görünümüyle sana kendisi tanıtsın. <span class="test" hidden>5.1.2027’ye kadar hepsi ücretsiz.</span></p>
+    <div class="mlist">
+      <details name="modul" open><summary><span>Takvim</span></summary>
+        <p>Bütün ailenin etkinlikleri ve görevleri gün gün, ay ay; herkesin kendi rengi var. Bir güne dokunur, kimi ne beklediğini hemen görürsün.</p><div class="vi"><figure class="shot"><img src="/moduly/tr/calendar1.webp" width="736" height="1306" loading="lazy" alt="Takvim: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Görevler</span></summary>
+        <p>Ne yapılacak, kim ilgileniyor ve kaç gün kaldı. Okul mesajlarındaki görevleri buraya ben yazarım. Biteni işaretlemen yeter, bildirimin içinden bile olur.</p><div class="vi"><figure class="shot"><img src="/moduly/tr/tasks1.webp" width="736" height="1306" loading="lazy" alt="Görevler: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Alışveriş</span></summary>
+        <p>Bütün aile için ortak alışveriş listesi. Görevlerden ve mesajlardan alınacakları kendim eklerim, örneğin okul için renkli kâğıt. Biri evde yazar, öteki mağazada hemen görür ve işaretler.</p><div class="vi"><figure class="shot"><img src="/moduly/tr/shop1.webp" width="736" height="1306" loading="lazy" alt="Alışveriş: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Mağaza kartları</span></summary>
+        <p>Plastik kartlar evde kalabilir. Kartın fotoğrafını çeker, kasada kodu doğrudan telefondan gösterirsin. İnternet olmadan da çalışır ve her mağazanın uygulamasına gerek kalmaz.</p><div class="vi duo"><figure class="shot"><img src="/moduly/tr/cards1.webp" width="736" height="1306" loading="lazy" alt="Mağaza kartları: Aloiz uygulamasından ekran"></figure><figure class="shot"><img src="/moduly/tr/cards2.webp" width="736" height="1306" loading="lazy" alt="Mağaza kartları: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Doğum günleri ve yıl dönümleri</span></summary>
+        <p>Ailenin ve arkadaşların doğum günleri ile yıl dönümleri tek yerde. Kişilerinden aktarır ya da elle yazarsın. Kimin kaç yaşına gireceğini görürsün, sabah da kimi kutlayacağını hatırlatırım.</p><div class="vi"><figure class="shot"><img src="/moduly/tr/days1.webp" width="736" height="1306" loading="lazy" alt="Doğum günleri ve yıl dönümleri: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Alışkanlıklar<small>Standart planından itibaren</small></span></summary>
+        <p>Haftada üç kez spor, yatmadan önce kitap, daha çok su ya da daha az tatlı. Ben hatırlatırım, sen işaretler ve nasıl gittiğini görürsün. Kaçırılan bir gün hiçbir şeyi bozmaz. Hem sana hem çocuklara uygun.</p><div class="vi duo"><figure class="shot"><img src="/moduly/tr/habits1.webp" width="736" height="1306" loading="lazy" alt="Alışkanlıklar: Aloiz uygulamasından ekran"></figure><figure class="shot"><img src="/moduly/tr/habits2.webp" width="736" height="1306" loading="lazy" alt="Alışkanlıklar: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Fişler<small>Standart planından itibaren</small></span></summary>
+        <p>Fişin fotoğrafını alışverişten hemen sonra çek, kâğıt kaybolsa da olur. Mağazayı, fiyatı ve garantiyi okurum, garanti bitmeden haber veririm. İade ya da garanti gerektiğinde her şeyi hemen bulursun.</p><div class="vi"><figure class="shot"><img src="/moduly/tr/rc1.webp" width="736" height="1306" loading="lazy" alt="Fişler: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Giderler<small>Aile planından itibaren</small></span></summary>
+        <p>Banka ekstreni yüklersin, ödemeleri ben ayırırım: yemek, ev, çocuklar, araba. Bu ay ne kaldığını, hangi ödemelerin yaklaştığını ve nerede geçen aydan fazla harcadığını hemen görürsün.</p><div class="vi duo"><figure class="shot"><img src="/moduly/tr/exp1.webp" width="736" height="1306" loading="lazy" alt="Giderler: Aloiz uygulamasından ekran"></figure><figure class="shot"><img src="/moduly/tr/exp2.webp" width="736" height="1306" loading="lazy" alt="Giderler: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Abonelikler<small>Aile planından itibaren</small></span></summary>
+        <p>Film, müzik, spor salonu, telefon ve enerji bir arada. Aylık ve yıllık maliyetini ve ne zaman ödeneceğini görürsün. Hiçbir sözleşme senden habersiz uzamasın diye son iptal tarihini hatırlatırım.</p><div class="vi"><figure class="shot"><img src="/moduly/tr/subs1.webp" width="736" height="1306" loading="lazy" alt="Abonelikler: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Ders programı<small>Aile planından itibaren</small></span></summary>
+        <p>Ders programını fotoğraftan okurum. Kimin şu an hangi derste olduğunu ve ne zaman çıkacağını görürsün. Akşam yarın için hazırlanacakları hatırlatırım, örneğin beden eğitimi için eşofman.</p><div class="vi duo"><figure class="shot"><img src="/moduly/tr/tt1.webp" width="736" height="1306" loading="lazy" alt="Ders programı: Aloiz uygulamasından ekran"></figure><figure class="shot"><img src="/moduly/tr/tt2.webp" width="736" height="1306" loading="lazy" alt="Ders programı: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Harçlık<small>Aile planından itibaren</small></span></summary>
+        <p>Harçlıklar tek bakışta, yanında da Baba Bankası: çocuklar parasını sende biriktirir, sen de faiz verirsin. Yeni bisiklete ne zaman yeteceğini ve faizin ne kattığını kendileri görür. Para sende kalır, ben yalnızca hesabını tutarım.</p><div class="vi duo"><figure class="shot"><img src="/moduly/tr/pocket1.webp" width="736" height="1306" loading="lazy" alt="Harçlık: Aloiz uygulamasından ekran"></figure><figure class="shot"><img src="/moduly/tr/pocket2.webp" width="736" height="1306" loading="lazy" alt="Harçlık: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Süre takibi<small>Aile planından itibaren</small></span></summary>
+        <p>Bütün ailenin kimlikleri, pasaportları, ehliyetleri, kontrolleri, diş hekimi ve aşıları. Yeni belge için başvurmaya ya da randevu almaya vakit kalsın diye önceden hatırlatırım. Tatilden hemen önce süresi dolmuş pasaport derdi biter.</p><div class="vi"><figure class="shot"><img src="/moduly/tr/docs1.webp" width="736" height="1306" loading="lazy" alt="Süre takibi: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Araba<small>Aile planından itibaren</small></span></summary>
+        <p>Muayene, yağ değişimi, lastik değişimi, sigorta ve otoyol vinyeti tek yerde. Arada bir kilometre sayacının fotoğrafını çekmen yeter, kilometreye bağlı işleri de takip ederim. Arabanın sana kaça mal olduğunu da görürsün.</p><div class="vi duo"><figure class="shot"><img src="/moduly/tr/car1.webp" width="736" height="1306" loading="lazy" alt="Araba: Aloiz uygulamasından ekran"></figure><figure class="shot"><img src="/moduly/tr/car2.webp" width="736" height="1306" loading="lazy" alt="Araba: Aloiz uygulamasından ekran"></figure></div></details>
+      <details name="modul"><summary><span>Günlük<small>Aile planından itibaren</small></span></summary>
+        <p>Hep geri döneceğiniz bir aile günlüğü. Güne bir fotoğraf ve birkaç kelime eklersin, yanında kendi özel günlüğün de olur. Yıllar sonra o gün ne yaşadığınızı hatırlatırım, hepsini PDF olarak da kaydedebilirsin.</p><div class="vi"><figure class="shot"><img src="/moduly/tr/chron1.webp" width="736" height="1306" loading="lazy" alt="Günlük: Aloiz uygulamasından ekran"></figure></div></details>
+    </div>
+  </section>
+
+  <section class="privacy" id="soukromi" aria-labelledby="h-soukromi">
+    <h2 id="h-soukromi">Ne kilitli, <span>ne değil.</span></h2>
+    <div class="locks">
+      <div class="closed"><h3>Asıl belgeler</h3><p>Özgün fotoğraf, belge ve mesajları yalnızca senin cihazında bulunan bir anahtarla şifrelenmiş olarak saklarız.</p></div>
+      <div class="open"><h3>Tarihler ve görevler</h3><p>Aloiz’in bunlardan çıkardıkları bu şekilde şifrelenmez.</p></div>
+    </div>
+    <ul class="facts">
+      <li>Mesajları Anthropic’in yapay zekâsı Claude okur. Verilerinle eğitilmez.</li>
+      <li>Reklam ya da analiz çerezi yok.</li>
+      <li><a href="https://aloiz.eu/soukromi">Gizlilik politikasının tamamı</a></li>
+    </ul>
+  </section>
+
+  <section class="price" id="cenik" aria-labelledby="h-cenik">
+    <div class="price-head">
+      <h2 id="h-cenik">Bir Lojzík, <span>bir nokta<i class="dot"></i></span></h2>
+      <p class="lead">Ve yapay zekânın bir kullanımı: okunan bir fotoğraf, e-posta ya da ses kaydı veya yanıtlanan bir soru. Elle yazdıkların Lojzík harcamaz.</p>
+      <fieldset><legend>Nasıl ödemek istersin</legend>
+        <label><input type="radio" name="per" value="m" checked><span>Aylık</span></label>
+        <label><input type="radio" name="per" value="y"><span>Yıllık</span></label>
+      </fieldset>
+    </div>
+    <ol class="plans">
+      <li><div><h3>Ücretsiz</h3><p class="cost">0 CZK</p><p>Her ay 4 Lojzík</p><p class="incl">Takvim, Görevler, Alışveriş, Mağaza kartları, Doğum günleri ve yıl dönümleri</p></div><i class="dots d4" aria-hidden="true"></i></li>
+      <li><div><h3>Standart</h3><p class="cost" data-m="49 CZK aylık" data-y="490 CZK yıllık">49 CZK aylık</p><p>Her ay 25 Lojzík, yalnızca senin için</p><p class="incl">Ücretsiz planındaki her şey. Alışkanlıklar, Fişler</p></div><i class="dots d25" aria-hidden="true"></i></li>
+      <li><div><h3>Aile</h3><p class="cost" data-m="89 CZK aylık" data-y="890 CZK yıllık">89 CZK aylık</p><p>Her ay tüm aile için 50 Lojzík</p><p class="incl">Standart planındaki her şey. Giderler, Abonelikler, Ders programı, Harçlık, Süre takibi, Araba, Günlük</p></div><i class="dots d50" aria-hidden="true"></i></li>
+      <li class="big"><div><h3>Aile+</h3><p class="cost" data-m="199 CZK aylık" data-y="1 990 CZK yıllık">199 CZK aylık</p><p>Her ay tüm aile için 500 Lojzík, günde en fazla 20</p><p class="incl">Aile planındaki her şey. Günlük: istediğin kadar günlük, kayıt başına 5 fotoğrafa kadar</p></div><div class="field" aria-hidden="true"><i class="dots d500"></i><span>bir gün</span></div></li>
+    </ol>
+    <p class="vat">Fiyatlar Çek korunası cinsindendir ve KDV dahildir. Planlar Google Play’deki Aloiz uygulamasından alınır, son fiyat ödemeden önce orada görünür.</p>
+  </section>
+
+  <section class="faq" id="otazky" aria-labelledby="h-otazky">
+    <h2 id="h-otazky">Gruba <span>sormadan önce</span></h2>
+    <div>
+      <h3>Başlarken</h3>
+      <details open><summary>Aloiz yanılabilir mi?</summary><p>Evet. Senin yerine bir yapay zekâ okur ve bazen bir şeyi gözden kaçırır ya da farklı anlar. Önemli tarihleri her zaman asıl mesajdan kontrol et. Her kayıt düzenlenebilir ve silinebilir.</p></details>
+      <details><summary>Kayıt olmadan deneme nasıl?</summary><p>Aloiz’i açar, bir fotoğraf ya da belge okutursun. Özellikler sınırlıdır ve yapay zekâyı bir kez kullanabilirsin. Deneme verilerini 24 saat içinde sileriz.</p></details>
+      <details><summary>Bir şey yüklemem gerekiyor mu?</summary><p>Hayır. Aloiz iPhone, Android ve bilgisayarda tarayıcıda çalışır, ana ekranına da ekleyebilirsin. iPhone’da bildirimler yalnızca ana ekrandaki simgeden açtığında gelir. Google Play uygulaması yakında geliyor.</p></details>
+      <details><summary>Ona ne sorabilirim?</summary><p>Takvim ve görevlerle ilgili her şeyi: “Elif’in yüzmesi ne zaman?” ya da “Bu hafta ne ödemem gerekiyor?”. Yazabilir, konuşabilir ya da WhatsApp’tan sorabilirsin. Bir yanıt bir Lojzík eder.</p></details>
+      <details><summary>Aloiz hazır mı?</summary><p>Deneme aşamasında. Çalışıyor ama hâlâ ince ayar yapıyoruz. Bir şey takılırsa <a href="mailto:support@aloiz.eu">support@aloiz.eu</a> adresine yaz.</p></details>
+      <h3>Okul ve aile</h3>
+      <details><summary>Okulumuzun sistemine bağlanır mı?</summary><p>Şimdilik yalnızca Çekya ve Slovakya’da kullanılan sistemlere. Başka yerlerde okulun e-postasını iletmen, ekran görüntüsü göndermen ya da notun fotoğrafını çekmen yeter.</p></details>
+      <details><summary>Anneanneyi yalnızca baksın diye davet edebilir miyim?</summary><p>Evet. Büyükanneler, büyükbabalar ve bakıcılar yalnızca okuyabilir ve sadece senin seçtiğin çocukları görür.</p></details>
+      <details><summary>Ortak velayette işe yarar mı?</summary><p>Evet. Diğer ebeveyni davet eder, ortak çocukları seçersin. İkiniz de yalnızca onların kayıtlarını düzenlersiniz, geri kalanı ayrı kalır.</p></details>
+      <details><summary>Bildirimleri ne zaman gönderir?</summary><p>7:00’de bugün ne var. 19:00’da yarın seni ne bekliyor ve ne hazırlanacak. Etkinlikten bir gün önce neyin eksik olduğu, pazar günü de haftanın özeti. Her birini kapatabilirsin.</p></details>
+      <h3>Para</h3>
+      <details><summary>Neler ücretsiz?</summary><p>Takvim, görevler, alışveriş, mağaza kartları, doğum günleri, bildirimler ve aileyle paylaşım. Üstüne ayda dört Lojzík. Ücretli planlar daha çok Lojzík ve diğer modülleri ekler.</p></details>
+      <details><summary>Lojzík’lerim biterse ne olur?</summary><p>Aloiz çalışmaya devam eder, yalnızca yapay zekâ olmadan. Takvim ve görevler işler, yeni kayıtları elle eklersin. Yeni Lojzík’ler ay başında gelir.</p></details>
+      <details><summary>Ödemeyi bırakırsam verilerimi kaybeder miyim?</summary><p>Hayır. Ücretsiz plana dönersin ve kaydettiklerini okumaya devam edersin.</p></details>
+      <h3>Gizlilik</h3>
+      <details><summary>Verilerimi kim görür?</summary><p>Sen ve ailene davet ettiğin kişiler. Mesajları Anthropic’in yapay zekâsı Claude işler ama verilerinle eğitilmez. Veriler AB’deki sunucularda saklanır.</p></details>
+      <details><summary>Aloiz fotoğrafları ve mesajları ne kadar tutar?</summary><p>Yalnızca gerektiği sürece. Onlardan çıkan son etkinliğin ertesi günü, görevlerde ise görev tamamlandıktan sonra siler.</p></details>
+      <p class="all"><a href="https://aloiz.eu/faq">Bütün sorular ve yanıtlar</a></p>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="h-konec">
+    <div>
+      <h2 id="h-konec">Elinin altında okuldan bir mesaj var mı?</h2>
+      <p>Fotoğrafını çek ve Aloiz’in ne yazdığını gör.</p>
+      <a class="btn inv" href="https://aloiz.vercel.app/?lang=tr">Kayıt olmadan dene</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Aloiz deneme aşamasında.<br>İşleten: Jakub Sluka</p>
+  <p><a href="mailto:support@aloiz.eu">support@aloiz.eu</a></p>
+  <p><a href="https://aloiz.eu/soukromi">Gizlilik</a><a href="https://aloiz.eu/podminky">Koşullar</a></p>
+</footer>
+<script src="/web/js/main.js"></script>
+</body>
+</html>
