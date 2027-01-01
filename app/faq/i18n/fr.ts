@@ -287,7 +287,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Puis-je garder mes cartes de fidélité dans Aloiz ?",
     "a": [
-     "Oui. Sur l’écran Aujourd’hui, touche encore une fois **Aujourd’hui** en bas et, dans le tiroir, ouvre **Cartes de fidélité**, prends la carte en photo ou ajoute une capture d’écran de l’appli du magasin, et j’en récupère le code-barres ou le QR code. Tu peux aussi recopier le numéro. À la caisse, tu ouvres la carte et tu fais scanner le code, même sans réseau.",
+     "Oui. Ouvre **Courses** et passe en haut à **Cartes de fidélité**, prends la carte en photo ou ajoute une capture d’écran de l’appli du magasin, et j’en récupère le code-barres ou le QR code. Tu peux aussi recopier le numéro. À la caisse, tu ouvres la carte et tu fais scanner le code, même sans réseau.",
      "Tu peux avoir autant de cartes que tu veux, gratuitement. Toi seul(e) les vois, pas ta famille. Si un magasin change régulièrement le code dans son appli, la carte enregistrée n’y fonctionnera pas."
     ]
    },

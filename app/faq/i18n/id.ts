@@ -287,7 +287,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Bisakah aku menyimpan kartu pelanggan toko di Aloiz?",
     "a": [
-     "Bisa. Di layar Hari ini, ketuk **Hari ini** di bawah sekali lagi, lalu di laci buka **Kartu pelanggan**, foto kartunya atau unggah tangkapan layar dari aplikasi toko, lalu aku ambil barcode atau kode QR-nya. Nomornya juga bisa kamu ketik. Di kasir, buka kartunya dan biarkan kodenya dipindai, tanpa sinyal pun bisa.",
+     "Bisa. Buka **Belanja** dan pilih **Kartu pelanggan** di atas, foto kartunya atau unggah tangkapan layar dari aplikasi toko, lalu aku ambil barcode atau kode QR-nya. Nomornya juga bisa kamu ketik. Di kasir, buka kartunya dan biarkan kodenya dipindai, tanpa sinyal pun bisa.",
      "Kartunya boleh sebanyak yang kamu mau, gratis. Hanya kamu yang bisa melihatnya, keluarga tidak. Kalau toko rutin mengganti kode di aplikasinya, kartu yang disimpan tidak akan berfungsi di sana."
     ]
    },

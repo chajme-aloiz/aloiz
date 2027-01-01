@@ -287,7 +287,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Posso tenere in Aloiz le carte fedeltà dei negozi?",
     "a": [
-     "Sì. Nella schermata Oggi tocca ancora una volta **Oggi** in basso e nel cassetto apri **Carte fedeltà**, fotografa la carta o carica uno screenshot dall’app del negozio e io ne prendo il codice a barre o QR. Puoi anche scrivere il numero. In cassa apri la carta e fai leggere il codice, funziona anche senza segnale.",
+     "Sì. Apri **Spesa** e in alto passa a **Carte fedeltà**, fotografa la carta o carica uno screenshot dall’app del negozio e io ne prendo il codice a barre o QR. Puoi anche scrivere il numero. In cassa apri la carta e fai leggere il codice, funziona anche senza segnale.",
      "Puoi avere tutte le carte che vuoi, gratis. Le vedi solo tu, la famiglia no. Se un negozio cambia regolarmente il codice nella sua app, lì la carta salvata non funzionerà."
     ]
    },

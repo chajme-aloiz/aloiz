@@ -287,7 +287,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Czy mogę mieć w Aloizie karty lojalnościowe ze sklepów?",
     "a": [
-     "Tak. Na ekranie Dziś stuknij na dole jeszcze raz **Dziś** i w szufladzie otwórz **Karty lojalnościowe**, zrób zdjęcie karty albo dodaj zrzut ekranu z aplikacji sklepu, a ja odczytam z niego kod kreskowy lub QR. Numer możesz też przepisać. Przy kasie otwierasz kartę i dajesz kod do zeskanowania, działa to także bez zasięgu.",
+     "Tak. Otwórz **Zakupy** i u góry przełącz na **Karty lojalnościowe**, zrób zdjęcie karty albo dodaj zrzut ekranu z aplikacji sklepu, a ja odczytam z niego kod kreskowy lub QR. Numer możesz też przepisać. Przy kasie otwierasz kartę i dajesz kod do zeskanowania, działa to także bez zasięgu.",
      "Kart może być dowolnie dużo i są za darmo. Widzisz je tylko ty, rodzina nie. Jeśli sklep regularnie zmienia kod w swojej aplikacji, zapisana karta nie będzie tam działać."
     ]
    },

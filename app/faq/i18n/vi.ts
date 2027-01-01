@@ -287,7 +287,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Mình có thể lưu thẻ khách hàng của cửa hàng trong Aloiz không?",
     "a": [
-     "Có. Ở màn hình Hôm nay, chạm **Hôm nay** ở dưới thêm lần nữa và trong ngăn kéo, mở **Thẻ khách hàng**, chụp thẻ hoặc tải ảnh chụp màn hình từ ứng dụng của cửa hàng, mình sẽ lấy mã vạch hoặc mã QR từ đó. Bạn cũng có thể nhập số. Ở quầy thu ngân, bạn mở thẻ và để họ quét mã, không có sóng vẫn dùng được.",
+     "Có. Mở **Mua sắm** và chuyển sang **Thẻ khách hàng** ở phía trên, chụp thẻ hoặc tải ảnh chụp màn hình từ ứng dụng của cửa hàng, mình sẽ lấy mã vạch hoặc mã QR từ đó. Bạn cũng có thể nhập số. Ở quầy thu ngân, bạn mở thẻ và để họ quét mã, không có sóng vẫn dùng được.",
      "Bạn có thể lưu bao nhiêu thẻ tùy thích, miễn phí. Chỉ bạn thấy các thẻ, gia đình thì không. Nếu cửa hàng thường xuyên đổi mã trong ứng dụng của họ, thẻ đã lưu sẽ không dùng được ở đó."
     ]
    },

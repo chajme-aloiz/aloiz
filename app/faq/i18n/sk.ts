@@ -287,7 +287,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Môžem mať v Aloizovi zákaznícke karty z obchodov?",
     "a": [
-     "Áno. Na obrazovke Dnes ťukni dole ešte raz na **Dnes** a v zásuvke otvor **Zákaznícke karty**, odfoť kartičku alebo nahraj snímku obrazovky z aplikácie obchodu a ja z nej vezmem čiarový alebo QR kód. Číslo môžeš aj odpísať. Pri pokladni kartu otvoríš a necháš kód načítať, funguje to aj bez signálu.",
+     "Áno. Otvor **Nákup** a hore prepni na **Zákaznícke karty**, odfoť kartičku alebo nahraj snímku obrazovky z aplikácie obchodu a ja z nej vezmem čiarový alebo QR kód. Číslo môžeš aj odpísať. Pri pokladni kartu otvoríš a necháš kód načítať, funguje to aj bez signálu.",
      "Kariet môže byť, koľko chceš, a sú zadarmo. Vidíš ich len ty, rodina nie. Ak obchod kód vo svojej aplikácii pravidelne mení, uložená karta uňho fungovať nebude."
     ]
    },

@@ -287,7 +287,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Can I keep my store loyalty cards in Aloiz?",
     "a": [
-     "Yes. On the Today screen, tap **Today** at the bottom once more and in the drawer open **Loyalty cards**, photograph the card or upload a screenshot from the store’s app, and I’ll take the barcode or QR code from it. You can also type in the number. At the till, open the card and have the code scanned; it works without signal too.",
+     "Yes. Open **Shopping** and switch to **Loyalty cards** at the top, photograph the card or upload a screenshot from the store’s app, and I’ll take the barcode or QR code from it. You can also type in the number. At the till, open the card and have the code scanned; it works without signal too.",
      "You can have as many cards as you like, for free. Only you can see them, not your family. If a store regularly changes the code in its app, a saved card won’t work there."
     ]
    },
