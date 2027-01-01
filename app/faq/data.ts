@@ -76,7 +76,8 @@ export const FAQ: FaqCat[] = [
      "- **Nahrát** – obrázek, screenshot, PDF nebo Word (.docx),",
      "- **Vlastní text** – vložíš zkopírovanou zprávu,",
      "- **Hlasovka** – klepneš na mikrofon a řekneš to („Kuba má ve středu v deset zubaře“),",
-     "- **Zadat ručně** – vyplníš formulář sám, bez AI."
+     "- **Zadat ručně** – vyplníš formulář sám, bez AI.",
+     "Stačí jedna věta: „babička má 14. března narozeniny“, „Ema má horečku, do pátku je doma“, „občanka mi platí do května“, „Kuba by chtěl lego“, „Ema dostala 50 Kč“ nebo „přihlášku jsem odevzdal“. Po přidání ti nahoře ukážu, **do kterého modulu** jsem to zapsal, a klepnutím ho otevřeš."
     ]
    },
    {

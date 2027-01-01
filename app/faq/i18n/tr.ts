@@ -73,7 +73,8 @@ const FAQ: FaqCat[] = [
      "- **Yükle** – bir görsel, ekran görüntüsü, PDF veya Word (.docx),",
      "- **Kendi metnin** – kopyaladığın bir mesajı yapıştırırsın,",
      "- **Sesli mesaj** – mikrofona dokunup söylersin («Kuba’nın çarşamba saat onda dişçisi var»),",
-     "- **Elle gir** – formu yapay zekâ olmadan kendin doldurursun."
+     "- **Elle gir** – formu yapay zekâ olmadan kendin doldurursun.",
+     "Tek cümle yeter: “büyükannenin doğum günü 14 Mart”, “Ema’nın ateşi var, cumaya kadar evde”, “kimliğim mayısa kadar geçerli”, “Kuba Lego istiyor”, “Ema 50 lira aldı” ya da “başvuruyu teslim ettim”. Ekledikten sonra üstte **hangi modüle** yazdığımı gösteririm, dokunarak açarsın."
     ]
    },
    {

@@ -1280,7 +1280,8 @@ html.today-sticky-on .bgbar{inset-block-start:calc(max(24px,env(safe-area-inset-
 .kamb:disabled{opacity:.5}
 .kamdlg .thumbs{justify-content:center}
 .kamsaid{margin-top:12px;font-weight:500;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.kamdlg .kam{margin-top:20px}
+.kamdlg .kam{margin-top:20px;flex-wrap:wrap;justify-content:center;gap:14px 4px}
+.kamdlg .kamb{flex:0 0 calc(25% - 3px)}
 .ttin input::-webkit-calendar-picker-indicator{display:none!important}
 .ttpick{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .ttpick[hidden]{display:none}
