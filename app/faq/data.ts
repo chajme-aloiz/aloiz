@@ -290,7 +290,7 @@ export const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Můžu mít v Aloizovi zákaznické karty z obchodů?",
     "a": [
-     "Ano. Na obrazovce Dnes klepni dole ještě jednou na **Dnes** a v zásuvce otevři **Zákaznické karty**, vyfoť kartičku nebo nahraj snímek obrazovky z aplikace obchodu a já z něj vezmu čárový nebo QR kód. Číslo můžeš i opsat. U pokladny kartu otevřeš a necháš kód načíst, funguje to i bez signálu.",
+     "Ano. Otevři **Nákup** a nahoře přepni na **Zákaznické karty**, vyfoť kartičku nebo nahraj snímek obrazovky z aplikace obchodu a já z něj vezmu čárový nebo QR kód. Číslo můžeš i opsat. U pokladny kartu otevřeš a necháš kód načíst, funguje to i bez signálu.",
      "Karet může být, kolik chceš, a jsou zdarma. Vidíš je jen ty, rodina ne. Pokud obchod kód ve své aplikaci pravidelně mění, uložená karta u něj fungovat nebude."
     ]
    },

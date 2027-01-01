@@ -2050,6 +2050,8 @@ button.ttwork{cursor:pointer}
 .ktgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
 .ktgrid .empty{grid-column:1 / -1}
 .ktfind{margin-top:14px}
+.dlg.ktpick{display:flex;flex-direction:column;max-height:calc(100dvh - 48px)}
+.ktpick .ktgrid{margin-top:14px;overflow-y:auto;min-height:0}
 .ktcard{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:10px;aspect-ratio:1.586;min-width:0;padding:12px 14px;border:none;border-radius:16px;background:var(--kt);color:#fff;text-align:start;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .ktcard.held{opacity:.8}
 .ktcard.swipedelete.swiping{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9.5 7V4.8h5V7M6.5 7l.9 12.2c.1.9.8 1.6 1.7 1.6h5.8c.9 0 1.6-.7 1.7-1.6L17.5 7M10 11v6M14 11v6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:24px 24px;background-color:var(--kt)}

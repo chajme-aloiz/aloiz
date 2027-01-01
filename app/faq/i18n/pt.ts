@@ -287,7 +287,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Posso ter no Aloiz os cartões de fidelidade das lojas?",
     "a": [
-     "Sim. Na tela Hoje, toque mais uma vez em **Hoje** embaixo e, na gaveta, abra **Cartões de fidelidade**, fotografe o cartão ou envie uma captura de tela do app da loja e eu pego o código de barras ou QR. Você também pode digitar o número. No caixa, abra o cartão e deixe lerem o código; funciona até sem sinal.",
+     "Sim. Abra **Compras** e mude em cima para **Cartões de fidelidade**, fotografe o cartão ou envie uma captura de tela do app da loja e eu pego o código de barras ou QR. Você também pode digitar o número. No caixa, abra o cartão e deixe lerem o código; funciona até sem sinal.",
      "Você pode ter quantos cartões quiser, de graça. Só você os vê, a família não. Se uma loja muda o código no app com frequência, o cartão salvo não vai funcionar nela."
     ]
    },

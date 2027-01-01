@@ -287,7 +287,7 @@ const FAQ: FaqCat[] = [
     "id": "zakaznicke-karty",
     "q": "Kann ich Kundenkarten in Aloiz speichern?",
     "a": [
-     "Ja. Tippe auf dem Bildschirm Heute unten noch einmal auf **Heute** und öffne in der Schublade die **Kundenkarten**, fotografiere die Karte oder lade einen Screenshot aus der App des Geschäfts hoch, und ich übernehme den Strichcode oder QR-Code. Du kannst die Nummer auch abtippen. An der Kasse öffnest du die Karte und lässt den Code scannen, das geht auch ohne Empfang.",
+     "Ja. Öffne **Einkauf** und wechsle oben zu **Kundenkarten**, fotografiere die Karte oder lade einen Screenshot aus der App des Geschäfts hoch, und ich übernehme den Strichcode oder QR-Code. Du kannst die Nummer auch abtippen. An der Kasse öffnest du die Karte und lässt den Code scannen, das geht auch ohne Empfang.",
      "Du kannst beliebig viele Karten speichern, kostenlos. Nur du siehst sie, die Familie nicht. Wenn ein Geschäft den Code in seiner App regelmäßig ändert, funktioniert die gespeicherte Karte dort nicht."
     ]
    },
