@@ -2400,7 +2400,10 @@ html.hashero .fab:not(.open){z-index:2}
 .hbfreq{margin:6px 0 0}
 .hbend{margin-top:16px}
 .hbend .note{margin:4px 0 12px}
-.hbstat{margin-top:16px}
+.hbstat,.hbper{margin-top:16px}
+.hbper>b{font-size:20px;font-weight:600}
+.hbper>span{color:var(--muted);font-size:15px;margin-inline-start:6px}
+.hbper .note{margin:6px 0 0}
 .hbpct{display:block;font-size:44px;line-height:1.05;font-weight:600;letter-spacing:-.02em}
 .hbstat>small,.hbrows small{display:block;color:var(--muted);font-size:14px}
 .hbrows{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
