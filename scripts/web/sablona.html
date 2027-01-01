@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="{{l}}"{{dir}}>
+<head>
+<meta charset="utf-8">
+<script>
+// Kdo má na aloiz.eu aplikaci (přihlášení, ikona na ploše, návrat z přihlášení), jde rovnou do ní.
+// Cookie čte pravidlo v next.config.ts; sessionStorage brání smyčce bez signálu.
+try {
+  var own = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /[#&](access_token|error|error_code)=/.test(location.hash)
+    || /[?&](go|share|zabalit|kontrola|dnes|polozka|pozvanka|tyden|odlozit|uctenky|predplatne|auto|kronika|vydaje|navyky|code|error|error_code)=/.test(location.search);
+  for (var i = 0; !own && i < localStorage.length; i++) own = /^sb-.+-auth-token$|^aloiz-had-account$/.test(localStorage.key(i));
+  if (own && location.pathname === "/" && !sessionStorage.getItem("aloiz-to-app")) {
+    sessionStorage.setItem("aloiz-to-app", "1");
+    document.cookie = "aloiz-app=1; path=/; max-age=31536000; SameSite=Lax; Secure";
+    location.reload();
+  }
+} catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<meta name="facebook-domain-verification" content="wo59cp5fkmlsysl1i8cqph6vwmo80t">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="{{url}}">
+{{hreflang}}
+<meta property="og:type" content="website">
+<meta property="og:locale" content="{{og}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:title" content="{{og.t}}">
+<meta property="og:description" content="{{og.d}}">
+<meta property="og:image" content="https://aloiz.eu{{nahled}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/web/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/web/img/apple-icon.png">
+{{pisma}}
+<link rel="stylesheet" href="/web/css/style.css">
+</head>
+<body>
+<a class="skip" href="#obsah">{{skip}}</a>
+
+<header class="top">
+  <a class="logo" href="#obsah"><img src="/web/img/logo.svg" width="614" height="260" alt="{{logo}}"></a>
+  <nav aria-label="{{nav}}">
+    <a href="#umi">{{n.can}}</a>
+    <a href="#jak">{{n.how}}</a>
+    <a href="#moduly">{{n.mod}}</a>
+    <a href="#cenik">{{n.price}}</a>
+    <a href="#otazky">{{n.faq}}</a>
+  </nav>
+  <details class="langs">
+    <summary aria-label="{{lang}}: {{jmeno}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><b>{{jmeno}}</b><i>{{code}}</i></summary>
+    <ul>{{jazyky}}</ul>
+  </details>
+  <a class="try" href="{{app}}">{{try}}</a>
+</header>
+
+<main id="obsah">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>{{h1}}</h1>
+      <p>{{hero}}</p>
+      <div class="act"><a class="btn" href="{{app}}">{{btn}}</a><span>{{soon}}</span></div>
+    </div>
+    <div class="month" data-ev="{{r.ev}}" data-when="{{when}}" role="img" aria-label="{{month}}"></div>
+  </section>
+
+  <section class="quick" id="umi" aria-labelledby="h-umi">
+    <h2 id="h-umi">{{q.h}}</h2>
+    <ul>
+      <li><h3>{{q1.h}}</h3><p>{{q1}}</p></li>
+      <li><h3>{{q2.h}}</h3><p>{{q2}}</p></li>
+      <li><h3>{{q3.h}}</h3><p>{{q3}}</p></li>
+      <li><h3>{{q4.h}}</h3><p>{{q4}}</p></li>
+      <li><h3>{{q5.h}}</h3><p>{{q5}}</p></li>
+      <li><h3>{{q6.h}}</h3><p>{{q6}}</p></li>
+      <li><h3>{{q7.h}}</h3><p>{{q7}}</p></li>
+      <li class="next"><a href="#moduly">{{q.next}}</a></li>
+    </ul>
+  </section>
+
+  <section class="fridge" aria-labelledby="h-lednice">
+    <div class="door">
+      <h2 id="h-lednice">{{fr.h}}</h2>
+      <p class="lead">{{fr}}</p>
+      <ul class="slips">
+        <li class="s-form"><div>
+          <b>{{sf.b}}</b>
+          <span>{{sf}}</span>
+          <span class="sign">{{sf.s}}</span></div></li>
+        <li class="s-chat"><div>
+          <small>{{sc.b}}</small>
+          <q>{{sc1}}</q>
+          <q>{{sc2}}</q>
+          <q>{{sc3}}</q></div></li>
+        <li class="s-voice"><div>
+          <small>{{sv}}</small>
+          <span class="wave" aria-hidden="true"></span>
+          <small>2:36</small></div></li>
+        <li class="s-food"><div>
+          <b>{{sm.b}}</b>
+          {{sm}}</div></li>
+        <li class="s-swim"><div>
+          <b>{{sp.b}}</b>
+          {{sp}}</div></li>
+      </ul>
+      <i class="handle" aria-hidden="true"></i>
+    </div>
+  </section>
+
+  <section class="story" id="ukazka" aria-labelledby="h-ukazka">
+    <div class="stage">
+      <h2 id="h-ukazka">{{st.h}}</h2>
+      <div class="scene">
+        <p class="letter" data-time="{{cas}}">{{letter}}</p>
+        <div class="result">
+          <p class="r-day"><b data-t="day">8</b><span>{{r.day}}</span></p>
+          <p class="r-row">{{r.t}}<strong><span data-t="what">{{r.ev}}</span></strong>{{r.e}}<i data-t="time" hidden></i></p>
+          <p class="r-row">{{r.b}}<strong><span data-t="bring">{{r.br}}</span></strong>{{r.u}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="check" aria-labelledby="h-mrkni">
+    <figure class="shot low"><img src="{{kontrola}}" width="736" height="1316" loading="lazy" alt="{{a.check}}"></figure>
+    <div>
+      <h2 id="h-mrkni">{{ck.h}}</h2>
+      <p class="lead">{{ck}}</p>
+    </div>
+    <figure class="shot"><img src="{{dnes}}" width="736" height="1316" loading="lazy" alt="{{a.today}}"></figure>
+  </section>
+
+  <section class="tour" id="jak" aria-labelledby="h-jak">
+    <div class="tour-head">
+      <h2 id="h-jak">{{t.h}}</h2>
+      <div class="arrows"><button type="button" data-d="-1" aria-label="{{t.prev}}"></button><button type="button" data-d="1" aria-label="{{t.nextc}}"></button></div>
+    </div>
+    <ul class="cards" tabindex="0" aria-label="{{t.aria}}">
+      <li><div class="art read"><div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <ul>{{t.list}}</ul></div>
+        <h3>{{t1.h}}</h3><p>{{t1}}</p></li>
+      <li><ul class="art names"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Google</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Apple</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Outlook</li></ul>
+        <h3>{{t2.h}}</h3><p>{{t2}}</p></li>{{#csk}}
+      <li><ul class="art names"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.5v4c1.4 1.3 3 2 5 2s3.6-.7 5-2v-4"/></svg>Bakaláři</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.5v4c1.4 1.3 3 2 5 2s3.6-.7 5-2v-4"/></svg>EduPage</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.5v4c1.4 1.3 3 2 5 2s3.6-.7 5-2v-4"/></svg>Škola OnLine</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.5v4c1.4 1.3 3 2 5 2s3.6-.7 5-2v-4"/></svg>Twigsee</li></ul>
+        <h3>{{t3.h}}</h3><p>{{t3}}</p></li>{{/csk}}{{#csk}}
+      <li><ul class="art names"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M5.5 4v4.5a2.5 2.5 0 0 0 5 0V4M16.5 20v-7M16.5 13c-2 0-2.5-2-2.5-4.500S15 4 16.500 4z"/></svg>Strava.cz</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M5.5 4v4.5a2.5 2.5 0 0 0 5 0V4M16.5 20v-7M16.5 13c-2 0-2.5-2-2.5-4.500S15 4 16.500 4z"/></svg>iCanteen</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M5.5 4v4.5a2.5 2.5 0 0 0 5 0V4M16.5 20v-7M16.5 13c-2 0-2.5-2-2.5-4.500S15 4 16.500 4z"/></svg>MobilKredit</li></ul>
+        <h3>{{t4.h}}</h3><p>{{t4}}</p></li>{{/csk}}
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>{{set}}</li><li class="on">{{set.mail}}</li></ol>
+        <h3>{{t5.h}}</h3><p>{{t5}}</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>{{set}}</li><li class="on">WhatsApp</li></ol>
+        <h3>{{t6.h}}</h3><p>{{t6}}</p></li>{{#csk}}
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>{{set}}</li><li class="on">{{set.sch}}</li></ol>
+        <h3>{{t7.h}}</h3><p>{{t7}}</p></li>{{/csk}}
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>{{set}}</li><li class="on">{{set.cal}}</li></ol>
+        <h3>{{t8.h}}</h3><p>{{t8}}</p></li>
+    </ul>
+    <p class="steps" aria-hidden="true">{{steps}}</p>
+  </section>
+
+  <section class="family" id="rodina" aria-labelledby="h-rodina">
+    <div class="ring">
+      <ul>
+        <li class="p1 kid"><i></i><div>{{f.k2}}</div></li>
+        <li class="p2"><i></i><div>{{f.me}}</div></li>
+        <li class="p3 kid"><i></i><div>{{f.k1}}</div></li>
+        <li class="p4"><i></i><div>{{f.pa}}</div></li>
+      </ul>
+      <p class="out">{{f.out}}<i></i></p>
+    </div>
+    <div class="fam-text">
+      <h2 id="h-rodina">{{f.h}}</h2>
+      <p class="lead">{{f}}</p>
+    </div>
+  </section>
+
+  <section class="mods" id="moduly" aria-labelledby="h-moduly">
+    <h2 id="h-moduly">{{md.h}}</h2>
+    <p class="lead">{{md}} <span class="test" hidden>{{md.test}}</span></p>
+    <div class="mlist">
+{{moduly}}
+    </div>
+  </section>
+
+  <section class="privacy" id="soukromi" aria-labelledby="h-soukromi">
+    <h2 id="h-soukromi">{{p.h}}</h2>
+    <div class="locks">
+      <div class="closed"><h3>{{p1.h}}</h3><p>{{p1}}</p></div>
+      <div class="open"><h3>{{p2.h}}</h3><p>{{p2}}</p></div>
+    </div>
+    <ul class="facts">
+      <li>{{p.f1}}</li>
+      <li>{{p.f2}}</li>
+      <li><a href="https://aloiz.eu/soukromi">{{p.all}}</a></li>
+    </ul>
+  </section>
+
+  <section class="price" id="cenik" aria-labelledby="h-cenik">
+    <div class="price-head">
+      <h2 id="h-cenik">{{c.h}}</h2>
+      <p class="lead">{{c}}</p>
+      <fieldset><legend>{{c.leg}}</legend>
+        <label><input type="radio" name="per" value="m" checked><span>{{c.m}}</span></label>
+        <label><input type="radio" name="per" value="y"><span>{{c.y}}</span></label>
+      </fieldset>
+    </div>
+    <ol class="plans">
+{{plany}}
+    </ol>
+    <p class="vat">{{c.vat}}</p>
+  </section>
+
+  <section class="faq" id="otazky" aria-labelledby="h-otazky">
+    <h2 id="h-otazky">{{o.h}}</h2>
+    <div>
+{{otazky}}
+      <p class="all"><a href="https://aloiz.eu/faq">{{o.all}}</a></p>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="h-konec">
+    <div>
+      <h2 id="h-konec">{{e.h}}</h2>
+      <p>{{e}}</p>
+      <a class="btn inv" href="{{app}}">{{btn}}</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>{{z}}</p>
+  <p><a href="mailto:support@aloiz.eu">support@aloiz.eu</a></p>
+  <p><a href="https://aloiz.eu/soukromi">{{z.p}}</a><a href="https://aloiz.eu/podminky">{{z.t}}</a></p>
+</footer>
+<script src="/web/js/main.js"></script>
+</body>
+</html>

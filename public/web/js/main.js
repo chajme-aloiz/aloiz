@@ -4,12 +4,22 @@
   const calm = matchMedia("(prefers-reduced-motion:reduce)");
 
   // Měsíc v úvodu: prosinec 2026 začíná v úterý, každý den je tečka
-  $(".month").innerHTML = Array.from({length: 31}, (_, n) => {
+  const month = $(".month");
+  month.innerHTML = Array.from({length: 31}, (_, n) => {
     const slot = n + 1, x = 14.5 + (slot % 7) * 11.8, y = 24 + Math.floor(slot / 7) * 11.8;
     return n === 7 ? `<b style="left:${x}%;top:${y}%">8</b>` : `<i style="left:${x}%;top:${y}%"></i>`;
-  }).join("") + "<p><strong>Exkurze do planetária</strong><br>úterý 8. 12. v 8.00</p>";
+  }).join("") + `<p><strong>${month.dataset.ev}</strong><br>${month.dataset.when}</p>`;
 
   $(".wave").innerHTML = [8,16,28,14,36,44,22,30,12,26,40,18,34,24,10,20,38,28,14,8,18,30,12,6].map(h => `<i style="height:${h}px"></i>`).join("");
+
+  // Jazyk: zvolený si zapamatuje cookie (čte ji next.config.ts a stránky otázek, soukromí a podmínek).
+  // Ty se otevřou v jazyce, ve kterém kdo čte web. Nabídku zavře klepnutí vedle a Escape.
+  const langs = $(".langs");
+  const keep = l => { document.cookie = `aloiz-lang=${l}; path=/; max-age=31536000; SameSite=Lax; Secure`; };
+  for (const a of $$("a", langs)) a.addEventListener("click", () => keep(a.dataset.lang));
+  for (const a of $$('a[href^="https://aloiz.eu/"]')) a.addEventListener("click", () => keep(document.documentElement.lang));
+  document.addEventListener("click", e => { if (!langs.contains(e.target)) langs.open = false; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && langs.open) { langs.open = false; $("summary", langs).focus(); } });
 
   // Lísteček se po klepnutí zhoupne na magnetu
   for (const b of $$(".slips li>div")) {
@@ -23,15 +33,16 @@
 
   // Karty: šipky a tečky podle toho, kde zrovna jsi
   const cards = $(".cards"), steps = $$(".steps i"), arrows = $$(".arrows button");
+  const rtl = document.dir === "rtl" ? -1 : 1; // zprava doleva jde posun do záporných čísel
   const mark = () => {
-    const first = cards.firstElementChild, step = first.nextElementSibling.offsetLeft - first.offsetLeft;
-    const end = cards.scrollLeft + cards.clientWidth >= cards.scrollWidth - 4;
-    const at = end ? steps.length - 1 : Math.round(cards.scrollLeft / step);
+    const first = cards.firstElementChild, step = Math.abs(first.nextElementSibling.offsetLeft - first.offsetLeft), left = cards.scrollLeft * rtl;
+    const end = left + cards.clientWidth >= cards.scrollWidth - 4;
+    const at = end ? steps.length - 1 : Math.round(left / step);
     steps.forEach((d, i) => d.classList.toggle("on", i === at));
-    arrows[0].disabled = cards.scrollLeft < 4; arrows[1].disabled = end;
+    arrows[0].disabled = left < 4; arrows[1].disabled = end;
     return step;
   };
-  arrows.forEach(b => b.addEventListener("click", () => cards.scrollBy({left: b.dataset.d * mark(), behavior: calm.matches ? "auto" : "smooth"})));
+  arrows.forEach(b => b.addEventListener("click", () => cards.scrollBy({left: b.dataset.d * mark() * rtl, behavior: calm.matches ? "auto" : "smooth"})));
   cards.addEventListener("scroll", mark, {passive: true}); addEventListener("resize", mark); mark();
 
   // Moduly: na počítači je vždycky jeden otevřený a snímky stojí vedle něj
@@ -66,7 +77,7 @@
       const time = src.dataset.k === "time", day = src.dataset.k === "day", to = time ? $(".r-row small", result) : dst;
       const el = document.createElement("div"); el.className = "fly"; el.setAttribute("aria-hidden", "true");
       const a = document.createElement("span"), b = document.createElement("span");
-      a.textContent = src.textContent; b.textContent = time ? "8.00" : dst.textContent; el.append(a, b); stage.append(el);
+      a.textContent = src.textContent; b.textContent = time ? letter.dataset.time : dst.textContent; el.append(a, b); stage.append(el);
       a.style.fontSize = fs + "px"; const ds = parseFloat(getComputedStyle(to).fontSize); b.style.fontSize = ds + "px";
       if (time) b.style.fontWeight = 500; if (day) b.style.fontWeight = 300;
       const to2 = box(to, 0, 0); if (time) to2.w = b.offsetWidth;

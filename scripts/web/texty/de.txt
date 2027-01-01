@@ -1,0 +1,146 @@
+k1: Emma
+k2: Jonas
+pa: Tom
+title: Aloiz: Kopf frei, er kümmert sich darum
+desc: Fotografiere den Zettel aus der Schule, leite eine E-Mail weiter oder sprich eine Sprachnachricht. Aloiz findet, was wichtig ist, und erinnert dich rechtzeitig. Er behält auch Dokumente, Auto und Ausgaben im Blick. Ohne Anmeldung testen.
+skip: Zum Inhalt springen
+logo: Aloiz, zum Seitenanfang
+nav: Hauptmenü
+lang: Sprache
+n.can: Was er kann
+n.how: So geht’s
+n.mod: Module
+n.price: Preise
+n.faq: Fragen
+try: Testen
+h1: Mach den <br>Kopf frei. <span>Aloiz macht das</span>
+hero: Fotografiere den Zettel aus der Schule, leite eine <span class="nw">E-Mail</span> weiter oder sprich eine Sprachnachricht. Aloiz findet, was wichtig ist, und erinnert dich rechtzeitig. Er behält auch Dokumente, Auto und Ausgaben im Blick.
+btn: Ohne Anmeldung testen
+soon: Bald bei Google Play
+month: Der Dezember als Kreis aus Punkten. Am achten ist ein Ausflug ins Planetarium eingetragen.
+when: Dienstag, 8.12. um 8:00
+q.h: Was er alles kann
+q1.h: Liest für dich
+q1: Foto, <span class="nw">E-Mail</span>, Nachricht und Sprachnachricht. Er findet Termine, Aufgaben und was dein Kind mitbringen soll.
+q2.h: Beantwortet Fragen
+q2: „Wann hat Emma wieder Schwimmen?“ Einfach schreiben oder sagen, auch per WhatsApp.
+q3.h: Erinnert rechtzeitig
+q3: Morgens, was heute ansteht. Abends, was für morgen einzupacken ist. Sonntags die ganze Woche im Überblick.
+q4.h: Hat die ganze Familie im Blick
+q4: Dein Partner bearbeitet, Oma liest nur mit. Auch das Wechselmodell ist kein Problem.
+q5.h: Hilft, wenn ein Kind krank wird
+q5: Er trägt die Krankheit ein, bereitet die Entschuldigung vor und zeigt, was abzusagen ist.
+q6.h: Bemerkt Änderungen und Konflikte
+q6: Der Elternabend ist verschoben oder zwei Dinge fallen zusammen? Er merkt es und sagt dir Bescheid.
+q7.h: Trägt alles in deinen Kalender ein
+q7: Google, iPhone und Outlook. Du schaust dort nach, wo du es gewohnt bist.
+q.next: Und 13 weitere Extras, von der Ausgabenanalyse bis zum TÜV-Termin
+fr.h: Der Kühlschrank kann nicht mehr. <span>Aloiz schon.</span>
+fr: Etwas kam per <span class="nw">E-Mail</span>, etwas steht im Gruppenchat und der Rest auf einem Zettel in der Tasche. Und du hast alles im Kopf.
+sf.b: Einverständnis Ausflug
+sf: Ich bin einverstanden, dass mein Sohn / meine Tochter <u></u> am Ausflug teilnimmt.
+sf.s: Unterschrift der Eltern
+sc.b: Eltern 3b, 21:47
+sc1: Weiß jemand, was sie morgen mitbringen sollen???
+sc2: Pausenbrot und 5 €. Glaub ich.
+sc3: Ist das nicht erst am Mittwoch?
+sv: Sprachnachricht von Oma
+sm.b: Speiseplan
+sm: Mo Linseneintopf | Di Hähnchen, Reis | Mi abmelden!
+sp.b: Schwimmen
+sp: jeden Montag um 16:00 | Badehose, Kappe, 2× Handtuch
+st.h: Die Schule schreibt Romane. <span>Aloiz notiert Termine.</span>
+letter: Liebe Eltern,<br>im Rahmen unseres Themenplans und mit Rücksicht auf die günstige Verkehrslage nimmt die Klasse 3b [day:am Dienstag, 8.12.,] an einem [what:Ausflug ins Planetarium] teil. Die Kinder versammeln sich [time:um 8:00] vor dem Haupteingang, pünktlich und angemessen gekleidet. Bitte geben Sie [bring:Pausenbrot und 5 €] für den Eintritt mit, am besten in einem unterschriebenen Umschlag. Wir danken für die Zusammenarbeit und freuen uns auf einen gemeinsamen Vormittag.
+r.day: Dienstag, Dezember
+r.ev: Ausflug ins Planetarium
+r.e: Termin
+r.bl: mitbringen
+r.br: Pausenbrot und 5 €
+r.u: Aufgabe
+a.check: Bildschirm Zu prüfen: Aloiz hat einen Termin und zwei Aufgaben gefunden, jeweils mit Knöpfen zum Bestätigen, Bearbeiten und Löschen.
+a.today: Bildschirm Heute: der Tag der ganzen Familie der Reihe nach, morgens der Fototermin, nachmittags die Fahrt zum Schwimmen.
+ck.h: Er schreibt es auf, <span>du schaust nur kurz drüber.</span>
+ck: Aloiz kann sich irren. Deshalb tragen neue Einträge einen Punkt, bis du sie bestätigst oder korrigierst. Heb dir wichtige Termine für einen Moment auf, in dem du den Kopf frei hast.
+t.h: So geht’s
+t.prev: Vorherige Karte
+t.nextc: Nächste Karte
+t.aria: Karten aus der App-Tour
+t.list: Ausflug in den Zoo=Fr 8:00 | Hausschuhe mitbringen= | Elternabend=Di 17:00
+t1.h: Teil mit mir, was du willst
+t1: Foto, Text, Sprachnachricht, WhatsApp, Messenger, Telegram oder <span class="nw">E-Mail</span>. Aufgaben und Termine trage ich selbst ein.
+t2.h: Alles in deinem Kalender
+t2: Verbinde mich mit deinem Google-, Apple- oder Outlook-Kalender.
+t5.h: Leite mir <span class="nw">E-Mails</span> weiter
+t5: Dort findest du die Adresse, an die du mir die <span class="nw">E-Mail</span> aus der Schule weiterleitest.
+t6.h: Verbinde WhatsApp
+t6: Dann schick mir Fotos, Nachrichten und Sprachnachrichten in den Chat. Genauso geht es mit Messenger und Telegram.
+t8.h: Verbinde deinen Kalender
+t8: Wähle Google, iPhone oder Outlook und du siehst alles auch dort.
+f.photo: Fototermin in der Kita
+f.drive: Emma zum Schwimmen fahren
+f.free: heute nichts
+f.meL: Ich
+f.out: Oma und<br>Babysitter
+f.h: Oma weiß Bescheid. <span>Oma überschreibt nichts.</span>
+f: Erwachsene mit vollem Zugriff ergänzen und bearbeiten den Kalender gemeinsam. Oma oder Babysitter können ihn nur lesen: Sie sehen, wen sie wann abholen, und löschen nichts aus Versehen.
+md.h: Familienassistent <span>von {a} bis {z}</span>
+md: Bei der Schule ist nicht Schluss. Aloiz hat vierzehn Module. Tipp auf eines und er stellt es dir selbst vor, samt Blick in die App.
+md.test: Bis 5.1.2027 sind alle kostenlos.
+m.calendar: Termine und Aufgaben der ganzen Familie nach Tagen und Monaten, jeder hat seine eigene Farbe. Tipp auf einen Tag und du siehst sofort, was bei wem ansteht.
+m.tasks: Was zu erledigen ist, wer sich darum kümmert und wie viele Tage noch bleiben. Aufgaben aus Schulnachrichten trage ich selbst ein. Erledigtes hakst du einfach ab, auch direkt in der Mitteilung.
+m.alt: Bildschirm aus der Aloiz-App
+p.h: Was verschlossen ist <span>und was nicht.</span>
+p1.h: Originale
+p1: Die ursprünglichen Fotos, Dokumente und Nachrichten speichern wir verschlüsselt. Den Schlüssel gibt es nur auf deinem Gerät.
+p2.h: Termine und Aufgaben
+p2: Was Aloiz daraus entnimmt, ist nicht auf diese Weise verschlüsselt.
+p.f1: Nachrichten liest die KI Claude von Anthropic. Mit deinen Daten wird sie nicht trainiert.
+p.f2: Keine Werbe- oder Analyse-Cookies.
+p.all: Vollständige Datenschutzerklärung
+c.h: Ein Lojzík ist <span>ein Punkt</span>
+c: Und eine Nutzung der KI: ein gelesenes Foto, eine <span class="nw">E-Mail</span> oder Sprachnachricht oder eine beantwortete Frage. Was du von Hand einträgst, kostet keinen Lojzík.
+c.leg: Wie du zahlen möchtest
+c.day: ein Tag
+c.vat: Preise in tschechischen Kronen inkl. MwSt. Tarife kaufst du in der Aloiz-App aus Google Play. Dort siehst du vor der Zahlung den endgültigen Preis.
+o.h: Bevor du <span>die Gruppe fragst</span>
+o.g1: Für den Anfang
+o1.h: Kann sich Aloiz irren?
+o1: Ja. Eine KI liest für dich und übersieht manchmal etwas oder versteht es anders. Prüfe wichtige Termine deshalb immer anhand der ursprünglichen Nachricht. Jeden Eintrag kannst du bearbeiten und löschen.
+o2.h: Wie funktioniert der Test ohne Anmeldung?
+o2: Du öffnest Aloiz und lässt ihn ein Foto oder Dokument lesen. Die Funktionen sind eingeschränkt und die KI kannst du einmal nutzen. Die Testdaten löschen wir innerhalb von 24 Stunden.
+o3.h: Muss ich etwas installieren?
+o3: Nein. Aloiz läuft im Browser auf iPhone, Android und Computer, und du kannst ihn zum Startbildschirm hinzufügen. Auf dem iPhone kommen Mitteilungen nur, wenn du ihn über das Symbol auf dem Startbildschirm öffnest. Die App bei Google Play kommt bald.
+o4.h: Was kann ich ihn fragen?
+o4: Alles zu Kalender und Aufgaben: „Wann hat Emma wieder Schwimmen?“ oder „Was muss ich diese Woche bezahlen?“. Du kannst schreiben, sprechen oder per WhatsApp fragen. Eine Antwort kostet einen Lojzík.
+o5.h: Ist Aloiz fertig?
+o5: Er ist im Probebetrieb. Er funktioniert, wird aber noch verfeinert. Wenn etwas hakt, schreib an {mail}.
+o.g2: Schule und Familie
+o6.h: Lässt er sich mit unserem Schulsystem verbinden?
+o6: Bisher nur mit Systemen aus Tschechien und der Slowakei. Überall sonst leitest du die E-Mail der Schule weiter, schickst einen Screenshot oder fotografierst den Zettel.
+o7.h: Kann ich Oma einladen, damit sie nur mitliest?
+o7: Ja. Großeltern und Babysitter haben nur Lesezugriff und sehen nur die Kinder, die du auswählst.
+o8.h: Kommt er mit dem Wechselmodell zurecht?
+o8: Ja. Du lädst den anderen Elternteil ein und wählst die gemeinsamen Kinder aus. Ihr bearbeitet beide nur deren Einträge, alles andere bleibt getrennt.
+o9.h: Wann schickt er mir Mitteilungen?
+o9: Um 7:00, was heute ansteht. Um 19:00, was morgen kommt und was einzupacken ist. Am Tag vor einem Termin, was noch fehlt, und sonntags die Wochenübersicht. Jede lässt sich ausschalten.
+o.g3: Geld
+o10.h: Was ist kostenlos?
+o10: Kalender, Aufgaben, Einkauf, Kundenkarten, Geburtstage, Mitteilungen und das Teilen mit der Familie. Dazu vier Lojzíks im Monat. Bezahlte Tarife bringen mehr Lojzíks und die übrigen Module.
+o11.h: Was, wenn mir die Lojzíks ausgehen?
+o11: Aloiz läuft weiter, nur ohne KI. Kalender und Aufgaben funktionieren und neue Einträge machst du von Hand. Neue Lojzíks gibt es zum Monatsanfang.
+o12.h: Verliere ich meine Daten, wenn ich nicht mehr zahle?
+o12: Nein. Du kehrst zum kostenlosen Tarif zurück und kannst weiter lesen, was du gespeichert hast.
+o.g4: Datenschutz
+o13.h: Wer sieht meine Daten?
+o13: Du und die Menschen, die du in deine Familie einlädst. Nachrichten verarbeitet die KI Claude von Anthropic, sie wird aber nicht mit deinen Daten trainiert. Die Daten liegen auf Servern in der EU.
+o14.h: Wie lange behält Aloiz Fotos und Nachrichten?
+o14: Nur solange sie gebraucht werden. Er löscht sie am Tag nach dem letzten Termin, der daraus entstanden ist, bei Aufgaben nach deren Erledigung.
+o.all: Alle Fragen und Antworten
+e.h: Hast du gerade eine Nachricht aus der Schule zur Hand?
+e: Fotografiere sie und sieh, was Aloiz daraus notiert.
+z: Aloiz ist im Probebetrieb.<br>Betreiber Jakub Sluka
+z.p: Datenschutz
+z.t: Nutzungsbedingungen
+x1: Einverständnis für den Ausflug unterschreiben
+x2: Klassenfahrt bezahlen
+x3: Weihnachtskonzert

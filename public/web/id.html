@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<script>
+// Kdo má na aloiz.eu aplikaci (přihlášení, ikona na ploše, návrat z přihlášení), jde rovnou do ní.
+// Cookie čte pravidlo v next.config.ts; sessionStorage brání smyčce bez signálu.
+try {
+  var own = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /[#&](access_token|error|error_code)=/.test(location.hash)
+    || /[?&](go|share|zabalit|kontrola|dnes|polozka|pozvanka|tyden|odlozit|uctenky|predplatne|auto|kronika|vydaje|navyky|code|error|error_code)=/.test(location.search);
+  for (var i = 0; !own && i < localStorage.length; i++) own = /^sb-.+-auth-token$|^aloiz-had-account$/.test(localStorage.key(i));
+  if (own && location.pathname === "/" && !sessionStorage.getItem("aloiz-to-app")) {
+    sessionStorage.setItem("aloiz-to-app", "1");
+    document.cookie = "aloiz-app=1; path=/; max-age=31536000; SameSite=Lax; Secure";
+    location.reload();
+  }
+} catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aloiz: lepaskan dari pikiran, biar dia yang urus</title>
+<meta name="description" content="Foto surat dari sekolah, teruskan email, atau rekam pesan suara. Aloiz memilih yang penting dan mengingatkanmu tepat waktu. Dia juga memantau dokumen, mobil, dan pengeluaran. Coba tanpa mendaftar.">
+<meta name="facebook-domain-verification" content="wo59cp5fkmlsysl1i8cqph6vwmo80t">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://aloiz.eu/id">
+<link rel="alternate" hreflang="cs" href="https://aloiz.eu/">
+<link rel="alternate" hreflang="en" href="https://aloiz.eu/en">
+<link rel="alternate" hreflang="sk" href="https://aloiz.eu/sk">
+<link rel="alternate" hreflang="pl" href="https://aloiz.eu/pl">
+<link rel="alternate" hreflang="de" href="https://aloiz.eu/de">
+<link rel="alternate" hreflang="es" href="https://aloiz.eu/es">
+<link rel="alternate" hreflang="fr" href="https://aloiz.eu/fr">
+<link rel="alternate" hreflang="it" href="https://aloiz.eu/it">
+<link rel="alternate" hreflang="pt" href="https://aloiz.eu/pt">
+<link rel="alternate" hreflang="tr" href="https://aloiz.eu/tr">
+<link rel="alternate" hreflang="ar" href="https://aloiz.eu/ar">
+<link rel="alternate" hreflang="hi" href="https://aloiz.eu/hi">
+<link rel="alternate" hreflang="id" href="https://aloiz.eu/id">
+<link rel="alternate" hreflang="vi" href="https://aloiz.eu/vi">
+<link rel="alternate" hreflang="uk" href="https://aloiz.eu/uk">
+<link rel="alternate" hreflang="x-default" href="https://aloiz.eu/en">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:url" content="https://aloiz.eu/id">
+<meta property="og:title" content="Lepaskan dari pikiran. Biar Aloiz yang urus.">
+<meta property="og:description" content="Foto surat dari sekolah, teruskan email, atau rekam pesan suara. Aloiz memilih yang penting dan mengingatkanmu tepat waktu. Dia juga memantau dokumen, mobil, dan pengeluaran. Coba tanpa mendaftar.">
+<meta property="og:image" content="https://aloiz.eu/web/img/id/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/web/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/web/img/apple-icon.png">
+<link rel="preload" href="/web/fonts/urbanist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/web/css/style.css">
+</head>
+<body>
+<a class="skip" href="#obsah">Langsung ke konten</a>
+
+<header class="top">
+  <a class="logo" href="#obsah"><img src="/web/img/logo.svg" width="614" height="260" alt="Aloiz, kembali ke atas"></a>
+  <nav aria-label="Utama">
+    <a href="#umi">Fitur</a>
+    <a href="#jak">Caranya</a>
+    <a href="#moduly">Modul</a>
+    <a href="#cenik">Harga</a>
+    <a href="#otazky">Tanya</a>
+  </nav>
+  <details class="langs">
+    <summary aria-label="Bahasa: Bahasa Indonesia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><b>Bahasa Indonesia</b><i>ID</i></summary>
+    <ul><li><a href="/cs" lang="cs" hreflang="cs" data-lang="cs">Čeština</a></li><li><a href="/en" lang="en" hreflang="en" data-lang="en">English</a></li><li><a href="/sk" lang="sk" hreflang="sk" data-lang="sk">Slovenčina</a></li><li><a href="/pl" lang="pl" hreflang="pl" data-lang="pl">Polski</a></li><li><a href="/de" lang="de" hreflang="de" data-lang="de">Deutsch</a></li><li><a href="/es" lang="es" hreflang="es" data-lang="es">Español</a></li><li><a href="/fr" lang="fr" hreflang="fr" data-lang="fr">Français</a></li><li><a href="/it" lang="it" hreflang="it" data-lang="it">Italiano</a></li><li><a href="/pt" lang="pt" hreflang="pt" data-lang="pt">Português</a></li><li><a href="/tr" lang="tr" hreflang="tr" data-lang="tr">Türkçe</a></li><li><a href="/ar" lang="ar" hreflang="ar" data-lang="ar">العربية</a></li><li><a href="/hi" lang="hi" hreflang="hi" data-lang="hi">हिन्दी</a></li><li><a href="/id" lang="id" hreflang="id" data-lang="id" aria-current="true">Bahasa Indonesia</a></li><li><a href="/vi" lang="vi" hreflang="vi" data-lang="vi">Tiếng Việt</a></li><li><a href="/uk" lang="uk" hreflang="uk" data-lang="uk">Українська</a></li></ul>
+  </details>
+  <a class="try" href="https://aloiz.vercel.app/?lang=id">Coba</a>
+</header>
+
+<main id="obsah">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Lepaskan dari pikiran. <span>Biar Aloiz yang urus<i class="dot"></i></span></h1>
+      <p>Foto surat dari sekolah, teruskan email, atau rekam pesan suara. Aloiz memilih yang penting dan mengingatkanmu tepat waktu. Dia juga memantau dokumen, mobil, dan pengeluaran.</p>
+      <div class="act"><a class="btn" href="https://aloiz.vercel.app/?lang=id">Coba tanpa mendaftar</a><span>Segera di Google Play</span></div>
+    </div>
+    <div class="month" data-ev="Kunjungan ke planetarium" data-when="Selasa 8 Des pukul 8:00" role="img" aria-label="Desember sebagai lingkaran titik. Tanggal delapan tercatat kunjungan ke planetarium."></div>
+  </section>
+
+  <section class="quick" id="umi" aria-labelledby="h-umi">
+    <h2 id="h-umi">Semua yang dia bisa</h2>
+    <ul>
+      <li><h3>Membaca untukmu</h3><p>Foto, email, pesan, dan pesan suara. Dia menemukan jadwal, tugas, dan apa yang harus dibawa anak.</p></li>
+      <li><h3>Menjawab pertanyaanmu</h3><p>“Kapan Putri renang lagi?” Cukup tulis atau ucapkan, bisa juga lewat WhatsApp.</p></li>
+      <li><h3>Mengingatkan tepat waktu</h3><p>Pagi, ada apa hari ini. Malam, apa yang disiapkan untuk besok. Minggu, ringkasan seluruh pekan.</p></li>
+      <li><h3>Memantau seluruh keluarga</h3><p>Pasangan bisa mengubah, Nenek hanya melihat. Cocok juga untuk pengasuhan bersama.</p></li>
+      <li><h3>Membantu saat anak sakit</h3><p>Dia mencatat sakitnya, menyiapkan surat izin, dan menunjukkan apa yang perlu dibatalkan.</p></li>
+      <li><h3>Menangkap perubahan dan bentrokan</h3><p>Rapat dipindah atau dua acara bersamaan? Dia menyadarinya dan memberi tahu kamu.</p></li>
+      <li><h3>Mencatat semuanya di kalendermu</h3><p>Google, iPhone, dan Outlook. Lihat di tempat yang biasa kamu buka.</p></li>
+      <li class="next"><a href="#moduly">Dan 13 fitur lain, dari analisis pengeluaran sampai servis mobil</a></li>
+    </ul>
+  </section>
+
+  <section class="fridge" aria-labelledby="h-lednice">
+    <div class="door">
+      <h2 id="h-lednice">Kulkas sudah tidak sanggup. <span>Aloiz sanggup.</span></h2>
+      <p class="lead">Ada yang datang lewat email, ada yang di grup, sisanya di secarik kertas di saku. Dan semuanya kamu simpan di kepala.</p>
+      <ul class="slips">
+        <li class="s-form"><div>
+          <b>Izin ikut wisata</b>
+          <span>Saya mengizinkan putra / putri saya <u></u> mengikuti wisata.</span>
+          <span class="sign">tanda tangan orang tua</span></div></li>
+        <li class="s-chat"><div>
+          <small>Orang tua 3B, 21:47</small>
+          <q>Ada yang tahu besok mereka harus bawa apa???</q>
+          <q>Bekal dan Rp50.000. Kayaknya.</q>
+          <q>Bukannya itu hari Rabu?</q></div></li>
+        <li class="s-voice"><div>
+          <small>Pesan suara dari Nenek</small>
+          <span class="wave" aria-hidden="true"></span>
+          <small>2:36</small></div></li>
+        <li class="s-food"><div>
+          <b>Menu makan</b>
+          <span>Sen sup lentil</span><span>Sel ayam, nasi</span><span class="ringed">Rab batalkan!</span></div></li>
+        <li class="s-swim"><div>
+          <b>Renang</b>
+          <span>setiap Senin pukul 16:00</span><span>baju renang, topi, 2 handuk</span></div></li>
+      </ul>
+      <i class="handle" aria-hidden="true"></i>
+    </div>
+  </section>
+
+  <section class="story" id="ukazka" aria-labelledby="h-ukazka">
+    <div class="stage">
+      <h2 id="h-ukazka">Sekolah menulis novel. <span>Aloiz mencatat jadwal.</span></h2>
+      <div class="scene">
+        <p class="letter" data-time="8:00">Bapak/Ibu yang terhormat,<br>dalam rangka rencana tematik kami dan dengan mempertimbangkan kondisi lalu lintas yang mendukung, kelas 3B <mark data-k="day">pada Selasa, 8 Desember,</mark> akan mengikuti <mark data-k="what">kunjungan ke planetarium.</mark> Para siswa berkumpul <mark data-k="time">pukul 8:00</mark> di depan pintu utama, tepat waktu dan berpakaian rapi. Mohon membawa <mark data-k="bring">bekal dan Rp50.000</mark> untuk tiket masuk, sebaiknya dalam amplop yang ditandatangani. Terima kasih atas kerja samanya. Kami menantikan pagi yang kita lewatkan bersama.</p>
+        <div class="result">
+          <p class="r-day"><b data-t="day">8</b><span>Selasa, Desember</span></p>
+          <p class="r-row"><small>8:00, Putri</small><strong><span data-t="what">Kunjungan ke planetarium</span></strong><em>acara</em><i data-t="time" hidden></i></p>
+          <p class="r-row"><small>dibawa, Putri</small><strong><span data-t="bring">Bekal dan Rp50.000</span></strong><em>tugas</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="check" aria-labelledby="h-mrkni">
+    <figure class="shot low"><img src="/web/img/id/kontrola.webp" width="736" height="1316" loading="lazy" alt="Layar Perlu diperiksa: Aloiz menemukan satu acara dan dua tugas, masing-masing dengan tombol konfirmasi, edit, dan hapus."></figure>
+    <div>
+      <h2 id="h-mrkni">Dia mencatat, <span>kamu cukup melirik.</span></h2>
+      <p class="lead">Aloiz bisa keliru. Karena itu catatan baru diberi titik sampai kamu mengonfirmasi atau memperbaikinya. Simpan jadwal penting untuk saat pikiranmu sedang tenang.</p>
+    </div>
+    <figure class="shot"><img src="/web/img/id/dnes.webp" width="736" height="1316" loading="lazy" alt="Layar Hari ini: hari seluruh keluarga secara berurutan, sesi foto di pagi hari dan renang di sore hari."></figure>
+  </section>
+
+  <section class="tour" id="jak" aria-labelledby="h-jak">
+    <div class="tour-head">
+      <h2 id="h-jak">Bagaimana caranya?</h2>
+      <div class="arrows"><button type="button" data-d="-1" aria-label="Kartu sebelumnya"></button><button type="button" data-d="1" aria-label="Kartu berikutnya"></button></div>
+    </div>
+    <ul class="cards" tabindex="0" aria-label="Kartu dari tur aplikasi">
+      <li><div class="art read"><div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <ul><li class="kid"><i></i>Wisata ke kebun binatang<small>Jum 8:00</small></li><li><i></i>Bawa sandal</li><li class="me"><i></i>Pertemuan orang tua<small>Sel 17:00</small></li></ul></div>
+        <h3>Bagikan apa saja kepadaku</h3><p>Foto, teks, pesan suara, WhatsApp, Messenger, Telegram, atau email. Tugas dan acara kucatat sendiri.</p></li>
+      <li><ul class="art names"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Google</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Apple</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Outlook</li></ul>
+        <h3>Semua di kalendermu</h3><p>Hubungkan aku ke kalender Google, Apple, atau Outlook milikmu.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Setelan</li><li class="on"><span>Meneruskan email</span></li></ol>
+        <h3>Teruskan email kepadaku</h3><p>Di sana ada alamat untuk meneruskan email dari sekolah kepadaku.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Setelan</li><li class="on">WhatsApp</li></ol>
+        <h3>Hubungkan WhatsApp</h3><p>Lalu kirimi aku foto, pesan, dan pesan suara lewat chat. Messenger dan Telegram juga sama.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Setelan</li><li class="on">Kalender di ponsel</li></ol>
+        <h3>Hubungkan kalendermu</h3><p>Pilih Google, iPhone, atau Outlook dan lihat semuanya di sana juga.</p></li>
+    </ul>
+    <p class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></p>
+  </section>
+
+  <section class="family" id="rodina" aria-labelledby="h-rodina">
+    <div class="ring">
+      <ul>
+        <li class="p1 kid"><i></i><div><b>Raka</b><span>9:00 sesi foto di TK</span></div></li>
+        <li class="p2"><i></i><div><b>Aku</b><span>15:30 antar Putri renang</span></div></li>
+        <li class="p3 kid"><i></i><div><b>Putri</b><span>16:00 renang</span></div></li>
+        <li class="p4"><i></i><div><b>Budi</b><span>hari ini kosong</span></div></li>
+      </ul>
+      <p class="out">Nenek dan<br>pengasuh<i></i></p>
+    </div>
+    <div class="fam-text">
+      <h2 id="h-rodina">Nenek tahu. <span>Nenek tidak bisa menghapus.</span></h2>
+      <p class="lead">Orang dewasa dengan akses penuh mengisi dan mengubah kalender bersama. Nenek atau pengasuh hanya bisa membacanya: mereka tahu siapa yang dijemput dan kapan, dan tidak akan menghapus apa pun tanpa sengaja.</p>
+    </div>
+  </section>
+
+  <section class="mods" id="moduly" aria-labelledby="h-moduly">
+    <h2 id="h-moduly">Asisten keluarga <span>dari <b class="lg"><em>a</em><svg viewBox="106 316 188 184" aria-hidden="true"><circle cx="200" cy="410" r="84"/><path d="M286 320V500"/></svg></b> sampai <b class="lg"><em>z</em><svg viewBox="582 316 140 184" aria-hidden="true"><path d="M585.5 326H709L588.5 494H718"/></svg></b></span></h2>
+    <p class="lead">Tidak berhenti di sekolah. Aloiz punya empat belas modul. Ketuk salah satunya dan dia akan memperkenalkannya sendiri, persis seperti di aplikasi. <span class="test" hidden>Sampai 5/1/2027 semuanya gratis.</span></p>
+    <div class="mlist">
+      <details name="modul" open><summary><span>Kalender</span></summary>
+        <p>Acara dan tugas seluruh keluarga per hari dan per bulan, masing-masing dengan warnanya sendiri. Ketuk satu hari dan langsung lihat siapa punya acara apa.</p><div class="vi"><figure class="shot"><img src="/moduly/id/calendar1.webp" width="736" height="1306" loading="lazy" alt="Kalender: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Tugas</span></summary>
+        <p>Apa yang harus dibereskan, siapa yang mengurus, dan tinggal berapa hari. Tugas dari pesan sekolah kucatat sendiri di sini. Yang selesai cukup dicentang, bisa langsung dari notifikasi.</p><div class="vi"><figure class="shot"><img src="/moduly/id/tasks1.webp" width="736" height="1306" loading="lazy" alt="Tugas: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Belanja</span></summary>
+        <p>Satu daftar belanja untuk seluruh keluarga. Barang yang perlu dibeli dari tugas dan pesan kutambahkan sendiri, misalnya kertas warna untuk sekolah. Satu orang menulis di rumah, yang lain langsung melihatnya di toko dan mencentangnya.</p><div class="vi"><figure class="shot"><img src="/moduly/id/shop1.webp" width="736" height="1306" loading="lazy" alt="Belanja: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Kartu pelanggan</span></summary>
+        <p>Kartu plastik boleh ditinggal di rumah. Foto kartunya, lalu tunjukkan kodenya di kasir langsung dari ponsel. Bisa juga offline, dan kamu tidak perlu aplikasi tiap toko.</p><div class="vi duo"><figure class="shot"><img src="/moduly/id/cards1.webp" width="736" height="1306" loading="lazy" alt="Kartu pelanggan: layar dari aplikasi Aloiz"></figure><figure class="shot"><img src="/moduly/id/cards2.webp" width="736" height="1306" loading="lazy" alt="Kartu pelanggan: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Ulang tahun dan hari jadi</span></summary>
+        <p>Ulang tahun dan hari jadi keluarga serta teman di satu tempat. Impor dari kontak atau tulis sendiri. Kamu melihat siapa berumur berapa, dan paginya kuingatkan siapa yang perlu diberi ucapan.</p><div class="vi"><figure class="shot"><img src="/moduly/id/days1.webp" width="736" height="1306" loading="lazy" alt="Ulang tahun dan hari jadi: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Kebiasaan<small>Mulai paket Standar</small></span></summary>
+        <p>Olahraga tiga kali seminggu, membaca sebelum tidur, minum lebih banyak air, atau mengurangi yang manis. Aku ingatkan, kamu tinggal centang dan lihat perkembangannya. Satu hari terlewat tidak merusak apa pun. Cocok untukmu dan anak-anak.</p><div class="vi duo"><figure class="shot"><img src="/moduly/id/habits1.webp" width="736" height="1306" loading="lazy" alt="Kebiasaan: layar dari aplikasi Aloiz"></figure><figure class="shot"><img src="/moduly/id/habits2.webp" width="736" height="1306" loading="lazy" alt="Kebiasaan: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Struk<small>Mulai paket Standar</small></span></summary>
+        <p>Foto struknya begitu selesai belanja, kertasnya hilang pun tidak apa-apa. Kubaca toko, harga, dan garansinya, lalu kukabari sebelum garansi habis. Saat perlu klaim, semuanya langsung ketemu.</p><div class="vi"><figure class="shot"><img src="/moduly/id/rc1.webp" width="736" height="1306" loading="lazy" alt="Struk: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Keuangan<small>Mulai paket Keluarga</small></span></summary>
+        <p>Unggah rekening koran dan kupilah pembayarannya: makanan, rumah, anak, mobil. Kamu langsung melihat sisa bulan ini, tagihan yang akan datang, dan pos yang lebih boros dari sebelumnya.</p><div class="vi duo"><figure class="shot"><img src="/moduly/id/exp1.webp" width="736" height="1306" loading="lazy" alt="Keuangan: layar dari aplikasi Aloiz"></figure><figure class="shot"><img src="/moduly/id/exp2.webp" width="736" height="1306" loading="lazy" alt="Keuangan: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Langganan<small>Mulai paket Keluarga</small></span></summary>
+        <p>Film, musik, gym, ponsel, dan energi jadi satu. Kamu melihat biayanya per bulan dan per tahun serta kapan harus dibayar. Kuingatkan batas waktu berhenti, supaya kontrak tidak diperpanjang tanpa kamu tahu.</p><div class="vi"><figure class="shot"><img src="/moduly/id/subs1.webp" width="736" height="1306" loading="lazy" alt="Langganan: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Jadwal pelajaran<small>Mulai paket Keluarga</small></span></summary>
+        <p>Jadwal pelajaran kubaca dari foto. Kamu melihat siapa sedang pelajaran apa dan jam berapa selesai. Malamnya kuingatkan apa yang perlu disiapkan untuk besok, misalnya celana training untuk olahraga.</p><div class="vi duo"><figure class="shot"><img src="/moduly/id/tt1.webp" width="736" height="1306" loading="lazy" alt="Jadwal pelajaran: layar dari aplikasi Aloiz"></figure><figure class="shot"><img src="/moduly/id/tt2.webp" width="736" height="1306" loading="lazy" alt="Jadwal pelajaran: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Uang saku<small>Mulai paket Keluarga</small></span></summary>
+        <p>Uang saku terlihat jelas, ditambah Bank Ayah: anak menabung padamu dan kamu memberi bunga. Mereka melihat sendiri kapan cukup untuk sepeda baru dan berapa tambahan bunganya. Uangnya tetap di kamu, aku hanya menghitungnya.</p><div class="vi duo"><figure class="shot"><img src="/moduly/id/pocket1.webp" width="736" height="1306" loading="lazy" alt="Uang saku: layar dari aplikasi Aloiz"></figure><figure class="shot"><img src="/moduly/id/pocket2.webp" width="736" height="1306" loading="lazy" alt="Uang saku: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Pengingat masa berlaku<small>Mulai paket Keluarga</small></span></summary>
+        <p>KTP, paspor, SIM, pemeriksaan, dokter gigi, dan vaksin seluruh keluarga. Kuingatkan jauh hari supaya sempat mengurus dokumen baru atau membuat janji. Tidak ada lagi paspor kedaluwarsa menjelang liburan.</p><div class="vi"><figure class="shot"><img src="/moduly/id/docs1.webp" width="736" height="1306" loading="lazy" alt="Pengingat masa berlaku: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Mobil<small>Mulai paket Keluarga</small></span></summary>
+        <p>Inspeksi, ganti oli, ganti ban, asuransi, dan stiker tol di satu tempat. Cukup sesekali foto odometer, dan yang bergantung pada kilometer pun kupantau. Kamu juga melihat berapa biaya mobilmu.</p><div class="vi duo"><figure class="shot"><img src="/moduly/id/car1.webp" width="736" height="1306" loading="lazy" alt="Mobil: layar dari aplikasi Aloiz"></figure><figure class="shot"><img src="/moduly/id/car2.webp" width="736" height="1306" loading="lazy" alt="Mobil: layar dari aplikasi Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Jurnal<small>Mulai paket Keluarga</small></span></summary>
+        <p>Buku harian keluarga yang akan sering kalian buka lagi. Tambahkan foto dan beberapa kata untuk satu hari, dan di sampingnya ada buku harian pribadimu. Bertahun-tahun kemudian kuingatkan apa yang terjadi hari itu, dan semuanya bisa disimpan sebagai PDF.</p><div class="vi"><figure class="shot"><img src="/moduly/id/chron1.webp" width="736" height="1306" loading="lazy" alt="Jurnal: layar dari aplikasi Aloiz"></figure></div></details>
+    </div>
+  </section>
+
+  <section class="privacy" id="soukromi" aria-labelledby="h-soukromi">
+    <h2 id="h-soukromi">Apa yang terkunci <span>dan apa yang tidak.</span></h2>
+    <div class="locks">
+      <div class="closed"><h3>Aslinya</h3><p>Foto, dokumen, dan pesan asli kami simpan terenkripsi dengan kunci yang hanya ada di perangkatmu.</p></div>
+      <div class="open"><h3>Jadwal dan tugas</h3><p>Yang diambil Aloiz dari sana tidak dienkripsi dengan cara ini.</p></div>
+    </div>
+    <ul class="facts">
+      <li>Pesan dibaca oleh AI Claude dari Anthropic. AI ini tidak belajar dari datamu.</li>
+      <li>Tanpa cookie iklan atau analitik.</li>
+      <li><a href="https://aloiz.eu/soukromi">Kebijakan privasi lengkap</a></li>
+    </ul>
+  </section>
+
+  <section class="price" id="cenik" aria-labelledby="h-cenik">
+    <div class="price-head">
+      <h2 id="h-cenik">Satu Lojzík adalah <span>satu titik<i class="dot"></i></span></h2>
+      <p class="lead">Dan satu kali pemakaian AI: foto, email, atau pesan suara yang dibaca, atau jawaban atas pertanyaan. Yang kamu tulis sendiri tidak memakai Lojzík.</p>
+      <fieldset><legend>Cara membayar</legend>
+        <label><input type="radio" name="per" value="m" checked><span>Bulanan</span></label>
+        <label><input type="radio" name="per" value="y"><span>Tahunan</span></label>
+      </fieldset>
+    </div>
+    <ol class="plans">
+      <li><div><h3>Gratis</h3><p class="cost">0 CZK</p><p>4 Lojzík setiap bulan</p><p class="incl">Kalender, Tugas, Belanja, Kartu pelanggan, Ulang tahun dan hari jadi</p></div><i class="dots d4" aria-hidden="true"></i></li>
+      <li><div><h3>Standar</h3><p class="cost" data-m="49 CZK per bulan" data-y="490 CZK per tahun">49 CZK per bulan</p><p>25 Lojzík setiap bulan, hanya untukmu</p><p class="incl">Semua dari paket Gratis. Kebiasaan, Struk</p></div><i class="dots d25" aria-hidden="true"></i></li>
+      <li><div><h3>Keluarga</h3><p class="cost" data-m="89 CZK per bulan" data-y="890 CZK per tahun">89 CZK per bulan</p><p>50 Lojzík setiap bulan untuk seluruh keluarga</p><p class="incl">Semua dari paket Standar. Keuangan, Langganan, Jadwal pelajaran, Uang saku, Pengingat masa berlaku, Mobil, Jurnal</p></div><i class="dots d50" aria-hidden="true"></i></li>
+      <li class="big"><div><h3>Keluarga+</h3><p class="cost" data-m="199 CZK per bulan" data-y="1 990 CZK per tahun">199 CZK per bulan</p><p>500 Lojzík setiap bulan untuk seluruh keluarga, hingga 20 per hari</p><p class="incl">Semua dari paket Keluarga. Jurnal: buku harian sebanyak yang kamu mau, hingga 5 foto per catatan</p></div><div class="field" aria-hidden="true"><i class="dots d500"></i><span>satu hari</span></div></li>
+    </ol>
+    <p class="vat">Harga dalam koruna Ceko, sudah termasuk pajak. Paket dibeli di aplikasi Aloiz dari Google Play, yang menampilkan harga akhir sebelum pembayaran.</p>
+  </section>
+
+  <section class="faq" id="otazky" aria-labelledby="h-otazky">
+    <h2 id="h-otazky">Sebelum bertanya <span>di grup</span></h2>
+    <div>
+      <h3>Untuk memulai</h3>
+      <details open><summary>Apakah Aloiz bisa keliru?</summary><p>Bisa. Yang membaca untukmu adalah AI, dan kadang ada yang terlewat atau dipahami berbeda. Selalu cocokkan jadwal penting dengan pesan aslinya. Setiap catatan bisa diubah dan dihapus.</p></details>
+      <details><summary>Seperti apa mencoba tanpa mendaftar?</summary><p>Kamu buka Aloiz dan memintanya membaca satu foto atau dokumen. Fiturnya terbatas dan AI bisa dipakai satu kali. Data percobaan kami hapus dalam 24 jam.</p></details>
+      <details><summary>Apakah perlu memasang sesuatu?</summary><p>Tidak. Aloiz berjalan di browser pada iPhone, Android, dan komputer, dan bisa ditambahkan ke layar utama. Di iPhone, notifikasi hanya masuk jika dibuka dari ikon di layar utama. Aplikasi di Google Play segera hadir.</p></details>
+      <details><summary>Apa yang bisa kutanyakan?</summary><p>Apa saja tentang kalender dan tugas: “Kapan Putri renang lagi?” atau “Apa yang harus kubayar minggu ini?”. Kamu bisa menulis, berbicara, atau bertanya lewat WhatsApp. Satu jawaban memakai satu Lojzík.</p></details>
+      <details><summary>Apakah Aloiz sudah jadi?</summary><p>Dia masih dalam masa uji coba. Sudah berfungsi, tetapi masih kami sempurnakan. Kalau ada yang tersendat, tulis ke <a href="mailto:support@aloiz.eu">support@aloiz.eu</a>.</p></details>
+      <h3>Sekolah dan keluarga</h3>
+      <details><summary>Bisakah terhubung ke sistem sekolah kami?</summary><p>Untuk saat ini hanya ke sistem di Ceko dan Slowakia. Di tempat lain cukup teruskan email sekolah, kirim tangkapan layar, atau foto suratnya.</p></details>
+      <details><summary>Bisakah mengundang Nenek hanya untuk melihat?</summary><p>Bisa. Kakek, nenek, dan pengasuh hanya punya akses baca dan hanya melihat anak yang kamu pilih.</p></details>
+      <details><summary>Cocok untuk pengasuhan bersama?</summary><p>Cocok. Undang orang tua yang lain dan pilih anak-anak bersama. Kalian berdua hanya mengubah catatan mereka, sisanya tetap terpisah.</p></details>
+      <details><summary>Kapan dia mengirim notifikasi?</summary><p>Pukul 7:00, ada apa hari ini. Pukul 19:00, apa yang menunggumu besok dan apa yang disiapkan. Sehari sebelum acara, apa yang masih kurang, dan hari Minggu ringkasan pekan. Semuanya bisa dimatikan.</p></details>
+      <h3>Uang</h3>
+      <details><summary>Apa saja yang gratis?</summary><p>Kalender, tugas, belanja, kartu toko, ulang tahun, notifikasi, dan berbagi dengan keluarga. Ditambah empat Lojzík per bulan. Paket berbayar menambah Lojzík dan modul lainnya.</p></details>
+      <details><summary>Bagaimana kalau Lojzík-ku habis?</summary><p>Aloiz tetap berjalan, hanya tanpa AI. Kalender dan tugas tetap berfungsi dan catatan baru kamu tambahkan sendiri. Lojzík baru datang di awal bulan.</p></details>
+      <details><summary>Apakah dataku hilang kalau berhenti membayar?</summary><p>Tidak. Kamu kembali ke paket Gratis dan yang sudah tersimpan tetap bisa dibaca.</p></details>
+      <h3>Privasi</h3>
+      <details><summary>Siapa yang melihat dataku?</summary><p>Kamu dan orang yang kamu undang ke keluarga. Pesan diproses oleh AI Claude dari Anthropic, tetapi AI ini tidak belajar dari datamu. Data disimpan di server di Uni Eropa.</p></details>
+      <details><summary>Berapa lama Aloiz menyimpan foto dan pesan?</summary><p>Hanya selama diperlukan. Dia menghapusnya sehari setelah acara terakhir yang berasal darinya, dan untuk tugas setelah selesai.</p></details>
+      <p class="all"><a href="https://aloiz.eu/faq">Semua tanya jawab</a></p>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="h-konec">
+    <div>
+      <h2 id="h-konec">Ada pesan dari sekolah di dekatmu?</h2>
+      <p>Foto saja dan lihat apa yang dicatat Aloiz.</p>
+      <a class="btn inv" href="https://aloiz.vercel.app/?lang=id">Coba tanpa mendaftar</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Aloiz dalam masa uji coba.<br>Pengelola: Jakub Sluka</p>
+  <p><a href="mailto:support@aloiz.eu">support@aloiz.eu</a></p>
+  <p><a href="https://aloiz.eu/soukromi">Privasi</a><a href="https://aloiz.eu/podminky">Ketentuan</a></p>
+</footer>
+<script src="/web/js/main.js"></script>
+</body>
+</html>

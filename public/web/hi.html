@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<script>
+// Kdo má na aloiz.eu aplikaci (přihlášení, ikona na ploše, návrat z přihlášení), jde rovnou do ní.
+// Cookie čte pravidlo v next.config.ts; sessionStorage brání smyčce bez signálu.
+try {
+  var own = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /[#&](access_token|error|error_code)=/.test(location.hash)
+    || /[?&](go|share|zabalit|kontrola|dnes|polozka|pozvanka|tyden|odlozit|uctenky|predplatne|auto|kronika|vydaje|navyky|code|error|error_code)=/.test(location.search);
+  for (var i = 0; !own && i < localStorage.length; i++) own = /^sb-.+-auth-token$|^aloiz-had-account$/.test(localStorage.key(i));
+  if (own && location.pathname === "/" && !sessionStorage.getItem("aloiz-to-app")) {
+    sessionStorage.setItem("aloiz-to-app", "1");
+    document.cookie = "aloiz-app=1; path=/; max-age=31536000; SameSite=Lax; Secure";
+    location.reload();
+  }
+} catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aloiz: दिमाग़ से निकालें, वह सँभाल लेगा</title>
+<meta name="description" content="स्कूल के नोट की फ़ोटो लें, ईमेल फ़ॉरवर्ड करें या वॉइस मैसेज बोलें। Aloiz ज़रूरी बातें चुनता है और समय पर याद दिलाता है। वह दस्तावेज़, कार और खर्च पर भी नज़र रखता है। बिना रजिस्टर किए आज़माएँ।">
+<meta name="facebook-domain-verification" content="wo59cp5fkmlsysl1i8cqph6vwmo80t">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://aloiz.eu/hi">
+<link rel="alternate" hreflang="cs" href="https://aloiz.eu/">
+<link rel="alternate" hreflang="en" href="https://aloiz.eu/en">
+<link rel="alternate" hreflang="sk" href="https://aloiz.eu/sk">
+<link rel="alternate" hreflang="pl" href="https://aloiz.eu/pl">
+<link rel="alternate" hreflang="de" href="https://aloiz.eu/de">
+<link rel="alternate" hreflang="es" href="https://aloiz.eu/es">
+<link rel="alternate" hreflang="fr" href="https://aloiz.eu/fr">
+<link rel="alternate" hreflang="it" href="https://aloiz.eu/it">
+<link rel="alternate" hreflang="pt" href="https://aloiz.eu/pt">
+<link rel="alternate" hreflang="tr" href="https://aloiz.eu/tr">
+<link rel="alternate" hreflang="ar" href="https://aloiz.eu/ar">
+<link rel="alternate" hreflang="hi" href="https://aloiz.eu/hi">
+<link rel="alternate" hreflang="id" href="https://aloiz.eu/id">
+<link rel="alternate" hreflang="vi" href="https://aloiz.eu/vi">
+<link rel="alternate" hreflang="uk" href="https://aloiz.eu/uk">
+<link rel="alternate" hreflang="x-default" href="https://aloiz.eu/en">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:url" content="https://aloiz.eu/hi">
+<meta property="og:title" content="दिमाग़ से निकाल दें। Aloiz सँभाल लेगा।">
+<meta property="og:description" content="स्कूल के नोट की फ़ोटो लें, ईमेल फ़ॉरवर्ड करें या वॉइस मैसेज बोलें। Aloiz ज़रूरी बातें चुनता है और समय पर याद दिलाता है। वह दस्तावेज़, कार और खर्च पर भी नज़र रखता है। बिना रजिस्टर किए आज़माएँ।">
+<meta property="og:image" content="https://aloiz.eu/web/img/hi/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/web/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/web/img/apple-icon.png">
+<link rel="preload" href="/web/fonts/noto-sans-devanagari-devanagari-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/web/css/style.css">
+</head>
+<body>
+<a class="skip" href="#obsah">सामग्री पर जाएँ</a>
+
+<header class="top">
+  <a class="logo" href="#obsah"><img src="/web/img/logo.svg" width="614" height="260" alt="Aloiz, पेज की शुरुआत पर"></a>
+  <nav aria-label="मुख्य">
+    <a href="#umi">क्या करता है</a>
+    <a href="#jak">कैसे</a>
+    <a href="#moduly">मॉड्यूल</a>
+    <a href="#cenik">कीमत</a>
+    <a href="#otazky">सवाल</a>
+  </nav>
+  <details class="langs">
+    <summary aria-label="भाषा: हिन्दी"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><b>हिन्दी</b><i>HI</i></summary>
+    <ul><li><a href="/cs" lang="cs" hreflang="cs" data-lang="cs">Čeština</a></li><li><a href="/en" lang="en" hreflang="en" data-lang="en">English</a></li><li><a href="/sk" lang="sk" hreflang="sk" data-lang="sk">Slovenčina</a></li><li><a href="/pl" lang="pl" hreflang="pl" data-lang="pl">Polski</a></li><li><a href="/de" lang="de" hreflang="de" data-lang="de">Deutsch</a></li><li><a href="/es" lang="es" hreflang="es" data-lang="es">Español</a></li><li><a href="/fr" lang="fr" hreflang="fr" data-lang="fr">Français</a></li><li><a href="/it" lang="it" hreflang="it" data-lang="it">Italiano</a></li><li><a href="/pt" lang="pt" hreflang="pt" data-lang="pt">Português</a></li><li><a href="/tr" lang="tr" hreflang="tr" data-lang="tr">Türkçe</a></li><li><a href="/ar" lang="ar" hreflang="ar" data-lang="ar">العربية</a></li><li><a href="/hi" lang="hi" hreflang="hi" data-lang="hi" aria-current="true">हिन्दी</a></li><li><a href="/id" lang="id" hreflang="id" data-lang="id">Bahasa Indonesia</a></li><li><a href="/vi" lang="vi" hreflang="vi" data-lang="vi">Tiếng Việt</a></li><li><a href="/uk" lang="uk" hreflang="uk" data-lang="uk">Українська</a></li></ul>
+  </details>
+  <a class="try" href="https://aloiz.vercel.app/?lang=hi">आज़माएँ</a>
+</header>
+
+<main id="obsah">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>दिमाग़ से निकाल दें। <span>Aloiz सँभाल लेगा<i class="dot"></i></span></h1>
+      <p>स्कूल के नोट की फ़ोटो लें, ईमेल फ़ॉरवर्ड करें या वॉइस मैसेज बोलें। Aloiz ज़रूरी बातें चुनता है और समय पर याद दिलाता है। वह दस्तावेज़, कार और खर्च पर भी नज़र रखता है।</p>
+      <div class="act"><a class="btn" href="https://aloiz.vercel.app/?lang=hi">बिना रजिस्टर किए आज़माएँ</a><span>जल्द ही Google Play पर</span></div>
+    </div>
+    <div class="month" data-ev="तारामंडल की सैर" data-when="मंगलवार 8 दिसंबर, 8:00" role="img" aria-label="बिंदुओं के घेरे में दिसंबर। आठ तारीख़ को तारामंडल की सैर लिखी है।"></div>
+  </section>
+
+  <section class="quick" id="umi" aria-labelledby="h-umi">
+    <h2 id="h-umi">वह क्या-क्या कर सकता है</h2>
+    <ul>
+      <li><h3>आपकी जगह पढ़ता है</h3><p>फ़ोटो, ईमेल, मैसेज और वॉइस मैसेज। तारीख़ें, काम और बच्चे को क्या लाना है, सब चुन लेता है।</p></li>
+      <li><h3>सवालों के जवाब देता है</h3><p>“अनन्या की तैराकी कब है?” बस लिखें या बोलें, WhatsApp पर भी।</p></li>
+      <li><h3>समय पर याद दिलाता है</h3><p>सुबह, आज क्या है। शाम को, कल के लिए क्या रखना है। रविवार को पूरे हफ़्ते की झलक।</p></li>
+      <li><h3>पूरे परिवार का ध्यान रखता है</h3><p>साथी बदलाव कर सकते हैं, दादी सिर्फ़ देखती हैं। साझा कस्टडी में भी काम आता है।</p></li>
+      <li><h3>बच्चा बीमार हो तो मदद करता है</h3><p>बीमारी दर्ज करता है, छुट्टी की अर्ज़ी तैयार करता है और दिखाता है कि क्या रद्द करना है।</p></li>
+      <li><h3>बदलाव और टकराव पकड़ता है</h3><p>मीटिंग की तारीख़ बदल गई या दो चीज़ें एक साथ पड़ गईं? वह देख लेता है और आपको बताता है।</p></li>
+      <li><h3>सब कुछ आपके कैलेंडर में लिखता है</h3><p>Google, iPhone और Outlook। वहीं देखें जहाँ देखने की आदत है।</p></li>
+      <li class="next"><a href="#moduly">और 13 ख़ूबियाँ, खर्च के हिसाब से लेकर कार की जाँच तक</a></li>
+    </ul>
+  </section>
+
+  <section class="fridge" aria-labelledby="h-lednice">
+    <div class="door">
+      <h2 id="h-lednice">फ़्रिज अब और नहीं सँभाल सकता। <span>Aloiz सँभाल सकता है।</span></h2>
+      <p class="lead">कुछ ईमेल से आया, कुछ ग्रुप में पड़ा है और बाक़ी जेब की पर्ची पर है। और यह सब आपके दिमाग़ में घूमता रहता है।</p>
+      <ul class="slips">
+        <li class="s-form"><div>
+          <b>सैर के लिए सहमति</b>
+          <span>मैं सहमत हूँ कि मेरा बेटा / मेरी बेटी <u></u> सैर में भाग ले।</span>
+          <span class="sign">माता-पिता के हस्ताक्षर</span></div></li>
+        <li class="s-chat"><div>
+          <small>3B पेरेंट्स, 21:47</small>
+          <q>किसी को पता है, कल क्या लाना है???</q>
+          <q>टिफ़िन और ₹100। शायद।</q>
+          <q>वह तो बुधवार को है न?</q></div></li>
+        <li class="s-voice"><div>
+          <small>दादी का वॉइस मैसेज</small>
+          <span class="wave" aria-hidden="true"></span>
+          <small>2:36</small></div></li>
+        <li class="s-food"><div>
+          <b>खाने का मेनू</b>
+          <span>सोम दाल</span><span>मंगल चिकन, चावल</span><span class="ringed">बुध रद्द करें!</span></div></li>
+        <li class="s-swim"><div>
+          <b>तैराकी</b>
+          <span>हर सोमवार 16:00</span><span>स्विमसूट, कैप, 2 तौलिए</span></div></li>
+      </ul>
+      <i class="handle" aria-hidden="true"></i>
+    </div>
+  </section>
+
+  <section class="story" id="ukazka" aria-labelledby="h-ukazka">
+    <div class="stage">
+      <h2 id="h-ukazka">स्कूल उपन्यास लिखता है। <span>Aloiz तारीख़ लिखता है।</span></h2>
+      <div class="scene">
+        <p class="letter" data-time="8:00">प्रिय अभिभावकगण,<br>हमारी विषय-योजना के अंतर्गत तथा यातायात की अनुकूल स्थिति को देखते हुए कक्षा 3B <mark data-k="day">मंगलवार, 8 दिसंबर को</mark> <mark data-k="what">तारामंडल की सैर</mark> पर जाएगी। विद्यार्थी <mark data-k="time">8:00 बजे</mark> मुख्य द्वार के सामने समय पर और उचित वेशभूषा में एकत्र होंगे। कृपया प्रवेश शुल्क हेतु <mark data-k="bring">टिफ़िन और ₹100</mark> साथ भेजें, बेहतर हो कि हस्ताक्षर किए हुए लिफ़ाफ़े में। आपके सहयोग के लिए धन्यवाद। हम साथ बिताई जाने वाली इस सुबह की प्रतीक्षा में हैं।</p>
+        <div class="result">
+          <p class="r-day"><b data-t="day">8</b><span>मंगलवार, दिसंबर</span></p>
+          <p class="r-row"><small>8:00, अनन्या</small><strong><span data-t="what">तारामंडल की सैर</span></strong><em>कार्यक्रम</em><i data-t="time" hidden></i></p>
+          <p class="r-row"><small>साथ लाना, अनन्या</small><strong><span data-t="bring">टिफ़िन और ₹100</span></strong><em>काम</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="check" aria-labelledby="h-mrkni">
+    <figure class="shot low"><img src="/web/img/hi/kontrola.webp" width="736" height="1316" loading="lazy" alt="“जाँचना है” स्क्रीन: Aloiz को एक कार्यक्रम और दो काम मिले, हर एक के साथ पुष्टि, बदलाव और हटाने के बटन हैं।"></figure>
+    <div>
+      <h2 id="h-mrkni">वह लिखता है, <span>आप बस एक नज़र डालें।</span></h2>
+      <p class="lead">Aloiz से ग़लती हो सकती है। इसलिए नई एंट्री पर तब तक बिंदु रहता है, जब तक आप उसकी पुष्टि या सुधार न कर दें। ज़रूरी तारीख़ें उस पल के लिए रखें जब मन शांत हो।</p>
+    </div>
+    <figure class="shot"><img src="/web/img/hi/dnes.webp" width="736" height="1316" loading="lazy" alt="“आज” स्क्रीन: पूरे परिवार का दिन क्रम से, सुबह फ़ोटो और दोपहर बाद तैराकी।"></figure>
+  </section>
+
+  <section class="tour" id="jak" aria-labelledby="h-jak">
+    <div class="tour-head">
+      <h2 id="h-jak">यह कैसे काम करता है?</h2>
+      <div class="arrows"><button type="button" data-d="-1" aria-label="पिछला कार्ड"></button><button type="button" data-d="1" aria-label="अगला कार्ड"></button></div>
+    </div>
+    <ul class="cards" tabindex="0" aria-label="ऐप की झलक के कार्ड">
+      <li><div class="art read"><div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <ul><li class="kid"><i></i>चिड़ियाघर की सैर<small>शुक्र 8:00</small></li><li><i></i>चप्पल लाना</li><li class="me"><i></i>पेरेंट्स मीटिंग<small>मंगल 17:00</small></li></ul></div>
+        <h3>मुझसे जो चाहें साझा करें</h3><p>फ़ोटो, टेक्स्ट, वॉइस मैसेज, WhatsApp, Messenger, Telegram या ईमेल। काम और कार्यक्रम मैं ख़ुद लिख लूँगा।</p></li>
+      <li><ul class="art names"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Google</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Apple</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Outlook</li></ul>
+        <h3>सब कुछ आपके कैलेंडर में</h3><p>मुझे अपने Google, Apple या Outlook कैलेंडर से जोड़ें।</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>सेटिंग्स</li><li class="on"><span>ईमेल फ़ॉरवर्ड करना</span></li></ol>
+        <h3>मुझे ईमेल फ़ॉरवर्ड करें</h3><p>वहाँ वह पता मिलेगा, जिस पर स्कूल का ईमेल मुझे फ़ॉरवर्ड करना है।</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>सेटिंग्स</li><li class="on">WhatsApp</li></ol>
+        <h3>WhatsApp जोड़ें</h3><p>फिर चैट में मुझे फ़ोटो, मैसेज और वॉइस मैसेज भेजें। Messenger और Telegram भी ऐसे ही चलते हैं।</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>सेटिंग्स</li><li class="on">फ़ोन में कैलेंडर</li></ol>
+        <h3>अपना कैलेंडर जोड़ें</h3><p>Google, iPhone या Outlook चुनें और सब कुछ वहाँ भी देखें।</p></li>
+    </ul>
+    <p class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></p>
+  </section>
+
+  <section class="family" id="rodina" aria-labelledby="h-rodina">
+    <div class="ring">
+      <ul>
+        <li class="p1 kid"><i></i><div><b>आरव</b><span>9:00 नर्सरी में फ़ोटो का दिन</span></div></li>
+        <li class="p2"><i></i><div><b>मैं</b><span>15:30 अनन्या को तैराकी ले जाना</span></div></li>
+        <li class="p3 kid"><i></i><div><b>अनन्या</b><span>16:00 तैराकी</span></div></li>
+        <li class="p4"><i></i><div><b>राहुल</b><span>आज कुछ नहीं</span></div></li>
+      </ul>
+      <p class="out">दादी<br>और आया<i></i></p>
+    </div>
+    <div class="fam-text">
+      <h2 id="h-rodina">दादी को पता है। <span>दादी से कुछ मिटेगा नहीं।</span></h2>
+      <p class="lead">पूरी पहुँच वाले बड़े लोग मिलकर कैलेंडर भरते और बदलते हैं। दादी या आया उसे सिर्फ़ पढ़ सकती हैं: उन्हें दिखता है कि किसे कब लेना है, और ग़लती से कुछ नहीं मिटता।</p>
+    </div>
+  </section>
+
+  <section class="mods" id="moduly" aria-labelledby="h-moduly">
+    <h2 id="h-moduly">पारिवारिक सहायक <span><b class="lg"><em>a</em><svg viewBox="106 316 188 184" aria-hidden="true"><circle cx="200" cy="410" r="84"/><path d="M286 320V500"/></svg></b> से <b class="lg"><em>z</em><svg viewBox="582 316 140 184" aria-hidden="true"><path d="M585.5 326H709L588.5 494H718"/></svg></b> तक</span></h2>
+    <p class="lead">बात स्कूल पर ख़त्म नहीं होती। Aloiz में चौदह मॉड्यूल हैं। किसी पर टैप करें और वह ख़ुद उसका परिचय देगा, जैसा वह ऐप में दिखता है। <span class="test" hidden>5/1/2027 तक सभी मुफ़्त हैं।</span></p>
+    <div class="mlist">
+      <details name="modul" open><summary><span>कैलेंडर</span></summary>
+        <p>पूरे परिवार के कार्यक्रम और काम, दिन और महीने के हिसाब से, हर किसी का अपना रंग। किसी दिन पर टैप करें और तुरंत देखें कि किसका क्या है।</p><div class="vi"><figure class="shot"><img src="/moduly/hi/calendar1.webp" width="736" height="1306" loading="lazy" alt="कैलेंडर: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>काम</span></summary>
+        <p>क्या करना है, किसके ज़िम्मे है और कितने दिन बचे हैं। स्कूल के मैसेज वाले काम मैं ख़ुद यहाँ लिखता हूँ। जो हो गया उस पर बस निशान लगाएँ, चाहे सीधे सूचना में ही।</p><div class="vi"><figure class="shot"><img src="/moduly/hi/tasks1.webp" width="736" height="1306" loading="lazy" alt="काम: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>ख़रीदारी</span></summary>
+        <p>पूरे परिवार के लिए एक साझा ख़रीदारी सूची। कामों और संदेशों में जो ख़रीदना है, मैं ख़ुद जोड़ देता हूँ, जैसे स्कूल के लिए रंगीन काग़ज़। एक घर पर लिखता है, दूसरा दुकान में तुरंत देखकर निशान लगा देता है।</p><div class="vi"><figure class="shot"><img src="/moduly/hi/shop1.webp" width="736" height="1306" loading="lazy" alt="ख़रीदारी: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>स्टोर कार्ड</span></summary>
+        <p>प्लास्टिक के कार्ड घर पर रह सकते हैं। कार्ड की फ़ोटो लो और काउंटर पर कोड सीधे फ़ोन से दिखाओ। यह बिना इंटरनेट भी चलता है और हर दुकान का अलग ऐप नहीं चाहिए।</p><div class="vi duo"><figure class="shot"><img src="/moduly/hi/cards1.webp" width="736" height="1306" loading="lazy" alt="स्टोर कार्ड: Aloiz ऐप की स्क्रीन"></figure><figure class="shot"><img src="/moduly/hi/cards2.webp" width="736" height="1306" loading="lazy" alt="स्टोर कार्ड: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>जन्मदिन और सालगिरह</span></summary>
+        <p>परिवार और दोस्तों के जन्मदिन और सालगिरह एक जगह। कॉन्टैक्ट से लाओ या हाथ से लिखो। दिखता है कि कौन कितने साल का होगा, और सुबह याद दिलाता हूँ कि किसे बधाई देनी है।</p><div class="vi"><figure class="shot"><img src="/moduly/hi/days1.webp" width="736" height="1306" loading="lazy" alt="जन्मदिन और सालगिरह: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>आदतें<small>स्टैंडर्ड प्लान से</small></span></summary>
+        <p>हफ़्ते में तीन बार कसरत, सोने से पहले पढ़ना, ज़्यादा पानी पीना या मीठा कम करना। मैं याद दिलाता हूँ, आप बस निशान लगाते हैं और देखते हैं कि कैसा चल रहा है। एक छूटा दिन कुछ नहीं बिगाड़ता। आपके लिए भी और बच्चों के लिए भी।</p><div class="vi duo"><figure class="shot"><img src="/moduly/hi/habits1.webp" width="736" height="1306" loading="lazy" alt="आदतें: Aloiz ऐप की स्क्रीन"></figure><figure class="shot"><img src="/moduly/hi/habits2.webp" width="736" height="1306" loading="lazy" alt="आदतें: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>रसीदें<small>स्टैंडर्ड प्लान से</small></span></summary>
+        <p>ख़रीदारी के तुरंत बाद रसीद की फ़ोटो लो, फिर काग़ज़ खो भी जाए तो चिंता नहीं। मैं दुकान, क़ीमत और वारंटी पढ़ता हूँ और वारंटी ख़त्म होने से पहले बताता हूँ। दावा करना हो तो सब कुछ पल भर में मिल जाता है।</p><div class="vi"><figure class="shot"><img src="/moduly/hi/rc1.webp" width="736" height="1306" loading="lazy" alt="रसीदें: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>खर्च<small>फ़ैमिली प्लान से</small></span></summary>
+        <p>बैंक स्टेटमेंट अपलोड करो और मैं भुगतान बाँट देता हूँ: खाना, घर, बच्चे, कार। तुरंत दिखता है कि इस महीने कितना बचा है, आगे क्या चुकाना है और कहाँ पिछली बार से ज़्यादा ख़र्च हो रहा है।</p><div class="vi duo"><figure class="shot"><img src="/moduly/hi/exp1.webp" width="736" height="1306" loading="lazy" alt="खर्च: Aloiz ऐप की स्क्रीन"></figure><figure class="shot"><img src="/moduly/hi/exp2.webp" width="736" height="1306" loading="lazy" alt="खर्च: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>सब्सक्रिप्शन<small>फ़ैमिली प्लान से</small></span></summary>
+        <p>फ़िल्में, संगीत, जिम, फ़ोन और बिजली-गैस एक साथ। दिखता है कि महीने और साल में कितना लगता है और कब क्या चुकाना है। रद्द करने की आख़िरी तारीख़ याद दिलाता हूँ, ताकि कोई अनुबंध चुपचाप आगे न बढ़े।</p><div class="vi"><figure class="shot"><img src="/moduly/hi/subs1.webp" width="736" height="1306" loading="lazy" alt="सब्सक्रिप्शन: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>समय-सारणी<small>फ़ैमिली प्लान से</small></span></summary>
+        <p>टाइमटेबल मैं फ़ोटो से पढ़ लेता हूँ। दिखता है कि अभी किसकी कौन सी क्लास है और छुट्टी कब होगी। शाम को याद दिलाता हूँ कि कल के लिए क्या रखना है, जैसे खेलकूद के लिए ट्रैकसूट।</p><div class="vi duo"><figure class="shot"><img src="/moduly/hi/tt1.webp" width="736" height="1306" loading="lazy" alt="समय-सारणी: Aloiz ऐप की स्क्रीन"></figure><figure class="shot"><img src="/moduly/hi/tt2.webp" width="736" height="1306" loading="lazy" alt="समय-सारणी: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>जेबख़र्च<small>फ़ैमिली प्लान से</small></span></summary>
+        <p>जेब ख़र्च का पूरा हिसाब और साथ में पापा बैंक: बच्चे पैसे तुम्हारे पास जमा करते हैं और तुम उन्हें ब्याज देते हो। वे ख़ुद देखते हैं कि नई साइकिल के लिए पैसे कब पूरे होंगे और ब्याज से कितना जुड़ा। पैसे तुम्हारे पास रहते हैं, मैं बस हिसाब रखता हूँ।</p><div class="vi duo"><figure class="shot"><img src="/moduly/hi/pocket1.webp" width="736" height="1306" loading="lazy" alt="जेबख़र्च: Aloiz ऐप की स्क्रीन"></figure><figure class="shot"><img src="/moduly/hi/pocket2.webp" width="736" height="1306" loading="lazy" alt="जेबख़र्च: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>वैधता ट्रैकर<small>फ़ैमिली प्लान से</small></span></summary>
+        <p>पूरे परिवार के पहचान पत्र, पासपोर्ट, ड्राइविंग लाइसेंस, जाँच, दाँतों के डॉक्टर और टीके। समय रहते याद दिलाता हूँ, ताकि नया दस्तावेज़ बनवा सको या अपॉइंटमेंट ले सको। छुट्टियों से ठीक पहले पासपोर्ट ख़त्म होने की परेशानी नहीं।</p><div class="vi"><figure class="shot"><img src="/moduly/hi/docs1.webp" width="736" height="1306" loading="lazy" alt="वैधता ट्रैकर: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>कार<small>फ़ैमिली प्लान से</small></span></summary>
+        <p>जाँच, ऑयल बदलना, टायर बदलना, बीमा और हाईवे विनियेट एक जगह। बस कभी-कभी मीटर की फ़ोटो लो, फिर किलोमीटर पर चलने वाली चीज़ों पर भी नज़र रखता हूँ। साथ ही दिखता है कि कार पर कितना ख़र्च होता है।</p><div class="vi duo"><figure class="shot"><img src="/moduly/hi/car1.webp" width="736" height="1306" loading="lazy" alt="कार: Aloiz ऐप की स्क्रीन"></figure><figure class="shot"><img src="/moduly/hi/car2.webp" width="736" height="1306" loading="lazy" alt="कार: Aloiz ऐप की स्क्रीन"></figure></div></details>
+      <details name="modul"><summary><span>डायरी<small>फ़ैमिली प्लान से</small></span></summary>
+        <p>परिवार की डायरी, जिसे बार-बार देखने का मन करेगा। दिन के साथ एक फ़ोटो और कुछ शब्द जोड़ो, और साथ में अपनी निजी डायरी भी रखो। सालों बाद याद दिलाता हूँ कि उस दिन क्या हुआ था, और सब कुछ PDF में सहेज सकते हो।</p><div class="vi"><figure class="shot"><img src="/moduly/hi/chron1.webp" width="736" height="1306" loading="lazy" alt="डायरी: Aloiz ऐप की स्क्रीन"></figure></div></details>
+    </div>
+  </section>
+
+  <section class="privacy" id="soukromi" aria-labelledby="h-soukromi">
+    <h2 id="h-soukromi">क्या ताले में है <span>और क्या नहीं।</span></h2>
+    <div class="locks">
+      <div class="closed"><h3>मूल सामग्री</h3><p>मूल फ़ोटो, दस्तावेज़ और मैसेज हम उस कुंजी से एन्क्रिप्ट करके रखते हैं, जो सिर्फ़ आपके डिवाइस में है।</p></div>
+      <div class="open"><h3>तारीख़ें और काम</h3><p>Aloiz उनमें से जो निकालता है, वह इस तरह एन्क्रिप्ट नहीं होता।</p></div>
+    </div>
+    <ul class="facts">
+      <li>मैसेज Anthropic का AI Claude पढ़ता है। वह आपके डेटा से नहीं सीखता।</li>
+      <li>विज्ञापन या विश्लेषण वाली कोई कुकी नहीं।</li>
+      <li><a href="https://aloiz.eu/soukromi">पूरी गोपनीयता नीति</a></li>
+    </ul>
+  </section>
+
+  <section class="price" id="cenik" aria-labelledby="h-cenik">
+    <div class="price-head">
+      <h2 id="h-cenik">एक Lojzík यानी <span>एक बिंदु<i class="dot"></i></span></h2>
+      <p class="lead">और AI का एक इस्तेमाल: पढ़ी गई फ़ोटो, ईमेल या वॉइस मैसेज, या किसी सवाल का जवाब। जो आप हाथ से लिखते हैं, उसमें Lojzík नहीं लगता।</p>
+      <fieldset><legend>भुगतान कैसे करना है</legend>
+        <label><input type="radio" name="per" value="m" checked><span>मासिक</span></label>
+        <label><input type="radio" name="per" value="y"><span>सालाना</span></label>
+      </fieldset>
+    </div>
+    <ol class="plans">
+      <li><div><h3>मुफ़्त</h3><p class="cost">0 CZK</p><p>हर महीने 4 Lojzík</p><p class="incl">कैलेंडर, काम, ख़रीदारी, स्टोर कार्ड, जन्मदिन और सालगिरह</p></div><i class="dots d4" aria-hidden="true"></i></li>
+      <li><div><h3>स्टैंडर्ड</h3><p class="cost" data-m="49 CZK प्रति महीना" data-y="490 CZK प्रति साल">49 CZK प्रति महीना</p><p>हर महीने 25 Lojzík, सिर्फ़ आपके लिए</p><p class="incl">मुफ़्त प्लान का सब कुछ. आदतें, रसीदें</p></div><i class="dots d25" aria-hidden="true"></i></li>
+      <li><div><h3>फ़ैमिली</h3><p class="cost" data-m="89 CZK प्रति महीना" data-y="890 CZK प्रति साल">89 CZK प्रति महीना</p><p>हर महीने 50 Lojzík पूरे परिवार के लिए</p><p class="incl">स्टैंडर्ड प्लान का सब कुछ. खर्च, सब्सक्रिप्शन, समय-सारणी, जेबख़र्च, वैधता ट्रैकर, कार, डायरी</p></div><i class="dots d50" aria-hidden="true"></i></li>
+      <li class="big"><div><h3>फ़ैमिली+</h3><p class="cost" data-m="199 CZK प्रति महीना" data-y="1 990 CZK प्रति साल">199 CZK प्रति महीना</p><p>हर महीने 500 Lojzík पूरे परिवार के लिए, दिन में ज़्यादा से ज़्यादा 20</p><p class="incl">फ़ैमिली प्लान का सब कुछ. डायरी: जितनी चाहें उतनी, हर एंट्री में 5 फ़ोटो तक</p></div><div class="field" aria-hidden="true"><i class="dots d500"></i><span>एक दिन</span></div></li>
+    </ol>
+    <p class="vat">कीमतें चेक कोरुना में हैं और उनमें टैक्स शामिल है। प्लान Google Play वाले Aloiz ऐप में ख़रीदे जाते हैं, जहाँ भुगतान से पहले अंतिम कीमत दिखती है।</p>
+  </section>
+
+  <section class="faq" id="otazky" aria-labelledby="h-otazky">
+    <h2 id="h-otazky">ग्रुप में <span>पूछने से पहले</span></h2>
+    <div>
+      <h3>शुरुआत</h3>
+      <details open><summary>क्या Aloiz से ग़लती हो सकती है?</summary><p>हाँ। आपकी जगह AI पढ़ता है और कभी-कभी उससे कुछ छूट जाता है या वह अलग समझ लेता है। इसलिए ज़रूरी तारीख़ें हमेशा मूल मैसेज से मिला लें। हर एंट्री बदली और हटाई जा सकती है।</p></details>
+      <details><summary>बिना रजिस्टर किए आज़माना कैसा है?</summary><p>आप Aloiz खोलते हैं और उससे एक फ़ोटो या दस्तावेज़ पढ़वाते हैं। सुविधाएँ सीमित हैं और AI एक बार इस्तेमाल होता है। आज़माने का डेटा हम 24 घंटे में मिटा देते हैं।</p></details>
+      <details><summary>क्या कुछ इंस्टॉल करना होगा?</summary><p>नहीं। Aloiz iPhone, Android और कंप्यूटर के ब्राउज़र में चलता है और उसे होम स्क्रीन पर जोड़ा जा सकता है। iPhone पर सूचनाएँ तभी आती हैं, जब आप उसे होम स्क्रीन के आइकन से खोलें। Google Play ऐप जल्द आ रहा है।</p></details>
+      <details><summary>उससे क्या पूछ सकते हैं?</summary><p>कैलेंडर और काम की कोई भी बात: “अनन्या की तैराकी कब है?” या “इस हफ़्ते मुझे क्या भुगतान करना है?”। लिखें, बोलें या WhatsApp पर पूछें। एक जवाब में एक Lojzík लगता है।</p></details>
+      <details><summary>क्या Aloiz पूरा तैयार है?</summary><p>वह परीक्षण में है। काम करता है, पर हम उसे अभी निखार रहे हैं। कुछ अटके तो <a href="mailto:support@aloiz.eu">support@aloiz.eu</a> पर लिखें।</p></details>
+      <h3>स्कूल और परिवार</h3>
+      <details><summary>क्या वह हमारे स्कूल के सिस्टम से जुड़ता है?</summary><p>अभी सिर्फ़ चेकिया और स्लोवाकिया के सिस्टम से। बाक़ी जगह स्कूल का ईमेल फ़ॉरवर्ड करना, स्क्रीनशॉट भेजना या नोट की फ़ोटो लेना काफ़ी है।</p></details>
+      <details><summary>क्या दादी को सिर्फ़ देखने के लिए बुलाया जा सकता है?</summary><p>हाँ। दादा-दादी और आया को सिर्फ़ पढ़ने की पहुँच मिलती है और वे वही बच्चे देखते हैं जिन्हें आप चुनें।</p></details>
+      <details><summary>क्या यह साझा कस्टडी में काम करता है?</summary><p>हाँ। आप दूसरे अभिभावक को बुलाते हैं और साझा बच्चे चुनते हैं। आप दोनों सिर्फ़ उन्हीं की एंट्री बदलते हैं, बाक़ी सब अलग रहता है।</p></details>
+      <details><summary>वह सूचनाएँ कब भेजेगा?</summary><p>7:00 बजे, आज क्या है। 19:00 बजे, कल क्या है और क्या रखना है। कार्यक्रम से एक दिन पहले, क्या बाक़ी है, और रविवार को हफ़्ते की झलक। हर एक को बंद किया जा सकता है।</p></details>
+      <h3>पैसे</h3>
+      <details><summary>मुफ़्त क्या है?</summary><p>कैलेंडर, काम, ख़रीदारी, स्टोर कार्ड, जन्मदिन, सूचनाएँ और परिवार के साथ साझा करना। साथ में हर महीने चार Lojzík। पेड प्लान में और Lojzík तथा बाक़ी मॉड्यूल मिलते हैं।</p></details>
+      <details><summary>अगर मेरे Lojzík ख़त्म हो जाएँ?</summary><p>Aloiz चलता रहता है, बस AI के बिना। कैलेंडर और काम चलते हैं और नई एंट्री आप हाथ से जोड़ते हैं। नए Lojzík महीने की शुरुआत में मिलते हैं।</p></details>
+      <details><summary>भुगतान बंद करने पर क्या मेरा डेटा चला जाएगा?</summary><p>नहीं। आप मुफ़्त प्लान पर लौट आते हैं और जो सेव है, उसे पढ़ सकते हैं।</p></details>
+      <h3>गोपनीयता</h3>
+      <details><summary>मेरा डेटा कौन देखता है?</summary><p>आप और वे लोग जिन्हें आप परिवार में बुलाएँ। मैसेज को Anthropic का AI Claude प्रोसेस करता है, पर वह आपके डेटा से नहीं सीखता। डेटा EU के सर्वर पर रहता है।</p></details>
+      <details><summary>Aloiz फ़ोटो और मैसेज कब तक रखता है?</summary><p>सिर्फ़ जब तक ज़रूरत हो। उनसे बने आख़िरी कार्यक्रम के अगले दिन, और काम के मामले में पूरा होने के बाद, वह उन्हें मिटा देता है।</p></details>
+      <p class="all"><a href="https://aloiz.eu/faq">सभी सवाल और जवाब</a></p>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="h-konec">
+    <div>
+      <h2 id="h-konec">क्या स्कूल का कोई मैसेज पास में है?</h2>
+      <p>उसकी फ़ोटो लें और देखें कि Aloiz क्या लिखता है।</p>
+      <a class="btn inv" href="https://aloiz.vercel.app/?lang=hi">बिना रजिस्टर किए आज़माएँ</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Aloiz परीक्षण में है।<br>संचालक: Jakub Sluka</p>
+  <p><a href="mailto:support@aloiz.eu">support@aloiz.eu</a></p>
+  <p><a href="https://aloiz.eu/soukromi">गोपनीयता</a><a href="https://aloiz.eu/podminky">शर्तें</a></p>
+</footer>
+<script src="/web/js/main.js"></script>
+</body>
+</html>

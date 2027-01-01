@@ -23,6 +23,22 @@ try {
 <meta name="theme-color" content="#FFFFFF">
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="https://aloiz.eu/">
+<link rel="alternate" hreflang="cs" href="https://aloiz.eu/">
+<link rel="alternate" hreflang="en" href="https://aloiz.eu/en">
+<link rel="alternate" hreflang="sk" href="https://aloiz.eu/sk">
+<link rel="alternate" hreflang="pl" href="https://aloiz.eu/pl">
+<link rel="alternate" hreflang="de" href="https://aloiz.eu/de">
+<link rel="alternate" hreflang="es" href="https://aloiz.eu/es">
+<link rel="alternate" hreflang="fr" href="https://aloiz.eu/fr">
+<link rel="alternate" hreflang="it" href="https://aloiz.eu/it">
+<link rel="alternate" hreflang="pt" href="https://aloiz.eu/pt">
+<link rel="alternate" hreflang="tr" href="https://aloiz.eu/tr">
+<link rel="alternate" hreflang="ar" href="https://aloiz.eu/ar">
+<link rel="alternate" hreflang="hi" href="https://aloiz.eu/hi">
+<link rel="alternate" hreflang="id" href="https://aloiz.eu/id">
+<link rel="alternate" hreflang="vi" href="https://aloiz.eu/vi">
+<link rel="alternate" hreflang="uk" href="https://aloiz.eu/uk">
+<link rel="alternate" hreflang="x-default" href="https://aloiz.eu/en">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="cs_CZ">
 <meta property="og:url" content="https://aloiz.eu/">
@@ -50,7 +66,11 @@ try {
     <a href="#cenik">Ceník</a>
     <a href="#otazky">Otázky</a>
   </nav>
-  <a class="try" href="https://aloiz.vercel.app">Vyzkoušet</a>
+  <details class="langs">
+    <summary aria-label="Jazyk: Čeština"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><b>Čeština</b><i>CS</i></summary>
+    <ul><li><a href="/cs" lang="cs" hreflang="cs" data-lang="cs" aria-current="true">Čeština</a></li><li><a href="/en" lang="en" hreflang="en" data-lang="en">English</a></li><li><a href="/sk" lang="sk" hreflang="sk" data-lang="sk">Slovenčina</a></li><li><a href="/pl" lang="pl" hreflang="pl" data-lang="pl">Polski</a></li><li><a href="/de" lang="de" hreflang="de" data-lang="de">Deutsch</a></li><li><a href="/es" lang="es" hreflang="es" data-lang="es">Español</a></li><li><a href="/fr" lang="fr" hreflang="fr" data-lang="fr">Français</a></li><li><a href="/it" lang="it" hreflang="it" data-lang="it">Italiano</a></li><li><a href="/pt" lang="pt" hreflang="pt" data-lang="pt">Português</a></li><li><a href="/tr" lang="tr" hreflang="tr" data-lang="tr">Türkçe</a></li><li><a href="/ar" lang="ar" hreflang="ar" data-lang="ar">العربية</a></li><li><a href="/hi" lang="hi" hreflang="hi" data-lang="hi">हिन्दी</a></li><li><a href="/id" lang="id" hreflang="id" data-lang="id">Bahasa Indonesia</a></li><li><a href="/vi" lang="vi" hreflang="vi" data-lang="vi">Tiếng Việt</a></li><li><a href="/uk" lang="uk" hreflang="uk" data-lang="uk">Українська</a></li></ul>
+  </details>
+  <a class="try" href="https://aloiz.vercel.app/?lang=cs">Vyzkoušet</a>
 </header>
 
 <main id="obsah">
@@ -58,9 +78,9 @@ try {
     <div class="hero-text">
       <h1>Pusť to <br>z hlavy. <span>Aloiz se <br>postará<i class="dot"></i></span></h1>
       <p>Vyfoť lísteček ze školy, přepošli <span class="nw">e-mail</span> nebo namluv hlasovku. Aloiz vybere, co je důležité, a včas ti to připomene. Pohlídá i obědy, doklady, auto a výdaje.</p>
-      <div class="act"><a class="btn" href="https://aloiz.vercel.app">Vyzkoušet bez registrace</a><span>Na Google Play už brzy</span></div>
+      <div class="act"><a class="btn" href="https://aloiz.vercel.app/?lang=cs">Vyzkoušet bez registrace</a><span>Na Google Play už brzy</span></div>
     </div>
-    <div class="month" role="img" aria-label="Prosinec jako kruh teček. Osmého je zapsaná exkurze do planetária."></div>
+    <div class="month" data-ev="Exkurze do planetária" data-when="úterý 8. 12. v 8.00" role="img" aria-label="Prosinec jako kruh teček. Osmého je zapsaná exkurze do planetária."></div>
   </section>
 
   <section class="quick" id="umi" aria-labelledby="h-umi">
@@ -110,11 +130,11 @@ try {
     <div class="stage">
       <h2 id="h-ukazka">Škola píše romány. <span>Aloiz zapíše termíny.</span></h2>
       <div class="scene">
-        <p class="letter">Vážení rodiče,<br>v rámci tematického plánu a s ohledem na příznivou dopravní situaci se třída 3. B <mark data-k="day">v úterý 8. 12.</mark> zúčastní <mark data-k="what">exkurze do planetária.</mark> Žáci se shromáždí <mark data-k="time">v 8.00</mark> před hlavním vchodem, a to včas a řádně oblečeni. S sebou prosíme <mark data-k="bring">svačinu a 120 Kč</mark> na vstupné, nejlépe v podepsané obálce. Děkujeme za spolupráci a těšíme se na společně strávené dopoledne.</p>
+        <p class="letter" data-time="8.00">Vážení rodiče,<br>v rámci tematického plánu a s ohledem na příznivou dopravní situaci se třída 3. B <mark data-k="day">v úterý 8. 12.</mark> zúčastní <mark data-k="what">exkurze do planetária.</mark> Žáci se shromáždí <mark data-k="time">v 8.00</mark> před hlavním vchodem, a to včas a řádně oblečeni. S sebou prosíme <mark data-k="bring">svačinu a 120 Kč</mark> na vstupné, nejlépe v podepsané obálce. Děkujeme za spolupráci a těšíme se na společně strávené dopoledne.</p>
         <div class="result">
           <p class="r-day"><b data-t="day">8</b><span>úterý, prosinec</span></p>
           <p class="r-row"><small>8.00, Ema</small><strong><span data-t="what">Exkurze do planetária</span></strong><em>událost</em><i data-t="time" hidden></i></p>
-          <p class="r-row"><small>s sebou, Ema</small><strong><span data-t="bring">Svačina a 120 Kč</span></strong><em>úkol</em></p>
+          <p class="r-row"><small>s sebou, Ema</small><strong><span data-t="bring">Svačina a 120 Kč</span></strong><em>úkol</em></p>
         </div>
       </div>
     </div>
@@ -144,13 +164,13 @@ try {
         <h3>Ze školy ti už nic neuteče</h3><p>Připoj školní systém a novinky ti sám přinesu. Ty je jen schválíš.</p></li>
       <li><ul class="art names"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M5.5 4v4.5a2.5 2.5 0 0 0 5 0V4M16.5 20v-7M16.5 13c-2 0-2.5-2-2.5-4.500S15 4 16.500 4z"/></svg>Strava.cz</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M5.5 4v4.5a2.5 2.5 0 0 0 5 0V4M16.5 20v-7M16.5 13c-2 0-2.5-2-2.5-4.500S15 4 16.500 4z"/></svg>iCanteen</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M5.5 4v4.5a2.5 2.5 0 0 0 5 0V4M16.5 20v-7M16.5 13c-2 0-2.5-2-2.5-4.500S15 4 16.500 4z"/></svg>MobilKredit</li></ul>
         <h3>Obědy na jednom místě</h3><p>Připoj jídelnu a obědy objednávej i odhlašuj u mě.</p></li>
-      <li><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Nastavení</li><li class="on"><span>Přeposílání e-mailů</span></li></ol>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Nastavení</li><li class="on"><span>Přeposílání e-mailů</span></li></ol>
         <h3>Přeposílej mi <span class="nw">e-maily</span></h3><p>Najdeš tam adresu, na kterou mi přepošleš <span class="nw">e-mail</span> ze školy.</p></li>
-      <li><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Nastavení</li><li class="on">WhatsApp</li></ol>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Nastavení</li><li class="on">WhatsApp</li></ol>
         <h3>Připoj WhatsApp</h3><p>Pak mi do chatu posílej fotky, zprávy i hlasovky. Stejně jde i Messenger a Telegram.</p></li>
-      <li><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Nastavení</li><li class="on">Školní systémy</li></ol>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Nastavení</li><li class="on">Školní systémy</li></ol>
         <h3>Připoj školu</h3><p>Vyber svůj systém a přihlas se. Zprávy a akce ze školy si pak stáhnu sám.</p></li>
-      <li><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Nastavení</li><li class="on">Kalendář v telefonu</li></ol>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Nastavení</li><li class="on">Kalendář v telefonu</li></ol>
         <h3>Připoj svůj kalendář</h3><p>Vyber Google, iPhone nebo Outlook a všechno uvidíš i tam.</p></li>
     </ul>
     <p class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></p>
@@ -159,9 +179,9 @@ try {
   <section class="family" id="rodina" aria-labelledby="h-rodina">
     <div class="ring">
       <ul>
-        <li class="p1 kid"><i></i><div><b>Kuba</b><span>9.00 focení ve školce</span></div></li>
-        <li class="p2"><i></i><div><b>Já</b><span>15.30 odvézt Emu na plavání</span></div></li>
-        <li class="p3 kid"><i></i><div><b>Ema</b><span>16.00 plavání</span></div></li>
+        <li class="p1 kid"><i></i><div><b>Kuba</b><span>9.00 focení ve školce</span></div></li>
+        <li class="p2"><i></i><div><b>Já</b><span>15.30 odvézt Emu na plavání</span></div></li>
+        <li class="p3 kid"><i></i><div><b>Ema</b><span>16.00 plavání</span></div></li>
         <li class="p4"><i></i><div><b>Petr</b><span>dneska nic</span></div></li>
       </ul>
       <p class="out">Babička<br>a chůva<i></i></p>
@@ -233,9 +253,9 @@ try {
     </div>
     <ol class="plans">
       <li><div><h3>Zdarma</h3><p class="cost">0 Kč</p><p>4 Lojzíci měsíčně</p><p class="incl">Kalendář, úkoly, nákup, obědy, škola, rodina, zákaznické karty i narozeniny</p></div><i class="dots d4" aria-hidden="true"></i></li>
-      <li><div><h3>Pohodinda</h3><p class="cost" data-m="49 Kč měsíčně" data-y="490 Kč ročně">49 Kč měsíčně</p><p>25 Lojzíků měsíčně, jen pro platící účet</p><p class="incl">K tomu Návyky a Účtenky s hlídáním záruk</p></div><i class="dots d25" aria-hidden="true"></i></li>
-      <li><div><h3>Zlatá klasika</h3><p class="cost" data-m="89 Kč měsíčně" data-y="890 Kč ročně">89 Kč měsíčně</p><p>50 Lojzíků měsíčně pro celou rodinu</p><p class="incl">K tomu Výdaje, Předplatné, Auto, Kronika, Rozvrh, Kapesné a Hlídač termínů</p></div><i class="dots d50" aria-hidden="true"></i></li>
-      <li class="big"><div><h3>Jedu bomby</h3><p class="cost" data-m="199 Kč měsíčně" data-y="1 990 Kč ročně">199 Kč měsíčně</p><p>500 Lojzíků měsíčně pro celou rodinu, nejvýš 20 za den</p><p class="incl">Stejné moduly jako Zlatá klasika, v Kronice víc deníků a fotek</p></div><div class="field" aria-hidden="true"><i class="dots d500"></i><span>jeden den</span></div></li>
+      <li><div><h3>Pohodinda</h3><p class="cost" data-m="49 Kč měsíčně" data-y="490 Kč ročně">49 Kč měsíčně</p><p>25 Lojzíků měsíčně, jen pro platící účet</p><p class="incl">K tomu Návyky a Účtenky s hlídáním záruk</p></div><i class="dots d25" aria-hidden="true"></i></li>
+      <li><div><h3>Zlatá klasika</h3><p class="cost" data-m="89 Kč měsíčně" data-y="890 Kč ročně">89 Kč měsíčně</p><p>50 Lojzíků měsíčně pro celou rodinu</p><p class="incl">K tomu Výdaje, Předplatné, Auto, Kronika, Rozvrh, Kapesné a Hlídač termínů</p></div><i class="dots d50" aria-hidden="true"></i></li>
+      <li class="big"><div><h3>Jedu bomby</h3><p class="cost" data-m="199 Kč měsíčně" data-y="1 990 Kč ročně">199 Kč měsíčně</p><p>500 Lojzíků měsíčně pro celou rodinu, nejvýš 20 za den</p><p class="incl">Stejné moduly jako Zlatá klasika, v Kronice víc deníků a fotek</p></div><div class="field" aria-hidden="true"><i class="dots d500"></i><span>jeden den</span></div></li>
     </ol>
     <p class="vat">Ceny jsou s DPH. Tarify se kupují v aplikaci Aloiz z Google Play.</p>
   </section>
@@ -269,7 +289,7 @@ try {
     <div>
       <h2 id="h-konec">Máš po ruce jednu zprávu ze školy?</h2>
       <p>Vyfoť ji a uvidíš, co z ní Aloiz zapíše.</p>
-      <a class="btn inv" href="https://aloiz.vercel.app">Vyzkoušet bez registrace</a>
+      <a class="btn inv" href="https://aloiz.vercel.app/?lang=cs">Vyzkoušet bez registrace</a>
     </div>
   </section>
 </main>

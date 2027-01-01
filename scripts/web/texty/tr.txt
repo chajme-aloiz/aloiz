@@ -1,0 +1,146 @@
+k1: Elif
+k2: Can
+pa: Mehmet
+title: Aloiz: kafandan at, o ilgilenir
+desc: Okuldan gelen notun fotoğrafını çek, e-postayı ilet ya da sesli mesaj kaydet. Aloiz önemli olanı bulur ve zamanında hatırlatır. Belgeleri, arabayı ve giderleri de takip eder. Kayıt olmadan dene.
+skip: İçeriğe geç
+logo: Aloiz, sayfanın başına dön
+nav: Ana menü
+lang: Dil
+n.can: Neler yapar
+n.how: Nasıl
+n.mod: Modüller
+n.price: Fiyatlar
+n.faq: Sorular
+try: Dene
+h1: Kafandan at gitsin. <span>Aloiz ilgilenir</span>
+hero: Okuldan gelen notun fotoğrafını çek, e-postayı ilet ya da sesli mesaj kaydet. Aloiz önemli olanı bulur ve zamanında hatırlatır. Belgeleri, arabayı ve giderleri de takip eder.
+btn: Kayıt olmadan dene
+soon: Çok yakında Google Play’de
+month: Noktalardan bir çember olarak aralık ayı. Ayın sekizinde planetaryum gezisi yazılı.
+when: 8 Aralık Salı, 8:00
+q.h: Neler yapabilir
+q1.h: Senin yerine okur
+q1: Fotoğraf, e-posta, mesaj ve ses kaydı. Tarihleri, görevleri ve çocuğun ne getireceğini bulur.
+q2.h: Sorularını yanıtlar
+q2: “Elif’in yüzmesi ne zaman?” Yaz ya da söyle, WhatsApp’tan bile olur.
+q3.h: Zamanında hatırlatır
+q3: Sabah bugün ne var. Akşam yarın için ne hazırlanacak. Pazar günü bütün hafta.
+q4.h: Bütün aileyi takip eder
+q4: Eşin düzenler, anneanne yalnızca bakar. Ortak velayette de işe yarar.
+q5.h: Çocuk hastalanınca yardım eder
+q5: Hastalığı kaydeder, mazeret yazısını hazırlar ve nelerin iptal edileceğini gösterir.
+q6.h: Değişiklik ve çakışmaları fark eder
+q6: Toplantı ertelendi ya da iki iş aynı saate mi geldi? Fark eder ve haber verir.
+q7.h: Hepsini takvimine yazar
+q7: Google, iPhone ve Outlook. Alıştığın yerden bakarsın.
+q.next: Ve gider analizinden araç muayenesine 13 özellik daha
+fr.h: Buzdolabı artık kaldırmıyor. <span>Aloiz kaldırır.</span>
+fr: Biri e-postayla geldi, biri grupta duruyor, kalanı da cebindeki kâğıtta. Sen ise hepsini kafanda tutuyorsun.
+sf.b: Gezi izin belgesi
+sf: Oğlumun / kızımın <u></u> geziye katılmasına izin veriyorum.
+sf.s: veli imzası
+sc.b: 3-B veliler, 21:47
+sc1: Yarın yanlarında ne olacak, bilen var mı???
+sc2: Atıştırmalık ve 100 TL. Galiba.
+sc3: O çarşamba değil miydi?
+sv: Anneanneden ses kaydı
+sm.b: Yemek listesi
+sm: Pzt mercimek | Sal tavuk, pilav | Çar iptal et!
+sp.b: Yüzme
+sp: her pazartesi 16:00 | mayo, bone, 2 havlu
+st.h: Okul roman yazar. <span>Aloiz tarihi not eder.</span>
+letter: Sayın veliler,<br>tematik planımız kapsamında ve elverişli trafik durumu göz önünde bulundurularak 3-B sınıfı [day:8 Aralık Salı günü] bir [what:planetaryum gezisine] katılacaktır. Öğrenciler [time:saat 8:00’de] ana girişin önünde, zamanında ve uygun kıyafetle toplanacaktır. Giriş için yanlarında [bring:atıştırmalık ve 100 TL] bulundurmalarını, tercihen imzalı bir zarf içinde, rica ederiz. İş birliğiniz için teşekkür eder, birlikte geçireceğimiz öğleden önceyi sabırsızlıkla bekleriz.
+r.day: salı, aralık
+r.ev: Planetaryum gezisi
+r.e: etkinlik
+r.bl: yanında
+r.br: Atıştırmalık ve 100 TL
+r.u: görev
+a.check: Kontrol edilecek ekranı: Aloiz bir etkinlik ve iki görev buldu, her birinde onaylama, düzenleme ve silme düğmeleri var.
+a.today: Bugün ekranı: bütün ailenin günü sırayla, sabah fotoğraf çekimi, öğleden sonra yüzme.
+ck.h: O yazar, <span>sen sadece göz atarsın.</span>
+ck: Aloiz yanılabilir. Bu yüzden yeni kayıtlar, sen onaylayana ya da düzeltene kadar bir nokta taşır. Önemli tarihleri kafanın rahat olduğu bir ana bırak.
+t.h: Nasıl çalışır?
+t.prev: Önceki kart
+t.nextc: Sonraki kart
+t.aria: Uygulama turundan kartlar
+t.list: Hayvanat bahçesi=Cum 8:00 | Terlik getir= | Veli toplantısı=Sal 17:00
+t1.h: Benimle ne istersen paylaş
+t1: Fotoğraf, metin, ses kaydı, WhatsApp, Messenger, Telegram ya da e-posta. Görevleri ve etkinlikleri ben yazarım.
+t2.h: Her şey takviminde
+t2: Beni Google, Apple ya da Outlook takvimine bağla.
+t5.h: E-postalarını bana ilet
+t5: Okuldan gelen e-postayı ileteceğin adresi orada bulursun.
+t6.h: WhatsApp’ı bağla
+t6: Sonra sohbete fotoğraf, mesaj ve ses kaydı gönder. Messenger ve Telegram da aynı şekilde çalışır.
+t8.h: Takvimini bağla
+t8: Google, iPhone ya da Outlook’u seç, her şeyi orada da gör.
+f.photo: kreşte fotoğraf çekimi
+f.drive: Elif’i yüzmeye götür
+f.free: bugün bir şey yok
+f.meL: Ben
+f.out: Anneanne<br>ve bakıcı
+f.h: Anneanne bilir. <span>Anneanne silemez.</span>
+f: Tam erişimi olan yetişkinler takvimi birlikte doldurur ve düzenler. Anneanne ya da bakıcı yalnızca okuyabilir: Kimi ne zaman alacağını görür, yanlışlıkla hiçbir şey silmez.
+md.h: Aile asistanı, <span>{a} ile {z} arası</span>
+md: İş okulla bitmiyor. Aloiz’in on dört modülü var. Birine dokun, uygulamadaki görünümüyle sana kendisi tanıtsın.
+md.test: 5.1.2027’ye kadar hepsi ücretsiz.
+m.calendar: Bütün ailenin etkinlikleri ve görevleri gün gün, ay ay; herkesin kendi rengi var. Bir güne dokunur, kimi ne beklediğini hemen görürsün.
+m.tasks: Ne yapılacak, kim ilgileniyor ve kaç gün kaldı. Okul mesajlarındaki görevleri buraya ben yazarım. Biteni işaretlemen yeter, bildirimin içinden bile olur.
+m.alt: Aloiz uygulamasından ekran
+p.h: Ne kilitli, <span>ne değil.</span>
+p1.h: Asıl belgeler
+p1: Özgün fotoğraf, belge ve mesajları yalnızca senin cihazında bulunan bir anahtarla şifrelenmiş olarak saklarız.
+p2.h: Tarihler ve görevler
+p2: Aloiz’in bunlardan çıkardıkları bu şekilde şifrelenmez.
+p.f1: Mesajları Anthropic’in yapay zekâsı Claude okur. Verilerinle eğitilmez.
+p.f2: Reklam ya da analiz çerezi yok.
+p.all: Gizlilik politikasının tamamı
+c.h: Bir Lojzík, <span>bir nokta</span>
+c: Ve yapay zekânın bir kullanımı: okunan bir fotoğraf, e-posta ya da ses kaydı veya yanıtlanan bir soru. Elle yazdıkların Lojzík harcamaz.
+c.leg: Nasıl ödemek istersin
+c.day: bir gün
+c.vat: Fiyatlar Çek korunası cinsindendir ve KDV dahildir. Planlar Google Play’deki Aloiz uygulamasından alınır, son fiyat ödemeden önce orada görünür.
+o.h: Gruba <span>sormadan önce</span>
+o.g1: Başlarken
+o1.h: Aloiz yanılabilir mi?
+o1: Evet. Senin yerine bir yapay zekâ okur ve bazen bir şeyi gözden kaçırır ya da farklı anlar. Önemli tarihleri her zaman asıl mesajdan kontrol et. Her kayıt düzenlenebilir ve silinebilir.
+o2.h: Kayıt olmadan deneme nasıl?
+o2: Aloiz’i açar, bir fotoğraf ya da belge okutursun. Özellikler sınırlıdır ve yapay zekâyı bir kez kullanabilirsin. Deneme verilerini 24 saat içinde sileriz.
+o3.h: Bir şey yüklemem gerekiyor mu?
+o3: Hayır. Aloiz iPhone, Android ve bilgisayarda tarayıcıda çalışır, ana ekranına da ekleyebilirsin. iPhone’da bildirimler yalnızca ana ekrandaki simgeden açtığında gelir. Google Play uygulaması yakında geliyor.
+o4.h: Ona ne sorabilirim?
+o4: Takvim ve görevlerle ilgili her şeyi: “Elif’in yüzmesi ne zaman?” ya da “Bu hafta ne ödemem gerekiyor?”. Yazabilir, konuşabilir ya da WhatsApp’tan sorabilirsin. Bir yanıt bir Lojzík eder.
+o5.h: Aloiz hazır mı?
+o5: Deneme aşamasında. Çalışıyor ama hâlâ ince ayar yapıyoruz. Bir şey takılırsa {mail} adresine yaz.
+o.g2: Okul ve aile
+o6.h: Okulumuzun sistemine bağlanır mı?
+o6: Şimdilik yalnızca Çekya ve Slovakya’da kullanılan sistemlere. Başka yerlerde okulun e-postasını iletmen, ekran görüntüsü göndermen ya da notun fotoğrafını çekmen yeter.
+o7.h: Anneanneyi yalnızca baksın diye davet edebilir miyim?
+o7: Evet. Büyükanneler, büyükbabalar ve bakıcılar yalnızca okuyabilir ve sadece senin seçtiğin çocukları görür.
+o8.h: Ortak velayette işe yarar mı?
+o8: Evet. Diğer ebeveyni davet eder, ortak çocukları seçersin. İkiniz de yalnızca onların kayıtlarını düzenlersiniz, geri kalanı ayrı kalır.
+o9.h: Bildirimleri ne zaman gönderir?
+o9: 7:00’de bugün ne var. 19:00’da yarın seni ne bekliyor ve ne hazırlanacak. Etkinlikten bir gün önce neyin eksik olduğu, pazar günü de haftanın özeti. Her birini kapatabilirsin.
+o.g3: Para
+o10.h: Neler ücretsiz?
+o10: Takvim, görevler, alışveriş, mağaza kartları, doğum günleri, bildirimler ve aileyle paylaşım. Üstüne ayda dört Lojzík. Ücretli planlar daha çok Lojzík ve diğer modülleri ekler.
+o11.h: Lojzík’lerim biterse ne olur?
+o11: Aloiz çalışmaya devam eder, yalnızca yapay zekâ olmadan. Takvim ve görevler işler, yeni kayıtları elle eklersin. Yeni Lojzík’ler ay başında gelir.
+o12.h: Ödemeyi bırakırsam verilerimi kaybeder miyim?
+o12: Hayır. Ücretsiz plana dönersin ve kaydettiklerini okumaya devam edersin.
+o.g4: Gizlilik
+o13.h: Verilerimi kim görür?
+o13: Sen ve ailene davet ettiğin kişiler. Mesajları Anthropic’in yapay zekâsı Claude işler ama verilerinle eğitilmez. Veriler AB’deki sunucularda saklanır.
+o14.h: Aloiz fotoğrafları ve mesajları ne kadar tutar?
+o14: Yalnızca gerektiği sürece. Onlardan çıkan son etkinliğin ertesi günü, görevlerde ise görev tamamlandıktan sonra siler.
+o.all: Bütün sorular ve yanıtlar
+e.h: Elinin altında okuldan bir mesaj var mı?
+e: Fotoğrafını çek ve Aloiz’in ne yazdığını gör.
+z: Aloiz deneme aşamasında.<br>İşleten: Jakub Sluka
+z.p: Gizlilik
+z.t: Koşullar
+x1: Gezi izin belgesini imzala
+x2: Okul gezisinin ücretini öde
+x3: Yıl sonu konseri

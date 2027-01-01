@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script>
+// Kdo má na aloiz.eu aplikaci (přihlášení, ikona na ploše, návrat z přihlášení), jde rovnou do ní.
+// Cookie čte pravidlo v next.config.ts; sessionStorage brání smyčce bez signálu.
+try {
+  var own = matchMedia("(display-mode: standalone)").matches || navigator.standalone || /[#&](access_token|error|error_code)=/.test(location.hash)
+    || /[?&](go|share|zabalit|kontrola|dnes|polozka|pozvanka|tyden|odlozit|uctenky|predplatne|auto|kronika|vydaje|navyky|code|error|error_code)=/.test(location.search);
+  for (var i = 0; !own && i < localStorage.length; i++) own = /^sb-.+-auth-token$|^aloiz-had-account$/.test(localStorage.key(i));
+  if (own && location.pathname === "/" && !sessionStorage.getItem("aloiz-to-app")) {
+    sessionStorage.setItem("aloiz-to-app", "1");
+    document.cookie = "aloiz-app=1; path=/; max-age=31536000; SameSite=Lax; Secure";
+    location.reload();
+  }
+} catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aloiz: toglitelo dalla testa, ci pensa lui</title>
+<meta name="description" content="Fotografa l’avviso della scuola, inoltra un’email o registra un vocale. Aloiz trova ciò che conta e te lo ricorda in tempo. Tiene d’occhio anche documenti, auto e spese. Provalo senza registrarti.">
+<meta name="facebook-domain-verification" content="wo59cp5fkmlsysl1i8cqph6vwmo80t">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://aloiz.eu/it">
+<link rel="alternate" hreflang="cs" href="https://aloiz.eu/">
+<link rel="alternate" hreflang="en" href="https://aloiz.eu/en">
+<link rel="alternate" hreflang="sk" href="https://aloiz.eu/sk">
+<link rel="alternate" hreflang="pl" href="https://aloiz.eu/pl">
+<link rel="alternate" hreflang="de" href="https://aloiz.eu/de">
+<link rel="alternate" hreflang="es" href="https://aloiz.eu/es">
+<link rel="alternate" hreflang="fr" href="https://aloiz.eu/fr">
+<link rel="alternate" hreflang="it" href="https://aloiz.eu/it">
+<link rel="alternate" hreflang="pt" href="https://aloiz.eu/pt">
+<link rel="alternate" hreflang="tr" href="https://aloiz.eu/tr">
+<link rel="alternate" hreflang="ar" href="https://aloiz.eu/ar">
+<link rel="alternate" hreflang="hi" href="https://aloiz.eu/hi">
+<link rel="alternate" hreflang="id" href="https://aloiz.eu/id">
+<link rel="alternate" hreflang="vi" href="https://aloiz.eu/vi">
+<link rel="alternate" hreflang="uk" href="https://aloiz.eu/uk">
+<link rel="alternate" hreflang="x-default" href="https://aloiz.eu/en">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:url" content="https://aloiz.eu/it">
+<meta property="og:title" content="Toglitelo dalla testa. Ci pensa Aloiz.">
+<meta property="og:description" content="Fotografa l’avviso della scuola, inoltra un’email o registra un vocale. Aloiz trova ciò che conta e te lo ricorda in tempo. Tiene d’occhio anche documenti, auto e spese. Provalo senza registrarti.">
+<meta property="og:image" content="https://aloiz.eu/web/img/it/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/web/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/web/img/apple-icon.png">
+<link rel="preload" href="/web/fonts/urbanist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/web/fonts/urbanist-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/web/css/style.css">
+</head>
+<body>
+<a class="skip" href="#obsah">Vai al contenuto</a>
+
+<header class="top">
+  <a class="logo" href="#obsah"><img src="/web/img/logo.svg" width="614" height="260" alt="Aloiz, torna all’inizio"></a>
+  <nav aria-label="Principale">
+    <a href="#umi">Cosa fa</a>
+    <a href="#jak">Come si usa</a>
+    <a href="#moduly">Moduli</a>
+    <a href="#cenik">Prezzi</a>
+    <a href="#otazky">Domande</a>
+  </nav>
+  <details class="langs">
+    <summary aria-label="Lingua: Italiano"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><b>Italiano</b><i>IT</i></summary>
+    <ul><li><a href="/cs" lang="cs" hreflang="cs" data-lang="cs">Čeština</a></li><li><a href="/en" lang="en" hreflang="en" data-lang="en">English</a></li><li><a href="/sk" lang="sk" hreflang="sk" data-lang="sk">Slovenčina</a></li><li><a href="/pl" lang="pl" hreflang="pl" data-lang="pl">Polski</a></li><li><a href="/de" lang="de" hreflang="de" data-lang="de">Deutsch</a></li><li><a href="/es" lang="es" hreflang="es" data-lang="es">Español</a></li><li><a href="/fr" lang="fr" hreflang="fr" data-lang="fr">Français</a></li><li><a href="/it" lang="it" hreflang="it" data-lang="it" aria-current="true">Italiano</a></li><li><a href="/pt" lang="pt" hreflang="pt" data-lang="pt">Português</a></li><li><a href="/tr" lang="tr" hreflang="tr" data-lang="tr">Türkçe</a></li><li><a href="/ar" lang="ar" hreflang="ar" data-lang="ar">العربية</a></li><li><a href="/hi" lang="hi" hreflang="hi" data-lang="hi">हिन्दी</a></li><li><a href="/id" lang="id" hreflang="id" data-lang="id">Bahasa Indonesia</a></li><li><a href="/vi" lang="vi" hreflang="vi" data-lang="vi">Tiếng Việt</a></li><li><a href="/uk" lang="uk" hreflang="uk" data-lang="uk">Українська</a></li></ul>
+  </details>
+  <a class="try" href="https://aloiz.vercel.app/?lang=it">Prova</a>
+</header>
+
+<main id="obsah">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Toglitelo dalla testa. <span>Ci pensa Aloiz<i class="dot"></i></span></h1>
+      <p>Fotografa l’avviso della scuola, inoltra un’email o registra un vocale. Aloiz trova ciò che conta e te lo ricorda in tempo. Tiene d’occhio anche documenti, auto e spese.</p>
+      <div class="act"><a class="btn" href="https://aloiz.vercel.app/?lang=it">Prova senza registrarti</a><span>Presto su Google Play</span></div>
+    </div>
+    <div class="month" data-ev="Gita al planetario" data-when="martedì 8 dic alle 8:00" role="img" aria-label="Dicembre come un cerchio di puntini. Il giorno otto è segnata una gita al planetario."></div>
+  </section>
+
+  <section class="quick" id="umi" aria-labelledby="h-umi">
+    <h2 id="h-umi">Tutto quello che sa fare</h2>
+    <ul>
+      <li><h3>Legge al posto tuo</h3><p>Foto, email, messaggi e vocali. Trova le date, le cose da fare e cosa deve portare tuo figlio.</p></li>
+      <li><h3>Risponde alle domande</h3><p>«Quando ha nuoto Sofia?» Basta scriverlo o dirlo, anche su WhatsApp.</p></li>
+      <li><h3>Ti avvisa in tempo</h3><p>La mattina, cosa c’è oggi. La sera, cosa preparare per domani. La domenica, tutta la settimana.</p></li>
+      <li><h3>Tiene insieme tutta la famiglia</h3><p>Il partner modifica, la nonna legge soltanto. Gestisce anche l’affidamento condiviso.</p></li>
+      <li><h3>Aiuta quando un figlio si ammala</h3><p>Segna la malattia, prepara la giustificazione e mostra cosa va disdetto.</p></li>
+      <li><h3>Nota cambiamenti e sovrapposizioni</h3><p>La riunione è stata spostata o due cose coincidono? Se ne accorge e te lo dice.</p></li>
+      <li><h3>Scrive tutto nel tuo calendario</h3><p>Google, iPhone e Outlook. Guardi dove sei abituato a guardare.</p></li>
+      <li class="next"><a href="#moduly">E altre 13 chicche, dall’analisi delle spese alla revisione dell’auto</a></li>
+    </ul>
+  </section>
+
+  <section class="fridge" aria-labelledby="h-lednice">
+    <div class="door">
+      <h2 id="h-lednice">Il frigo non ce la fa più. <span>Aloiz sì.</span></h2>
+      <p class="lead">Qualcosa è arrivato per email, qualcosa è nel gruppo e il resto è su un foglietto in tasca. E tu tieni tutto in testa.</p>
+      <ul class="slips">
+        <li class="s-form"><div>
+          <b>Autorizzazione alla gita</b>
+          <span>Autorizzo mio figlio / mia figlia <u></u> a partecipare alla gita.</span>
+          <span class="sign">firma dei genitori</span></div></li>
+        <li class="s-chat"><div>
+          <small>Genitori 3ª B, 21:47</small>
+          <q>Qualcuno sa cosa devono portare domani???</q>
+          <q>Merenda e 5 €. Forse.</q>
+          <q>Ma non è mercoledì?</q></div></li>
+        <li class="s-voice"><div>
+          <small>Vocale della nonna</small>
+          <span class="wave" aria-hidden="true"></span>
+          <small>2:36</small></div></li>
+        <li class="s-food"><div>
+          <b>Menù della mensa</b>
+          <span>Lu lenticchie</span><span>Ma pollo, riso</span><span class="ringed">Me disdire!</span></div></li>
+        <li class="s-swim"><div>
+          <b>Nuoto</b>
+          <span>ogni lunedì alle 16:00</span><span>costume, cuffia, 2 asciugamani</span></div></li>
+      </ul>
+      <i class="handle" aria-hidden="true"></i>
+    </div>
+  </section>
+
+  <section class="story" id="ukazka" aria-labelledby="h-ukazka">
+    <div class="stage">
+      <h2 id="h-ukazka">La scuola scrive romanzi. <span>Aloiz segna le date.</span></h2>
+      <div class="scene">
+        <p class="letter" data-time="8:00">Gentili genitori,<br>nell’ambito del nostro percorso tematico e vista la favorevole situazione del traffico, la classe 3ª B parteciperà <mark data-k="day">martedì 8 dicembre</mark> a una <mark data-k="what">gita al planetario.</mark> Gli alunni si ritroveranno <mark data-k="time">alle 8:00</mark> davanti all’ingresso principale, puntuali e vestiti in modo adeguato. Si prega di portare <mark data-k="bring">merenda e 5 €</mark> per il biglietto, preferibilmente in una busta firmata. Vi ringraziamo per la collaborazione e non vediamo l’ora di trascorrere la mattinata insieme.</p>
+        <div class="result">
+          <p class="r-day"><b data-t="day">8</b><span>martedì, dicembre</span></p>
+          <p class="r-row"><small>8:00, Sofia</small><strong><span data-t="what">Gita al planetario</span></strong><em>evento</em><i data-t="time" hidden></i></p>
+          <p class="r-row"><small>da portare, Sofia</small><strong><span data-t="bring">Merenda e 5 €</span></strong><em>attività</em></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="check" aria-labelledby="h-mrkni">
+    <figure class="shot low"><img src="/web/img/it/kontrola.webp" width="736" height="1316" loading="lazy" alt="Schermata Da controllare: Aloiz ha trovato un evento e due attività, ognuno con i pulsanti per confermare, modificare o eliminare."></figure>
+    <div>
+      <h2 id="h-mrkni">Lui scrive, <span>tu dai solo un’occhiata.</span></h2>
+      <p class="lead">Aloiz può sbagliare. Per questo le nuove voci hanno un puntino finché non le confermi o le correggi. Lascia le date importanti per un momento in cui hai la mente libera.</p>
+    </div>
+    <figure class="shot"><img src="/web/img/it/dnes.webp" width="736" height="1316" loading="lazy" alt="Schermata Oggi: la giornata di tutta la famiglia in ordine, le foto al mattino e il nuoto al pomeriggio."></figure>
+  </section>
+
+  <section class="tour" id="jak" aria-labelledby="h-jak">
+    <div class="tour-head">
+      <h2 id="h-jak">Come funziona?</h2>
+      <div class="arrows"><button type="button" data-d="-1" aria-label="Scheda precedente"></button><button type="button" data-d="1" aria-label="Scheda successiva"></button></div>
+    </div>
+    <ul class="cards" tabindex="0" aria-label="Schede del tour dell’app">
+      <li><div class="art read"><div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <ul><li class="kid"><i></i>Gita allo zoo<small>ven 8:00</small></li><li><i></i>Portare le pantofole</li><li class="me"><i></i>Riunione genitori<small>mar 17:00</small></li></ul></div>
+        <h3>Condividi con me quello che vuoi</h3><p>Foto, testo, vocale, WhatsApp, Messenger, Telegram o email. Attività ed eventi li scrivo io.</p></li>
+      <li><ul class="art names"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Google</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Apple</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Outlook</li></ul>
+        <h3>Tutto nel tuo calendario</h3><p>Collegami al tuo calendario Google, Apple o Outlook.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Impostazioni</li><li class="on"><span>Inoltro email</span></li></ol>
+        <h3>Inoltrami le email</h3><p>Lì trovi l’indirizzo a cui inoltrarmi l’email della scuola.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Impostazioni</li><li class="on">WhatsApp</li></ol>
+        <h3>Collega WhatsApp</h3><p>Poi mandami in chat foto, messaggi e vocali. Funziona allo stesso modo con Messenger e Telegram.</p></li>
+      <li class="set"><ol class="art path"><li><span class="burger" role="img" aria-label="Menu"></span></li><li>Impostazioni</li><li class="on">Calendario sul telefono</li></ol>
+        <h3>Collega il tuo calendario</h3><p>Scegli Google, iPhone o Outlook e vedrai tutto anche lì.</p></li>
+    </ul>
+    <p class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></p>
+  </section>
+
+  <section class="family" id="rodina" aria-labelledby="h-rodina">
+    <div class="ring">
+      <ul>
+        <li class="p1 kid"><i></i><div><b>Luca</b><span>9:00 foto all’asilo</span></div></li>
+        <li class="p2"><i></i><div><b>Io</b><span>15:30 portare Sofia a nuoto</span></div></li>
+        <li class="p3 kid"><i></i><div><b>Sofia</b><span>16:00 nuoto</span></div></li>
+        <li class="p4"><i></i><div><b>Marco</b><span>oggi niente</span></div></li>
+      </ul>
+      <p class="out">La nonna<br>e la babysitter<i></i></p>
+    </div>
+    <div class="fam-text">
+      <h2 id="h-rodina">La nonna sa. <span>La nonna non cancella.</span></h2>
+      <p class="lead">Gli adulti con accesso completo compilano e modificano insieme il calendario. La nonna o la babysitter possono solo leggerlo: vedono chi andare a prendere e quando, e non eliminano nulla per sbaglio.</p>
+    </div>
+  </section>
+
+  <section class="mods" id="moduly" aria-labelledby="h-moduly">
+    <h2 id="h-moduly">L’assistente di famiglia <span>dalla <b class="lg"><em>a</em><svg viewBox="106 316 188 184" aria-hidden="true"><circle cx="200" cy="410" r="84"/><path d="M286 320V500"/></svg></b> alla <b class="lg"><em>z</em><svg viewBox="582 316 140 184" aria-hidden="true"><path d="M585.5 326H709L588.5 494H718"/></svg></b></span></h2>
+    <p class="lead">Non finisce con la scuola. Aloiz ha quattordici moduli. Toccane uno e te lo presenta lui stesso, così com’è nell’app. <span class="test" hidden>Fino al 5/1/2027 sono tutti gratis.</span></p>
+    <div class="mlist">
+      <details name="modul" open><summary><span>Calendario</span></summary>
+        <p>Eventi e attività di tutta la famiglia per giorni e mesi, ognuno con il suo colore. Tocchi un giorno e vedi subito cosa aspetta ciascuno.</p><div class="vi"><figure class="shot"><img src="/moduly/it/calendar1.webp" width="736" height="1306" loading="lazy" alt="Calendario: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Attività</span></summary>
+        <p>Cosa c’è da fare, chi se ne occupa e quanti giorni mancano. Le attività dai messaggi della scuola le scrivo io. Basta spuntare ciò che è fatto, anche direttamente dalla notifica.</p><div class="vi"><figure class="shot"><img src="/moduly/it/tasks1.webp" width="736" height="1306" loading="lazy" alt="Attività: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Spesa</span></summary>
+        <p>Una lista della spesa comune per tutta la famiglia. Aggiungo da solo le cose da comprare che trovo in attività e messaggi, per esempio i cartoncini colorati per la scuola. Uno scrive a casa, l’altro lo vede subito in negozio e spunta.</p><div class="vi"><figure class="shot"><img src="/moduly/it/shop1.webp" width="736" height="1306" loading="lazy" alt="Spesa: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Carte fedeltà</span></summary>
+        <p>Le tessere di plastica possono restare a casa. Fotografi la carta e alla cassa mostri il codice dal telefono. Funziona anche offline e non ti serve l’app di ogni negozio.</p><div class="vi duo"><figure class="shot"><img src="/moduly/it/cards1.webp" width="736" height="1306" loading="lazy" alt="Carte fedeltà: schermata dell’app Aloiz"></figure><figure class="shot"><img src="/moduly/it/cards2.webp" width="736" height="1306" loading="lazy" alt="Carte fedeltà: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Compleanni e anniversari</span></summary>
+        <p>Compleanni e anniversari di famiglia e amici in un unico posto. Li importi dai contatti o li scrivi a mano. Vedi quanti anni compie ognuno e la mattina ti ricordo a chi fare gli auguri.</p><div class="vi"><figure class="shot"><img src="/moduly/it/days1.webp" width="736" height="1306" loading="lazy" alt="Compleanni e anniversari: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Abitudini<small>Dal piano Standard</small></span></summary>
+        <p>Allenarsi tre volte a settimana, leggere prima di dormire, bere più acqua o mangiare meno dolci. Te lo ricordo, tu metti la spunta e vedi come va. Un giorno saltato non rovina niente. Per te e per i bambini.</p><div class="vi duo"><figure class="shot"><img src="/moduly/it/habits1.webp" width="736" height="1306" loading="lazy" alt="Abitudini: schermata dell’app Aloiz"></figure><figure class="shot"><img src="/moduly/it/habits2.webp" width="736" height="1306" loading="lazy" alt="Abitudini: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Scontrini<small>Dal piano Standard</small></span></summary>
+        <p>Fotografa lo scontrino subito dopo l’acquisto e pazienza se la carta si perde. Leggo negozio, prezzo e garanzia e ti avviso prima che scada. Per un reclamo trovi tutto in un attimo.</p><div class="vi"><figure class="shot"><img src="/moduly/it/rc1.webp" width="736" height="1306" loading="lazy" alt="Scontrini: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Spese<small>Dal piano Famiglia</small></span></summary>
+        <p>Carichi un estratto conto e io divido i pagamenti: cibo, casa, bambini, auto. Vedi subito quanto resta questo mese, cosa c’è da pagare e dove spendi più dell’ultima volta.</p><div class="vi duo"><figure class="shot"><img src="/moduly/it/exp1.webp" width="736" height="1306" loading="lazy" alt="Spese: schermata dell’app Aloiz"></figure><figure class="shot"><img src="/moduly/it/exp2.webp" width="736" height="1306" loading="lazy" alt="Spese: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Abbonamenti<small>Dal piano Famiglia</small></span></summary>
+        <p>Film, musica, palestra, telefono ed energia insieme. Vedi quanto costano al mese e all’anno e quando si paga. Ti ricordo entro quando disdire, così nessun contratto si rinnova a tua insaputa.</p><div class="vi"><figure class="shot"><img src="/moduly/it/subs1.webp" width="736" height="1306" loading="lazy" alt="Abbonamenti: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Orario scolastico<small>Dal piano Famiglia</small></span></summary>
+        <p>Leggo l’orario da una foto. Vedi chi ha quale lezione in questo momento e quando finisce. La sera ti ricordo cosa preparare per domani, per esempio la tuta per educazione fisica.</p><div class="vi duo"><figure class="shot"><img src="/moduly/it/tt1.webp" width="736" height="1306" loading="lazy" alt="Orario scolastico: schermata dell’app Aloiz"></figure><figure class="shot"><img src="/moduly/it/tt2.webp" width="736" height="1306" loading="lazy" alt="Orario scolastico: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Paghetta<small>Dal piano Famiglia</small></span></summary>
+        <p>La paghetta sotto controllo e in più la Banca di Papà: i bambini mettono da parte i soldi da te e tu dai loro gli interessi. Vedono da soli quando avranno abbastanza per la bici nuova e quanto aggiungono gli interessi. I soldi restano a te, io li conto soltanto.</p><div class="vi duo"><figure class="shot"><img src="/moduly/it/pocket1.webp" width="736" height="1306" loading="lazy" alt="Paghetta: schermata dell’app Aloiz"></figure><figure class="shot"><img src="/moduly/it/pocket2.webp" width="736" height="1306" loading="lazy" alt="Paghetta: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Controllo scadenze<small>Dal piano Famiglia</small></span></summary>
+        <p>Carte d’identità, passaporti, patenti, visite, dentista e vaccini di tutta la famiglia. Ti avviso in anticipo, in tempo per richiedere il nuovo documento o prenotare. Mai più un passaporto scaduto prima delle vacanze.</p><div class="vi"><figure class="shot"><img src="/moduly/it/docs1.webp" width="736" height="1306" loading="lazy" alt="Controllo scadenze: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Auto<small>Dal piano Famiglia</small></span></summary>
+        <p>Revisione, cambio olio, cambio gomme, assicurazione e vignetta in un unico posto. Basta una foto al contachilometri ogni tanto e controllo anche ciò che dipende dai chilometri. Vedi anche quanto ti costa l’auto.</p><div class="vi duo"><figure class="shot"><img src="/moduly/it/car1.webp" width="736" height="1306" loading="lazy" alt="Auto: schermata dell’app Aloiz"></figure><figure class="shot"><img src="/moduly/it/car2.webp" width="736" height="1306" loading="lazy" alt="Auto: schermata dell’app Aloiz"></figure></div></details>
+      <details name="modul"><summary><span>Diario<small>Dal piano Famiglia</small></span></summary>
+        <p>Un diario di famiglia a cui tornerete volentieri. A ogni giorno aggiungi una foto e due parole, e accanto hai anche il tuo diario privato. Dopo anni ti ricordo cosa avete vissuto quel giorno, e puoi salvare tutto in PDF.</p><div class="vi"><figure class="shot"><img src="/moduly/it/chron1.webp" width="736" height="1306" loading="lazy" alt="Diario: schermata dell’app Aloiz"></figure></div></details>
+    </div>
+  </section>
+
+  <section class="privacy" id="soukromi" aria-labelledby="h-soukromi">
+    <h2 id="h-soukromi">Cosa è sotto chiave <span>e cosa no.</span></h2>
+    <div class="locks">
+      <div class="closed"><h3>Originali</h3><p>Conserviamo le foto, i documenti e i messaggi originali cifrati con una chiave che si trova solo sul tuo dispositivo.</p></div>
+      <div class="open"><h3>Date e attività</h3><p>Ciò che Aloiz ne ricava non è cifrato in questo modo.</p></div>
+    </div>
+    <ul class="facts">
+      <li>I messaggi li legge Claude, l’IA di Anthropic. Non impara dai tuoi dati.</li>
+      <li>Nessun cookie pubblicitario o analitico.</li>
+      <li><a href="https://aloiz.eu/soukromi">Informativa completa sulla privacy</a></li>
+    </ul>
+  </section>
+
+  <section class="price" id="cenik" aria-labelledby="h-cenik">
+    <div class="price-head">
+      <h2 id="h-cenik">Un Lojzík è <span>un puntino<i class="dot"></i></span></h2>
+      <p class="lead">E un utilizzo dell’IA: una foto, un’email o un vocale letto, oppure la risposta a una domanda. Quello che scrivi a mano non costa Lojzík.</p>
+      <fieldset><legend>Come vuoi pagare</legend>
+        <label><input type="radio" name="per" value="m" checked><span>Mensile</span></label>
+        <label><input type="radio" name="per" value="y"><span>Annuale</span></label>
+      </fieldset>
+    </div>
+    <ol class="plans">
+      <li><div><h3>Gratis</h3><p class="cost">0 CZK</p><p>4 Lojzík ogni mese</p><p class="incl">Calendario, Attività, Spesa, Carte fedeltà, Compleanni e anniversari</p></div><i class="dots d4" aria-hidden="true"></i></li>
+      <li><div><h3>Standard</h3><p class="cost" data-m="49 CZK al mese" data-y="490 CZK all’anno">49 CZK al mese</p><p>25 Lojzík ogni mese, solo per te</p><p class="incl">Tutto ciò che c’è nel piano Gratis. Abitudini, Scontrini</p></div><i class="dots d25" aria-hidden="true"></i></li>
+      <li><div><h3>Famiglia</h3><p class="cost" data-m="89 CZK al mese" data-y="890 CZK all’anno">89 CZK al mese</p><p>50 Lojzík ogni mese per tutta la famiglia</p><p class="incl">Tutto ciò che c’è nel piano Standard. Spese, Abbonamenti, Orario scolastico, Paghetta, Controllo scadenze, Auto, Diario</p></div><i class="dots d50" aria-hidden="true"></i></li>
+      <li class="big"><div><h3>Famiglia+</h3><p class="cost" data-m="199 CZK al mese" data-y="1 990 CZK all’anno">199 CZK al mese</p><p>500 Lojzík ogni mese per tutta la famiglia, al massimo 20 al giorno</p><p class="incl">Tutto ciò che c’è nel piano Famiglia. Diario: tutti i diari che vuoi, fino a 5 foto per nota</p></div><div class="field" aria-hidden="true"><i class="dots d500"></i><span>un giorno</span></div></li>
+    </ol>
+    <p class="vat">Prezzi in corone ceche, IVA inclusa. I piani si acquistano nell’app Aloiz da Google Play, che mostra il prezzo finale prima del pagamento.</p>
+  </section>
+
+  <section class="faq" id="otazky" aria-labelledby="h-otazky">
+    <h2 id="h-otazky">Prima di chiedere <span>nel gruppo</span></h2>
+    <div>
+      <h3>Per iniziare</h3>
+      <details open><summary>Aloiz può sbagliare?</summary><p>Sì. A leggere per te è un’IA, che a volte si perde qualcosa o capisce male. Controlla sempre le date importanti nel messaggio originale. Ogni voce si può modificare ed eliminare.</p></details>
+      <details><summary>Com’è la prova senza registrazione?</summary><p>Apri Aloiz e gli fai leggere una foto o un documento. Le funzioni sono limitate e puoi usare l’IA una volta. I dati della prova li eliminiamo entro 24 ore.</p></details>
+      <details><summary>Devo installare qualcosa?</summary><p>No. Aloiz funziona nel browser su iPhone, Android e computer, e puoi aggiungerlo alla schermata Home. Su iPhone le notifiche arrivano solo se lo apri da quell’icona. L’app su Google Play arriverà presto.</p></details>
+      <details><summary>Cosa posso chiedergli?</summary><p>Qualsiasi cosa su calendario e attività: «Quando ha nuoto Sofia?» o «Cosa devo pagare questa settimana?». Puoi scrivere, parlare o chiedere su WhatsApp. Una risposta costa un Lojzík.</p></details>
+      <details><summary>Aloiz è finito?</summary><p>È in fase di prova. Funziona, ma lo stiamo ancora perfezionando. Se qualcosa non va, scrivi a <a href="mailto:support@aloiz.eu">support@aloiz.eu</a>.</p></details>
+      <h3>Scuola e famiglia</h3>
+      <details><summary>Si collega al sistema della nostra scuola?</summary><p>Per ora solo ai sistemi usati in Cechia e Slovacchia. Altrove basta inoltrare l’email della scuola, mandare uno screenshot o fotografare l’avviso.</p></details>
+      <details><summary>Posso invitare la nonna solo per guardare?</summary><p>Sì. Nonni e babysitter hanno accesso in sola lettura e vedono solo i bambini che scegli tu.</p></details>
+      <details><summary>Gestisce l’affidamento condiviso?</summary><p>Sì. Inviti l’altro genitore e scegli i figli in comune. Entrambi modificate solo le loro voci, il resto resta separato.</p></details>
+      <details><summary>Quando mi manda le notifiche?</summary><p>Alle 7:00, cosa c’è oggi. Alle 19:00, cosa ti aspetta domani e cosa preparare. Il giorno prima di un evento, cosa manca ancora, e la domenica il riepilogo della settimana. Puoi disattivarle una per una.</p></details>
+      <h3>Soldi</h3>
+      <details><summary>Cosa è gratis?</summary><p>Calendario, attività, spesa, carte fedeltà, compleanni, notifiche e condivisione con la famiglia. In più quattro Lojzík al mese. I piani a pagamento aggiungono Lojzík e gli altri moduli.</p></details>
+      <details><summary>E se finisco i Lojzík?</summary><p>Aloiz continua a funzionare, solo senza IA. Calendario e attività vanno e le nuove voci le aggiungi a mano. Altri Lojzík arrivano a inizio mese.</p></details>
+      <details><summary>Perdo i dati se smetto di pagare?</summary><p>No. Torni al piano Gratis e ciò che hai salvato resta leggibile.</p></details>
+      <h3>Privacy</h3>
+      <details><summary>Chi vede i miei dati?</summary><p>Tu e le persone che inviti nella tua famiglia. I messaggi li elabora Claude, l’IA di Anthropic, ma non impara dai tuoi dati. I dati sono conservati su server nell’UE.</p></details>
+      <details><summary>Per quanto tempo Aloiz conserva foto e messaggi?</summary><p>Solo finché servono. Li elimina il giorno dopo l’ultimo evento che ne è nato e, per le attività, una volta completate.</p></details>
+      <p class="all"><a href="https://aloiz.eu/faq">Tutte le domande e risposte</a></p>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="h-konec">
+    <div>
+      <h2 id="h-konec">Hai sottomano un messaggio della scuola?</h2>
+      <p>Fotografalo e guarda cosa ne ricava Aloiz.</p>
+      <a class="btn inv" href="https://aloiz.vercel.app/?lang=it">Prova senza registrarti</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Aloiz è in fase di prova.<br>Gestore: Jakub Sluka</p>
+  <p><a href="mailto:support@aloiz.eu">support@aloiz.eu</a></p>
+  <p><a href="https://aloiz.eu/soukromi">Privacy</a><a href="https://aloiz.eu/podminky">Condizioni</a></p>
+</footer>
+<script src="/web/js/main.js"></script>
+</body>
+</html>

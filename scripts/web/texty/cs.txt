@@ -1,0 +1,217 @@
+k1: Ema
+k2: Kuba
+pa: Petr
+m.calendar.t: Kalendář
+m.calendar: Události a úkoly celé rodiny po dnech a měsících, každý má svou barvu. Prázdniny a státní svátky už v něm jsou. Klepneš na den a hned vidíš, co koho čeká.
+m.calendar.a1: Kalendář na prosinec 2026: barevné tečky ukazují, který den koho něco čeká, vánoční prázdniny jsou podbarvené.
+m.tasks.t: Úkoly
+m.tasks: Co je potřeba zařídit, kdo to má na starosti a kolik dní zbývá. Úkoly ze školních zpráv sem Aloiz zapíše sám. Hotové stačí odškrtnout, třeba rovnou v upozornění.
+m.tasks.a1: Úkoly: podepsat souhlas s výletem do pátku 11. 12., zaplatit školu v přírodě do středy 16. 12. a dnes v 15.30 odvézt Emu na plavání.
+m.shop.t: Nákup
+m.shop: Společný nákupní seznam pro celou rodinu. Aloiz do něj sám přidá, co koupit z úkolů a zpráv, třeba barevné papíry do školy. Jeden doma připíše, druhý to v obchodě hned vidí a odškrtne.
+m.shop.a1: Nákup: zbývá koupit šest věcí, mléko, chléb, jablka, máslo, těstoviny a sešit A5.
+m.lunch.t: Obědy
+m.lunch: Připojíš školní jídelnu a vidíš, co má které dítě na oběd a kolik zbývá na kontě. Oběd vyměníš, objednáš nebo zrušíš na pár klepnutí. Když dítě onemocní, Aloiz připomene obědy odhlásit. Umí Strava.cz, iCanteen a MobilKredit.
+m.lunch.a1: Obědy: Ema má na kontě 642 Kč a Kuba 388 Kč, oba mají dnes oběd 1, kuřecí řízek a bramborovou kaši.
+m.cards.t: Zákaznické karty
+m.cards: Plastové kartičky můžou zůstat doma. Kartu vyfotíš a u pokladny ukážeš kód rovnou z telefonu. Funguje to i bez signálu a nemusíš mít aplikaci každého obchodu zvlášť.
+m.cards.a1: Zákaznické karty: čtyři barevné karty, drogerie, knihkupectví, lékárna a potraviny.
+m.cards.a2: Otevřená karta drogerie s velkým čárovým kódem pro pokladnu.
+m.days.t: Narozeniny a výročí
+m.days: Narozeniny a výročí rodiny i přátel na jednom místě. Načteš je z kontaktů nebo zapíšeš ručně. Vidíš, kolik komu bude, a Aloiz ti ráno připomene, komu popřát.
+m.days.a1: Narozeniny a výročí: babička Marie slaví 11. 12. sedmdesátiny, teta Lucka má 22. 12. narozeniny a 17. 1. je výročí.
+m.habits.t: Návyky
+m.habits: Cvičit třikrát týdně, číst si před spaním, pít víc vody nebo omezit sladké. Aloiz to připomene, ty jen odškrtneš a vidíš, jak se ti daří. Jeden vynechaný den nic nezkazí. Hodí se pro tebe i pro děti.
+m.habits.a1: Návyky na dnešek: cvičení, čtení, voda a sladké, u každého dny v týdnu a kolečko k odškrtnutí
+m.habits.a2: Návyk Číst si před spaním: úspěšnost v procentech, nejdelší řada a prosinec po dnech
+m.from1: od Pohodindy
+m.rc.t: Účtenky
+m.rc: Účtenku vyfotíš hned po nákupu a papír můžeš klidně ztratit. Aloiz přečte obchod, cenu i záruku a ozve se, než záruka skončí. Při reklamaci najdeš všechno během chvilky.
+m.rc.a1: Účtenky: pračka za 11 990 Kč, zimní bunda a stavebnice, u každé zbývá 23 měsíců záruky.
+m.exp.t: Výdaje
+m.exp: Nahraješ výpis z banky a Aloiz platby roztřídí: jídlo, domácnost, děti, auto. Hned vidíš, co zbývá do konce měsíce, co tě čeká k zaplacení a kde utrácíš víc než minule.
+m.exp.a1: Výdaje za prosinec 2026: příjmy 46 000 Kč, výdaje 20 169 Kč, zbývá 25 831 Kč a pod tím platby na příštích 30 dní.
+m.exp.a2: Pohyby ve Výdajích: platby po dnech, každá má svou kategorii.
+m.from2: od Zlaté klasiky
+m.subs.t: Předplatné
+m.subs: Filmy, hudba, posilovna, telefon i energie pohromadě. Vidíš, kolik tě stojí měsíčně a ročně a kdy se co platí. Aloiz připomene, dokdy smlouvu vypovědět, ať se neprodlouží bez tebe.
+m.subs.a1: Předplatné: 1 827 Kč měsíčně, 21 924 Kč ročně. U filmů a hudby je datum, dokdy je zrušit.
+m.tt.t: Rozvrh
+m.tt: Aloiz ho načte ze školního systému nebo z fotky, případně ho zapíšeš ručně. Vidíš, kdo má zrovna jakou hodinu a kdy končí. Večer připomene věci na zítra, třeba tepláky na tělocvik.
+m.tt.a1: Rozvrh na dnešek: Ema a Kuba začínají v 8.00, s sebou tepláky a tenisky na tělocvik.
+m.tt.a2: Rozvrh Emy na celý týden, dny v řádcích a hodiny nahoře.
+m.pocket.t: Kapesné
+m.pocket: Přehled kapesného a k tomu Táta Banka: děti si u tebe ukládají peníze a ty jim dáváš úrok. Samy vidí, kdy našetří na nové kolo a kolik jim přidají úroky. Peníze zůstávají u tebe, Aloiz je jen počítá.
+m.pocket.a1: Táta Banka: Ema má uloženo 1 280 Kč s úrokem 3 % měsíčně a šetří na nové kolo za 3 000 Kč.
+m.pocket.a2: Graf spoření na nové kolo: Ema na něj našetří do 21. 6. 2027, z toho 388 Kč budou úroky.
+m.docs.t: Hlídač termínů
+m.docs: Občanky, pasy, řidičáky, prohlídky, zubař i očkování celé rodiny. Aloiz je připomene s předstihem, aby byl čas zažádat o nový doklad nebo se objednat. Žádný propadlý pas před dovolenou.
+m.docs.a1: Hlídač termínů: občanka platí do 18. 1. 2027, pas Emy do 10. 2. 2027, pod tím zubař, očkování a prohlídka.
+m.car.t: Auto
+m.car: STK, výměna oleje, přezutí, pojištění i dálniční známka na jednom místě. Stačí občas vyfotit tachometr a Aloiz pohlídá i to, co se počítá na kilometry. K tomu vidíš, kolik tě auto stojí.
+m.car.a1: Auto: tachometr 88 640 km, STK do 20. 1. 2027, olej, přezutí a povinné ručení.
+m.car.a2: Auto, pneumatiky: letní a zimní sada s rozměrem, rokem výroby a hloubkou vzorku.
+m.chron.t: Kronika
+m.chron: Rodinný deník, ke kterému se budete vracet. Ke dni přidáš fotku a pár slov, vedle toho máš i svůj soukromý deník. Po letech ti Aloiz připomene, co jste ten den zažili, a kroniku si uložíš jako PDF.
+m.chron.a1: Kronika: u neděle 6. 12. obrázek sněhuláka a zápis První sníh.
+title: Aloiz: pusť to z hlavy, on se postará
+desc: Vyfoť lísteček ze školy, přepošli e-mail nebo namluv hlasovku. Aloiz vybere, co je důležité, a včas ti to připomene. Pohlídá i obědy, doklady, auto a výdaje. Vyzkoušíš ho bez registrace.
+og.t: Pusť to z hlavy. Aloiz se postará.
+og.d: Vyfoť lísteček ze školy, přepošli e-mail nebo namluv hlasovku. Aloiz vybere, co je důležité, a včas ti to připomene.
+skip: Přeskočit na obsah
+logo: Aloiz, na začátek stránky
+nav: Hlavní
+n.can: Co umí
+n.how: Jak na to
+n.mod: Moduly
+n.price: Ceník
+n.faq: Otázky
+try: Vyzkoušet
+h1: Pusť to <br>z hlavy. <span>Aloiz se <br>postará</span>
+hero: Vyfoť lísteček ze školy, přepošli <span class="nw">e-mail</span> nebo namluv hlasovku. Aloiz vybere, co je důležité, a včas ti to připomene. Pohlídá i obědy, doklady, auto a výdaje.
+btn: Vyzkoušet bez registrace
+soon: Na Google Play už brzy
+month: Prosinec jako kruh teček. Osmého je zapsaná exkurze do planetária.
+q.h: Co všechno umí
+q1.h: Čte za tebe
+q1: Fotku, <span class="nw">e-mail</span>, zprávu i hlasovku. Vybere termíny, úkoly i to, co má dítě donést.
+q2.h: Stahuje ze školy
+q2: Z Bakalářů, EduPage, Školy OnLine i Twigsee. Novinky uloží sám, ty je jen schválíš.
+q3.h: Připomene včas
+q3: Ráno, co je dnes. Večer, co zabalit na zítra. V neděli přehled celého týdne.
+q4.h: Má přehled o celé rodině
+q4: Partner upravuje, babička jen čte. Zvládne i střídavou péči.
+q5.h: Pomůže, když dítě onemocní
+q5: Zapíše nemoc, připraví omluvenku a v připojené jídelně zruší obědy.
+q6.h: Připraví platbu
+q6: Ve zprávě najde částku i číslo účtu a udělá z nich QR kód pro snazší platbu.
+q7.h: Vše zapíše do tvého kalendáře
+q7: Google, iPhone i Outlook. Dívat se můžeš tam, kde jsi zvyklý.
+q.next: A dalších 14 vychytávek, od analýzy výdajů po kontrolu STK
+fr.h: Lednice už to neunese. <span>Aloiz ano.</span>
+fr: Něco přišlo <span class="nw">e-mailem</span>, něco visí ve skupině a zbytek je na papírku v kapse. A ty to celé držíš v hlavě.
+sf.b: Souhlas s výletem
+sf: Souhlasím, aby se můj syn / moje dcera <u></u> zúčastnil/a výletu.
+sf.s: podpis rodičů
+sc.b: 3. B rodiče, 21:47
+sc1: Neví někdo, co mají mít zítra s sebou???
+sc2: Svačinu a 120 Kč. Snad.
+sc3: A není to až ve středu?
+sv: Hlasovka od babičky
+sm.b: Jídelníček
+sm: Po čočka na kyselo | Út kuře, rýže | St odhlásit!
+sp.b: Plavání
+sp: každé pondělí v 16.00 | plavky, čepice, 2× ručník
+st.h: Škola píše romány. <span>Aloiz zapíše termíny.</span>
+letter: Vážení rodiče,<br>v rámci tematického plánu a s ohledem na příznivou dopravní situaci se třída 3. B [day:v úterý 8. 12.] zúčastní [what:exkurze do planetária.] Žáci se shromáždí [time:v 8.00] před hlavním vchodem, a to včas a řádně oblečeni. S sebou prosíme [bring:svačinu a 120 Kč] na vstupné, nejlépe v podepsané obálce. Děkujeme za spolupráci a těšíme se na společně strávené dopoledne.
+r.day: úterý, prosinec
+r.ev: Exkurze do planetária
+r.e: událost
+r.br: Svačina a 120 Kč
+r.u: úkol
+a.check: Obrazovka Ke kontrole: Aloiz našel jednu událost a dva úkoly, u každého jsou tlačítka V pořádku, Upravit a Smazat.
+a.today: Obrazovka Dnes: nahoře Zítra tě čeká svačina a 120 Kč na vstupné, pod tím program celé rodiny na pondělí 7. 12.
+ck.h: On zapíše, <span>ty na to jen mrkneš.</span>
+ck: Aloiz se může splést. Proto nové záznamy nosí tečku, dokud je nepotvrdíš nebo neopravíš. U důležitých termínů si ji nech na chvilku, kdy máš volnou hlavu.
+t.h: Jak na to?
+t.prev: Předchozí karta
+t.nextc: Další karta
+t.aria: Karty z prohlídky aplikace
+t.list: Výlet do ZOO=pá 8.00 | Donést přezůvky= | Třídní schůzky=út 17.00
+t1.h: Nasdílej mi, cokoliv chceš
+t1: Fotku, text, hlasovku, WhatsApp, Messenger, Telegram nebo <span class="nw">e-mail</span>. Úkoly a události zapíšu sám.
+t2.h: Všechno ve tvém kalendáři
+t2: Připoj mě ke svému kalendáři Google, Apple nebo Outlook.
+t3.h: Ze školy ti už nic neuteče
+t3: Připoj školní systém a novinky ti sám přinesu. Ty je jen schválíš.
+t4.h: Obědy na jednom místě
+t4: Připoj jídelnu a obědy objednávej i odhlašuj u mě.
+t5.h: Přeposílej mi <span class="nw">e-maily</span>
+t5: Najdeš tam adresu, na kterou mi přepošleš <span class="nw">e-mail</span> ze školy.
+t6.h: Připoj WhatsApp
+t6: Pak mi do chatu posílej fotky, zprávy i hlasovky. Stejně jde i Messenger a Telegram.
+t7.h: Připoj školu
+t7: Vyber svůj systém a přihlas se. Zprávy a akce ze školy si pak stáhnu sám.
+t8.h: Připoj svůj kalendář
+t8: Vyber Google, iPhone nebo Outlook a všechno uvidíš i tam.
+f.out: Babička<br>a chůva
+f.h: Babička ví. <span>Babička nepřepíše.</span>
+f: Dospělí s plným přístupem kalendář společně doplňují a upravují. Babička nebo chůva ho mají jen pro čtení: vidí, kdy koho vyzvednout, a nic omylem nesmažou.
+md.h: Rodinný asistent <span>od {a} do {z}</span>
+md: Školou to nekončí. Aloiz má patnáct modulů. Klepni na některý a uvidíš, jak vypadá v aplikaci.
+md.test: Do 5. 1. 2027 jsou všechny zdarma.
+p.h: Co je zamčené <span>a co ne.</span>
+p1.h: Originály
+p1: Původní fotky, dokumenty a zprávy ukládáme šifrované klíčem, který je jen v tvém zařízení.
+p2.h: Termíny a úkoly
+p2: To, co z nich Aloiz vytáhne, takhle šifrované není.
+p.f1: Zprávy čte AI Claude od společnosti Anthropic. Na tvých datech se neučí.
+p.f2: Žádné reklamní ani analytické cookies.
+p.all: Celé zásady soukromí
+c.h: Lojzík je <span>jedna tečka</span>
+c: A taky jedno použití AI: přečtená fotka, <span class="nw">e-mail</span> nebo hlasovka, případně odpověď na dotaz. Co zapíšeš ručně, Lojzíka nestojí.
+c.leg: Jak chceš platit
+c.m: Měsíčně
+c.y: Ročně
+c0.t: Zdarma
+c0: 4 Lojzíci měsíčně
+c0.i: Kalendář, úkoly, nákup, obědy, škola, rodina, zákaznické karty i narozeniny
+c1.t: Pohodinda
+c1: 25 Lojzíků měsíčně, jen pro platící účet
+c1.i: K tomu Návyky a Účtenky s hlídáním záruk
+c2.t: Zlatá klasika
+c2: 50 Lojzíků měsíčně pro celou rodinu
+c2.i: K tomu Výdaje, Předplatné, Auto, Kronika, Rozvrh, Kapesné a Hlídač termínů
+c3.t: Jedu bomby
+c3: 500 Lojzíků měsíčně pro celou rodinu, nejvýš 20 za den
+c3.i: Stejné moduly jako Zlatá klasika, v Kronice víc deníků a fotek
+c.day: jeden den
+c.vat: Ceny jsou s DPH. Tarify se kupují v aplikaci Aloiz z Google Play.
+o.h: Než se zeptáš <span>ve skupině</span>
+o.g1: Na začátek
+o1.h: Může se Aloiz splést?
+o1: Ano. Čte za tebe AI a ta občas něco přehlédne nebo pochopí jinak. Důležité termíny si proto vždycky zkontroluj podle původní zprávy. Každý záznam jde upravit i smazat.
+o2.h: Jak vypadá zkouška bez registrace?
+o2: Otevřeš Aloize a necháš si přečíst jednu fotku nebo dokument. Funkce jsou omezené a AI použiješ jednou. Data ze zkoušky do 24 hodin smažeme.
+o3.h: Musím si něco instalovat?
+o3: Ne. Aloiz funguje v prohlížeči na iPhonu, Androidu i počítači a můžeš si ho přidat na plochu. Na iPhonu chodí upozornění, jen když ho otevíráš z ikony na ploše. Aplikace na Google Play už brzy přibude.
+o4.h: Na co se ho můžu zeptat?
+o4: Na cokoli z kalendáře a úkolů: „Kdy má Ema příště plavání?“ nebo „Co mám tento týden zaplatit?“. Můžeš psát, mluvit i poslat dotaz přes WhatsApp. Odpověď stojí jednoho Lojzíka.
+o5.h: Je Aloiz hotový?
+o5: Je ve zkušebním provozu. Funguje, ale ještě se ladí. Když něco drhne, napiš na {mail}.
+o.g2: Škola a rodina
+o6.h: Které školní systémy a jídelny umí?
+o6: Bakaláře, EduPage, Školu OnLine a pro školky Twigsee. Z jídelen Strava.cz, iCanteen a MobilKredit. Ze školy stahuje zprávy a akce zhruba každé čtyři hodiny.
+o7.h: Můžu pozvat babičku, aby se jen dívala?
+o7: Ano. Babička, děda nebo chůva mají přístup jen ke čtení a vidí jen děti, které vybereš.
+o8.h: Zvládne střídavou péči?
+o8: Ano. Pozveš druhého rodiče a vybereš společné děti. Oba upravujete jen jejich záznamy, ostatní věci má každý zvlášť.
+o9.h: Kdy mi pošle upozornění?
+o9: Ráno v 7.00, co je dnes. Večer v 19.00, co tě čeká zítra a co zabalit. Den před akcí, co k ní ještě chybí, a v neděli přehled týdne. Každé jde vypnout.
+o.g3: Peníze
+o10.h: Co je zdarma?
+o10: Kalendář, úkoly, nákup, obědy, zákaznické karty, narozeniny, připojení školy, upozornění i sdílení s rodinou. K tomu čtyři Lojzíci měsíčně. Placené tarify přidávají Lojzíky a moduly Návyky, Účtenky, Výdaje, Předplatné, Auto, Kronika, Rozvrh, Kapesné a Hlídač termínů.
+o11.h: Co když mi Lojzíci dojdou?
+o11: Aloiz běží dál, jen bez AI. Kalendář i úkoly fungují a nové záznamy přidáš ručně. Další Lojzíci přijdou se začátkem měsíce.
+o12.h: Přijdu o data, když přestanu platit?
+o12: Ne. Vrátíš se na tarif Zdarma a co máš uložené, ti zůstane ke čtení.
+o.g4: Soukromí
+o13.h: Kdo vidí moje data?
+o13: Ty a lidé, které do rodiny pozveš. Zprávu při čtení zpracuje AI Claude od společnosti Anthropic, na tvých datech se ale neučí. Data jsou uložená na serverech v EU.
+o14.h: Jak dlouho si Aloiz nechává fotky a zprávy?
+o14: Jen dokud jsou potřeba. Smaže je den po skončení poslední akce, která z nich vznikla, u úkolů po jejich splnění.
+o.all: Všechny otázky a odpovědi
+e.h: Máš po ruce jednu zprávu ze školy?
+e: Vyfoť ji a uvidíš, co z ní Aloiz zapíše.
+z: Aloiz je ve zkušebním provozu.<br>Provozovatel Jakub Sluka
+z.p: Soukromí
+z.t: Podmínky
+r.bl: s sebou
+time: 8.00
+when: úterý 8. 12. v 8.00
+lang: Jazyk
+f.photo: focení ve školce
+f.drive: odvézt Emu na plavání
+f.free: dneska nic
+f.meL: Já
+sep: .

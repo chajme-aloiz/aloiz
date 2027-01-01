@@ -1,0 +1,146 @@
+k1: Léa
+k2: Hugo
+pa: Thomas
+title: Aloiz : libère-toi l’esprit, il s’en occupe
+desc: Photographie le mot de l’école, transfère un e-mail ou enregistre un vocal. Aloiz repère ce qui compte et te le rappelle à temps. Il surveille aussi les papiers, la voiture et les dépenses. Essaie-le sans inscription.
+skip: Aller au contenu
+logo: Aloiz, retour en haut de page
+nav: Principale
+lang: Langue
+n.can: Ce qu’il fait
+n.how: Comment
+n.mod: Modules
+n.price: Tarifs
+n.faq: Questions
+try: Essayer
+h1: <span class="nw">Libère-toi</span> l’esprit. <span>Aloiz s’en occupe</span>
+hero: Photographie le mot de l’école, transfère un <span class="nw">e-mail</span> ou enregistre un vocal. Aloiz repère ce qui compte et te le rappelle à temps. Il surveille aussi les papiers, la voiture et les dépenses.
+btn: Essayer sans inscription
+soon: Bientôt sur Google Play
+month: Décembre en cercle de points. Une sortie au planétarium est notée le huit.
+when: mardi 8 déc. à 8:00
+q.h: Tout ce qu’il sait faire
+q1.h: Il lit pour toi
+q1: Photo, <span class="nw">e-mail</span>, message ou vocal. Il repère les dates, les tâches et ce que l’enfant doit apporter.
+q2.h: Il répond à tes questions
+q2: « Quand Léa a-t-elle natation ? » Écris-le ou dis-le, même sur WhatsApp.
+q3.h: Il prévient à temps
+q3: Le matin, le programme du jour. Le soir, ce qu’il faut préparer pour demain. Le dimanche, toute la semaine.
+q4.h: Il suit toute la famille
+q4: Ton partenaire modifie, mamie regarde seulement. Il gère aussi la garde alternée.
+q5.h: Il aide quand un enfant est malade
+q5: Il note la maladie, prépare le mot d’absence et montre ce qu’il faut annuler.
+q6.h: Il repère les changements et les conflits
+q6: La réunion est déplacée ou deux choses tombent en même temps ? Il le voit et te prévient.
+q7.h: Il note tout dans ton calendrier
+q7: Google, iPhone et Outlook. Tu regardes là où tu as l’habitude.
+q.next: Et 13 autres atouts, du suivi des dépenses au contrôle technique
+fr.h: Le frigo n’en peut plus. <span>Aloiz, si.</span>
+fr: Une info est arrivée par <span class="nw">e-mail</span>, une autre traîne dans le groupe et le reste est sur un bout de papier dans ta poche. Et toi, tu gardes tout en tête.
+sf.b: Autorisation de sortie
+sf: J’autorise mon fils / ma fille <u></u> à participer à la sortie.
+sf.s: signature des parents
+sc.b: Parents CE2 B, 21:47
+sc1: Quelqu’un sait ce qu’ils doivent apporter demain ???
+sc2: Un goûter et 5 €. Je crois.
+sc3: Ce n’est pas mercredi, ça ?
+sv: Vocal de mamie
+sm.b: Menu de la cantine
+sm: Lu lentilles | Ma poulet, riz | Me annuler !
+sp.b: Natation
+sp: tous les lundis à 16:00 | maillot, bonnet, 2 serviettes
+st.h: L’école écrit des romans. <span>Aloiz note les dates.</span>
+letter: Chers parents,<br>dans le cadre de notre projet thématique et compte tenu des conditions de circulation favorables, la classe de CE2 B participera [day:mardi 8 décembre] à une [what:sortie au planétarium.] Les élèves se rassembleront [time:à 8:00] devant l’entrée principale, à l’heure et correctement vêtus. Merci de prévoir [bring:un goûter et 5 €] pour l’entrée, de préférence dans une enveloppe signée. Nous vous remercions de votre collaboration et nous réjouissons de cette matinée passée ensemble.
+r.day: mardi, décembre
+r.ev: Sortie au planétarium
+r.e: événement
+r.bl: à apporter
+r.br: Goûter et 5 €
+r.u: tâche
+a.check: Écran À vérifier : Aloiz a trouvé un événement et deux tâches, chacun avec des boutons pour confirmer, modifier ou supprimer.
+a.today: Écran Aujourd’hui : la journée de toute la famille dans l’ordre, la photo le matin, la natation l’après-midi.
+ck.h: Il note, <span>tu jettes juste un œil.</span>
+ck: Aloiz peut se tromper. C’est pourquoi les nouveaux éléments portent un point tant que tu ne les as pas confirmés ou corrigés. Garde les dates importantes pour un moment où tu as l’esprit libre.
+t.h: Comment ça marche ?
+t.prev: Carte précédente
+t.nextc: Carte suivante
+t.aria: Cartes de la visite de l’appli
+t.list: Sortie au zoo=ven. 8:00 | Apporter des chaussons= | Réunion parents=mar. 17:00
+t1.h: Partage-moi ce que tu veux
+t1: Photo, texte, vocal, WhatsApp, Messenger, Telegram ou <span class="nw">e-mail</span>. Je note moi-même les tâches et les événements.
+t2.h: Tout dans ton calendrier
+t2: Connecte-moi à ton calendrier Google, Apple ou Outlook.
+t5.h: Transfère-moi tes <span class="nw">e-mails</span>
+t5: Tu y trouveras l’adresse à laquelle me transférer l’<span class="nw">e-mail</span> de l’école.
+t6.h: Connecte WhatsApp
+t6: Envoie-moi ensuite photos, messages et vocaux dans le chat. Messenger et Telegram fonctionnent pareil.
+t8.h: Connecte ton calendrier
+t8: Choisis Google, iPhone ou Outlook et tu verras tout là-bas aussi.
+f.photo: photo de classe
+f.drive: emmener Léa à la natation
+f.free: rien aujourd’hui
+f.meL: Moi
+f.out: Mamie et<br>la baby-sitter
+f.h: Mamie sait. <span>Mamie n’efface rien.</span>
+f: Les adultes ayant un accès complet remplissent et modifient le calendrier ensemble. Mamie ou la baby-sitter peuvent seulement le lire : elles voient qui aller chercher et quand, sans rien supprimer par erreur.
+md.h: L’assistant familial <span>de {a} à {z}</span>
+md: Ça ne s’arrête pas à l’école. Aloiz a quatorze modules. Touche l’un d’eux et il te le présente lui-même, tel qu’il est dans l’appli.
+md.test: Jusqu’au 5/1/2027, ils sont tous gratuits.
+m.calendar: Les événements et tâches de toute la famille par jour et par mois, chacun avec sa couleur. Touche un jour et tu vois aussitôt ce qui attend chacun.
+m.tasks: Ce qu’il faut faire, qui s’en charge et combien de jours il reste. Je note moi-même les tâches tirées des messages de l’école. Il suffit de cocher ce qui est fait, même depuis la notification.
+m.alt: écran de l’appli Aloiz
+p.h: Ce qui est sous clé <span>et ce qui ne l’est pas.</span>
+p1.h: Originaux
+p1: Nous conservons les photos, documents et messages d’origine chiffrés avec une clé qui n’existe que sur ton appareil.
+p2.h: Dates et tâches
+p2: Ce qu’Aloiz en extrait n’est pas chiffré de cette façon.
+p.f1: Les messages sont lus par Claude, l’IA d’Anthropic. Elle n’apprend pas à partir de tes données.
+p.f2: Aucun cookie publicitaire ni analytique.
+p.all: Politique de confidentialité complète
+c.h: Un Lojzík, c’est <span>un point</span>
+c: Et une utilisation de l’IA : une photo, un <span class="nw">e-mail</span> ou un vocal lu, ou une réponse à une question. Ce que tu saisis à la main ne coûte pas de Lojzík.
+c.leg: Comment veux-tu payer
+c.day: un jour
+c.vat: Prix en couronnes tchèques, TVA comprise. Les formules s’achètent dans l’appli Aloiz de Google Play, qui affiche le prix final avant le paiement.
+o.h: Avant de demander <span>dans le groupe</span>
+o.g1: Pour commencer
+o1.h: Aloiz peut-il se tromper ?
+o1: Oui. C’est une IA qui lit pour toi, et il lui arrive d’oublier ou de mal comprendre quelque chose. Vérifie toujours les dates importantes dans le message d’origine. Chaque élément peut être modifié et supprimé.
+o2.h: Comment se passe l’essai sans inscription ?
+o2: Tu ouvres Aloiz et tu lui fais lire une photo ou un document. Les fonctions sont limitées et tu peux utiliser l’IA une fois. Nous supprimons les données de l’essai sous 24 heures.
+o3.h: Dois-je installer quelque chose ?
+o3: Non. Aloiz fonctionne dans le navigateur sur iPhone, Android et ordinateur, et tu peux l’ajouter à l’écran d’accueil. Sur iPhone, les notifications n’arrivent que si tu l’ouvres depuis cette icône. L’appli Google Play arrive bientôt.
+o4.h: Que puis-je lui demander ?
+o4: Tout ce qui concerne le calendrier et les tâches : « Quand Léa a-t-elle natation ? » ou « Que dois-je payer cette semaine ? ». Tu peux écrire, parler ou demander sur WhatsApp. Une réponse coûte un Lojzík.
+o5.h: Aloiz est-il terminé ?
+o5: Il est en phase d’essai. Il fonctionne, mais nous le peaufinons encore. Si quelque chose coince, écris à {mail}.
+o.g2: École et famille
+o6.h: Se connecte-t-il au système de notre école ?
+o6: Pour l’instant, seulement aux systèmes utilisés en Tchéquie et en Slovaquie. Ailleurs, il suffit de transférer l’e-mail de l’école, d’envoyer une capture d’écran ou de photographier le mot.
+o7.h: Puis-je inviter mamie juste pour regarder ?
+o7: Oui. Les grands-parents et baby-sitters ont un accès en lecture seule et ne voient que les enfants que tu choisis.
+o8.h: Gère-t-il la garde alternée ?
+o8: Oui. Tu invites l’autre parent et tu choisis les enfants en commun. Vous ne modifiez tous deux que leurs éléments, le reste est séparé.
+o9.h: Quand m’envoie-t-il des notifications ?
+o9: À 7:00, le programme du jour. À 19:00, ce qui t’attend demain et ce qu’il faut préparer. La veille d’un événement, ce qui manque encore, et le dimanche, le résumé de la semaine. Chacune peut être désactivée.
+o.g3: Argent
+o10.h: Qu’est-ce qui est gratuit ?
+o10: Le calendrier, les tâches, les courses, les cartes de fidélité, les anniversaires, les notifications et le partage en famille. Plus quatre Lojzíks par mois. Les formules payantes ajoutent des Lojzíks et les autres modules.
+o11.h: Et si je n’ai plus de Lojzíks ?
+o11: Aloiz continue de fonctionner, mais sans IA. Le calendrier et les tâches marchent et tu ajoutes les éléments à la main. D’autres Lojzíks arrivent en début de mois.
+o12.h: Est-ce que je perds mes données si j’arrête de payer ?
+o12: Non. Tu reviens à la formule Gratuit et ce que tu as enregistré reste lisible.
+o.g4: Confidentialité
+o13.h: Qui voit mes données ?
+o13: Toi et les personnes que tu invites dans ta famille. Les messages sont traités par Claude, l’IA d’Anthropic, mais elle n’apprend pas à partir de tes données. Elles sont stockées sur des serveurs dans l’UE.
+o14.h: Combien de temps Aloiz garde-t-il les photos et les messages ?
+o14: Seulement le temps nécessaire. Il les supprime le lendemain du dernier événement qui en est issu et, pour les tâches, une fois qu’elles sont faites.
+o.all: Toutes les questions et réponses
+e.h: Tu as un message de l’école sous la main ?
+e: Photographie-le et regarde ce qu’Aloiz en retient.
+z: Aloiz est en phase d’essai.<br>Exploitant : Jakub Sluka
+z.p: Confidentialité
+z.t: Conditions
+x1: Signer l’autorisation de sortie
+x2: Payer la classe verte
+x3: Concert de Noël
