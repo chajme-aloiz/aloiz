@@ -265,6 +265,15 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "navyky",
+    "q": "¿Cómo funcionan los Hábitos?",
+    "a": [
+     "En la pantalla Hoy, toca otra vez **Hoy** abajo y en el cajón abre **Hábitos**. Con **+** añades uno nuevo: **Cumplir** (hacer ejercicio, leer), **Cantidad** (8 vasos de agua) o **Limitar** (dulces como máximo dos veces por semana). Eliges los días o cuántas veces por semana y, si quieres, la hora del aviso. En la notificación basta con tocar Hecho.",
+     "Cada día solo lo marcas. En el hábito verás el porcentaje, la racha más larga y el mes día a día, y en el menú **≡** también el resumen del año. Los días de enfermedad no cuentan y las vacaciones las omites con **No contar días**. También puedes escribir «hoy hice ejercicio» en **+** o por WhatsApp y yo lo apunto (1 Lojzík).",
+     "También puedes llevar hábitos de los niños y añadirles en Paga un premio por semana cumplida (Paga está desde el plan Familia). En Hoy solo hay una breve mención de que ese día hay hábitos. Los **Hábitos** están en todos los planes de pago, desde Estándar."
+    ]
+   },
+   {
     "id": "kapesne",
     "q": "¿Cómo funcionan la Paga y el Banco de Papá?",
     "a": [
@@ -672,7 +681,7 @@ const FAQ: FaqCat[] = [
     "q": "¿Aloiz es gratis?",
     "a": [
      "Sí. Son gratis: calendario, tareas, listas, familia y compartir, avisos, conexión de colegios, comedores, correo, WhatsApp y calendario, y la introducción manual. Solo está limitado el uso de la inteligencia artificial (Lojzíks).",
-     "Los planes de pago incluyen los módulos **Tickets** (todos los planes) y **Gastos, Suscripciones, Coche, Diario, Paga, Horario escolar y Control de caducidad** (desde el plan Familia).",
+     "Los planes de pago incluyen los módulos **Tickets y Hábitos** (todos los planes) y **Gastos, Suscripciones, Coche, Diario, Paga, Horario escolar y Control de caducidad** (desde el plan Familia).",
      "También son gratis las **Tarjetas de cliente** y los **cumpleaños y aniversarios**."
     ]
    },
@@ -716,6 +725,7 @@ const FAQ: FaqCat[] = [
      "**Oferta de lanzamiento:** quien se suscriba antes del **30/06/2027** tiene el primer mes a un cuarto del precio: Estándar 12 CZK, Familia 22 CZK, Familia+ 50 CZK. Vale para la suscripción mensual, una vez por cada nuevo suscriptor. A partir del segundo mes pagas el precio normal.",
      "Los precios incluyen el IVA. Pago anual = 2 meses gratis. Los Lojzíks del plan se renuevan cada mes y los que no uses caducan a final de mes. En Familia+, una protección de uso justo vigila que nadie abuse de la IA: en un día la familia puede usar como máximo 20 Lojzíks, al día siguiente otra vez 20, hasta agotar los 500 Lojzíks del mes. Con un uso familiar normal no te la encontrarás.",
      "**Bonus con cada plan de pago: Recibos y control de garantías.** Haz una foto del recibo o reenvíalo, y Aloiz lo guarda, suma tus gastos y te recuerda un mes antes que se acaba la garantía. Leer un recibo cuesta un Lojzík. Con Familia y Familia+, toda la familia tiene Recibos. Cuando termina el plan, puedes seguir viendo los recibos guardados, solo que Aloiz ya no lee nuevos.",
+     "**Hábitos en todos los planes de pago.** Hacer ejercicio, leer o beber más agua: Aloiz te lo recuerda, tú lo marcas y ves cómo te va. Marcar no cuesta ningún Lojzík.",
      "**Desde Familia, los Gastos completos.** Ves en un solo lugar cuánto entró, cuánto salió y en qué. Las suscripciones (Netflix) y los pagos periódicos (energía, teléfono) tienen cada uno su total. Los gastos salen de los tickets y las tareas pagadas; el resto lo añades a mano o subes un extracto del banco en CSV o PDF. Puedes añadir tus propias categorías a las que ya hay. Un extracto puede tener hasta 500 movimientos y 60 páginas con Familia, y hasta 1500 movimientos y 100 páginas con Familia+."
     ]
    },

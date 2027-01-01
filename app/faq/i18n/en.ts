@@ -265,6 +265,15 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "navyky",
+    "q": "How do Habits work?",
+    "a": [
+     "On the Today screen, tap **Today** at the bottom once more and open **Habits** in the drawer. Use **+** to add a new one: **Do** (work out, read), **Amount** (8 glasses of water) or **Limit** (sweets at most twice a week). Choose the days or how many times a week and, if you like, a reminder time. In the notification, just tap Done.",
+     "Each day you simply tick it off. In the habit you’ll see your success rate, longest streak and the month day by day, and the year overview in the **≡** menu. Sick days don’t count, and you can skip a holiday with **Don’t count days**. You can also write “I worked out today” in **+** or on WhatsApp and I’ll log it (1 Lojzík).",
+     "You can keep habits for your children too and add a reward for a completed week in Pocket money (Pocket money comes with the Family plan and above). Today only shows a short mention that there are habits for the day. **Habits** come with every paid plan, from Standard up."
+    ]
+   },
+   {
     "id": "kapesne",
     "q": "How do Pocket money and the Bank of Dad work?",
     "a": [
@@ -672,7 +681,7 @@ const FAQ: FaqCat[] = [
     "q": "Is Aloiz free?",
     "a": [
      "Yes. These are free: calendar, tasks, lists, family and sharing, notifications, connecting schools, canteens, email, WhatsApp and calendar, manual entry. Only the use of artificial intelligence (Lojzíks) is limited.",
-     "Paid plans include the modules **Receipts** (every plan) and **Expenses, Subscriptions, Car, Journal, Pocket money, Timetable and Expiry tracker** (from the Family plan up).",
+     "Paid plans include the modules **Receipts and Habits** (every plan) and **Expenses, Subscriptions, Car, Journal, Pocket money, Timetable and Expiry tracker** (from the Family plan up).",
      "**Loyalty cards** and **birthdays and anniversaries** are free too."
     ]
    },
@@ -716,6 +725,7 @@ const FAQ: FaqCat[] = [
      "**Launch offer:** anyone who subscribes by **30 June 2027** gets the first month for a quarter of the price: Standard CZK 12, Family CZK 22, Family+ CZK 50. It applies to monthly subscriptions, once per new subscriber. From the second month you pay the regular price.",
      "Prices include VAT. Paying yearly = 2 months free. Lojzíks from a plan renew every month, and unused ones expire at the end of the month. With Family+, a fair use safeguard makes sure nobody abuses the AI: the family can use at most 20 Lojzíks in one day, the next day it’s 20 again, until you use up the 500 Lojzíks for the month. With normal family use you won’t run into it.",
      "**A bonus with every paid plan: Receipts and warranty tracking.** Take a photo of a receipt or forward it, and Aloiz saves it, adds up your spending and reminds you a month before the warranty ends. Reading a receipt costs one Lojzík. With Family and Family+, the whole family has Receipts. When the plan ends, you can still read your saved receipts, Aloiz just won’t read new ones.",
+     "**Habits with every paid plan.** Work out, read or drink more water: Aloiz reminds you, you tick it off and see how you’re doing. Ticking off doesn’t cost a Lojzík.",
      "**From Family up, the full Expenses.** See in one place what came in, what went out and what for. Subscriptions (Netflix) and regular bills (energy, phone) each have their own total. Expenses come from receipts and paid tasks; add the rest by hand or upload a bank statement as CSV or PDF. You can add your own categories to the built-in ones. One statement can have up to 500 transactions and 60 pages with Family, and up to 1,500 transactions and 100 pages with Family+."
     ]
    },

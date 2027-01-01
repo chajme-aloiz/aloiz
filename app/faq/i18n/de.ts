@@ -265,6 +265,15 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "navyky",
+    "q": "Wie funktionieren die Gewohnheiten?",
+    "a": [
+     "Tippe auf dem Bildschirm Heute unten noch einmal auf **Heute** und öffne in der Schublade **Gewohnheiten**. Über **+** legst du eine neue an: **Erledigen** (trainieren, lesen), **Menge** (8 Gläser Wasser) oder **Einschränken** (Süßes höchstens zweimal pro Woche). Du wählst die Tage oder wie oft pro Woche und, wenn du willst, eine Uhrzeit für die Erinnerung. In der Mitteilung genügt ein Tipp auf Erledigt.",
+     "Jeden Tag hakst du nur ab. In der Gewohnheit siehst du Erfolgsquote, längste Serie und den Monat Tag für Tag, im Menü **≡** auch die Jahresübersicht. Krankheitstage zählen nicht, und den Urlaub lässt du über **Tage nicht zählen** aus. Du kannst auch in **+** oder per WhatsApp „heute habe ich trainiert“ schreiben, und ich trage es ein (1 Lojzík).",
+     "Gewohnheiten kannst du auch für die Kinder führen und ihnen im Taschengeld eine Belohnung für eine geschaffte Woche geben (Taschengeld gibt es ab dem Tarif Familie). Auf Heute steht nur ein kurzer Hinweis, dass es für den Tag Gewohnheiten gibt. **Gewohnheiten** gehören zu jedem kostenpflichtigen Tarif, schon ab Standard."
+    ]
+   },
+   {
     "id": "kapesne",
     "q": "Wie funktionieren Taschengeld und Papa-Bank?",
     "a": [
@@ -672,7 +681,7 @@ const FAQ: FaqCat[] = [
     "q": "Ist Aloiz kostenlos?",
     "a": [
      "Ja. Kostenlos sind Kalender, Aufgaben, Listen, Familie und Teilen, Benachrichtigungen, das Verbinden von Schulen, Kantinen, E-Mail, WhatsApp und Kalender, manuelle Eingabe. Begrenzt ist nur die Nutzung der künstlichen Intelligenz (Lojzíks).",
-     "Zu den kostenpflichtigen Tarifen gehören die Module **Kassenbons** (jeder Tarif) sowie **Ausgaben, Abos, Auto, Chronik, Taschengeld, Stundenplan und Fristenwächter** (ab dem Tarif Familie).",
+     "Zu den kostenpflichtigen Tarifen gehören die Module **Kassenbons und Gewohnheiten** (jeder Tarif) sowie **Ausgaben, Abos, Auto, Chronik, Taschengeld, Stundenplan und Fristenwächter** (ab dem Tarif Familie).",
      "Kostenlos sind auch **Kundenkarten** sowie **Geburtstage und Jahrestage**."
     ]
    },
@@ -716,6 +725,7 @@ const FAQ: FaqCat[] = [
      "**Einführungsangebot:** Wer bis zum **30.06.2027** ein Abo abschließt, zahlt im ersten Monat ein Viertel des Preises: Standard 12 CZK, Familie 22 CZK, Familie+ 50 CZK. Gilt für Monatsabos, einmal pro neuem Abonnenten. Ab dem zweiten Monat zahlst du den normalen Preis.",
      "Die Preise enthalten die Mehrwertsteuer. Jährliche Zahlung = 2 Monate gratis. Lojzíks aus dem Tarif erneuern sich jeden Monat, nicht genutzte verfallen am Monatsende. Bei Familie+ sorgt eine Fair-Use-Sicherung dafür, dass niemand die KI missbraucht: An einem Tag kann die Familie höchstens 20 Lojzíks nutzen, am nächsten Tag wieder 20, bis ihr die 500 Lojzíks im Monat aufgebraucht habt. Bei normaler Familiennutzung stößt du nicht darauf.",
      "**Bonus zu jedem kostenpflichtigen Tarif: Belege und Garantie-Erinnerung.** Fotografiere einen Beleg oder leite ihn weiter, und Aloiz speichert ihn, rechnet deine Ausgaben zusammen und erinnert dich einen Monat vor Ende der Garantie. Das Lesen eines Belegs kostet einen Lojzík. Bei Familie und Familie+ hat die ganze Familie die Belege. Wenn der Tarif endet, kannst du gespeicherte Belege weiter ansehen, nur neue liest Aloiz nicht mehr.",
+     "**Gewohnheiten in jedem kostenpflichtigen Tarif.** Trainieren, lesen oder mehr Wasser trinken: Aloiz erinnert dich, du hakst ab und siehst, wie es läuft. Abhaken kostet keinen Lojzík.",
      "**Ab Familie die ganzen Ausgaben.** Du siehst an einem Ort, was hereinkam, was hinausging und wofür. Abos (Netflix) und laufende Kosten (Energie, Telefon) haben jeweils ihre eigene Summe. Die Ausgaben kommen aus Belegen und bezahlten Aufgaben, den Rest trägst du von Hand ein oder lädst einen Kontoauszug als CSV oder PDF hoch. Zu den fertigen Kategorien fügst du eigene hinzu. Ein Kontoauszug darf bei Familie bis zu 500 Buchungen und 60 Seiten haben, bei Familie+ bis zu 1.500 Buchungen und 100 Seiten."
     ]
    },

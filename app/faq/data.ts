@@ -268,6 +268,15 @@ export const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "navyky",
+    "q": "Jak fungují Návyky?",
+    "a": [
+     "Na obrazovce Dnes klepni dole ještě jednou na **Dnes** a v zásuvce otevři **Návyky**. Přes **+** přidáš nový: **Splnit** (cvičit, číst si), **Množství** (8 sklenic vody) nebo **Omezit** (sladké nejvýš dvakrát týdně). Vybereš dny nebo kolikrát týdně, a když chceš, i čas připomínky. V upozornění stačí klepnout na Hotovo.",
+     "Každý den jen odškrtneš. V návyku uvidíš úspěšnost, nejdelší řadu a měsíc po dnech, v nabídce **≡** i roční přehled. Dny nemoci se nepočítají a dovolenou vynecháš přes **Nepočítat dny**. Můžeš taky napsat do **+** nebo na WhatsApp „dnes jsem cvičil“ a já to zapíšu (1 Lojzík).",
+     "Návyky můžeš vést i dětem a v Kapesném jim za splněný týden přidat odměnu (Kapesné je od Zlaté klasiky). Na Dnes je jen krátká zmínka, že na dnešek nějaké návyky jsou. **Návyky** patří ke každému placenému tarifu, už od Pohodindy."
+    ]
+   },
+   {
     "id": "kapesne",
     "q": "Jak funguje Kapesné a Táta Banka?",
     "a": [
@@ -675,7 +684,7 @@ export const FAQ: FaqCat[] = [
     "q": "Je Aloiz zdarma?",
     "a": [
      "Ano. Zdarma je kalendář, úkoly, seznamy, rodina a sdílení, upozornění, připojení škol, jídelen, e-mailu, WhatsAppu a kalendáře, ruční zadávání. Omezené je jen používání umělé inteligence (Lojzíci).",
-     "Do placených tarifů patří moduly **Účtenky** (každý tarif) a **Výdaje, Předplatné, Auto, Kronika, Kapesné, Rozvrh a Hlídač termínů** (od Zlaté klasiky).",
+     "Do placených tarifů patří moduly **Účtenky a Návyky** (každý tarif) a **Výdaje, Předplatné, Auto, Kronika, Kapesné, Rozvrh a Hlídač termínů** (od Zlaté klasiky).",
      "Zdarma jsou i **Zákaznické karty** a **narozeniny a výročí**."
     ]
    },
@@ -719,6 +728,7 @@ export const FAQ: FaqCat[] = [
      "**Úvodní akce:** kdo si předplatné objedná do **30. 6. 2027**, má první měsíc za čtvrtinu ceny: Pohodinda 12 Kč, Zlatá klasika 22 Kč, Jedu bomby 50 Kč. Platí pro měsíční předplatné, jednou pro každého nového předplatitele. Od druhého měsíce platíš běžnou cenu.",
      "Ceny jsou včetně DPH. Roční platba = 2 měsíce zdarma. Lojzíci z tarifu se obnovují každý měsíc a nevyužití na konci měsíce propadají. U Jedu bomby hlídá pojistka férového používání, aby AI nikdo nezneužíval: za jeden den může rodina použít nejvýš 20 Lojzíků, další den je to zase 20, dokud nevyčerpáte 500 Lojzíků za měsíc. Při běžném rodinném používání na ni nenarazíš.",
      "**Bonus ke každému placenému tarifu: Účtenky a hlídání záruk.** Vyfoť nebo přepošli účtenku a Aloiz ji uloží, sečte útratu a měsíc před koncem záruky ti připomene, že končí. Přečtení účtenky stojí jednoho Lojzíka. U Zlaté klasiky a Jedu bomby má Účtenky celá rodina. Když tarif skončí, uložené účtenky si dál přečteš, jen nové už Aloiz nečte.",
+     "**Návyky ke každému placenému tarifu.** Cvičit, číst nebo pít víc vody: Aloiz ti to připomene, ty odškrtneš a vidíš, jak se ti daří. Odškrtnutí Lojzíka nestojí.",
      "**Od Zlaté klasiky celé Výdaje.** Na jednom místě vidíš, kolik do rodiny přišlo, kolik odešlo a za co. Předplatné (Netflix) a pravidelné platby (energie, telefon) mají každé svůj součet. Výdaje se berou z účtenek a zaplacených úkolů, zbytek připíšeš ručně nebo nahraješ výpis z banky v CSV nebo PDF. K hotovým kategoriím si přidáš vlastní. Jeden výpis může mít u Zlaté klasiky až 500 pohybů a 60 stran, u Jedu bomby až 1 500 pohybů a 100 stran."
     ]
    },

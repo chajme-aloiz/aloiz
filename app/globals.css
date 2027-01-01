@@ -2355,3 +2355,83 @@ html.hashero .fab:not(.open){z-index:2}
 .economy :is(.sheet,.editdlg) .optrem{padding-top:23px}
 .economy :is(.sheet,.editdlg) .giftfield>.wrow,.economy .sheet .wrow.wall:has(>.ffic){min-height:56px}
 @media (min-width:560px){html.hashero .app{padding-top:20px}html.hashero .hero{border-radius:28px 28px 0 0}}
+
+/* ---------- Návyky (1. 1. 2027) ---------- */
+/* Dnes: jen tenký řádek, že na dnešek nějaké návyky jsou */
+.hbline{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin:0 0 10px;padding:0 4px;border:0;background:none;color:var(--muted);font:inherit;font-size:15px;text-align:start;cursor:pointer}
+.hbline>span{flex:1;min-width:0}
+.hbline>svg{flex:none}
+.hbline>svg:first-child{color:var(--rasp)}
+.hbsum{margin:10px 0 0;color:var(--muted);font-size:15px}
+.hbwho{display:flex;align-items:center;gap:8px}
+.hbbox{padding:0 16px;margin-top:14px;overflow:hidden}
+.hb .subhead+.hbbox{margin-top:10px}
+.hbrow{display:flex;align-items:center;gap:14px;padding:14px 0;background:var(--card)}
+.hbbox>*+*{border-top:1px solid var(--line)}
+.hbmain{flex:1;min-width:0;display:block;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.hbmain>b{display:block;font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.hbmain>small{display:block;margin-top:2px;font-size:14px;color:var(--muted)}
+.hbweek{display:flex;gap:6px;margin-top:10px}
+.hbd{flex:0 1 26px;min-width:0;text-align:center}
+.hbd>i{display:grid;place-items:center;width:20px;height:20px;margin:0 auto;border-radius:50%;border:1.5px solid var(--line);box-sizing:border-box;color:var(--on-rasp)}
+.hbd>i>svg{width:11px;height:11px}
+.hbd>small{display:block;margin-top:3px;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.hbd.done>i{background:var(--rasp-btn);border-color:var(--rasp-btn)}
+.hbd.miss>i{background:var(--soft);border-color:var(--soft)}
+.hbd.skip>i,.hbd.off>i{border-color:transparent}
+.hbd.skip>i::after,.hbd.off>i::after{content:"";width:8px;height:1.5px;border-radius:1px;background:var(--muted);opacity:.5}
+.hbd.now>small{color:var(--ink);font-weight:700}
+.hbtick{flex:none;position:relative;display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.hbtick.num{border:0;background:radial-gradient(closest-side,var(--card) 86%,transparent 88%),conic-gradient(var(--rasp-btn) var(--p),var(--line) 0)}
+.hbtick.on{border-color:var(--rasp-btn);background:var(--rasp-btn);color:var(--on-rasp)}
+.hbtick.on>svg{width:20px;height:20px}
+.hbtick.bad{color:var(--rasp)}
+.hbfreq{margin:6px 0 0}
+.hbend{margin-top:16px}
+.hbend .note{margin:4px 0 12px}
+.hbstat{margin-top:16px}
+.hbpct{display:block;font-size:44px;line-height:1.05;font-weight:600;letter-spacing:-.02em}
+.hbstat>small,.hbrows small{display:block;color:var(--muted);font-size:14px}
+.hbrows{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.hbrows b{font-size:18px;font-weight:600}
+.hbmonth{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+.hbmonth .subhead{margin:0;flex:1;text-align:center}
+.hbmonth .iconbtn:disabled{opacity:.25}
+.hbcalbox{margin-top:8px}
+.hbcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 4px;justify-items:center}
+.hbcal>small{font-size:12px;color:var(--muted);padding-bottom:2px}
+.hbday{position:relative;display:grid;place-content:center;justify-items:center;width:100%;max-width:42px;aspect-ratio:1;padding:0;border-radius:50%;border:1.5px solid transparent;background:none;color:var(--ink);font:inherit;font-size:15px;line-height:1.05;cursor:pointer;font-variant-numeric:tabular-nums}
+.hbday>small{font-size:10px;opacity:.85}
+.hbday:disabled{cursor:default}
+.hbday.off,.hbday.open:disabled{color:var(--muted)}
+.hbday.done{background:var(--rasp-btn);color:var(--on-rasp)}
+.hbday.miss{background:var(--soft)}
+.hbday.part{border-color:var(--rasp)}
+.hbday.skip{color:var(--muted);border:1.5px dashed var(--line)}
+.hbday.now{font-weight:700;outline:2px solid var(--rasp);outline-offset:2px}
+.hbkey{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px;font-size:13px;color:var(--muted)}
+.hbkey span{display:inline-flex;align-items:center;gap:6px}
+.hbkey i{width:12px;height:12px;border-radius:50%;box-sizing:border-box}
+.hbkey i.done{background:var(--rasp-btn)}
+.hbkey i.miss{background:var(--soft)}
+.hbkey i.skip{border:1.5px dashed var(--muted)}
+.hbstep{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;margin:18px 0 4px}
+.hbstep input{width:96px;text-align:center;font-size:26px;font-weight:600}
+.hbdlg .dlgq small{display:block;margin-top:4px;font-size:15px;opacity:.85}
+.hbstep .iconbtn{flex:none;width:46px;height:46px;font-size:24px;border:1px solid var(--line);border-radius:50%}
+.hbyear{display:block;width:100%;border:0;margin-top:12px;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.hbyh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:17px}
+.hbyh b{font-weight:600;overflow-wrap:anywhere}
+.hbyear>small{display:block;margin-top:2px;font-size:14px;color:var(--muted)}
+.hbbars{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin-top:14px}
+.hbbars>span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.hbbars i{position:relative;display:block;width:100%;max-width:18px;height:46px;border-radius:5px;background:var(--soft);overflow:hidden}
+.hbbars i::after{content:"";position:absolute;inset:auto 0 0;height:var(--h);background:var(--rasp-btn);border-radius:0 0 5px 5px}
+.hbbars i.none{opacity:.45}
+.hbbars small{font-size:10.5px;color:var(--muted)}
+.hbkindn{margin:10px 0 14px}
+.hbpick{display:flex;gap:5px;padding:10px 12px 10px 0}
+.hbpick button{flex:1;min-width:0;height:38px;padding:0;border-radius:19px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.hbpick button[aria-pressed=true]{background:var(--rasp-btn);border-color:var(--rasp-btn);color:var(--on-rasp)}
+[dir=rtl] .hbpick{padding:10px 0 10px 12px}
+[dir=rtl] .hbpct{text-align:right}

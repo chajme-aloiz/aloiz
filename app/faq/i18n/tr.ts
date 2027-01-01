@@ -265,6 +265,15 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "navyky",
+    "q": "Alışkanlıklar nasıl çalışır?",
+    "a": [
+     "Bugün ekranında aşağıdaki **Bugün**’e bir kez daha dokun ve çekmecede **Alışkanlıklar**’ı aç. **+** ile yenisini eklersin: **Yap** (spor, kitap), **Miktar** (8 bardak su) veya **Azalt** (tatlı haftada en fazla iki kez). Günleri ya da haftada kaç kez olacağını, istersen hatırlatma saatini de seçersin. Bildirimde Tamam’a dokunman yeter.",
+     "Her gün sadece işaretlersin. Alışkanlıkta başarı oranını, en uzun seriyi ve ayı gün gün, **≡** menüsünde yıllık özeti de görürsün. Hastalık günleri sayılmaz, tatili de **Günleri sayma** ile atlarsın. **+** içine veya WhatsApp’tan “bugün spor yaptım” da yazabilirsin, ben kaydederim (1 Lojzík).",
+     "Çocuklar için de alışkanlık tutabilir, Harçlık’ta tamamlanan hafta için ödül ekleyebilirsin (Harçlık, Aile planından itibaren var). Bugün ekranında yalnızca o gün için alışkanlık olduğuna dair kısa bir not vardır. **Alışkanlıklar**, Standart’tan başlayarak her ücretli planda var."
+    ]
+   },
+   {
     "id": "kapesne",
     "q": "Harçlık ve Baba Bankası nasıl çalışır?",
     "a": [
@@ -672,7 +681,7 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz ücretsiz mi?",
     "a": [
      "Evet. Ücretsiz olanlar: takvim, görevler, listeler, aile ve paylaşım, bildirimler, okulların, yemekhanelerin, e-postanın, WhatsApp’ın ve takvimin bağlanması, elle giriş. Yalnızca yapay zekâ kullanımı (Lojzík’ler) sınırlıdır.",
-     "Ücretli planlara şu modüller dahildir: **Fişler** (her plan) ve **Giderler, Abonelikler, Araba, Günlük, Harçlık, Ders programı ve Süre takibi** (Aile planından itibaren).",
+     "Ücretli planlara şu modüller dahildir: **Fişler ve Alışkanlıklar** (her plan) ve **Giderler, Abonelikler, Araba, Günlük, Harçlık, Ders programı ve Süre takibi** (Aile planından itibaren).",
      "**Mağaza kartları** ile **doğum günleri ve yıl dönümleri** de ücretsizdir."
     ]
    },
@@ -716,6 +725,7 @@ const FAQ: FaqCat[] = [
      "**Tanıtım kampanyası:** **30.06.2027**’ye kadar abone olan herkes ilk ayı fiyatın dörtte birine öder: Standart 12 CZK, Aile 22 CZK, Aile+ 50 CZK. Aylık abonelik için, her yeni abone için bir kez geçerlidir. İkinci aydan itibaren normal fiyatı ödersin.",
      "Fiyatlara KDV dahildir. Yıllık ödeme = 2 ay ücretsiz. Plandaki Lojzík’ler her ay yenilenir ve kullanılmayanlar ay sonunda sona erer. Aile+’da adil kullanım koruması kimsenin yapay zekâyı kötüye kullanmamasını sağlar: aile bir günde en fazla 20 Lojzík kullanabilir, ertesi gün yine 20, ta ki aylık 500 Lojzík bitene kadar. Normal aile kullanımında buna takılmazsın.",
      "**Her ücretli planla gelen bonus: Fişler ve garanti takibi.** Fişin fotoğrafını çek ya da ilet; Aloiz onu kaydeder, harcamalarını toplar ve garanti bitmeden bir ay önce sana hatırlatır. Bir fişi okumak bir Lojzík’tir. Aile ve Aile+ planlarında Fişler tüm ailede vardır. Plan sona erdiğinde kayıtlı fişlerini okumaya devam edersin, yalnızca Aloiz yenilerini artık okumaz.",
+     "**Her ücretli planda Alışkanlıklar.** Spor, kitap ya da daha çok su: Aloiz hatırlatır, sen işaretler ve nasıl gittiğini görürsün. İşaretlemek Lojzík harcamaz.",
      "**Aile planından itibaren Giderler’in tamamı.** Ne kadar girdiğini, ne kadar çıktığını ve neye gittiğini tek yerde görürsün. Aboneliklerin (Netflix) ve düzenli ödemelerin (enerji, telefon) ayrı toplamları vardır. Giderler fişlerden ve ödenen görevlerden gelir; kalanını elle eklersin ya da CSV veya PDF banka ekstresi yüklersin. Hazır kategorilere kendininkileri ekleyebilirsin. Bir ekstre Aile planında en fazla 500 hareket ve 60 sayfa, Aile+ planında en fazla 1.500 hareket ve 100 sayfa olabilir."
     ]
    },

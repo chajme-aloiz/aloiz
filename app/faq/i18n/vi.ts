@@ -265,6 +265,15 @@ const FAQ: FaqCat[] = [
     ]
    },
    {
+    "id": "navyky",
+    "q": "Thói quen hoạt động thế nào?",
+    "a": [
+     "Ở màn hình Hôm nay, chạm **Hôm nay** ở dưới thêm lần nữa và trong ngăn kéo, mở **Thói quen**. Với **+** bạn thêm thói quen mới: **Hoàn thành** (tập thể dục, đọc sách), **Số lượng** (8 cốc nước) hoặc **Giảm bớt** (đồ ngọt tối đa hai lần một tuần). Chọn ngày hoặc số lần mỗi tuần và giờ nhắc nếu muốn. Trong thông báo chỉ cần chạm Đã xong.",
+     "Mỗi ngày bạn chỉ cần đánh dấu. Trong thói quen bạn thấy tỷ lệ hoàn thành, chuỗi dài nhất và từng ngày trong tháng, trong menu **≡** còn có tổng kết năm. Ngày ốm không tính, còn kỳ nghỉ thì bỏ qua bằng **Không tính những ngày**. Bạn cũng có thể viết “hôm nay đã tập thể dục” vào **+** hoặc qua WhatsApp, mình sẽ ghi lại (1 Lojzík).",
+     "Bạn cũng có thể theo dõi thói quen của con và thêm phần thưởng cho một tuần hoàn thành trong Tiền tiêu vặt (Tiền tiêu vặt có từ gói Gia đình). Ở Hôm nay chỉ có một dòng nhắc ngắn rằng hôm đó có thói quen. **Thói quen** có trong mọi gói trả phí, ngay từ gói Tiêu chuẩn."
+    ]
+   },
+   {
     "id": "kapesne",
     "q": "Tiền tiêu vặt và Ngân hàng Bố hoạt động thế nào?",
     "a": [
@@ -672,7 +681,7 @@ const FAQ: FaqCat[] = [
     "q": "Aloiz có miễn phí không?",
     "a": [
      "Có. Những thứ miễn phí: lịch, việc cần làm, danh sách, gia đình và chia sẻ, thông báo, kết nối trường học, căng tin, email, WhatsApp và lịch, nhập tay. Chỉ việc dùng trí tuệ nhân tạo (Lojzík) là có giới hạn.",
-     "Các gói trả phí gồm mô-đun **Hóa đơn** (mọi gói) và **Chi tiêu, Gói đăng ký, Ô tô, Nhật ký, Tiền tiêu vặt, Thời khóa biểu và Theo dõi hạn giấy tờ** (từ gói Gia đình).",
+     "Các gói trả phí gồm mô-đun **Hóa đơn và Thói quen** (mọi gói) và **Chi tiêu, Gói đăng ký, Ô tô, Nhật ký, Tiền tiêu vặt, Thời khóa biểu và Theo dõi hạn giấy tờ** (từ gói Gia đình).",
      "**Thẻ khách hàng** và **sinh nhật, ngày kỷ niệm** cũng miễn phí."
     ]
    },
@@ -716,6 +725,7 @@ const FAQ: FaqCat[] = [
      "**Ưu đãi ra mắt:** ai đăng ký đến hết **30 tháng 6 năm 2027** được trả tháng đầu chỉ bằng một phần tư giá: Tiêu chuẩn 12 CZK, Gia đình 22 CZK, Gia đình+ 50 CZK. Ưu đãi áp dụng cho gói hằng tháng, một lần cho mỗi người đăng ký mới. Từ tháng thứ hai bạn trả giá thông thường.",
      "Giá đã bao gồm thuế GTGT. Trả hằng năm = tặng 2 tháng. Lojzík của gói được làm mới mỗi tháng, phần không dùng hết sẽ mất vào cuối tháng. Với Gia đình+, giới hạn sử dụng hợp lý giúp không ai lạm dụng AI: gia đình dùng được tối đa 20 Lojzík trong một ngày, ngày hôm sau lại có 20, cho đến khi dùng hết 500 Lojzík của tháng. Với cách dùng bình thường trong gia đình, bạn sẽ không chạm đến giới hạn này.",
      "**Quà tặng kèm mọi gói trả phí: Hóa đơn và theo dõi bảo hành.** Chụp hoặc chuyển tiếp hóa đơn, Aloiz sẽ lưu lại, cộng các khoản chi và nhắc bạn một tháng trước khi hết bảo hành. Đọc một hóa đơn tốn một Lojzík. Với Gia đình và Gia đình+, cả gia đình đều có Hóa đơn. Khi gói kết thúc, bạn vẫn xem được các hóa đơn đã lưu, chỉ là Aloiz không đọc hóa đơn mới nữa.",
+     "**Thói quen trong mọi gói trả phí.** Tập thể dục, đọc sách hay uống nhiều nước hơn: Aloiz nhắc, bạn đánh dấu và xem tiến triển. Đánh dấu không tốn Lojzík nào.",
      "**Từ gói Gia đình trở lên, đầy đủ mục Chi tiêu.** Bạn thấy ở cùng một nơi thu vào bao nhiêu, chi ra bao nhiêu và chi cho gì. Gói đăng ký (Netflix) và các khoản định kỳ (năng lượng, điện thoại) có tổng riêng. Các khoản chi lấy từ hóa đơn và những việc đã trả tiền; phần còn lại bạn nhập tay hoặc tải sao kê ngân hàng dạng CSV hoặc PDF. Bạn có thể thêm danh mục riêng bên cạnh các danh mục có sẵn. Mỗi sao kê có thể có tối đa 500 giao dịch và 60 trang với Gia đình, và tối đa 1.500 giao dịch và 100 trang với Gia đình+."
     ]
    },
