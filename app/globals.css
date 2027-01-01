@@ -1369,7 +1369,7 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .tabadd svg{width:24px;height:24px}
 /* Zásuvka s moduly nad spodní lištou (uživatel 28. 12.) */
 .fab.open{z-index:46}
-.tabbar.pull,.drawer,.drawshade{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tabbar.pull,.drawer,.drawear,.drawshade{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tabbar.pull{position:relative}
 .tabbar.pull .tab{position:relative}
 .tabup{position:absolute;top:-7px;display:flex;transform:rotate(180deg);transition:transform .3s}
@@ -1382,6 +1382,12 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .fab.open .tabadd{transform:scale(.4);opacity:0;visibility:hidden}
 .fab>.drawshade{position:fixed;inset:0;background:rgba(20,20,22,.3);opacity:0;pointer-events:none;transition:opacity .3s}
 .fab.open>.drawshade{opacity:1;pointer-events:auto}
+/* Držátko na horní hraně lišty tam, kde zásuvku neotevírá svítící tlačítko (uživatel 1. 1. 2027); se zásuvkou vyjede nahoru */
+.drawear{position:relative;z-index:1;height:0;max-width:480px;margin:0 auto}
+.drawear button{position:absolute;bottom:-1px;inset-inline-start:calc(50% - 32px);width:64px;height:22px;padding:0;border:1px solid var(--line);border-bottom:none;border-radius:14px 14px 0 0;background:var(--card);color:var(--rasp);display:flex;align-items:center;justify-content:center}
+.drawear.side button{inset-inline-start:calc(75% - 24px)}
+.drawear button::after{content:"";position:absolute;inset:-12px -8px 0}
+.drawear .tabup{position:relative;top:1px}
 .drawer{position:relative;max-width:480px;margin:0 auto;overflow:hidden;visibility:hidden;background:var(--card);border-radius:26px 26px 0 0;transition:height .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
 .fab.open .drawer{visibility:visible;box-shadow:0 -14px 44px rgba(0,0,0,.14)}
 .fab.open .tabbar{border-top-color:transparent;border-radius:0}
