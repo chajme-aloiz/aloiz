@@ -1402,7 +1402,6 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .drawlab{max-width:calc(100% + 6px);overflow-wrap:anywhere}
 @media (max-width:350px){.drawmod{font-size:12px}}
 .drawhint{margin:18px 0 0;font-size:13px;color:var(--muted);text-align:center}
-.drawabout{display:block;margin:12px auto -6px;padding:10px 16px;border:none;background:transparent;color:var(--rasp);font-size:14px;font-weight:600}
 .drawmod.lift{opacity:0}
 .tab.lift{opacity:.25}
 .drawmod.aim .modic{box-shadow:0 0 0 2px var(--rasp)}
@@ -1427,7 +1426,21 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .baric{display:flex;color:var(--muted)}
 .baric svg{width:20px;height:20px}
 .barname{flex:1}
-.barrow.off .barname{color:var(--muted)}
+.modlist .barrow{padding:0;min-height:48px;cursor:default}
+.modname{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;font:inherit;color:var(--ink);text-align:start;cursor:pointer}
+.barrow.off .modname{color:var(--muted)}
+.modi{display:flex;color:var(--muted);margin-inline-start:-4px}
+.modi svg{width:16px;height:16px}
+.moddlg{max-height:calc(100dvh - 48px);display:flex;flex-direction:column;align-items:center}
+.moddlg .modic{width:60px;height:60px;border-radius:18px;margin-bottom:12px}
+.moddlg .modic svg{width:28px;height:28px}
+.moddlg .dlgq{color:var(--ink)}
+.moddlg .dlgbtns{width:100%;flex:none}
+.modcan{align-self:stretch;min-height:0;overflow-y:auto;margin-top:10px;text-align:start;line-height:1.45}
+.modcan p{margin:0;color:var(--muted);text-align:center}
+.modcan ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.modcan li{position:relative;padding-inline-start:18px}
+.modcan li::before{content:"";position:absolute;inset-inline-start:2px;top:.55em;width:6px;height:6px;border-radius:3px;background:var(--rasp)}
 .barrow .switch{width:44px;height:26px}
 .barrow input{width:22px;height:22px;margin:0;accent-color:var(--rasp-btn);flex:none;cursor:pointer}
 .barrow.full{opacity:.45}
@@ -1537,13 +1550,6 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .modcards{display:flex;flex-direction:column;gap:12px;margin-top:16px}
 .modcard{display:flex;align-items:center;gap:14px;width:100%;padding:18px 16px;border:1px solid var(--line);background:var(--card);border-radius:20px;font:inherit;color:var(--ink);text-align:start;cursor:pointer;transition:background .15s}
 .modcard:active{background:var(--soft)}
-/* Pořadí modulů: šest teček na kraji karty, za ně se karta přetáhne (uživatel 23. 12.) */
-.modrow{position:relative}
-.modrow:has(.modgrip) .modcard{padding-inline-end:52px}
-.modgrip{position:absolute;inset-block:0;inset-inline-end:0;width:52px;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.modrow.drag{z-index:2}
-.modrow.drag .modcard{box-shadow:0 10px 28px rgba(0,0,0,.18)}
-.modrow.drag .modgrip{cursor:grabbing;color:var(--rasp)}
 .modic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--soft);color:var(--rasp)}
 .modic svg{width:24px;height:24px}
 .modtx{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
