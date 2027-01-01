@@ -466,7 +466,8 @@ const FAQ: FaqCat[] = [
      "Réglages > **Calendrier sur le téléphone**. Choisis ce que tu veux : **Tout, seulement les Événements ou seulement les Tâches** (les tâches ont ☐ dans leur titre). Puis :",
      "- **iPhone et Mac** : touche iPhone et Mac et confirme S’abonner.",
      "- **Google Agenda** : un abonnement ne peut s’ajouter que dans un navigateur (de préférence sur ordinateur). Aloiz copie l’adresse, tu la colles dans « À partir de l’URL ». Le calendrier apparaît ensuite aussi sur le téléphone.",
-     "Astuce : ajoute les Événements et les Tâches séparément et donne à chacun une couleur différente."
+     "Astuce : ajoute les Événements et les Tâches séparément et donne à chacun une couleur différente.",
+     "En dessous, tu choisis quoi envoyer d’autre : par exemple, désactive les garanties ou les anniversaires, active les habitudes ou la maladie. Cela vaut aussi pour un calendrier auquel tu es déjà abonné."
     ]
    },
    {

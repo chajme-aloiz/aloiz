@@ -466,7 +466,8 @@ const FAQ: FaqCat[] = [
      "Setelan > **Kalender di ponsel**. Pilih apa yang kamu inginkan: **Semua, hanya Acara, atau hanya Tugas** (tugas ditandai ☐ di judulnya). Lalu:",
      "- **iPhone dan Mac**: ketuk iPhone dan Mac lalu konfirmasi Berlangganan.",
      "- **Google Kalender**: langganan hanya bisa ditambahkan lewat browser (sebaiknya di komputer). Aloiz menyalin alamatnya dan kamu menempelkannya di “Dari URL”. Setelah itu kalendernya juga muncul di ponsel.",
-     "Tips: tambahkan Acara dan Tugas secara terpisah dan beri warna yang berbeda."
+     "Tips: tambahkan Acara dan Tugas secara terpisah dan beri warna yang berbeda.",
+     "Di bawahnya kamu memilih apa lagi yang dikirim: misalnya matikan garansi atau ulang tahun, nyalakan kebiasaan atau sakit. Ini juga berlaku untuk kalender yang sudah kamu langgani."
     ]
    },
    {

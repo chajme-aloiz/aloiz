@@ -466,7 +466,8 @@ const FAQ: FaqCat[] = [
      "Cài đặt > **Lịch trên điện thoại**. Chọn những gì bạn muốn: **Tất cả, chỉ Sự kiện hoặc chỉ Việc** (việc cần làm có ☐ trong tên). Sau đó:",
      "- **iPhone và Mac**: nhấn iPhone và Mac rồi xác nhận Đăng ký.",
      "- **Google Lịch**: chỉ thêm được lịch theo dõi trong trình duyệt (tốt nhất là trên máy tính). Aloiz sao chép địa chỉ, bạn dán vào “Từ URL”. Sau đó lịch cũng hiện trên điện thoại của bạn.",
-     "Mẹo: thêm riêng Sự kiện và Việc rồi đặt cho mỗi loại một màu khác nhau."
+     "Mẹo: thêm riêng Sự kiện và Việc rồi đặt cho mỗi loại một màu khác nhau.",
+     "Bên dưới, bạn chọn gửi thêm những gì: ví dụ tắt bảo hành hoặc sinh nhật, bật thói quen hoặc ngày ốm. Điều này cũng áp dụng cho lịch bạn đã đăng ký."
     ]
    },
    {

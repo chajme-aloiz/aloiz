@@ -466,7 +466,8 @@ const FAQ: FaqCat[] = [
      "Ustawienia > **Kalendarz w telefonie**. Wybierz, co chcesz: **Wszystko, tylko Wydarzenia albo tylko Zadania** (zadania mają w nazwie ☐). Potem:",
      "- **iPhone i Mac**: stuknij iPhone i Mac i potwierdź Subskrybuj.",
      "- **Kalendarz Google**: subskrypcję można dodać tylko w przeglądarce (najlepiej na komputerze). Aloiz skopiuje adres, a ty wkleisz go w „Z adresu URL”. Potem kalendarz pokaże się też w telefonie.",
-     "Wskazówka: dodaj Wydarzenia i Zadania osobno i ustaw każdemu inny kolor."
+     "Wskazówka: dodaj Wydarzenia i Zadania osobno i ustaw każdemu inny kolor.",
+     "Poniżej wybierzesz, co jeszcze wysyłać: na przykład wyłączysz okresy gwarancji albo urodziny, a włączysz nawyki albo chorobę. Dotyczy to też kalendarza, który już subskrybujesz."
     ]
    },
    {
