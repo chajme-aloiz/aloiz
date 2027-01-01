@@ -13,6 +13,7 @@ import { modulesOpen } from "@/lib/open-modules";
 import { TIERS } from "@/lib/plans.js";
 import { fingerprint, open, seal, secretConfigured } from "@/lib/secret-box";
 import { sendToUser } from "@/lib/push";
+import { modsOffIn, modsOffOf } from "@/lib/modules-off";
 import type { FoundExpense } from "@/lib/extract";
 import { dictText } from "@/lib/i18n-dict";
 import { normLang } from "@/lib/i18n-server";
@@ -125,7 +126,7 @@ export async function remindLimits(db: SupabaseClient, today: string) {
     const mem = await db.from("family_members").select("user_id,role").eq("family_id", row.family_id);
     const ids = [...new Set([row.user_id, ...(mem.data || []).filter((m) => (m.role || "full") === "full").map((m) => String(m.user_id))])];
     for (const id of ids) {
-      if (!(await hasConsent(db, id))) continue;
+      if (!(await hasConsent(db, id)) || (await modsOffOf(db, id)).includes("exp")) continue;
       const p = await db.from("profiles").select("lang").eq("id", id).maybeSingle(), lang = normLang(p.data?.lang);
       sent += await sendToUser(db, id, { title: dictText(lang, "ex.title"), body: ([["ex.limitPush", over], ["ex.limitNear", near]] as [string, string[]][]).filter(([, c]) => c.length).map(([key, cs]) => dictText(lang, key, cs.map((c) => book.cats.find((x) => x.id === c)?.name || book.names[c] || dictText(lang, "ex.cat." + c)).join(", "))).join("\n"), tag: "limit", url: "/" });
     }
@@ -147,7 +148,7 @@ export async function remindStatements(db: SupabaseClient, today: string) {
     if (last.error) throw fail("statements", last.error);
     if (!last.data.length) continue;
     const u = await db.auth.admin.getUserById(id);
-    if (!u.data.user || !(await expensesFor(db, u.data.user)).add) continue;
+    if (!u.data.user || modsOffIn(u.data.user.user_metadata).includes("exp") || !(await expensesFor(db, u.data.user)).add) continue;
     // Nejdřív značka, že tenhle měsíc už úkol byl, pak úkol
     const key = "statement:" + month, mark = await db.from("notify_log").upsert({ user_id: id, key }, { onConflict: "user_id,key", ignoreDuplicates: true }).select("key");
     if (mark.error) throw fail("statements", mark.error);
