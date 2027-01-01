@@ -1427,6 +1427,8 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .baric{display:flex;color:var(--muted)}
 .baric svg{width:20px;height:20px}
 .barname{flex:1}
+.barrow.off .barname{color:var(--muted)}
+.barrow .switch{width:44px;height:26px}
 .barrow input{width:22px;height:22px;margin:0;accent-color:var(--rasp-btn);flex:none;cursor:pointer}
 .barrow.full{opacity:.45}
 /* Placené tarify na obrazovce Tarify (viewPlans) */

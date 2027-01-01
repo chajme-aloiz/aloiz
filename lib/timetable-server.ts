@@ -14,6 +14,7 @@ import { modulesOpen } from "@/lib/open-modules";
 import { normLang, type Lang } from "@/lib/i18n-server";
 import { dictText } from "@/lib/i18n-dict";
 import { sendToUser, pushConfigured } from "@/lib/push";
+import { modsOffOf } from "@/lib/modules-off";
 import { addDays, localNow } from "@/lib/notify";
 import { docOwner } from "@/lib/hlidac.js";
 import { holidayName, holidaysBetween, isDistrict, memberDistrict } from "@/lib/holidays.js";
@@ -198,6 +199,7 @@ async function tellShift(db: SupabaseClient, tt: Timetable, days: TtDays, local:
   const { data: members } = fams.length ? await db.from("family_members").select("user_id,role").in("family_id", fams) : { data: null };
   const users = members ? members.filter((m) => m.role !== "read").map((m) => m.user_id as string) : [kid.user_id as string];
   for (const id of new Set(users)) {
+    if ((await modsOffOf(db, id)).includes("tt")) continue; // Rozvrh si vypnul v Nastavení
     const { data: prof } = await db.from("profiles").select("lang").eq("id", id).maybeSingle();
     const lang = normLang(prof?.lang), [seen] = await kidsAsSeenBy(db, id, [kid as Kid], lang);
     const free = dictText(lang, "tt.free");
