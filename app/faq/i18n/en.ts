@@ -73,7 +73,8 @@ const FAQ: FaqCat[] = [
      "- **Upload** – an image, screenshot, PDF or Word (.docx),",
      "- **Your own text** – paste a copied message,",
      "- **Voice message** – tap the microphone and say it (“Kuba has the dentist on Wednesday at ten”),",
-     "- **Enter manually** – fill in the form yourself, without AI."
+     "- **Enter manually** – fill in the form yourself, without AI.",
+     "One sentence is enough: “Grandma’s birthday is on 14 March”, “Ema has a fever and is home until Friday”, “my ID card is valid until May”, “Kuba would like a Lego set”, “Ema got 5 euros” or “I’ve handed in the application”. After adding, I show you at the top **which module** it went to, and you can tap to open it."
     ]
    },
    {

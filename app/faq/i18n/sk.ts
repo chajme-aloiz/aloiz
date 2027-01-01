@@ -73,7 +73,8 @@ const FAQ: FaqCat[] = [
      "- **Nahrať** – obrázok, screenshot, PDF alebo Word (.docx),",
      "- **Vlastný text** – vložíš skopírovanú správu,",
      "- **Hlasovka** – ťukneš na mikrofón a povieš to („Kubo má v stredu o desiatej zubára“),",
-     "- **Zadať ručne** – vyplníš formulár sám, bez AI."
+     "- **Zadať ručne** – vyplníš formulár sám, bez AI.",
+     "Stačí jedna veta: „babka má 14. marca narodeniny“, „Ema má horúčku, do piatka je doma“, „občiansky mi platí do mája“, „Kubo by chcel lego“, „Ema dostala 5 eur“ alebo „prihlášku som odovzdal“. Po pridaní ti hore ukážem, **do ktorého modulu** som to zapísal, a ťuknutím ho otvoríš."
     ]
    },
    {

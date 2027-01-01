@@ -73,7 +73,8 @@ const FAQ: FaqCat[] = [
      "- **Enviar**: uma imagem, um print, um PDF ou um Word (.docx),",
      "- **Seu próprio texto**: cole uma mensagem copiada,",
      "- **Áudio**: toque no microfone e fale (“O Lucas tem dentista na quarta às dez”),",
-     "- **Digitar manualmente**: preencha o formulário você mesmo, sem IA."
+     "- **Digitar manualmente**: preencha o formulário você mesmo, sem IA.",
+     "Basta uma frase: “o aniversário da vovó é 14 de março”, “a Ema está com febre e fica em casa até sexta”, “minha identidade vale até maio”, “o Kuba queria um Lego”, “a Ema ganhou 20 reais” ou “já entreguei a inscrição”. Depois mostro no topo **em qual módulo** salvei, e você abre com um toque."
     ]
    },
    {

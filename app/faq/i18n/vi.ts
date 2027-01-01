@@ -73,7 +73,8 @@ const FAQ: FaqCat[] = [
      "- **Tải lên** – ảnh, ảnh chụp màn hình, PDF hoặc Word (.docx),",
      "- **Tự viết** – dán tin nhắn đã sao chép,",
      "- **Tin nhắn thoại** – nhấn vào micrô rồi nói (“Minh khám răng lúc mười giờ sáng thứ Tư”),",
-     "- **Nhập tay** – tự điền vào mẫu, không dùng AI."
+     "- **Nhập tay** – tự điền vào mẫu, không dùng AI.",
+     "Chỉ cần một câu: “sinh nhật bà là 14 tháng 3”, “Ema bị sốt, ở nhà đến thứ Sáu”, “căn cước của tôi có hạn đến tháng 5”, “Kuba thích Lego”, “Ema được cho 50 nghìn” hoặc “tôi đã nộp đơn rồi”. Sau khi thêm, tôi cho bạn thấy ở phía trên đã ghi vào **mô-đun nào**, và bạn chạm để mở."
     ]
    },
    {

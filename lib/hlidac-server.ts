@@ -8,7 +8,7 @@ import { addMonthsIso } from "@/lib/car.js";
 import { normLang, numDate } from "@/lib/i18n-server";
 import { dictText } from "@/lib/i18n-dict";
 
-type Doc = { id: string; user_id: string; child_id: string; family_id: string | null; kind: string; title: string; valid_until: string; remind_months: number; task: string };
+export type Doc = { id: string; user_id: string; child_id: string; family_id: string | null; kind: string; title: string; valid_until: string; remind_months: number; task: string };
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 /** Od kterého tarifu je Hlídač termínů (2 = Zlatá klasika, uživatel 29. 12. 2026; do té doby byl zdarma) */
 export const DOCS_TIER = 2;
@@ -43,7 +43,7 @@ export async function remindDocs(db: SupabaseClient, today: string) {
   }
 }
 
-async function makeTask(db: SupabaseClient, d: Doc, date: string) {
+export async function makeTask(db: SupabaseClient, d: Doc, date: string) {
   const [prof, kid, me] = await Promise.all([
     db.from("profiles").select("lang").eq("id", d.user_id).maybeSingle(),
     db.from("children").select("*").eq("id", d.child_id).maybeSingle(),

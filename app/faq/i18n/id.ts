@@ -73,7 +73,8 @@ const FAQ: FaqCat[] = [
      "- **Unggah** – gambar, screenshot, PDF, atau Word (.docx),",
      "- **Teks sendiri** – tempel pesan yang disalin,",
      "- **Pesan suara** – ketuk mikrofon lalu ucapkan (“Bima ke dokter gigi hari Rabu jam sepuluh”),",
-     "- **Isi manual** – isi formulirnya sendiri, tanpa AI."
+     "- **Isi manual** – isi formulirnya sendiri, tanpa AI.",
+     "Satu kalimat cukup: “ulang tahun nenek 14 Maret”, “Ema demam, di rumah sampai Jumat”, “KTP-ku berlaku sampai Mei”, “Kuba ingin Lego”, “Ema dapat 50 ribu”, atau “formulirnya sudah kuserahkan”. Setelah ditambahkan, di bagian atas kutunjukkan **ke modul mana** aku mencatatnya, dan kamu bisa membukanya dengan satu ketukan."
     ]
    },
    {

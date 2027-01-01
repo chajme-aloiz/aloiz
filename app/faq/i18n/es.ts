@@ -73,7 +73,8 @@ const FAQ: FaqCat[] = [
      "- **Subir** – una imagen, una captura, un PDF o un Word (.docx),",
      "- **Texto propio** – pegas un mensaje copiado,",
      "- **Audio** – tocas el micrófono y lo dices («Kuba tiene dentista el miércoles a las diez»),",
-     "- **Escribir a mano** – rellenas tú el formulario, sin IA."
+     "- **Escribir a mano** – rellenas tú el formulario, sin IA.",
+     "Basta una frase: «la abuela cumple años el 14 de marzo», «Ema tiene fiebre y está en casa hasta el viernes», «mi DNI vale hasta mayo», «a Kuba le gustaría un Lego», «Ema ha recibido 5 euros» o «ya he entregado la solicitud». Después te muestro arriba **en qué módulo** lo he guardado y lo abres con un toque."
     ]
    },
    {
