@@ -9,6 +9,7 @@ import { carFor, familyCars, saveCarEntries } from "@/lib/cars";
 import { chronicleFor, saveChronEntries } from "@/lib/chronicle-server";
 import { expensesFor, hasConsent, ownCats, saveFound } from "@/lib/expenses-server";
 import { saveNotes, timetableFor, workTables, type FoundWork } from "@/lib/timetable-server";
+import { habitsFor, saveHabitDays, type FoundHabit } from "@/lib/habits-server";
 import { adminClient } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
 import { dictText } from "@/lib/i18n-dict";
@@ -52,6 +53,8 @@ export type IngestResult = { items: Found[]; direct: Found[]; review: Found[]; s
   expenses?: { n: number; month: string };
   /** Písemky a úkoly zapsané k hodinám v Rozvrhu (dítě a den prvního zápisu) */
   work?: { n: number; kid: string; day: string };
+  /** Zápisy do Návyků (den prvního) */
+  habits?: { n: number; day: string };
   /** Písemky, u kterých se nepoznalo dítě nebo den: uložily se jako úkol (id), aplikace se zeptá a přesune je do Rozvrhu */
   workAsk?: (FoundWork & { id: string })[];
   /** V příloze je školní rozvrh hodin: přečte ho až modul Rozvrh, když aplikace ví, čí je */
@@ -104,9 +107,9 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
     || r.review.some((i) => i.action === "new" && approvalTypes.includes(i.type));
   const needsCheck = !!r.needsCheck || (!!rc && !autoTypes.includes("receipt"))
     || (!!sb && !autoTypes.includes("sub")) || (!!car && !autoTypes.includes("car"));
-  const kr = r.chron?.n || 0, ex = r.expenses?.n || 0, wk = r.work?.n || 0;
+  const kr = r.chron?.n || 0, ex = r.expenses?.n || 0, wk = r.work?.n || 0, hb = r.habits?.n || 0;
   const itemIds = [...r.direct, ...r.updated].map((i) => i.id).filter(Boolean);
-  const moduleUrl = rc ? "/?uctenky=1" : sb ? "/?predplatne=1" : car ? "/?auto=1" : r.chron ? "/?kronika=" + (r.chron.day || "1") : r.expenses ? "/?vydaje=" + r.expenses.month : r.work ? "/?rozvrh=" + r.work.day + "&dite=" + encodeURIComponent(r.work.kid) : "/";
+  const moduleUrl = rc ? "/?uctenky=1" : sb ? "/?predplatne=1" : car ? "/?auto=1" : r.chron ? "/?kronika=" + (r.chron.day || "1") : r.expenses ? "/?vydaje=" + r.expenses.month : r.work ? "/?rozvrh=" + r.work.day + "&dite=" + encodeURIComponent(r.work.kid) : r.habits ? "/?navyky=" + r.habits.day : "/";
   const notificationUrl = needsApproval
     ? "/?kontrola=1"
     : n === 1 && itemIds.length === 1 ? "/?polozka=" + encodeURIComponent(itemIds[0])
@@ -119,7 +122,7 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
     } catch (e) { console.error("announce failed", e instanceof Error ? e.message : e); }
   }
   // Osobní deník nesmí prozradit ani signál, proto o Kronice a Výdajích ví jen ten, kdo je zapsal
-  if (kr || ex || wk) await broadcastNews([profile.id], { n: 0, ...(kr ? { kr } : {}), ...(ex ? { ex } : {}), ...(wk ? { wk } : {}) });
+  if (kr || ex || wk || hb) await broadcastNews([profile.id], { n: 0, ...(kr ? { kr } : {}), ...(ex ? { ex } : {}), ...(wk ? { wk } : {}), ...(hb ? { hb } : {}) });
   return { ...r, needsCheck, notificationUrl };
 }
 
@@ -220,6 +223,10 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const tables = own && await timetableFor(db, profile) ? await workTables(db, profile.id) : [];
   let workFound: FoundWork[] = [];
   const work = tables.length ? { kids: tables.map((x) => ({ id: x.id, name: x.kid.name, subjects: x.subjects })), on: (r: FoundWork[]) => { workFound = r; } } : undefined;
+  // Návyky: „dnes jsem cvičil“ se zapíše k návyku, který už si člověk založil
+  const habitList = own && !input.target ? await habitsFor(db, profile as Profile & { email?: string }, self, kids, todayIn(profile.tz)) : null;
+  let habitFound: FoundHabit[] = [];
+  const habits = habitList ? { list: habitList.map((h) => ({ id: h.id, name: h.name, kind: h.kind, unit: h.unit, childId: h.child_id })), on: (r: FoundHabit[]) => { habitFound = r; } } : undefined;
   const offer = offered.length ? { mods: offered, on: (m: Mod[]) => { for (const x of m) if (x === "timetable" && ttAllowed) timetable = true; else blocked.push(x === "timetable" ? "tt.needPlan" : x === "chron" ? "kr.plan" : exp?.add ? "ex.needOk" : "ex.plan"); } } : undefined;
   const target = own ? input.target : undefined;
   // Vybraný modul účet nemá nebo ještě nedal souhlas: nic se nečte ani nestrhne, aplikace řekne proč
@@ -227,7 +234,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     : target === "expenses" && !consent ? (exp?.add ? "ex.needOk" : "ex.plan") : target === "work" && !work ? "tt.workFail" : "";
   if (cannot) return { items: [], direct: [], review: [], same: [], updated: [], kids, blocked: [cannot] };
   // Účtenka nebo faktura poslaná do Výdajů patří mezi účtenky a předplatné, Výdaje je počítají odtamtud
-  const mods = !target ? { onReceipts, onSubs, car, chron, expenses, work, offer }
+  const mods = !target ? { onReceipts, onSubs, car, chron, expenses, work, habits, offer }
     : target === "chron" ? { chron } : target === "car" ? { car } : target === "work" ? { work } : target === "expenses" ? { expenses, ...(files ? { onReceipts, onSubs } : {}) } : {};
   const items = (await extractItems({ kids, text: input.text, note: [note, mailNote].filter(Boolean).join("\n"), images: input.images, pdfs: input.pdfs, events, lang, model, meter, tz: profile.tz, target, ...mods }))
     .filter((i) => (i.action && i.action !== "new") || !isOfficialHoliday(i));
@@ -261,9 +268,14 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
       }
     } catch (e) { failed = e; blocked.push("tt.workFail"); console.error(e instanceof Error ? e.message : e); }
   }
-  const mine = { chron: savedChron, expenses: savedSpent, work: savedWork, ...(workAsk ? { workAsk } : {}), ...(blocked.length ? { blocked } : {}), ...(timetable ? { timetable } : {}) };
+  let savedHabits: IngestResult["habits"];
+  if (habitFound.length && habitList) {
+    try { savedHabits = await saveHabitDays(db, profile.id, habitList, habitFound); }
+    catch (e) { failed = e; blocked.push("hb.saveFail"); console.error(e instanceof Error ? e.message : e); }
+  }
+  const mine = { chron: savedChron, expenses: savedSpent, work: savedWork, habits: savedHabits, ...(workAsk ? { workAsk } : {}), ...(blocked.length ? { blocked } : {}), ...(timetable ? { timetable } : {}) };
   // Nic jiného ve zprávě není a uložení selhalo: ať to jde zkusit znovu
-  if (failed && !savedChron && !savedSpent && !savedWork && !items.length && !found.length && !foundSubs.length && !carFound.length) throw failed;
+  if (failed && !savedChron && !savedSpent && !savedWork && !savedHabits && !items.length && !found.length && !foundSubs.length && !carFound.length) throw failed;
   const empty = { ...mine, items, direct: [], review: [], same: [], updated: [], kids, ...(usage ? { usage } : {}) };
   if (!items.length && !found.length && !foundSubs.length && !carFound.length) return empty;
 

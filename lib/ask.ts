@@ -35,7 +35,7 @@ export async function intentOf(text: string, meter?: Meter): Promise<Intent> {
       max_tokens: 200,
       system: `Rodič píše nebo namlouvá zprávu do aplikace Aloiz (rodinný kalendář a úkoly). Rozhodni, co chce:
 - "question": ptá se na něco, co už v kalendáři, úkolech, účtenkách, autě, předplatném nebo školním rozvrhu je (kdy, kde, co, kolik, co zaplatit, co zabalit, kdy jsem co kupoval, kdy byl servis, jestli něco má...), nebo chce najít volný termín (např. "najdi nám volný víkend v březnu", "kdy máme všichni čas").
-- "add": sděluje nebo vkládá novou informaci k uložení (akce, termín, úkol, věc k donesení, přeposlaná zpráva ze školy), chce něco zapsat či připomenout, zapsat vzpomínku do kroniky nebo deníku, vypráví, co s rodinou zažil (např. "dnes Kubík poprvé jel sám na kole"), nebo píše, co utratil či dostal (např. "dnes výdaj 128 Kč kafe", "kafe 65").
+- "add": sděluje nebo vkládá novou informaci k uložení (akce, termín, úkol, věc k donesení, přeposlaná zpráva ze školy), chce něco zapsat či připomenout, zapsat vzpomínku do kroniky nebo deníku, vypráví, co s rodinou zažil (např. "dnes Kubík poprvé jel sám na kole"), píše, co utratil či dostal (např. "dnes výdaj 128 Kč kafe", "kafe 65"), nebo hlásí, jak plní svůj návyk (např. "dnes jsem cvičil", "vypil jsem 3 sklenice vody", "včera jsem nečetl").
 Když si nejsi jistý, zvol "add".`,
       messages: [{ role: "user", content: s }],
       output_config: { format: zodOutputFormat(z.object({ kind: z.enum(["question", "add"]) })) },

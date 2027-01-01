@@ -13,13 +13,14 @@ import { rollAdvances } from "@/lib/subs-server";
 import { remindDocs } from "@/lib/hlidac-server";
 import { digestLines } from "@/lib/timetable-server";
 import { pocketLines } from "@/lib/pocket-server";
+import { habitsDue, habitsNow, habitsPaid, type Habit } from "@/lib/habits-server";
 import { syncDueCarRegistry } from "@/lib/car-registry";
 import { accessOf, familiesOf, kidsAsSeenBy, privateToOtherUser, seesItem, seesMember, sharedKidsOf } from "@/lib/family";
 import { allRows, rowsIn } from "@/lib/rows";
 import { normLang } from "@/lib/i18n-server";
 import { remindLimits, remindStatements } from "@/lib/expenses-server";
 import { pushConfigured, sendToUser } from "@/lib/push";
-import { addDays, dueNotes, LOCALE, localNow, snoozedNote, SNOOZE, type Item, type Kid, type Note, type Settings } from "@/lib/notify";
+import { addDays, dueNotes, LOCALE, localNow, snoozedNote, SNOOZE, parseSnooze, type Item, type Kid, type Note, type Settings } from "@/lib/notify";
 import { dictText } from "@/lib/i18n-dict";
 import { doneTicket } from "@/lib/push-act";
 import { modsOffOf } from "@/lib/modules-off";
@@ -64,6 +65,8 @@ export async function GET(req: Request) {
     load<K>("children", "user_id", soloIds), load<I>("items", "user_id", soloIds),
     load<K>("children", "id", sharedIds), load<I>("items", "child_id", sharedIds),
   ]);
+  // Návyky (bez supabase/navyky.sql tabulka není): připomínají se tomu, kdo je založil
+  const habits = await load<Habit>("habits", "user_id", ids).catch(() => [] as Habit[]);
   const uniq = <T extends { id: string }>(l: T[]) => [...new Map(l.map((x) => [x.id, x])).values()];
   const kids = uniq([...kidsF, ...kidsU, ...kidsS]);
   const items = uniq([...itemsF, ...itemsU, ...itemsS]);
@@ -85,27 +88,36 @@ export async function GET(req: Request) {
     const userItems = items.filter((i) => itemOf(i, key) && !privateToOtherUser(i, p.id) && seesItem(acc, i));
     let notes = dueNotes(now, s, userItems, mine, 20, p.id);
     const mineWoken = (woken || []).filter((w) => w.user_id === p.id);
-    if (!notes.length && !mineWoken.length) continue;
+    const local = localNow(now, safeTz(s.tz));
+    const myHabits = acc?.full === false ? [] : habits.filter((h) => h.user_id === p.id && owner({ user_id: h.user_id, family_id: h.family_id || undefined }) === key);
+    const dueHabits = habitsDue(myHabits, local);
+    if (!notes.length && !mineWoken.length && !dueHabits.length) continue;
     // Až když je co poslat, zjistíme, jak členy rodiny vidí tento rodič („Já“, vlastní pojmenování)
     const lang = normLang((p as { lang?: string }).lang);
     const seen = await kidsAsSeenBy(db, p.id, mine, lang);
     // Tlačítka Hotovo (jen úkol a jen kdo smí měnit záznamy) a Odložit
     const push = (n: Note) => sendToUser(db, p.id, { title: n.title, body: n.body, tag: n.tag, url: n.url,
       ...(n.act ? { act: { snooze: dictText(lang, "snz.btn"),
-        ...(n.act.task && acc?.full !== false ? { done: dictText(lang, "done"), token: doneTicket(p.id, n.act.item, n.act.occ), fail: dictText(lang, "snz.actFail") } : {}) } } : {}),
+        ...(n.act.task && acc?.full !== false ? { done: dictText(lang, "done"), token: doneTicket(p.id, n.act.item, n.act.occ, undefined, n.act.kind), fail: dictText(lang, "snz.actFail") } : {}) } } : {}),
     }, byUser.get(p.id));
+    // Souhrn je právě na řadě (ráno, večer): přidat rozvrh dětí
+    const digest = notes.some((n) => /^(morning|evening):/.test(n.key)), wokenHabits = mineWoken.map((w) => w.key).filter((k) => parseSnooze(k)?.kind === "h"), eve = notes.some((n) => n.key.startsWith("evening:"));
+    const askHabits = myHabits.length > 0 && (eve || dueHabits.length > 0 || wokenHabits.length > 0);
+    const off = digest || askHabits ? await modsOffOf(db, p.id) : [];
+    const hb = askHabits && !off.includes("habits") && await habitsPaid(db, { id: p.id, email: (p as { email?: string }).email })
+      ? await habitsNow(db, { habits: myHabits, due: dueHabits, woken: wokenHabits, evening: eve, kids: seen, items: userItems, today: local.date, lang, district: (p as { district?: string }).district || "" })
+        .catch((e) => { console.error("habits failed", e instanceof Error ? e.message : e); return null; }) : null;
+    for (const n of hb?.snoozed || []) sent += await push(n);
     for (const w of mineWoken) {
       const n = snoozedNote(w.key, now, s, userItems, seen);
       if (n) sent += await push(n);
     }
-    // Souhrn je právě na řadě (ráno, večer): přidat rozvrh dětí
-    const digest = notes.some((n) => /^(morning|evening):/.test(n.key)), off = digest ? await modsOffOf(db, p.id) : [];
     const school = digest && !off.includes("tt")
       ? { head: dictText(lang, "tt.title").toLocaleUpperCase(lang), ...await digestLines(db, seen.filter((k) => seesMember(acc, k.id)), userItems, lang, (p as { district?: string }).district || "") } : undefined;
     // Kapesné vidí jen dospělí s plným přístupem, stejně jako v aplikaci
     const pocket = !off.includes("pocket") && notes.some((n) => n.key.startsWith("morning:")) && acc?.full !== false && fams.has(p.id)
       ? await pocketLines(db, fams.get(p.id)!, seen, localNow(now, safeTz(s.tz)).date, dictText(lang, "pm.title").toLocaleUpperCase(lang), LOCALE[lang]) : undefined;
-    notes = dueNotes(now, s, userItems, seen, 20, p.id, school, pocket);
+    notes = [...dueNotes(now, s, userItems, seen, 20, p.id, school, pocket, hb?.evening), ...(hb?.notes || [])];
     if (!notes.length) continue;
     // Zapsat do deníku; vrátí jen ty, které tam ještě nebyly
     const { data: fresh } = await db.from("notify_log")
