@@ -13,7 +13,7 @@ registerHooks({
   },
 });
 
-const { dueNotes, snoozedNote, snoozeKey, parseSnooze } = await import("../lib/notify.ts");
+const { habitNote, dueNotes, snoozedNote, snoozeKey, parseSnooze } = await import("../lib/notify.ts");
 
 const now = new Date("2025-01-15T12:00:00.000Z");
 const settings = {
@@ -134,4 +134,20 @@ test("dárek: 14 a 3 dny před oslavou v 9:00, s datem oslavy a bez slova Úkol;
   assert.equal(at("2025-01-26T08:05:00Z").length, 1);
   assert.equal(at("2025-01-20T08:05:00Z").length, 0);
   assert.equal(at("2025-01-26T08:05:00Z", { ...gift, done_dates: ["2025-01-28"] }).length, 0);
+});
+
+test("habit reminder carries Done and Snooze for the habit and its day", () => {
+  const n = habitNote("h1", "2025-01-15", "habit:h1:2025-01-15", "Cvičit", "dnes ještě ne");
+  assert.equal(n.act.kind, "h");
+  assert.equal(n.act.item, "h1");
+  assert.equal(n.act.occ, "2025-01-15");
+  assert.equal(n.act.task, true);
+});
+
+test("evening summary mentions habits left for today only when there are some", () => {
+  const evening = { ...settings, evening_on: true }, at = new Date("2025-01-15T18:05:00.000Z");
+  const lines = { head: "NÁVYKY NA DNES", morning: () => [], evening: () => ["· Cvičit, Číst"] };
+  const body = (h) => dueNotes(at, evening, [item], [], 20, "creator", undefined, undefined, h).map((n) => n.body).join("\n");
+  assert.match(body(lines), /NÁVYKY NA DNES\n· Cvičit, Číst/);
+  assert.doesNotMatch(body(undefined), /NÁVYKY/);
 });

@@ -19,6 +19,8 @@ export async function broadcastNews(userIds: string[], payload: { n: number; url
   wk?: number; wkAsk?: { id: string; kid: string; k: string; d: string; s: string; x: string }[];
   /** Zápisy do Návyků */
   hb?: number;
+  /** Kam se co zapsalo (modul, počet, záznam, když je jeden) a na co se aplikace doptá */
+  into?: { m: string; n: number; id?: string; url?: string }[]; asks?: { id: string; m: string; kind?: string; name?: string; from?: string; to?: string }[];
   /** V poslané fotce je školní rozvrh: aplikace ho pošle modulu Rozvrh */
   rz?: number;
   /** Rozvrh z fotky dočtený na pozadí */
@@ -40,9 +42,11 @@ export async function broadcastNews(userIds: string[], payload: { n: number; url
 /** Ohlásí nově uložené záznamy otevřeným aplikacím rodiny, aby si znovu načetly data. */
 export async function announceNew(db: Db, profile: Profile, opts: { n: number; familyId?: string;
   /** Kolik se uložilo do modulů (účtenky, předplatné, auto) */
-  rc?: number; sb?: number; car?: number }) {
+  rc?: number; sb?: number; car?: number;
+  /** Jen znovu načíst data, nic neohlašovat */
+  quiet?: boolean }) {
   const rc = opts.rc || 0, sb = opts.sb || 0, car = opts.car || 0;
-  if (opts.n <= 0 && !rc && !sb && !car) return;
+  if (!opts.quiet && opts.n <= 0 && !rc && !sb && !car) return;
   let ids = [profile.id];
   if (opts.familyId) {
     const { data } = await db.from("family_members").select("user_id").eq("family_id", opts.familyId);

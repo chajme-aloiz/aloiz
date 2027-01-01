@@ -8,6 +8,7 @@ import { dictText } from "@/lib/i18n-dict";
 import type { adminClient } from "@/lib/supabase-server";
 import { WA, S, RC, dayLabel, type Lang } from "@/lib/i18n-server";
 import { MAX_AUDIO_BYTES, transcribe, transcribeOn } from "@/lib/transcribe";
+import { PLACE_TITLE, blockedText, placesOf } from "@/lib/own-entries.js";
 import { answerQuestion, intentOf } from "@/lib/ask";
 import { inScope, scopeOf } from "@/lib/family";
 import { isAdmin } from "@/lib/link-health";
@@ -125,18 +126,23 @@ export async function gatherChat<T>(db: Db, who: string, id: string, msg: T, wai
   return rows.filter((r) => mine.has(r.id)).map((r) => r.msg as T);
 }
 
-export function chatReply({ direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, chron, expenses, work, habits, blocked }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
+export function chatReply({ direct, review, same, updated, kids, receipts, receiptDuplicates, subs, cars, chron, expenses, work, habits, own, asks, blocked }: IngestResult, lang: Lang, L: ChatPack, origin: string) {
   // Účtenky (placené tarify), předplatné a záznamy do auta (Zlatá klasika a vyšší)
   const rc = [receipts?.length ? RC[lang].head(receipts.length) + "\n" + receipts.map((r) => receiptLine(r, lang)).join("\n") : "",
     receiptDuplicates?.length ? S[lang].shareSame : "",
     subs?.length ? dictText(lang, "sb.head") + "\n" + subs.map((s) => subLine(s, lang)).join("\n") : "",
     cars ? dictText(lang, "car.saved", cars) : "",
     chron ? dictText(lang, "kr.saved") : "", expenses ? dictText(lang, "ex.savedTo") : "", work ? dictText(lang, "tt.workSaved") : "", habits ? dictText(lang, "hb.savedTo") : "",
-    ...(blocked || []).map((k) => dictText(lang, k))].filter(Boolean).join("\n\n");
+    // Narozeniny a výročí: Babička, 12. května
+    ...(own || []).map((p) => (p.m === "done" ? dictText(lang, "add.done", p.n) : dictText(lang, "add.into") + " " + dictText(lang, PLACE_TITLE[p.m as keyof typeof PLACE_TITLE])) + (p.lines || []).map((l) => "\n• " + l).join("")),
+    ...(asks || []).filter((a) => a.m === "days").map((a) => a.name + ": " + dictText(lang, "review.noDate")),
+    ...(blocked || []).map((k) => blockedText(k, (x: string, ...a: string[]) => dictText(lang, x, ...a)))].filter(Boolean).join("\n\n");
   if (!direct.length && !review.length && !same.length && !updated.length) return rc || L.nothing;
   const line = (i: Found) => "• " + (i.action === "cancel" ? L.cancelled + " " : "") +
     [i.title, i.date ? dayLabel(i.date, lang) : "", i.time, kids.find((k) => k.id === i.childId)?.name || ""].filter(Boolean).join(", ") +
-    (i.change && i.action === "update" ? " (" + i.change + ")" : "");
+    (i.change && i.action === "update" ? " (" + i.change + ")" : "") +
+    // Kde se to v aplikaci najde (uživatel 1. 1. 2027)
+    (direct.includes(i) ? " → " + placesOf([i]).map((p) => dictText(lang, PLACE_TITLE[p.m as keyof typeof PLACE_TITLE])).join("") : "");
   const parts: string[] = [];
   if (direct.length) parts.push(L.saved + "\n" + direct.map(line).join("\n"));
   if (updated.length) parts.push(L.updated + "\n" + updated.map(line).join("\n"));

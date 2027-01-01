@@ -73,7 +73,8 @@ const FAQ: FaqCat[] = [
      "- **Importer** – une image, une capture d’écran, un PDF ou un Word (.docx),",
      "- **Texte libre** – tu colles un message copié,",
      "- **Vocal** – tu touches le micro et tu le dis (« Kuba a le dentiste mercredi à dix heures »),",
-     "- **Saisir à la main** – tu remplis toi-même le formulaire, sans IA."
+     "- **Saisir à la main** – tu remplis toi-même le formulaire, sans IA.",
+     "Une phrase suffit : « l’anniversaire de mamie est le 14 mars », « Ema a de la fièvre, elle reste à la maison jusqu’à vendredi », « ma carte d’identité est valable jusqu’en mai », « Kuba aimerait un Lego », « Ema a reçu 5 euros » ou « j’ai rendu l’inscription ». Ensuite, je te montre en haut **dans quel module** je l’ai noté, et tu l’ouvres d’un geste."
     ]
    },
    {

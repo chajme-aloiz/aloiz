@@ -73,7 +73,8 @@ const FAQ: FaqCat[] = [
      "- **Hochladen** – ein Bild, einen Screenshot, ein PDF oder Word (.docx),",
      "- **Eigener Text** – du fügst eine kopierte Nachricht ein,",
      "- **Sprachnachricht** – du tippst auf das Mikrofon und sagst es („Kuba hat am Mittwoch um zehn Zahnarzt“),",
-     "- **Manuell eingeben** – du füllst das Formular selbst aus, ohne KI."
+     "- **Manuell eingeben** – du füllst das Formular selbst aus, ohne KI.",
+     "Ein Satz genügt: „Oma hat am 14. März Geburtstag“, „Ema hat Fieber und bleibt bis Freitag zu Hause“, „mein Ausweis gilt bis Mai“, „Kuba wünscht sich Lego“, „Ema hat 5 Euro bekommen“ oder „die Anmeldung habe ich abgegeben“. Danach zeige ich dir oben, **in welches Modul** ich es eingetragen habe, und mit einem Tippen öffnest du es."
     ]
    },
    {
