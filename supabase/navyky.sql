@@ -13,7 +13,7 @@ create table if not exists public.habits (
   target int not null default 1 check (target between 0 and 100000),                 -- množství za den, u omezení nejvýš kolikrát
   unit text not null default '' check (char_length(unit) <= 20),                     -- sklenice, minuty…
   freq text not null default 'day' check (freq in ('day', 'days', 'school', 'week', 'month')),
-  days int[] not null default '{}',                                                  -- u 'days': 1 = pondělí … 7 = neděle
+  days int[] not null default '{}',                                                  -- u 'days': 1 = pondělí … 7 = neděle; u 'week' a 'month' cíl kratšího prvního období
   times int not null default 1 check (times between 1 and 31),                       -- u 'week' a 'month': kolik dní
   start_day date not null default current_date,
   end_day date,
