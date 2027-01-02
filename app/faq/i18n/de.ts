@@ -270,7 +270,7 @@ const FAQ: FaqCat[] = [
     "q": "Wie funktionieren die Gewohnheiten?",
     "a": [
      "Tippe auf dem Bildschirm Heute unten noch einmal auf **Heute** und öffne in der Schublade **Gewohnheiten**. Über **+** legst du eine neue an: **Erledigen** (trainieren, lesen), **Menge** (8 Gläser Wasser) oder **Einschränken** (Süßes höchstens zweimal pro Woche). Du wählst die Tage oder wie oft pro Woche und, wenn du willst, eine Uhrzeit für die Erinnerung. In der Mitteilung genügt ein Tipp auf Erledigt.",
-     "Jeden Tag hakst du nur ab. In der Gewohnheit siehst du Erfolgsquote, längste Serie und den Monat Tag für Tag, im Menü **≡** auch die Jahresübersicht. Krankheitstage zählen nicht, und den Urlaub lässt du über **Tage nicht zählen** aus. Du kannst auch in **+** oder per WhatsApp „heute habe ich trainiert“ schreiben, und ich trage es ein (1 Lojzík).",
+     "Jeden Tag hakst du nur ab. In der Gewohnheit siehst du Erfolgsquote, längste Serie und den Monat Tag für Tag, im Menü **≡** auch die Jahresübersicht. Krankheitstage zählen nicht, und den Urlaub lässt du über **Tage nicht zählen** aus. Du kannst auch in **+** oder per WhatsApp „heute habe ich trainiert“ schreiben, und ich trage es ein (1 Lojzík). So legst du auch eine neue an, etwa „Gewohnheit: dreimal pro Woche trainieren“.",
      "Gewohnheiten kannst du auch für die Kinder führen und ihnen im Taschengeld eine Belohnung für eine geschaffte Woche geben (Taschengeld gibt es ab dem Tarif Familie). Auf Heute steht nur ein kurzer Hinweis, dass es für den Tag Gewohnheiten gibt. **Gewohnheiten** gehören zu jedem kostenpflichtigen Tarif, schon ab Standard."
     ]
    },

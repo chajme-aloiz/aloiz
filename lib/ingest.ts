@@ -9,7 +9,7 @@ import { carFor, familyCars, saveCarEntries } from "@/lib/cars";
 import { chronicleFor, saveChronEntries } from "@/lib/chronicle-server";
 import { expensesFor, hasConsent, ownCats, saveFound } from "@/lib/expenses-server";
 import { saveNotes, timetableFor, workTables, type FoundWork } from "@/lib/timetable-server";
-import { habitsFor, saveHabitDays, type FoundHabit } from "@/lib/habits-server";
+import { createHabits, habitsFor, saveHabitDays, type FoundHabit, type RawHabit } from "@/lib/habits-server";
 import { ownCount, ownFor, saveDone, saveOwn, splitOwn, type OwnAsk, type Place } from "@/lib/own-server";
 import { placesOf } from "@/lib/own-entries.js";
 import { adminClient } from "@/lib/supabase-server";
@@ -104,7 +104,7 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
   const r = await ingestCore(db, profile, input);
   const asked = new Set((r.asks || []).map((a) => a.id)), one = (m: string, n = 0, url = ""): Place[] => (n ? [{ m, n, ...(url ? { url } : {}) }] : []);
   r.places = [...placesOf([...r.direct, ...r.updated].filter((i) => !asked.has(i.id))) as Place[], ...(r.own || []), ...one("rc", r.receipts?.length), ...one("sb", r.subs?.length), ...one("car", r.cars),
-    ...one("kr", r.chron?.n, "/?kronika=" + (r.chron?.day || "1")), ...one("ex", r.expenses?.n, "/?vydaje=" + r.expenses?.month), ...one("wk", r.work?.n, "/?rozvrh=" + r.work?.day + "&dite=" + encodeURIComponent(r.work?.kid || "")), ...one("hb", r.habits?.n, "/?navyky=" + r.habits?.day)];
+    ...one("kr", r.chron?.n, "/?kronika=" + (r.chron?.day || "1")), ...one("ex", r.expenses?.n, "/?vydaje=" + r.expenses?.month), ...one("wk", r.work?.n, "/?rozvrh=" + r.work?.day + "&dite=" + encodeURIComponent(r.work?.kid || "")), ...one("hb", r.own?.some((p) => p.m === "hb") ? 0 : r.habits?.n, "/?navyky=" + r.habits?.day)];
   // Otevřená aplikace si záznamy znovu načte; a ukáže okno Nové záznamy.
   const n = r.direct.length + r.updated.length + r.review.length;
   const rc = r.receipts?.length || 0, sb = r.subs?.length || 0, car = r.cars || 0;
@@ -118,9 +118,9 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
     || r.review.some((i) => i.action === "new" && approvalTypes.includes(i.type));
   const needsCheck = !!r.needsCheck || (!!rc && !autoTypes.includes("receipt"))
     || (!!sb && !autoTypes.includes("sub")) || (!!car && !autoTypes.includes("car"));
-  const kr = r.chron?.n || 0, ex = r.expenses?.n || 0, wk = r.work?.n || 0, hb = r.habits?.n || 0;
+  const kr = r.chron?.n || 0, ex = r.expenses?.n || 0, wk = r.work?.n || 0, madeHabits = r.own?.find((p) => p.m === "hb"), hb = (r.habits?.n || 0) + (madeHabits?.n || 0);
   const itemIds = [...r.direct, ...r.updated].map((i) => i.id).filter(Boolean);
-  const moduleUrl = rc ? "/?uctenky=1" : sb ? "/?predplatne=1" : car ? "/?auto=1" : r.chron ? "/?kronika=" + (r.chron.day || "1") : r.expenses ? "/?vydaje=" + r.expenses.month : r.work ? "/?rozvrh=" + r.work.day + "&dite=" + encodeURIComponent(r.work.kid) : r.habits ? "/?navyky=" + r.habits.day : "/";
+  const moduleUrl = rc ? "/?uctenky=1" : sb ? "/?predplatne=1" : car ? "/?auto=1" : r.chron ? "/?kronika=" + (r.chron.day || "1") : r.expenses ? "/?vydaje=" + r.expenses.month : r.work ? "/?rozvrh=" + r.work.day + "&dite=" + encodeURIComponent(r.work.kid) : madeHabits?.url ? madeHabits.url : r.habits ? "/?navyky=" + r.habits.day : "/";
   const notificationUrl = needsApproval
     ? "/?kontrola=1"
     : n === 1 && itemIds.length === 1 ? "/?polozka=" + encodeURIComponent(itemIds[0])
@@ -133,7 +133,7 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
     } catch (e) { console.error("announce failed", e instanceof Error ? e.message : e); }
   }
   // Ostatním v rodině se narozeniny, nemoc a hotové úkoly jen znovu načtou
-  const shared = (r.own || []).filter((p) => p.m !== "gifts" && p.m !== "pocket");
+  const shared = (r.own || []).filter((p) => p.m !== "gifts" && p.m !== "pocket" && p.m !== "hb");
   if (shared.length) try {
     const scope = await scopeOf(db, profile.id);
     await announceNew(db, profile, { n: 0, quiet: true, familyId: scope.col === "family_id" ? String(scope.val) : undefined });
@@ -240,15 +240,17 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const tables = own && await timetableFor(db, profile) ? await workTables(db, profile.id) : [];
   let workFound: FoundWork[] = [];
   const work = tables.length ? { kids: tables.map((x) => ({ id: x.id, name: x.kid.name, subjects: x.subjects })), on: (r: FoundWork[]) => { workFound = r; } } : undefined;
-  // Návyky: „dnes jsem cvičil“ se zapíše k návyku, který už si člověk založil
-  const habitList = own && !input.target ? await habitsFor(db, profile as Profile & { email?: string }, self, kids, todayIn(profile.tz)) : null;
-  let habitFound: FoundHabit[] = [];
-  const habits = habitList ? { list: habitList.map((h) => ({ id: h.id, name: h.name, kind: h.kind, unit: h.unit, childId: h.child_id })), on: (r: FoundHabit[]) => { habitFound = r; } } : undefined;
+  // Návyky: „dnes jsem cvičil“ se zapíše k návyku, který už si člověk založil, „návyk cvičit třikrát týdně“ založí nový
+  const habitSet = own && !input.target ? await habitsFor(db, profile as Profile & { email?: string }, self, kids, todayIn(profile.tz)) : null;
+  const habitList = habitSet && habitSet !== "plan" ? habitSet.list : null;
+  if (habitSet === "plan") offered.push("habits");
+  let habitFound: FoundHabit[] = [], habitNew: RawHabit[] = [];
+  const habits = habitList ? { list: habitList.map((h) => ({ id: h.id, name: h.name, kind: h.kind, unit: h.unit, childId: h.child_id })), on: (r: FoundHabit[], created: RawHabit[]) => { habitFound = r; habitNew = created; } } : undefined;
   // Narozeniny, nápady na dárky, nemoc, Hlídač termínů a Kapesné (lib/own-server.ts) a odškrtnutí úkolu
   const setup = own && kids.length ? await ownFor(db, profile, scope, kids) : null;
   let ownRaw: OwnRaw = {}, doneFound: { id: string }[] = [];
   if (setup) offered.push(...setup.offer);
-  const offer = offered.length ? { mods: offered, on: (m: Mod[]) => { for (const x of m) if (x === "timetable" && ttAllowed) timetable = true; else blocked.push(x === "timetable" ? "tt.needPlan" : x === "docs" ? "hl.needPlan" : x === "chron" ? "kr.plan" : exp?.add ? "ex.needOk" : "ex.plan"); } } : undefined;
+  const offer = offered.length ? { mods: offered, on: (m: Mod[]) => { for (const x of m) if (x === "timetable" && ttAllowed) timetable = true; else blocked.push(x === "timetable" ? "tt.needPlan" : x === "docs" ? "hl.needPlan" : x === "habits" ? "hb.needPlan" : x === "chron" ? "kr.plan" : exp?.add ? "ex.needOk" : "ex.plan"); } } : undefined;
   const target = own ? input.target : undefined;
   // Vybraný modul účet nemá nebo ještě nedal souhlas: nic se nečte ani nestrhne, aplikace řekne proč
   const cannot = target === "chron" && !chron ? (books === "plan" ? "kr.plan" : "kr.saveFail")
@@ -304,6 +306,13 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   if (habitFound.length && habitList) {
     try { savedHabits = await saveHabitDays(db, profile.id, habitList, habitFound); }
     catch (e) { failed = e; blocked.push("hb.saveFail"); console.error(e instanceof Error ? e.message : e); }
+  }
+  if (habitNew.length && habitSet && habitSet !== "plan") {
+    try {
+      const c = await createHabits(db, profile.id, habitNew, { ...habitSet, self: self || kids[0]?.id || "", kids, today: today0, lang });
+      if (c.place) ownPlaces.push(c.place);
+      blocked.push(...c.blocked);
+    } catch (e) { failed = e; blocked.push("hb.saveFail"); console.error(e instanceof Error ? e.message : e); }
   }
   const mine = { chron: savedChron, expenses: savedSpent, work: savedWork, habits: savedHabits, ...(workAsk ? { workAsk } : {}), ...(ownPlaces.length ? { own: ownPlaces } : {}), ...(asks.length ? { asks } : {}), ...(blocked.length ? { blocked } : {}), ...(timetable ? { timetable } : {}) };
   // Nic jiného ve zprávě není a uložení selhalo: ať to jde zkusit znovu

@@ -270,7 +270,7 @@ const FAQ: FaqCat[] = [
     "q": "Come funzionano le Abitudini?",
     "a": [
      "Nella schermata Oggi tocca ancora una volta **Oggi** in basso e nel cassetto apri **Abitudini**. Con **+** ne aggiungi una nuova: **Fare** (allenarsi, leggere), **Quantità** (8 bicchieri d’acqua) o **Limitare** (dolci al massimo due volte a settimana). Scegli i giorni o quante volte a settimana e, se vuoi, l’ora del promemoria. Nella notifica basta toccare Fatto.",
-     "Ogni giorno metti solo la spunta. Nell’abitudine vedi la percentuale, la serie più lunga e il mese giorno per giorno, e nel menu **≡** anche il riepilogo dell’anno. I giorni di malattia non contano e le vacanze le salti con **Non contare dei giorni**. Puoi anche scrivere «oggi ho fatto ginnastica» in **+** o su WhatsApp e lo segno io (1 Lojzík).",
+     "Ogni giorno metti solo la spunta. Nell’abitudine vedi la percentuale, la serie più lunga e il mese giorno per giorno, e nel menu **≡** anche il riepilogo dell’anno. I giorni di malattia non contano e le vacanze le salti con **Non contare dei giorni**. Puoi anche scrivere «oggi ho fatto ginnastica» in **+** o su WhatsApp e lo segno io (1 Lojzík). Allo stesso modo ne crei una nuova, per esempio «abitudine: fare ginnastica tre volte a settimana».",
      "Puoi seguire anche le abitudini dei bambini e aggiungere in Paghetta un premio per una settimana riuscita (Paghetta è dal piano Famiglia). In Oggi c’è solo un breve accenno che per quel giorno ci sono abitudini. Le **Abitudini** sono in ogni piano a pagamento, già da Standard."
     ]
    },

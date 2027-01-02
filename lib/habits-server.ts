@@ -1,14 +1,16 @@
 // Návyky na serveru: příznaky pro aplikaci, připomínky a večerní řádek, Hotovo z upozornění, zápis větou a předání při zrušení účtu.
 // Zápisy a výpočty dělá aplikace podle lib/habits.js, k tabulkám ji pouští databáze (supabase/navyky.sql).
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { HABIT_TIER, byPeriod, ended, goalOf, isDone, periodOf, periodState, waiting } from "@/lib/habits.js";
+import { HABIT_MAX, HABIT_TIER, byPeriod, ended, goalOf, isDone, periodOf, periodState, readNewHabits, waiting } from "@/lib/habits.js";
 import { schoolOff, memberDistrict } from "@/lib/holidays.js";
 import { fullModules, paidPlan } from "@/lib/lojzik";
 import { modulesOpen } from "@/lib/open-modules";
 import { accessFor, scopeOf, seesMember } from "@/lib/family";
 import { habitNote, parseSnooze, type Note, type SchoolLines } from "@/lib/notify";
 import { dictText } from "@/lib/i18n-dict";
-import type { Lang } from "@/lib/i18n-server";
+import { numDate, type Lang } from "@/lib/i18n-server";
+import { modsOffOf } from "@/lib/modules-off";
+import { norm } from "@/lib/own-entries.js";
 
 export type Habit = {
   id: string; user_id: string; family_id: string | null; child_id: string; name: string; kind: "done" | "count" | "limit"; target: number; unit: string;
@@ -103,16 +105,45 @@ export async function markHabitDone(db: SupabaseClient, userId: string, id: stri
 }
 
 // ---------- zápis větou ----------
-/** Návyky, do kterých smí člověk zapsat větou: svoje a dětí. null = účet je v tarifu nemá nebo žádné nejsou. */
-export async function habitsFor(db: SupabaseClient, profile: { id: string; email?: string | null }, self: string, kids: { id: string; adult?: boolean }[], today: string): Promise<Habit[] | null> {
-  if (!await habitsPaid(db, profile)) return null;
+/** Návyky, do kterých smí člověk zapsat větou: svoje a dětí (total = kolik jich je i s ukončenými). "plan" = účet je nemá v tarifu, null = modul je vypnutý nebo nejde. */
+export async function habitsFor(db: SupabaseClient, profile: { id: string; email?: string | null }, self: string, kids: { id: string; adult?: boolean }[], today: string): Promise<{ list: Habit[]; total: number } | "plan" | null> {
+  if ((await modsOffOf(db, profile.id)).includes("habits")) return null;
+  if (!await habitsPaid(db, profile)) return "plan";
   const [scope, access] = await Promise.all([scopeOf(db, profile.id), accessFor(db, profile.id)]);
   if (!access.full) return null;
   const { data, error } = await db.from("habits").select("*").eq(scope.col, scope.val).order("created_at").limit(200);
   if (error) { if (!missing(error)) console.error("habits failed", error.message); return null; }
-  const list = ((data || []) as Habit[]).filter((h) => (!h.is_private || h.user_id === profile.id) && !ended(h, today) && seesMember(access, h.child_id)
+  const all = ((data || []) as Habit[]).filter((h) => (!h.is_private || h.user_id === profile.id) && seesMember(access, h.child_id)
     && (h.child_id === self || kids.some((k) => k.id === h.child_id && !k.adult)));
-  return list.length ? list.slice(0, 60) : null;
+  return { list: all.filter((h) => !ended(h, today)).slice(0, 60), total: all.length };
+}
+/** Nový návyk, jak ho přečetla AI; čte readNewHabits v lib/habits.js */
+export type RawHabit = { name: string; kid: string; kind: string; target: number; unit: string; freq: string; days: number[]; times: number; start: string; end: string; remind: string };
+/** Jak často, jedním slovem jako v aplikaci (hbFreq v lib/aloiz-app.js) */
+function freqText(h: Habit, lang: Lang) {
+  const x = (n: number) => dictText(lang, h.freq === "week" ? "hb.xWeek" : h.freq === "month" ? "hb.xMonth" : "hb.xDay", n);
+  if (h.kind === "limit") return h.target ? dictText(lang, "hb.max", x(h.target)) : dictText(lang, "hb.never");
+  if (h.freq === "days") return h.days.map((d) => new Intl.DateTimeFormat(lang, { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2027, 0, 3 + d)))).join(", ");
+  return byPeriod(h) ? x(h.times) : dictText(lang, h.freq === "school" ? "hb.f.school" : "hb.f.day");
+}
+/**
+ * Založí návyky z vlastní věty (uživatel 2. 1. 2027). Stejný běžící návyk téhož člena se podruhé nezaloží.
+ * place = kam se zapsalo, pro řádek „Přidáno do:“ a odpověď v chatu, blocked = klíče textů, proč se něco nezaložilo.
+ */
+export async function createHabits(db: SupabaseClient, userId: string, raw: RawHabit[], about: { list: Habit[]; total: number; self: string; kids: { id: string; name: string; adult?: boolean }[]; today: string; lang: Lang }) {
+  const { self, today, lang } = about, kids = about.kids.filter((k) => k.id === self || !k.adult).map((k) => ({ ...k, adult: k.id === self || !!k.adult }));
+  const list = [...about.list], made: Habit[] = [], blocked: string[] = [];
+  for (const row of readNewHabits(raw, { today, self, kids }) as Omit<Habit, "id" | "user_id" | "family_id">[]) {
+    if (list.some((h) => h.child_id === row.child_id && norm(h.name) === norm(row.name))) { blocked.push("hb.have:" + row.name); continue; }
+    if (about.total + made.length >= HABIT_MAX) { blocked.push("hb.tooMany:" + HABIT_MAX); break; }
+    // Rodinu doplní databáze (set_family) podle toho, kdo návyk zakládá
+    const r = await db.from("habits").insert({ user_id: userId, ...row }).select("*").single();
+    if (r.error) throw new Error("habit create failed: " + r.error.message);
+    made.push(r.data as Habit); list.push(r.data as Habit);
+  }
+  const lines = made.map((h) => [h.name, h.child_id === self ? "" : kids.find((k) => k.id === h.child_id)?.name, h.kind === "count" ? (h.target + " " + h.unit).trim() : "", freqText(h, lang),
+    h.start_day > today ? dictText(lang, "hb.since", numDate(h.start_day, lang)) : "", h.end_day ? dictText(lang, "hb.until", numDate(h.end_day, lang)) : "", h.remind].filter(Boolean).join(", "));
+  return { blocked, ...(made.length ? { place: { m: "hb", n: made.length, url: "/?navyky=" + (made.length === 1 ? made[0].id : today), lines } } : {}) };
 }
 export type FoundHabit = { id: string; day: string; done: boolean; n: number; total: boolean };
 /** Uloží zápisy z věty. Vrací počet a den prvního. */
