@@ -153,6 +153,8 @@ export async function POST(req: Request) {
     account = (await withLogin(system, canteen, username, password, { strava: async () => null, icanteen: async () => null, webkredit: async () => null })).account;
   } catch (e) {
     console.error(system + " link failed", e instanceof Error ? e.message : e);
+    // Jídelna jen s nezabezpečenou adresou (http): heslo tam neposíláme
+    if (/^\s*http:/i.test(b.data.canteen) && !(e instanceof st.StravaAuthError)) return Response.json({ error: "no_https" }, { status: 400 });
     return Response.json(errOf(e), { status: e instanceof st.StravaAuthError ? 400 : 502 });
   }
   const db = adminClient();

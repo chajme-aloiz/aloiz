@@ -15,11 +15,12 @@ import { digestLines } from "@/lib/timetable-server";
 import { pocketLines } from "@/lib/pocket-server";
 import { habitsDue, habitsNow, habitsPaid, type Habit } from "@/lib/habits-server";
 import { syncDueCarRegistry } from "@/lib/car-registry";
+import { localTask, remindCars } from "@/lib/cars";
 import { accessOf, familiesOf, kidsAsSeenBy, privateToOtherUser, seesItem, seesMember, sharedKidsOf } from "@/lib/family";
 import { allRows, rowsIn } from "@/lib/rows";
 import { normLang } from "@/lib/i18n-server";
 import { remindLimits, remindStatements } from "@/lib/expenses-server";
-import { pushConfigured, sendToUser } from "@/lib/push";
+import { pushConfigured, pushRetry, sendToUserDetailed } from "@/lib/push";
 import { addDays, dueNotes, LOCALE, localNow, snoozedNote, SNOOZE, parseSnooze, type Item, type Kid, type Note, type Settings } from "@/lib/notify";
 import { dictText } from "@/lib/i18n-dict";
 import { doneTicket } from "@/lib/push-act";
@@ -27,6 +28,8 @@ import { modsOffOf } from "@/lib/modules-off";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
+/** Kolik minut po svém čase se upozornění ještě pošle, když ho výpadek zdržel. */
+const WINDOW = 60;
 
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -76,27 +79,32 @@ export async function GET(req: Request) {
   const now = new Date();
   // Odložená upozornění, na která přišel čas. Smazáním si je tento běh zabere, další už je nepošle.
   const { data: woken, error: wokenErr } = await db.from("notify_log").delete()
-    .like("key", SNOOZE + "%").lte("sent_at", now.toISOString()).select("user_id,key");
+    .like("key", SNOOZE + "%").lte("sent_at", now.toISOString()).select("user_id,key,sent_at");
   if (wokenErr) console.error("snoozed failed", wokenErr.message);
   let sent = 0;
-  for (const p of profiles) {
+  // Odložené, které se kvůli výpadku neposlalo, se vrátí a zkusí se v dalším běhu (nejdéle hodinu)
+  const putBack = async (rows: { user_id: string; key: string; sent_at: string }[]) => {
+    const again = rows.filter((w) => now.getTime() - Date.parse(w.sent_at) < WINDOW * 60000);
+    if (again.length) { const { error } = await db.from("notify_log").upsert(again, { onConflict: "user_id,key", ignoreDuplicates: true }); if (error) console.error("snoozed retry failed", error.message); }
+  };
+  const run = async (p: (typeof profiles)[number]) => {
     const s = p;
     const key = keyOf(p.id);
     // Chůva nebo babička s přístupem jen k vybraným dětem dostává jen jejich věci
     const acc = access.get(p.id);
     const mine = kids.filter((k) => kidOf(k, key));
-    const userItems = items.filter((i) => itemOf(i, key) && !privateToOtherUser(i, p.id) && seesItem(acc, i));
-    let notes = dueNotes(now, s, userItems, mine, 20, p.id);
+    const userItems = items.filter((i) => itemOf(i, key) && !privateToOtherUser(i, p.id) && seesItem(acc, i)).map((i) => localTask(i, normLang((p as { lang?: string }).lang)));
+    let notes = dueNotes(now, s, userItems, mine, WINDOW, p.id);
     const mineWoken = (woken || []).filter((w) => w.user_id === p.id);
     const local = localNow(now, safeTz(s.tz));
     const myHabits = acc?.full === false ? [] : habits.filter((h) => h.user_id === p.id && owner({ user_id: h.user_id, family_id: h.family_id || undefined }) === key);
-    const dueHabits = habitsDue(myHabits, local);
-    if (!notes.length && !mineWoken.length && !dueHabits.length) continue;
+    const dueHabits = habitsDue(myHabits, local, WINDOW);
+    if (!notes.length && !mineWoken.length && !dueHabits.length) return;
     // Až když je co poslat, zjistíme, jak členy rodiny vidí tento rodič („Já“, vlastní pojmenování)
     const lang = normLang((p as { lang?: string }).lang);
     const seen = await kidsAsSeenBy(db, p.id, mine, lang);
     // Tlačítka Hotovo (jen úkol a jen kdo smí měnit záznamy) a Odložit
-    const push = (n: Note) => sendToUser(db, p.id, { title: n.title, body: n.body, tag: n.tag, url: n.url,
+    const push = (n: Note) => sendToUserDetailed(db, p.id, { title: n.title, body: n.body, tag: n.tag, url: n.url,
       ...(n.act ? { act: { snooze: dictText(lang, "snz.btn"),
         ...(n.act.task && acc?.full !== false ? { done: dictText(lang, "done"), token: doneTicket(p.id, n.act.item, n.act.occ, undefined, n.act.kind), fail: dictText(lang, "snz.actFail") } : {}) } } : {}),
     }, byUser.get(p.id));
@@ -107,28 +115,35 @@ export async function GET(req: Request) {
     const hb = askHabits && !off.includes("habits") && await habitsPaid(db, { id: p.id, email: (p as { email?: string }).email })
       ? await habitsNow(db, { habits: myHabits, due: dueHabits, woken: wokenHabits, evening: eve, kids: seen, items: userItems, today: local.date, lang, district: (p as { district?: string }).district || "" })
         .catch((e) => { console.error("habits failed", e instanceof Error ? e.message : e); return null; }) : null;
-    for (const n of hb?.snoozed || []) sent += await push(n);
     for (const w of mineWoken) {
-      const n = snoozedNote(w.key, now, s, userItems, seen);
-      if (n) sent += await push(n);
+      const n = (hb?.snoozed || []).find((x) => x.key === w.key) || snoozedNote(w.key, now, s, userItems, seen);
+      if (n) { const r = await push(n); sent += r.ok; if (pushRetry(r)) await putBack([w]); }
+      waiting.delete(w);
     }
     const school = digest && !off.includes("tt")
       ? { head: dictText(lang, "tt.title").toLocaleUpperCase(lang), ...await digestLines(db, seen.filter((k) => seesMember(acc, k.id)), userItems, lang, (p as { district?: string }).district || "") } : undefined;
     // Kapesné vidí jen dospělí s plným přístupem, stejně jako v aplikaci
     const pocket = !off.includes("pocket") && notes.some((n) => n.key.startsWith("morning:")) && acc?.full !== false && fams.has(p.id)
       ? await pocketLines(db, fams.get(p.id)!, seen, localNow(now, safeTz(s.tz)).date, dictText(lang, "pm.title").toLocaleUpperCase(lang), LOCALE[lang]) : undefined;
-    notes = [...dueNotes(now, s, userItems, seen, 20, p.id, school, pocket, hb?.evening), ...(hb?.notes || [])];
-    if (!notes.length) continue;
-    // Zapsat do deníku; vrátí jen ty, které tam ještě nebyly
+    notes = [...dueNotes(now, s, userItems, seen, WINDOW, p.id, school, pocket, hb?.evening), ...(hb?.notes || [])];
+    if (!notes.length) return;
+    // Zapsat do deníku, aby je souběžný běh neposlal taky; vrátí jen ty, které tam ještě nebyly
     const { data: fresh } = await db.from("notify_log")
       .upsert(notes.map((n) => ({ user_id: p.id, key: n.key })), { onConflict: "user_id,key", ignoreDuplicates: true })
       .select("key");
     const freshKeys = new Set((fresh || []).map((r) => r.key));
     for (const n of notes) {
       if (!freshKeys.has(n.key) || !n.body) continue; // prázdný souhrn se neposílá
-      sent += await push(n);
+      const r = await push(n);
+      sent += r.ok;
+      // Neodešlo kvůli výpadku: zápis zrušit, další běh to zkusí znovu
+      if (pushRetry(r)) { const { error } = await db.from("notify_log").delete().eq("user_id", p.id).eq("key", n.key); if (error) console.error("notify retry failed", error.message); }
     }
-  }
+  };
+  // Chyba u jednoho člověka nesmí umlčet ostatní
+  const waiting = new Set(woken || []);
+  for (const p of profiles) await run(p).catch((e) => console.error("notify failed", e instanceof Error ? e.message : e));
+  if (waiting.size) await putBack([...waiting].filter((w) => profiles.some((p) => p.id === w.user_id)));
   // Úklid deníku staršího dvou týdnů
   const old = addDays(localNow(now, "UTC").date, -14);
   await db.from("notify_log").delete().lt("sent_at", old);
@@ -150,6 +165,8 @@ function maintenance(db: ReturnType<typeof adminClient>, clock: string) {
     after(() => rollAdvances(db, localNow(new Date(), "Europe/Prague").date).then((r) => { if (r.made) console.log("advances", r); }, (e) => console.error("advances failed", e instanceof Error ? e.message : e)));
     // Hlídač termínů: dokladu se blíží konec platnosti → úkol
     after(() => remindDocs(db, localNow(new Date(), "Europe/Prague").date).then((r) => { if (r.made) console.log("docs", r); }, (e) => console.error("docs failed", e instanceof Error ? e.message : e)));
+    // Auto: STK, ručení, známka, olej, přezutí a tachometr → úkoly, i když aplikaci nikdo neotevřel
+    after(() => remindCars(db, localNow(new Date(), "Europe/Prague").date).then((r) => { if (r.made || r.changed) console.log("cars", r); }, (e) => console.error("car tasks failed", e instanceof Error ? e.message : e)));
     // Výdaje: začátkem měsíce úkol nahrát výpis z účtu
     after(() => remindStatements(db, localNow(new Date(), "Europe/Prague").date).then((r) => { if (r.made) console.log("statement tasks", r); }, (e) => console.error("statement tasks failed", e instanceof Error ? e.message : e)));
     // Semafor připojení: když některý školní systém nebo jídelna celý den nefunguje, e-mail správci

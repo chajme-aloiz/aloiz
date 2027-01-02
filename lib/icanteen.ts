@@ -12,6 +12,7 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 /**
  * Adresa jídelny z toho, co rodič vloží (i celý odkaz z prohlížeče): jen schéma, server a port.
  * Vnitřní a místní adresy odmítne, ať server nevolá nic mimo internet.
+ * Vždy https: přes http by jméno a heslo šly internetem nezašifrovaně.
  */
 export function canteenUrl(input: string): string | null {
   let s = String(input || "").trim();
@@ -24,7 +25,7 @@ export function canteenUrl(input: string): string | null {
   if (/^\d+\.\d+\.\d+\.\d+$/.test(host) || host.startsWith("[")) return null;
   // Některé jídelny mají iCanteen v podsložce (…/icanteen), jinak stačí kořen
   const path = u.pathname.replace(/\/(faces|web|login|j_spring_security_check)(\/.*)?$/i, "").replace(/\/+$/, "");
-  return u.protocol + "//" + u.host + (path && path !== "/" ? path : "");
+  return "https://" + u.host + (path && path !== "/" ? path : "");
 }
 
 type Item = Meal & { url: string };
@@ -33,7 +34,9 @@ export class Session {
   private cookies = new Map<string, string>();
   account: Account = { name: "", canteen: "", balance: null, currency: "Kč" };
   version = "";
-  constructor(public base: string) {}
+  public base: string;
+  // Dřív připojená adresa může být uložená s http
+  constructor(base: string) { this.base = base.replace(/^http:/i, "https:"); }
 
   private headers(extra: Record<string, string> = {}) {
     const h: Record<string, string> = { "User-Agent": UA, Accept: "text/html,application/xhtml+xml,*/*", "Accept-Language": "cs-CZ,cs;q=0.9", ...extra };
@@ -50,7 +53,7 @@ export class Session {
     }
   }
   private async send(path: string, init: RequestInit = {}): Promise<Response> {
-    const url = /^https?:/.test(path) ? path : this.base + path;
+    const url = (/^https?:/.test(path) ? path : this.base + path).replace(/^http:/i, "https:");
     try {
       const r = await fetch(url, { ...init, headers: this.headers(init.headers as Record<string, string>), redirect: "manual", signal: AbortSignal.timeout(TIMEOUT), cache: "no-store" });
       this.keepCookies(r);

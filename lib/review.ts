@@ -1,6 +1,7 @@
 // Účet pro recenzenty (Google Play apod.), uživatel 18. 12. 2026: přihlásí se jen zadáním e-mailu (/api/review-login),
 // má 10 Lojzíků měsíčně a všechny placené moduly (Účtenky, Předplatné, Auto). Po schválení aplikace se smaže.
 // Adresy v env REVIEW_EMAILS (čárkami), výchozí aloiz-review@seznam.cz; prázdná hodnota = žádný recenzent.
+// REVIEW_CODE v env = k e-mailu je potřeba i kód (zapsat do Play Console > Přístup k aplikaci). Adresa je ve veřejném kódu, sama nestačí.
 export const REVIEW_LIMIT = 10;
 
 export const reviewEmails = () =>

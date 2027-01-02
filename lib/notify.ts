@@ -11,7 +11,7 @@ export type Item = {
   is_private?: boolean;
   place: string; done: boolean; repeat_rule: string; repeat_until: string; skip_dates: string[] | null; remind?: string | null;
   kind?: string | null; pay?: { amount?: number; currency?: string } | null; done_dates?: string[] | null; parent_id?: string | null;
-  end_date?: string | null;
+  end_date?: string | null; created_ms?: number | null; edited_at?: string | null;
 };
 export type Settings = {
   morning_on?: boolean; morning_time?: string; evening_on?: boolean; evening_time?: string;
@@ -352,10 +352,15 @@ export function dueNotes(now: Date, s: Settings, items: Item[], kidList: Kid[], 
     if (recipientId && reminder && reminder !== "off" && reminderOwner !== recipientId) continue;
     for (const lead of leadsFor(it, s)) {
       const fire = zonedMs(it.due_date, it.due_time || "00:00", tz) - lead * 60000;
-      if (fire > t || t - fire >= windowMin * 60000) continue;
+      const late = t - fire;
+      if (late < 0 || late >= windowMin * 60000) continue;
+      // Záznam založený nebo upravený až po čase připomínky: dlouho zpětně se nepřipomíná
+      if (late >= 20 * 60000 && Math.max(it.created_ms || 0, Date.parse(it.edited_at || "") || 0) > fire) continue;
       // Termín dárku je den před oslavou, v upozornění je den oslavy
       const day = it.kind === "gift" ? addDays(it.due_date, 1) : it.due_date;
-      const when = dayCode(day, lang) + " · " + (it.due_time ? it.due_time + " · " + leadText(lead, lang) : dayText(day, local.date, lang));
+      // Opožděné (výpadek): kolik zbývá opravdu; když už to dávno začalo, jen čas
+      const left = late < 10 * 60000 || lead >= 1440 ? lead : Math.round((fire + lead * 60000 - t) / 60000);
+      const when = dayCode(day, lang) + " · " + (it.due_time ? it.due_time + (left > -10 ? " · " + leadText(left, lang) : "") : dayText(day, local.date, lang));
       // Čas je v klíči, aby se po přesunutí na jinou hodinu téhož dne připomnělo znovu
       notes.push(itemNote(it, `item:${it.id}:${it.occ}:${lead}:${it.due_time}`, when, kids, lang));
     }

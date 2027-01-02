@@ -76,16 +76,23 @@ export async function POST(req: Request) {
   const images: ImageInput[] = [];
   const pdfs: PdfInput[] = [];
   const kept: SourceFile[] = [];
+  let skipped = 0; // přílohy, které číst neumíme (Word, tabulka, HEIC, moc velké)
   for (const a of mail.Attachments || []) {
-    if ((a.ContentLength || a.Content.length) > 8_000_000) continue;
+    if ((a.ContentLength || a.Content.length) > 8_000_000) { skipped++; continue; }
     // Drobné obrázky (logo v podpisu, ikonky) nečteme a do limitu fotek nepočítáme
     if (/^image\//.test(a.ContentType) && Buffer.byteLength(a.Content || "", "base64") < 20_000) continue;
     const file = { data: Buffer.from(a.Content, "base64"), type: a.ContentType, name: a.Name || "" };
     if (a.ContentType === "application/pdf" && pdfs.length < 5) { pdfs.push({ data: a.Content }); kept.push(file); }
     else if (/^image\/(jpeg|png|webp|gif)$/.test(a.ContentType) && images.length < 10) {
       images.push({ media_type: a.ContentType as ImageInput["media_type"], data: a.Content }); kept.push(file);
-    }
+    } else if (!/^(text\/(calendar|x-vcard|vcard|html|plain)|application\/(ics|pgp-signature|pkcs7-signature|x-pkcs7-signature|ms-tnef))\b/i.test(a.ContentType)) skipped++;
   }
+  // Nic se nenašlo a příloha zůstala nepřečtená: dát vědět, jinak by e-mail tiše zmizel
+  const subject = (mail.Subject || L.noSubject).slice(0, 80);
+  const tellUnread = async () => {
+    await sendToUser(db, profile.id, { title: dictText(lang, "mail.noReadH"), body: dictText(lang, "mail.noRead", subject), tag: "mail", url: "/" }).catch((x) => console.error(x));
+    await sendMail(String(profile.email || from), "Re: " + (mail.Subject || L.noSubject).slice(0, 150), dictText(lang, "mail.noRead", subject));
+  };
 
   // Od: si může kdokoli napsat jakékoli. Bez doložené schránky odesílatele se nic neuloží samo, jen se to nabídne ke schválení.
   const unverified = !senderProven(mail.Headers, from);
@@ -93,9 +100,16 @@ export async function POST(req: Request) {
   if (unverified) console.warn("inbound: sender not proven", mail.Headers?.some((h) => /^x-spam-tests$/i.test(h.Name)) ? "no match" : "no results");
   // Postmark nepřijatou zprávu posílá znovu, naposledy po 4 a 10 hodinách. Potom už by se ztratila: uloží se aspoň do archivu.
   const last = mailAge(mail.Date) >= LAST_TRY;
+  // Jen nečitelná příloha a žádný text: AI nemá co číst, Lojzík zůstane
+  if (skipped && !kept.length && !(mail.TextBody?.trim() || htmlToText(mail.HtmlBody || "").trim())) {
+    if (!(await saveSource(db, profile.id, "email", label, text, "", kept))) return Response.json({ ok: false }, { status: 500 });
+    await tellUnread();
+    return Response.json({ ok: true, matched: true, unread: true });
+  }
   try {
     const reading = ingest(db, profile, { text, images, pdfs, label, kind: "email", files: kept, recipients: forwardedTo(text), unverified });
     const r = last ? await Promise.race([reading, new Promise<never>((_, no) => setTimeout(() => no(new Error("timeout")), 45000))]) : await reading;
+    if (skipped && !r.items.length && !r.receipts?.length && !r.receiptDuplicates?.length && !r.subs?.length && !r.cars && !r.blocked?.length && !r.same.length && !r.updated.length) await tellUnread();
     return Response.json({ ok: true, matched: true, found: r.items.length, saved: r.direct.length });
   } catch (e) {
     // Došli Lojzíci: e-mail aspoň uložíme do archivu, ať se neztratí (rodič ho najde v Hledání a zapíše ručně)
