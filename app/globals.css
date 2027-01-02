@@ -1360,6 +1360,8 @@ html.today-sticky-on .bgbar{inset-block-start:calc(max(24px,env(safe-area-inset-
 .srcthumb img.rclogo{width:60%;height:60%;object-fit:contain;border-radius:6px}
 /* Spodní lišta (uživatel 15. 12.): Dnes, až 3 tlačítka podle Nastavení a uprostřed Přidat */
 .fab.hasbar{bottom:0;padding:0;display:block}
+/* Okno s úpravou: dole jen místo na tlačítko Uložit, jinak se posouvá i to, co se celé vejde (uživatel 2. 1. 2027) */
+html.hashero .app{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 html.hasbar .app{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
 /* Hláška při otevřeném okně: nad oknem, nahoře, ať nezakryje jeho tlačítka */
 .toast{z-index:120}
