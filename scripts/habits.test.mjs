@@ -98,3 +98,33 @@ test("odměna za celý týden, podruhé ne, po opravě se ruší", () => {
   assert.deepEqual(H.rewards(l, recs({ "05": 1 }), T).add, []);
   assert.deepEqual(H.rewards(l, recs({ "05": 1 }), "2027-01-11").add, ["2027-01-04"]);
 });
+
+test("nový návyk z vlastní věty", () => {
+  const about = { today: "2027-01-02", self: "ja", kids: [{ id: "ja", adult: true }, { id: "ema", adult: false }] };
+  const raw = { name: "Navštívit Brno", kid: "", kind: "done", target: 1, unit: "", freq: "month", days: [], times: 1, start: "", end: "2027-12-31", remind: "" };
+  const one = (x) => H.readNewHabits([{ ...raw, ...x }], about)[0];
+  assert.deepEqual(one({}), { child_id: "ja", name: "Navštívit Brno", kind: "done", freq: "month", target: 1, unit: "", days: [], times: 1, start_day: "2027-01-02", end_day: "2027-12-31", remind: "", is_private: true });
+  // Návyk dítěte vidí oba rodiče; cizí nebo neznámý člen = já
+  assert.equal(one({ kid: "ema" }).is_private, false);
+  assert.equal(one({ kid: "x" }).child_id, "ja");
+  assert.equal(one({ name: " " }), undefined);
+  // Množství jen s číslem, omezení může být i „vůbec“ a připomínku nemá
+  const water = one({ kind: "count", target: 8, unit: "sklenic", freq: "day", remind: "18:30" });
+  assert.deepEqual([water.kind, water.target, water.unit, water.remind, water.times], ["count", 8, "sklenic", "18:30", 1]);
+  assert.equal(one({ kind: "count", target: 0 }).kind, "done");
+  const smoke = one({ kind: "limit", target: 0, freq: "days", days: [1], remind: "08:00" });
+  assert.deepEqual([smoke.kind, smoke.target, smoke.freq, smoke.days, smoke.remind], ["limit", 0, "day", [], ""]);
+  // Dny: bez výběru nebo všech sedm = každý den; školní dny jen u dítěte; sedmkrát týdně = denně
+  assert.deepEqual(one({ freq: "days", days: [5, 1, 5, 9] }).days, [1, 5]);
+  assert.equal(one({ freq: "days", days: [] }).freq, "day");
+  assert.equal(one({ freq: "school" }).freq, "day");
+  assert.equal(one({ freq: "school", kid: "ema" }).freq, "school");
+  assert.equal(one({ freq: "week", times: 7 }).freq, "day");
+  assert.equal(one({ freq: "week", times: 3 }).times, 3);
+  // Začátek v minulosti = dnes, nesmyslný konec se zahodí
+  assert.equal(one({ start: "2026-12-01" }).start_day, "2027-01-02");
+  assert.equal(one({ start: "2027-02-01" }).start_day, "2027-02-01");
+  assert.equal(one({ end: "2026-12-31" }).end_day, null);
+  assert.equal(one({ end: "2027-02-31" }).end_day, null);
+  assert.deepEqual(H.readNewHabits(undefined, about), []);
+});

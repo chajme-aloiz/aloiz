@@ -273,7 +273,7 @@ export const FAQ: FaqCat[] = [
     "q": "Jak fungují Návyky?",
     "a": [
      "Na obrazovce Dnes klepni dole ještě jednou na **Dnes** a v zásuvce otevři **Návyky**. Přes **+** přidáš nový: **Splnit** (cvičit, číst si), **Množství** (8 sklenic vody) nebo **Omezit** (sladké nejvýš dvakrát týdně). Vybereš dny nebo kolikrát týdně, a když chceš, i čas připomínky. V upozornění stačí klepnout na Hotovo.",
-     "Každý den jen odškrtneš. V návyku uvidíš úspěšnost, nejdelší řadu a měsíc po dnech, v nabídce **≡** i roční přehled. Dny nemoci se nepočítají a dovolenou vynecháš přes **Nepočítat dny**. Můžeš taky napsat do **+** nebo na WhatsApp „dnes jsem cvičil“ a já to zapíšu (1 Lojzík).",
+     "Každý den jen odškrtneš. V návyku uvidíš úspěšnost, nejdelší řadu a měsíc po dnech, v nabídce **≡** i roční přehled. Dny nemoci se nepočítají a dovolenou vynecháš přes **Nepočítat dny**. Můžeš taky napsat do **+** nebo na WhatsApp „dnes jsem cvičil“ a já to zapíšu (1 Lojzík). Stejně založíš i nový, třeba „návyk cvičit třikrát týdně“.",
      "Návyky můžeš vést i dětem a v Kapesném jim za splněný týden přidat odměnu (Kapesné je od Zlaté klasiky). Na Dnes je jen krátká zmínka, že na dnešek nějaké návyky jsou. **Návyky** patří ke každému placenému tarifu, už od Pohodindy."
     ]
    },

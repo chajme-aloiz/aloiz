@@ -270,7 +270,7 @@ const FAQ: FaqCat[] = [
     "q": "Como funcionam os Hábitos?",
     "a": [
      "Na tela Hoje, toque mais uma vez em **Hoje** embaixo e, na gaveta, abra **Hábitos**. Com **+** você adiciona um novo: **Cumprir** (fazer exercício, ler), **Quantidade** (8 copos de água) ou **Limitar** (doces no máximo duas vezes por semana). Escolha os dias ou quantas vezes por semana e, se quiser, o horário do lembrete. Na notificação é só tocar em Feito.",
-     "Todo dia é só marcar. No hábito você vê o percentual, a maior sequência e o mês dia a dia, e no menu **≡** também o resumo do ano. Dias de doença não contam, e as férias você pula com **Não contar dias**. Você também pode escrever “hoje fiz exercício” em **+** ou no WhatsApp e eu anoto (1 Lojzík).",
+     "Todo dia é só marcar. No hábito você vê o percentual, a maior sequência e o mês dia a dia, e no menu **≡** também o resumo do ano. Dias de doença não contam, e as férias você pula com **Não contar dias**. Você também pode escrever “hoje fiz exercício” em **+** ou no WhatsApp e eu anoto (1 Lojzík). Do mesmo jeito você cria um novo, por exemplo “hábito: fazer exercício três vezes por semana”.",
      "Você também pode acompanhar hábitos das crianças e dar na Mesada um prêmio por semana cumprida (a Mesada é a partir do plano Família). Em Hoje aparece só uma breve menção de que há hábitos no dia. Os **Hábitos** estão em todos os planos pagos, já no Padrão."
     ]
    },

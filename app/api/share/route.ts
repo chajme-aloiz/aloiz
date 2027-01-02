@@ -64,7 +64,7 @@ export async function POST(req: Request) {
       kr = r.chron?.n || 0;
       ex = r.expenses?.n || 0;
       wk = r.work?.n || 0;
-      hb = r.habits?.n || 0;
+      hb = (r.habits?.n || 0) + (r.own?.find((p) => p.m === "hb")?.n || 0);
       wkAsk = (r.workAsk || []).filter((w) => r.direct.some((i) => i.id === w.id));
       blocked = r.blocked || [];
       into = (r.places || []).map((p) => ({ m: p.m, n: p.n, ...(p.id ? { id: p.id } : {}), ...(p.url ? { url: p.url } : {}) }));

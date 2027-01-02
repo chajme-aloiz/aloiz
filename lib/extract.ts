@@ -1,6 +1,6 @@
 // Čtení školních zpráv přes Claude API. Běží jen na serveru (klíč ANTHROPIC_API_KEY).
 import type { FoundWork } from "@/lib/timetable-server";
-import type { FoundHabit } from "@/lib/habits-server";
+import type { FoundHabit, RawHabit } from "@/lib/habits-server";
 import { safeTz } from "./tz.js";
 import { measure, type Meter } from "@/lib/lojzik";
 import Anthropic from "@anthropic-ai/sdk";
@@ -184,6 +184,10 @@ const ExpenseSchema = z.object({
   income: z.boolean(), amount: z.number(), currency: z.string(), name: z.string(), day: z.string(), cat: z.string(), kid: z.string(),
 });
 const HabitSchema = z.object({ id: z.string(), day: z.string(), done: z.boolean(), n: z.number(), total: z.boolean() });
+const NewHabitSchema = z.object({
+  name: z.string(), kid: z.string(), kind: z.enum(["done", "count", "limit"]), target: z.number(), unit: z.string(), freq: z.enum(["day", "days", "school", "week", "month"]),
+  days: z.array(z.number()), times: z.number(), start: z.string(), end: z.string(), remind: z.string(),
+});
 const WorkSchema = z.object({ kid: z.string(), kind: z.enum(["test", "hw"]), day: z.string(), subject: z.string(), text: z.string() });
 const DaySchema = z.object({ kind: z.enum(["bday", "anniv"]), name: z.string(), member: z.string(), day: z.number(), month: z.number(), year: z.number() });
 const GiftSchema = z.object({ name: z.string(), member: z.string(), idea: z.string() });
@@ -207,7 +211,7 @@ const MOD_SCHEMA = {
   chron: z.object({ chron: z.array(ChronSchema) }),
   expenses: z.object({ expenses: z.array(ExpenseSchema) }),
   work: z.object({ work: z.array(WorkSchema) }),
-  habits: z.object({ habits: z.array(HabitSchema) }),
+  habits: z.object({ habits: z.array(HabitSchema), newHabits: z.array(NewHabitSchema) }),
   days: z.object({ days: z.array(DaySchema) }),
   gifts: z.object({ gifts: z.array(GiftSchema) }),
   sick: z.object({ sick: z.array(SickSchema) }),
@@ -336,7 +340,7 @@ const CHOSEN_RULES: Partial<Record<ReadMod, string>> = {
 
 function modPrompt(mod: ReadMod, lang: Lang, about: { cars?: KnownCar[]; kids: Kid[]; books: KnownBook[]; cats: { id: string; name: string }[]; school: WorkKid[]; pocket: PocketKid[]; habits: KnownHabit[] }, chosen = false, tz?: string): string {
   const t = todayFor(tz);
-  const rules = mod === "receipts" ? RECEIPT_RULES : mod === "subs" ? SUB_RULES : mod === "car" ? carRules(about.cars || []) : mod === "work" ? workRules(about.school) + workFields(about.kids, about.school) : mod === "habits" ? habitRules(about.habits, about.kids) + HABIT_FIELDS
+  const rules = mod === "receipts" ? RECEIPT_RULES : mod === "subs" ? SUB_RULES : mod === "car" ? carRules(about.cars || []) : mod === "work" ? workRules(about.school) + workFields(about.kids, about.school) : mod === "habits" ? habitRules(about.habits, about.kids) + habitFields(about.kids)
     : `\nČlenové rodiny (JSON): ${JSON.stringify(about.kids.map((k) => ({ id: k.id, jmeno: k.name, prezdivky: k.nicks || "", ...(k.self ? { ja: true } : {}), dospely: !!k.adult })))}` + (mod === "chron"
       ? `\nKroniky (JSON): ${JSON.stringify(about.books.map((b) => ({ id: b.id, nazev: b.name, osobni: b.personal })))}` + CHRON_RULES + CHRON_FIELDS
       : mod === "days" ? DAY_RULES + DAY_FIELDS : mod === "gifts" ? GIFT_RULES + GIFT_FIELDS : mod === "sick" ? sickRules(about.kids) + SICK_FIELDS
@@ -368,20 +372,32 @@ Děti a jejich předměty (JSON): ${JSON.stringify(school.map((k) => { const c =
 - day: den písemky nebo den, na kdy má být úkol hotový (YYYY-MM-DD). U zprávy na snímku obrazovky počítej "zítra" nebo "v pátek" ode dne, kdy byla napsaná, když je tam vidět, jinak ode dneška. Když den není uvedený nebo je to "na příští hodinu", "".
 - subject: předmět přesně tak, jak je v predmety toho dítěte ("matika" = "Matematika", "ájina" = "Anglický jazyk"). Když tam není, napiš ho celým názvem; když není jasný, "".
 - text: z čeho písemka je nebo co se má udělat, krátce a přesně podle zprávy, i se stránkami a čísly cvičení, bez předmětu a dne (např. "zlomky, učebnice str. 45–48"). Když to zpráva neříká, "".`;
-/** Zápis do Návyků větou „dnes jsem cvičil“ (uživatel 1. 1. 2027) */
+/** Zápis do Návyků větou „dnes jsem cvičil“ (uživatel 1. 1. 2027) a založení nového „návyk cvičit třikrát týdně“ (2. 1. 2027) */
 const habitRules = (habits: KnownHabit[], kids: Kid[]) => `
 Návyky (pole habits):
 - Návyky, které si člověk v aplikaci sleduje (JSON): ${JSON.stringify(habits.map((h) => ({ id: h.id, nazev: h.name, druh: h.kind === "count" ? "mnozstvi" : h.kind === "limit" ? "omezit" : "splnit", jednotka: h.unit, ci: kids.find((k) => k.id === h.childId)?.name || "", ja: !!kids.find((k) => k.id === h.childId)?.self })))}
-- Patří sem, když rodič sám napíše nebo nadiktuje, že něco z tohoto seznamu už udělal, neudělal nebo kolik toho bylo ("dnes jsem cvičil", "vypil jsem tři sklenice vody", "včera jsem nečetl", "Kubík dneska hrál na flétnu"). Název nemusí sedět doslova, stačí, že jde zjevně o totéž.
-- Jen návyky ze seznamu. Co v něm není, do habits nepatří a zachází se s tím jako obvykle.
-- Plán do budoucna ("zítra jdu cvičit") sem nepatří, ani zpráva od někoho jiného.
-- Zápis návyku sám nevytváří žádnou položku v items a nepatří do chron, ani když zní jako vzpomínka.`;
-const HABIT_FIELDS = `
+- Zápis plnění: patří sem, když rodič sám napíše nebo nadiktuje, že něco z tohoto seznamu už udělal, neudělal nebo kolik toho bylo ("dnes jsem cvičil", "vypil jsem tři sklenice vody", "včera jsem nečetl", "Kubík dneska hrál na flétnu"). Název nemusí sedět doslova, stačí, že jde zjevně o totéž.
+- Zapsat plnění jde jen u návyků ze seznamu. Co v něm není, do habits nepatří a zachází se s tím jako obvykle.
+- Nový návyk: patří sem taky, když rodič sám výslovně chce založit nebo nastavit NÁVYK, tedy použije slovo návyk, zvyk nebo zlozvyk či stejné slovo v jiném jazyce (habit, Gewohnheit, nawyk...), nebo výslovně píše, že si chce na něco zvyknout nebo něco odnaučit. Např. "nastavit jako návyk měsíční návštěvu u babičky", "nový návyk: cvičit třikrát týdně", "přidej Emě návyk číst si každý den 20 minut", "chci si zvyknout pít 8 sklenic vody denně". Platí to i tehdy, když by to jinak vypadalo jako opakovaná událost nebo úkol.
+- Opakovaná akce nebo úkol BEZ takového slova návykem není a patří do items s repeat jako obvykle ("každé úterý plavání", "každý měsíc jedu do Brna", "každý den vynést koš", "třikrát týdně trénink").
+- Plán do budoucna bez slova návyk ("zítra jdu cvičit") sem nepatří, ani zpráva od někoho jiného.
+- Zápis plnění ani nový návyk sám nevytváří žádnou položku v items a nepatří do chron, ani když zní jako vzpomínka.`;
+const habitFields = (kids: Kid[]) => `
+Členové, kterým jde návyk vést (JSON): ${JSON.stringify(kids.filter((k) => k.self || !k.adult).map((k) => ({ id: k.id, jmeno: k.name, prezdivky: k.nicks || "", ...(k.self ? { ja: true } : {}) })))}
+habits = zápisy plnění návyků ze seznamu (když zpráva jen zakládá nový návyk, prázdné):
 - Každý návyk a den je jedna položka.
 - id: id návyku ze seznamu. Když rodič píše o sobě ("cvičil jsem"), vyber návyk s ja true, o dítěti návyk toho dítěte.
 - day: den, kterého se to týká (YYYY-MM-DD), "dnes", "včera" a podobně spočítej od dnešního data; když den neříká, dnešek. Nikdy v budoucnosti.
 - done: true, když to udělal; false, když výslovně píše, že ne. U druhu "omezit" true znamená, že se to stalo ("dal jsem si sladké").
-- n: kolik toho bylo, v jednotce návyku, jako celé číslo; když to neříká, 0. total: true, když jde o součet za celý den ("dnes celkem 8 sklenic"), jinak false.`;
+- n: kolik toho bylo, v jednotce návyku, jako celé číslo; když to neříká, 0. total: true, když jde o součet za celý den ("dnes celkem 8 sklenic"), jinak false.
+newHabits = nové návyky, které chce rodič založit (když zpráva jen hlásí plnění, prázdné):
+- Každý návyk je jedna položka.
+- name: krátce co se má dělat, nejlépe slovesem v infinitivu a s velkým písmenem, bez slova návyk a bez toho, jak často a do kdy ("Cvičit", "Číst si", "Navštívit babičku"). U "limit" to, čeho má být míň ("Sladké", "Cigarety"). Když zpráva neříká, co se má dělat, položku nevyplňuj.
+- kid: id člena, který to má dělat; když píše o sobě nebo to neříká, člen s "ja": true.
+- kind: "count", když je řečeno množství na jeden den ("8 sklenic vody denně", "20 minut čtení každý den"); target je pak to množství a unit jednotka ve tvaru po čísle ("sklenic", "minut"). "limit", když chce něco omezit nebo s tím přestat ("sladké nejvýš dvakrát týdně", "přestat kouřit"); target je pak nejvyšší počet za dobu ve freq, 0 = vůbec. Jinak "done", target 1 a unit "". Množství za celý týden nebo měsíc ("uběhnout 20 km týdně") je "done" s množstvím v name.
+- freq: "day" každý den nebo když to neříká; "days" v určité dny v týdnu, days jsou jejich čísla (1 = pondělí až 7 = neděle); "school" ve školní dny, jen u dítěte; "week" několikrát týdně a "month" několikrát měsíčně, times je kolikrát ("měsíční", "jednou za měsíc" = month a 1, "třikrát týdně" = week a 3). U "limit" jen "day", "week" nebo "month" podle toho, za jakou dobu se počítá. Jinak days [] a times 1.
+- start: první den (YYYY-MM-DD), jen když ho zpráva říká, jinak "". end: poslední den, když zpráva říká, do kdy nebo jak dlouho ("na rok 2027" = 2027-12-31, "na 30 dní" spočítej), jinak "".
+- remind: čas připomínky "HH:MM", jen když o připomenutí žádá a čas říká, jinak "".`;
 /** Vlastní věta pro další moduly (uživatel 1. 1. 2027). Platí jen to, co píše rodič sám, ne přeposlaná zpráva. */
 const DAY_RULES = `
 Narozeniny a výročí (pole days):
@@ -554,7 +570,7 @@ export async function extractItems(input: {
   /** Písemky a domácí úkoly k hodinám v Rozvrhu: děti s rozvrhem a funkce, která nalezené dostane */
   work?: { kids: WorkKid[]; on: (r: FoundWork[]) => void };
   /** Zápis do Návyků větou: návyky člověka a dětí a funkce, která zápisy dostane */
-  habits?: { list: KnownHabit[]; on: (r: FoundHabit[]) => void };
+  habits?: { list: KnownHabit[]; on: (r: FoundHabit[], created: RawHabit[]) => void };
   /** Vlastní věta pro Narozeniny, Dárky, Nemoc, Hlídač termínů a Kapesné: které moduly číst a funkce, která nalezené dostane */
   own?: { mods: OwnMod[]; pocket: PocketKid[]; on: (r: OwnRaw) => void };
   /** Úkoly, o kterých rodič píše, že jsou hotové: {id uložené položky, den termínu u opakovaného} */
@@ -627,7 +643,7 @@ export async function extractItems(input: {
     throw new ExtractError("failed", e instanceof Error ? e.message : "Neznámá chyba", e instanceof Anthropic.APIError);
   }
   if (res?.stop_reason === "refusal") throw new ExtractError("refused", "Odmítnuto");
-  const parsed = (res ? res.parsed_output : { items: [], more: mods }) as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[]; subs?: z.infer<typeof SubSchema>[]; car?: z.infer<typeof CarSchema>[]; chron?: z.infer<typeof ChronSchema>[]; expenses?: z.infer<typeof ExpenseSchema>[]; work?: z.infer<typeof WorkSchema>[]; habits?: z.infer<typeof HabitSchema>[] } & OwnRaw | null;
+  const parsed = (res ? res.parsed_output : { items: [], more: mods }) as z.infer<typeof ResultSchema> & { receipts?: z.infer<typeof ReceiptSchema>[]; subs?: z.infer<typeof SubSchema>[]; car?: z.infer<typeof CarSchema>[]; chron?: z.infer<typeof ChronSchema>[]; expenses?: z.infer<typeof ExpenseSchema>[]; work?: z.infer<typeof WorkSchema>[]; habits?: z.infer<typeof HabitSchema>[]; newHabits?: RawHabit[] } & OwnRaw | null;
   if (!parsed) throw new ExtractError("failed", "Odpověď nešla přečíst");
   // Druhý krok: moduly, které hlavní čtení označilo, každý zvlášť (souběžně). Chyba modulu čtení kalendáře nezkazí.
   const wanted = (parsed as { more?: Mod[] }).more || [];
@@ -715,7 +731,7 @@ export async function extractItems(input: {
   }
   if (habits) {
     const mine = new Set(habits.list.map((h) => h.id));
-    habits.on((parsed.habits || []).slice(0, 20).filter((x) => mine.has(x.id)).map((x) => ({ id: x.id, day: past(x.day), done: x.done, n: Number.isFinite(x.n) && x.n > 0 ? Math.min(100000, Math.round(x.n)) : 0, total: x.total })));
+    habits.on((parsed.habits || []).slice(0, 20).filter((x) => mine.has(x.id)).map((x) => ({ id: x.id, day: past(x.day), done: x.done, n: Number.isFinite(x.n) && x.n > 0 ? Math.min(100000, Math.round(x.n)) : 0, total: x.total })), parsed.newHabits || []);
   }
   if (own) own.on({ days: parsed.days, gifts: parsed.gifts, sick: parsed.sick, docs: parsed.docs, pocket: parsed.pocket });
   // Pro rodiče: když je v rodině jen jeden dospělý, patří úkol rovnou jemu. Úkol přiřazený dospělému není „pro rodiče“.

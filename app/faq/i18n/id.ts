@@ -270,7 +270,7 @@ const FAQ: FaqCat[] = [
     "q": "Bagaimana cara kerja Kebiasaan?",
     "a": [
      "Di layar Hari ini, ketuk **Hari ini** di bawah sekali lagi, lalu di laci buka **Kebiasaan**. Lewat **+** kamu menambah yang baru: **Lakukan** (olahraga, membaca), **Jumlah** (8 gelas air), atau **Kurangi** (makanan manis paling banyak dua kali seminggu). Pilih harinya atau berapa kali seminggu, dan jam pengingat kalau mau. Di notifikasi cukup ketuk Selesai.",
-     "Setiap hari kamu tinggal centang. Di kebiasaan kamu melihat tingkat keberhasilan, rangkaian terpanjang, dan bulan per hari, lalu di menu **≡** juga ringkasan tahunan. Hari sakit tidak dihitung, dan liburan bisa dilewati lewat **Jangan hitung hari**. Kamu juga bisa menulis “hari ini aku olahraga” di **+** atau WhatsApp dan aku catat (1 Lojzík).",
+     "Setiap hari kamu tinggal centang. Di kebiasaan kamu melihat tingkat keberhasilan, rangkaian terpanjang, dan bulan per hari, lalu di menu **≡** juga ringkasan tahunan. Hari sakit tidak dihitung, dan liburan bisa dilewati lewat **Jangan hitung hari**. Kamu juga bisa menulis “hari ini aku olahraga” di **+** atau WhatsApp dan aku catat (1 Lojzík). Kebiasaan baru juga bisa dibuat begitu, misalnya “kebiasaan: olahraga tiga kali seminggu”.",
      "Kamu juga bisa mencatat kebiasaan anak dan menambahkan hadiah untuk seminggu penuh di Uang saku (Uang saku mulai paket Keluarga). Di Hari ini hanya ada keterangan singkat bahwa ada kebiasaan untuk hari itu. **Kebiasaan** ada di setiap paket berbayar, mulai Standar."
     ]
    },

@@ -270,7 +270,7 @@ const FAQ: FaqCat[] = [
     "q": "How do Habits work?",
     "a": [
      "On the Today screen, tap **Today** at the bottom once more and open **Habits** in the drawer. Use **+** to add a new one: **Do** (work out, read), **Amount** (8 glasses of water) or **Limit** (sweets at most twice a week). Choose the days or how many times a week and, if you like, a reminder time. In the notification, just tap Done.",
-     "Each day you simply tick it off. In the habit you’ll see your success rate, longest streak and the month day by day, and the year overview in the **≡** menu. Sick days don’t count, and you can skip a holiday with **Don’t count days**. You can also write “I worked out today” in **+** or on WhatsApp and I’ll log it (1 Lojzík).",
+     "Each day you simply tick it off. In the habit you’ll see your success rate, longest streak and the month day by day, and the year overview in the **≡** menu. Sick days don’t count, and you can skip a holiday with **Don’t count days**. You can also write “I worked out today” in **+** or on WhatsApp and I’ll log it (1 Lojzík). You can start a new one the same way, such as “habit: work out three times a week”.",
      "You can keep habits for your children too and add a reward for a completed week in Pocket money (Pocket money comes with the Family plan and above). Today only shows a short mention that there are habits for the day. **Habits** come with every paid plan, from Standard up."
     ]
    },
