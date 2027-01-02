@@ -67,6 +67,7 @@ npm run dev
 - `supabase/zakaznicke-karty.sql` (a `karty-logo.sql` = sloupec web kvůli logu): modul Zákaznické karty (`lib/cards.js`, kreslení kódu `lib/card-code.js`, čtení z fotky v zařízení `lib/card-read.js`, testy `scripts/cards.test.mjs`). Spouští se i v novém projektu po `schema.sql`.
 - `supabase/kapesne.sql`: modul Kapesné a Táta Banka (výpočty a tarif `lib/pocket.js`, server `lib/pocket-server.ts`, testy `scripts/pocket.test.mjs`). Spouští se i v novém projektu po `schema.sql`; bez něj se modul v aplikaci neukáže.
 - `supabase/rozvrh.sql`: modul Rozvrh (pravidla `lib/timetable.js`, stažení ze školy a upozornění `lib/timetable-server.ts`, zápis `app/api/timetable`). Spouští se i v novém projektu po `schema.sql`; bez něj se modul v aplikaci neukáže.
+- `supabase/zmeny-rodiny.sql` a `supabase/soubeh-a-email.sql`: odchod, připojení a zrušení účtu bez ztráty dat, souběžné úpravy, návrat změny od AI a ověření dalších e-mailových adres (testy `scripts/merge-row.test.mjs`, `scripts/mail-auth.test.mjs`). Spouští se **jako poslední**, i v novém projektu a po každém opakovaném spuštění starších souborů pro rodinu.
 - `supabase/schema.sql`: tabulky a pravidla, aby každý viděl jen data své rodiny.
 - `supabase/rodina.sql`: společná rodina pro víc účtů, pozvánky, vlastní pojmenování členů. V novém projektu už je obsažené ve `schema.sql`.
 - `supabase/stridava-pece.sql`: střídavá péče, společné děti dvou rodin. V novém projektu už je obsažené ve `schema.sql`.

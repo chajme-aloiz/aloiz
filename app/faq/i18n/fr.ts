@@ -442,7 +442,7 @@ const FAQ: FaqCat[] = [
     "id": "email",
     "q": "Comment envoyer un e-mail à Aloiz ?",
     "a": [
-     "Transfère-le à **aloiz@aloiz.eu** depuis l’adresse que tu utilises dans Aloiz. Tu ajoutes tes autres adresses dans Réglages > Transfert d’e-mails. Peu après, les éléments apparaissent dans l’appli. Les affaires personnelles d’un e-mail transféré reviennent à la personne à qui il était destiné à l’origine."
+     "Transfère-le à **aloiz@aloiz.eu** depuis l’adresse que tu utilises dans Aloiz. Tu ajoutes tes autres adresses dans Réglages > Transfert d’e-mails. Tu confirmes chacune avec un lien qu’Aloiz lui envoie. Peu après, les éléments apparaissent dans l’appli. Les affaires personnelles d’un e-mail transféré reviennent à la personne à qui il était destiné à l’origine."
     ]
    },
    {

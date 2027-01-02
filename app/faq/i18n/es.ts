@@ -442,7 +442,7 @@ const FAQ: FaqCat[] = [
     "id": "email",
     "q": "¿Cómo le mando un correo a Aloiz?",
     "a": [
-     "Reenvíalo a **aloiz@aloiz.eu** desde la dirección que tienes en Aloiz. Tus otras direcciones las añades en Ajustes > Reenvío de correos. Al momento los elementos aparecen en la app. Las cosas personales de un correo reenviado son de la persona a la que iba dirigido originalmente."
+     "Reenvíalo a **aloiz@aloiz.eu** desde la dirección que tienes en Aloiz. Tus otras direcciones las añades en Ajustes > Reenvío de correos. Cada una la confirmas con un enlace que Aloiz le envía. Al momento los elementos aparecen en la app. Las cosas personales de un correo reenviado son de la persona a la que iba dirigido originalmente."
     ]
    },
    {

@@ -1080,5 +1080,7 @@ create trigger items_author before update on public.items
 
 -- Nová databáze: po tomhle souboru a po vic-lidi.sql spustit i pristup-chuvy.sql (co vidí chůva a babička, barva po připojení k rodině)
 
+-- Úplně nakonec zmeny-rodiny.sql a soubeh-a-email.sql: novější podoba funkcí pro rodinu, než je tady
+
 -- Ať Data API hned ví o nových sloupcích
 notify pgrst, 'reload schema';

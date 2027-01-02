@@ -163,13 +163,3 @@ export async function saveHabitDays(db: SupabaseClient, userId: string, habits: 
   }
   return n ? { n, day } : undefined;
 }
-
-/** Zrušení účtu: společné návyky rodiny převzít na dospělého, který zůstává. Soukromé zmizí s účtem. */
-export async function handHabits(db: SupabaseClient, from: string, to: string, family: string) {
-  for (const q of [db.from("habits").update({ user_id: to }).eq("user_id", from).eq("family_id", family).eq("is_private", false),
-    db.from("habit_days").update({ user_id: to }).eq("user_id", from).eq("family_id", family)]) {
-    const r = await q;
-    if (r.error && !missing(r.error)) { console.error("habits handover failed", r.error.message); return false; }
-  }
-  return true;
-}

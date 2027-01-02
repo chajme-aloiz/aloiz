@@ -445,7 +445,7 @@ export const FAQ: FaqCat[] = [
     "id": "email",
     "q": "Jak pošlu Aloizovi e-mail?",
     "a": [
-     "Přepošli ho na **aloiz@aloiz.eu** z adresy, kterou máš v Aloizovi. Další svoje adresy přidáš v Nastavení > Přeposílání e-mailů. Za chvilku se záznamy objeví v apce. Osobní věci z přeposlaného e-mailu patří tomu, komu byl původně určený."
+     "Přepošli ho na **aloiz@aloiz.eu** z adresy, kterou máš v Aloizovi. Další svoje adresy přidáš v Nastavení > Přeposílání e-mailů. Každou potvrdíš odkazem, který na ni Aloiz pošle. Za chvilku se záznamy objeví v apce. Osobní věci z přeposlaného e-mailu patří tomu, komu byl původně určený."
     ]
    },
    {

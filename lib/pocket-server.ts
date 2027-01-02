@@ -34,12 +34,3 @@ export async function pocketLines(db: SupabaseClient, family: string, kids: { id
   });
   return { head, morning: (d) => (d === day ? lines : []), evening: () => [] };
 }
-
-/** Zrušení účtu: kapesné rodiny převzít na dospělého, který zůstává (jinak zmizí s účtem) */
-export async function handPocket(db: SupabaseClient, from: string, to: string, family: string) {
-  for (const table of POCKET_TABLES) {
-    const r = await db.from(table).update({ user_id: to }).eq("user_id", from).eq("family_id", family);
-    if (r.error && !missing(r.error)) { console.error("pocket handover failed", r.error.message); return false; }
-  }
-  return true;
-}

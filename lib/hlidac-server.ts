@@ -70,10 +70,3 @@ export async function makeTask(db: SupabaseClient, d: Doc, date: string) {
   await db.from("family_docs").update({ task: d.task }).eq("id", d.id).eq("task", key);
   return false;
 }
-
-/** Zrušení účtu: doklady rodiny převzít na dospělého, který zůstává (jinak zmizí s účtem) */
-export async function handDocs(db: SupabaseClient, from: string, to: string, family: string) {
-  const r = await db.from("family_docs").update({ user_id: to }).eq("user_id", from).eq("family_id", family);
-  if (r.error && !missing(r.error)) { console.error("docs handover failed", r.error.message); return false; }
-  return true;
-}

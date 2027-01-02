@@ -442,7 +442,7 @@ const FAQ: FaqCat[] = [
     "id": "email",
     "q": "Jak wysłać Aloizowi e-mail?",
     "a": [
-     "Prześlij go na **aloiz@aloiz.eu** z adresu, który masz w Aloizie. Inne swoje adresy dodasz w Ustawieniach > Przesyłanie e-maili. Po chwili wpisy pojawią się w aplikacji. Osobiste sprawy z przesłanego e-maila należą do osoby, do której był pierwotnie skierowany."
+     "Prześlij go na **aloiz@aloiz.eu** z adresu, który masz w Aloizie. Inne swoje adresy dodasz w Ustawieniach > Przesyłanie e-maili. Każdy potwierdzasz linkiem, który Aloiz na niego wyśle. Po chwili wpisy pojawią się w aplikacji. Osobiste sprawy z przesłanego e-maila należą do osoby, do której był pierwotnie skierowany."
     ]
    },
    {

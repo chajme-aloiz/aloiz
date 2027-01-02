@@ -6,15 +6,21 @@ import { NoLojzikError } from "@/lib/lojzik";
 import { TooLongError } from "@/lib/msg-limits";
 import { dictText } from "@/lib/i18n-dict";
 import { forwardedTo } from "@/lib/mail-who.js";
+import { mailAge, senderProven } from "@/lib/mail-auth.js";
+import { sendMail } from "@/lib/mail-send";
+import { sendToUser } from "@/lib/push";
+import { remindSender } from "@/lib/senders";
 import { adminClient, emailAllowed } from "@/lib/supabase-server";
 import { S, normLang } from "@/lib/i18n-server";
 
 export const maxDuration = 60;
+/** Po kolika hodinách už na další pokus Postmarku nespoléhat */
+const LAST_TRY = 4;
 
 type PostmarkAttachment = { Name: string; Content: string; ContentType: string; ContentLength?: number };
 type PostmarkInbound = {
   From?: string; FromFull?: { Email?: string }; ReplyTo?: string; Subject?: string;
-  Headers?: { Name: string; Value: string }[];
+  Date?: string; Headers?: { Name: string; Value: string }[];
   TextBody?: string; HtmlBody?: string; Attachments?: PostmarkAttachment[];
 };
 
@@ -54,13 +60,13 @@ export async function POST(req: Request) {
   const db = adminClient();
 
   // 1) Najít rodiče: hlavní e-mail účtu, nebo další adresa zapsaná v nastavení
-  let { data: profile } = await db.from("profiles").select("*").ilike("email", from.replace(/[\\%_]/g, "\\$&")).limit(1).maybeSingle();
-  if (!profile) {
-    const r = await db.from("profiles").select("*").contains("sender_emails", [from]).limit(1).maybeSingle();
-    profile = r.data;
-  }
+  let found = await db.from("profiles").select("*").ilike("email", from.replace(/[\\%_]/g, "\\$&")).limit(1).maybeSingle();
+  if (!found.data && !found.error) found = await db.from("profiles").select("*").contains("sender_emails", [from]).limit(1).maybeSingle();
+  // Výpadek databáze není neznámý odesílatel: Postmark zprávu pošle znovu
+  if (found.error) { console.error("inbound profile failed", found.error.message); return Response.json({ ok: false }, { status: 500 }); }
+  const profile = found.data;
   // Odpovídáme 200, aby Postmark zprávu neposílal znovu. Neznámý odesílatel se jen zapíše do logu.
-  if (!profile) { console.warn("inbound: unknown sender"); return Response.json({ ok: true, matched: false }); }
+  if (!profile) { console.warn("inbound: unknown sender"); await remindSender(db, from).catch((e) => console.error(e instanceof Error ? e.message : e)); return Response.json({ ok: true, matched: false }); }
   if (!emailAllowed(profile.email)) return Response.json({ ok: true, matched: false });
 
   const lang = normLang(profile.lang);
@@ -81,36 +87,34 @@ export async function POST(req: Request) {
     }
   }
 
+  // Od: si může kdokoli napsat jakékoli. Bez doložené schránky odesílatele se nic neuloží samo, jen se to nabídne ke schválení.
+  const unverified = !senderProven(mail.Headers, from);
+  const label = L.email + (mail.Subject || L.noSubject).slice(0, 120) + (unverified ? " (" + dictText(lang, "mail.unproven") + ")" : "");
+  if (unverified) console.warn("inbound: sender not proven", mail.Headers?.some((h) => /^x-spam-tests$/i.test(h.Name)) ? "no match" : "no results");
+  // Postmark nepřijatou zprávu posílá znovu, naposledy po 4 a 10 hodinách. Potom už by se ztratila: uloží se aspoň do archivu.
+  const last = mailAge(mail.Date) >= LAST_TRY;
   try {
-    const label = L.email + (mail.Subject || L.noSubject).slice(0, 120);
-    const r = await ingest(db, profile, { text, images, pdfs, label, kind: "email", files: kept, recipients: forwardedTo(text) });
+    const reading = ingest(db, profile, { text, images, pdfs, label, kind: "email", files: kept, recipients: forwardedTo(text), unverified });
+    const r = last ? await Promise.race([reading, new Promise<never>((_, no) => setTimeout(() => no(new Error("timeout")), 45000))]) : await reading;
     return Response.json({ ok: true, matched: true, found: r.items.length, saved: r.direct.length });
   } catch (e) {
     // Došli Lojzíci: e-mail aspoň uložíme do archivu, ať se neztratí (rodič ho najde v Hledání a zapíše ručně)
     if (e instanceof NoLojzikError) {
-      await saveSource(db, profile.id, "email", L.email + (mail.Subject || L.noSubject).slice(0, 120), text, "", kept);
+      if (!(await saveSource(db, profile.id, "email", label, text, "", kept))) return Response.json({ ok: false }, { status: 500 });
       return Response.json({ ok: true, matched: true, noLojzik: true });
     }
     // Moc dlouhý e-mail (lib/msg-limits.ts): nic se nečte ani neukládá, rodiči odpovíme hláškou
     if (e instanceof TooLongError) {
-      await replyMail(from, "Re: " + (mail.Subject || L.noSubject).slice(0, 150), dictText(lang, "aiErr.too_long"));
+      await sendMail(from, "Re: " + (mail.Subject || L.noSubject).slice(0, 150), dictText(lang, "aiErr.too_long"));
       return Response.json({ ok: true, matched: true, tooLong: true });
     }
     console.error("inbound extract failed", e instanceof Error ? e.message : e);
-    return Response.json({ ok: false }, { status: 200 });
+    // Chvilkový výpadek AI nebo databáze: Postmark to zkusí znovu. Co přečíst nejde (vadná příloha) a poslední pokus = archiv a zpráva rodiči.
+    const code = (e as { status?: number })?.status || 0;
+    if (!last && !(code >= 400 && code < 500 && ![401, 403, 408, 409, 429].includes(code))) return Response.json({ ok: false, again: true }, { status: 500 });
+    if (!(await saveSource(db, profile.id, "email", label, text, "", kept))) return Response.json({ ok: false }, { status: 500 });
+    await sendToUser(db, profile.id, { title: dictText(lang, "mail.unreadH"), body: dictText(lang, "mail.unread", (mail.Subject || L.noSubject).slice(0, 80)), tag: "mail", url: "/" }).catch((x) => console.error(x));
+    await sendMail(String(profile.email || from), "Re: " + (mail.Subject || L.noSubject).slice(0, 150), dictText(lang, "mail.unread", (mail.Subject || L.noSubject).slice(0, 80)));
+    return Response.json({ ok: true, matched: true, unread: true });
   }
-}
-
-/** Krátká odpověď rodiči přes Postmark (odesílatel jako u zpětné vazby: FEEDBACK_FROM). */
-async function replyMail(to: string, subject: string, text: string) {
-  const token = process.env.POSTMARK_SERVER_TOKEN, sender = (process.env.FEEDBACK_FROM || process.env.FEEDBACK_EMAIL || "").trim();
-  if (!token || !sender || !to) return;
-  try {
-    const r = await fetch("https://api.postmarkapp.com/email", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json", "X-Postmark-Server-Token": token },
-      body: JSON.stringify({ From: "Aloiz <" + sender + ">", To: to, Subject: subject, TextBody: text, MessageStream: "outbound" }),
-    });
-    if (!r.ok) console.error("inbound reply failed", r.status, (await r.text()).slice(0, 200));
-  } catch (e) { console.error("inbound reply failed", e instanceof Error ? e.message : e); }
 }
