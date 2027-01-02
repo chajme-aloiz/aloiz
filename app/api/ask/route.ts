@@ -83,14 +83,16 @@ export async function POST(req: Request) {
     const { data: previous, error: historyError } = await db.from("ask_history").select("question,answer")
       .eq("user_id", user.id).eq("thread_id", threadId).gte("created_at", cutoff)
       .order("created_at", { ascending: false }).limit(10);
-    if (historyError) throw historyError;
+    // Bez historie se dá odpovědět taky, jen bez návaznosti na předchozí dotaz
+    if (historyError) console.error("ask history read failed", historyError.message);
     const { data: profile } = await db.from("profiles").select("id,tz").eq("id", user.id).maybeSingle();
     const answer = await answerQuestion(db, { id: user.id, tz: profile?.tz }, text, lang, model, meter,
       ((previous || []) as { question: string; answer: string }[]).reverse());
     const { error: saveError } = await db.from("ask_history").insert({
       user_id: user.id, thread_id: threadId, question: text, answer,
     });
-    if (saveError) throw saveError;
+    // Hotová odpověď se ukáže, i když se ji nepodaří uložit do historie
+    if (saveError) console.error("ask history save failed", saveError.message);
     await spendLojzik(db, user.id, { kind: "dotaz", label: "Dotaz", meter });
     return Response.json({ kind: "answer", answer, thread_id: threadId });
   } catch (e) {

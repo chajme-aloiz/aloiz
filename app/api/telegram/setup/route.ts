@@ -1,19 +1,15 @@
-// /api/telegram/setup?key=<TELEGRAM_SECRET>: pomocník pro bota Aloiz v Telegramu.
+// /api/telegram/setup (jen pro správce, otevírá se z /admin): pomocník pro bota Aloiz v Telegramu.
 // Ukáže, ke kterému botovi patří klíč TELEGRAM_BOT_TOKEN, a jedním klepnutím zapne příjem zpráv
 // (setWebhook na /api/telegram s heslem TELEGRAM_SECRET) a nastaví popis bota.
 import { tg } from "@/lib/telegram";
+import { setupAllowed, setupDenied } from "@/lib/admin-setup";
 
 export const dynamic = "force-dynamic";
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-function allowed(req: Request) {
-  const key = new URL(req.url).searchParams.get("key");
-  return !!process.env.TELEGRAM_SECRET && key === process.env.TELEGRAM_SECRET;
-}
-
 export async function POST(req: Request) {
-  if (!allowed(req)) return new Response("forbidden", { status: 403 });
+  if (!setupAllowed(req)) return setupDenied();
   const f = await req.formData();
   let msg = "";
   if (f.get("action") === "webhook") {
@@ -28,13 +24,13 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
-  if (!allowed(req)) return new Response("forbidden", { status: 403 });
+  if (!setupAllowed(req)) return setupDenied();
   return page(req, "");
 }
 
 async function page(req: Request, msg: string) {
   const url = new URL(req.url);
-  const self = url.pathname + "?key=" + encodeURIComponent(url.searchParams.get("key") || "");
+  const self = url.pathname;
   let content = "";
   if (!process.env.TELEGRAM_BOT_TOKEN) content = "<p>Chybí TELEGRAM_BOT_TOKEN ve Vercelu.</p>";
   else if (!/^[A-Za-z0-9_-]{1,256}$/.test(process.env.TELEGRAM_SECRET || "")) content = "<p>TELEGRAM_SECRET smí obsahovat jen písmena bez diakritiky, číslice, - a _.</p>";

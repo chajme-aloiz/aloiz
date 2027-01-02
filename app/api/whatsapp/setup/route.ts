@@ -1,6 +1,8 @@
-// /api/whatsapp/setup?key=<WHATSAPP_VERIFY_TOKEN>: pomocník pro vlastní číslo Aloize.
+// /api/whatsapp/setup (jen pro správce, otevírá se z /admin): pomocník pro vlastní číslo Aloize.
 // Ukáže všechna čísla, ke kterým má klíč (WHATSAPP_TOKEN) přístup, a jedním klepnutím
 // číslo aktivuje (register s PINem) a napojí jeho WhatsApp účet na příjem zpráv (subscribed_apps).
+import { setupAllowed, setupDenied } from "@/lib/admin-setup";
+
 export const dynamic = "force-dynamic";
 
 const GRAPH = "https://graph.facebook.com/" + (process.env.WHATSAPP_API_VERSION || "v23.0");
@@ -28,13 +30,8 @@ async function wabaIds(): Promise<string[]> {
   return [...new Set(scopes.filter((s) => s.scope.startsWith("whatsapp_business")).flatMap((s) => s.target_ids || []))];
 }
 
-function allowed(req: Request) {
-  const key = new URL(req.url).searchParams.get("key");
-  return !!process.env.WHATSAPP_VERIFY_TOKEN && key === process.env.WHATSAPP_VERIFY_TOKEN;
-}
-
 export async function POST(req: Request) {
-  if (!allowed(req)) return new Response("forbidden", { status: 403 });
+  if (!setupAllowed(req)) return setupDenied();
   const f = await req.formData();
   const action = String(f.get("action") || "");
   const pin = String(f.get("pin") || "").trim();
@@ -55,14 +52,14 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
-  if (!allowed(req)) return new Response("forbidden", { status: 403 });
+  if (!setupAllowed(req)) return setupDenied();
   return page(req, "");
 }
 
 async function page(req: Request, msg: string) {
   const url = new URL(req.url);
-  const self = url.pathname + "?key=" + encodeURIComponent(url.searchParams.get("key") || "") +
-    (url.searchParams.get("waba") ? "&waba=" + encodeURIComponent(url.searchParams.get("waba")!) : "");
+  const self = url.pathname +
+    (url.searchParams.get("waba") ? "?waba=" + encodeURIComponent(url.searchParams.get("waba")!) : "");
   const current = process.env.WHATSAPP_PHONE_ID || "";
   let content = "";
   if (!process.env.WHATSAPP_TOKEN) content = "<p>Chybí WHATSAPP_TOKEN ve Vercelu.</p>";

@@ -1,11 +1,13 @@
-// GET /api/school/setup: jednorázový pomocník pro napojení školních systémů.
+// GET /api/school/setup (jen pro správce, otevírá se z /admin): jednorázový pomocník pro napojení školních systémů.
 // Pokaždé vyrobí NOVÝ náhodný klíč (nastavený klíč nikdy neukazuje), takže je bezpečné ho otevřít.
 import { randomBytes } from "crypto";
+import { setupAllowed, setupDenied } from "@/lib/admin-setup";
 import { secretConfigured } from "@/lib/secret-box";
 
 export const dynamic = "force-dynamic";
 
-export function GET() {
+export function GET(req: Request) {
+  if (!setupAllowed(req)) return setupDenied();
   const secret = randomBytes(32).toString("base64url");
   const relay = randomBytes(24).toString("base64url");
   const html = `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

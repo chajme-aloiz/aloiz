@@ -11,5 +11,9 @@ while read -r f; do run "supabase/$f"; done < scripts/db/poradi.txt
 run "supabase/$(tail -1 scripts/db/poradi.txt)"
 # Nový SQL soubor nesmí v pořadí chybět (výjimky: jednorázové opravy běžící databáze)
 for f in supabase/*.sql; do b=$(basename "$f"); grep -qx "$b" scripts/db/poradi.txt || [[ " rodina.sql upozorneni-na-minutu.sql " == *" $b "* ]] || { echo "Chybí v scripts/db/poradi.txt: $b"; exit 1; }; done
+# Kontrola ostré databáze (kontrola-stavu.sql) musí odpovídat souborům; po změně SQL ji obnoví: ZAPSAT=1 scripts/db/zkouska.sh
+psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -f scripts/db/kontrola.sql > /tmp/kontrola-stavu.sql
+[ -z "${ZAPSAT:-}" ] || cp /tmp/kontrola-stavu.sql scripts/db/kontrola-stavu.sql
+diff -q /tmp/kontrola-stavu.sql scripts/db/kontrola-stavu.sql || { echo "scripts/db/kontrola-stavu.sql je zastaralá, pusť: ZAPSAT=1 scripts/db/zkouska.sh"; diff /tmp/kontrola-stavu.sql scripts/db/kontrola-stavu.sql | head -20; exit 1; }
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/db/rodina.test.sql 2>&1 | tee /tmp/rodina.log | grep -E "OK |NEPROŠLO|ERROR" || true
-! grep -qE "ERROR|NEPROŠLO" /tmp/rodina.log && grep -q "OK cizí účet" /tmp/rodina.log
+! grep -qE "ERROR|NEPROŠLO" /tmp/rodina.log && grep -q "OK přesun k cizímu" /tmp/rodina.log

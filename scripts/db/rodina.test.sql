@@ -66,7 +66,7 @@ select pg_temp.as_(c) from u; select join_family('t4') is not null; select pg_te
 insert into items(id,user_id,child_id,type,title,is_private) select 'cs',c,'ckid','ukol','soukr kid',true from u;
 insert into family_invites(token,family_id,created_by,role,kids) select 't5', pg_temp.fam(c), c, 'coparent', array['ckid'] from u;
 select pg_temp.as_(d) from u; select join_family('t5') is not null;
-insert into items(id,user_id,child_id,type,title) select 'dz',d,'ckid','ukol','od D' from u;
+set local role authenticated; insert into items(id,user_id,child_id,type,title) values('dz',auth.uid(),'ckid','ukol','od D'); reset role;
 set local role authenticated; update children set family_id=my_family(), name='Jméno' where id='ckid'; reset role;
 select pg_temp.chk('dítě nejde odnést', family_id=current_setting('t.fc')::uuid) from children where id='ckid';
 select prepare_account_delete(d) from u; 
@@ -82,5 +82,16 @@ update module_access set car=true from u where user_id=c; select pg_temp.chk('s 
 insert into auth.users(id,email,aud,role) values('00000000-0000-4000-8000-00000000000e','e@zk.cz','authenticated','authenticated'); select ensure_family('00000000-0000-4000-8000-00000000000e');
 select pg_temp.as_('00000000-0000-4000-8000-00000000000e'); set local role authenticated;
 do $$ begin if (select count(*) from items)+(select count(*) from sources)+(select count(*) from cars)+(select count(*) from receipts)+(select count(*) from family_docs) > 0 then raise exception 'NEPROŠLO: cizí účet něco vidí'; end if; raise notice 'OK cizí účet nevidí nic'; end $$;
+reset role;
+\echo -- cizí účet nezapíše ke členovi jiné rodiny, ani když zná jeho označení (nález 34)
+create function pg_temp.zapis(i text, kid text, also text[]) returns boolean language plpgsql as $$ begin insert into items(id,user_id,child_id,also_ids,type,title) values(i,auth.uid(),kid,also,'ukol','x'); return true; exception when insufficient_privilege then return false; end $$;
+create function pg_temp.presun(i text, kid text) returns boolean language plpgsql as $$ begin update items set child_id=kid where id=i; return true; exception when insufficient_privilege then return false; end $$;
+do $$ begin execute format('grant usage on schema %I to authenticated', pg_my_temp_schema()::regnamespace::text); end $$;
+set local role authenticated; insert into children(id,user_id,name,color) select 'ekid',auth.uid(),'E','#CEE472';
+select pg_temp.chk('cizí dítě nejde', not pg_temp.zapis('e1','ckid','{}'));
+select pg_temp.chk('cizí dítě nejde ani jako další', not pg_temp.zapis('e2','ekid',array['ckid']));
+select pg_temp.chk('vlastní dítě jde', pg_temp.zapis('e3','ekid',array['ekid']));
+select pg_temp.chk('bez člena jde', pg_temp.zapis('e4',null,'{}'));
+select pg_temp.chk('přesun k cizímu dítěti nejde', not pg_temp.presun('e3','ckid'));
 reset role;
 rollback;

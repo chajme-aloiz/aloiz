@@ -3,7 +3,7 @@
 @font-face{font-family:"Urbanist Head";font-weight:800;font-display:swap;src:url("./fonts/urbanist-800-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{
   --paper:#F6F5F1; --card:#FFFFFF; --ink:#17171A; --muted:#6B6A66; --line:#E4E2DC; --soft:#EDEBE5;
-  --rasp:#E6215C; --rasp-btn:#D41A52; --on-rasp:#FFFFFF; --warn:#D9A441; --warn-ink:#8A5A00; --money-in:#1E7A46; --money-out:#D41A52;
+  --rasp:#D41A52; --rasp-btn:#D41A52; --on-rasp:#FFFFFF; --warn:#D9A441; --warn-ink:#8A5A00; --money-in:#1E7A46; --money-out:#D41A52;
   --logo-dark:#1A1A1A; --brand:#E6215C; --alert:var(--rasp); --red:var(--alert);
   --font-head:'Urbanist Head',var(--font);
   --font:'Urbanist','Noto Sans Arabic','Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
@@ -239,6 +239,10 @@ label.f .info svg{display:block}
 .logo line,.logo circle,.logo path{vector-effect:non-scaling-stroke}
 .linkbtn{background:none;border:none;padding:0;text-align:start;font:inherit;color:inherit;cursor:pointer}
 .ttl.linkbtn{font-size:16px;font-weight:500}
+/* Větší plocha na klepnutí, vzhled zůstává stejný */
+.ttl.linkbtn{padding:10px 0;margin:-10px 0}
+.tapa{color:inherit;display:inline-block;padding:13px 4px;margin:-8px -4px}
+.hellocard{position:relative;padding-inline-end:52px}.hellocard p{margin:0 0 12px;line-height:1.45}.hellocard .iconbtn{position:absolute;top:6px;inset-inline-end:6px}
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;margin-top:14px}
 .month .wd{font-size:12px;color:var(--muted);padding:6px 0}
 .month button{height:48px;border:none;background:transparent;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding-top:6px;font-size:15px}
