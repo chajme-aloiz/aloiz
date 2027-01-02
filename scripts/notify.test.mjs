@@ -151,3 +151,13 @@ test("evening summary mentions habits left for today only when there are some", 
   assert.match(body(lines), /NÁVYKY NA DNES\n· Cvičit, Číst/);
   assert.doesNotMatch(body(undefined), /NÁVYKY/);
 });
+
+test("výpadek: připomínka dorazí i po půl hodině a řekne, kolik opravdu zbývá", () => {
+  const ev = { ...item, id: "late", type: "udalost", remind: "60", due_time: "14:00", remind_user_id: "reminder-setter" };
+  const at = (iso, over = {}) => dueNotes(new Date(iso), settings, [{ ...ev, ...over }], [], 60, "reminder-setter");
+  const first = at("2025-01-15T12:00:00.000Z")[0], late = at("2025-01-15T12:40:00.000Z")[0];
+  assert.match(first.body, /Za 1 h|Za hodinu/); assert.match(late.body, /Za 20 min/); assert.equal(first.key, late.key);
+  assert.equal(at("2025-01-15T13:01:00.000Z").length, 0);
+  // Založeno až po čase připomínky: dlouho zpětně ne
+  assert.equal(at("2025-01-15T12:40:00.000Z", { created_ms: Date.parse("2025-01-15T12:30:00Z") }).length, 0);
+});

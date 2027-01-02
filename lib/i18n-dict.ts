@@ -20,6 +20,8 @@ import uk from "@/lib/i18n/uk.js";
 type Text = string | ((...args: (string | number)[]) => string);
 const DICTS = { cs, en, sk, pl, de, es, fr, it, pt, tr, ar, hi, id, vi, uk } as unknown as Record<Lang, Record<string, Text>>;
 
+export const LANG_LIST = Object.keys(DICTS) as Lang[];
+
 /** Text podle klíče v daném jazyce, bez překladu česky. */
 export function dictText(lang: Lang, key: string, ...args: (string | number)[]): string {
   const v = DICTS[lang]?.[key] ?? DICTS.cs[key] ?? key;

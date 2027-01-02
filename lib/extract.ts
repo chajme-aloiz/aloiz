@@ -8,7 +8,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { AI_LANG, type Lang } from "./i18n-server";
 import { parseAmount } from "./pay.js";
-import { cleanEnd } from "./span.js";
+import { cleanEnd, isDate, isTime } from "./span.js";
 import { isRepeat, ruleCs } from "./repeat.js";
 import { advPlan } from "./subs.js";
 import { isNoDateCs } from "./unsure.js";
@@ -536,8 +536,6 @@ export function cleanDomain(s: string) {
   const d = String(s || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[/?#\s]/)[0];
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) && d.length <= 80 ? d : "";
 }
-const isDate = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const isTime = (s: unknown) => typeof s === "string" && /^\d{2}:\d{2}$/.test(s);
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
 let client: Anthropic | null = null;
@@ -775,7 +773,9 @@ export async function extractItems(input: {
       place: x.place.slice(0, 140),
       ...who(x.childId && ids.has(x.childId) ? x.childId : kids.length === 1 ? kids[0].id : "", x.parents, x.group),
       note: x.note.slice(0, 240),
-      uncertain: (lang !== "cs" && isNoDateCs(x.uncertain) ? dictText(lang, "review.noDate") : x.uncertain).slice(0, 120),
+      // Nesmyslné datum nebo čas od AI (30. 2., 25:99) zůstane prázdné a záznam jde ke kontrole
+      uncertain: (x.date && !isDate(x.date) ? dictText(lang, "review.noDate") : x.time && !isTime(x.time) ? dictText(lang, "review.badTime")
+        : lang !== "cs" && isNoDateCs(x.uncertain) ? dictText(lang, "review.noDate") : x.uncertain).slice(0, 120),
       repeat: x.repeat,
       until: isDate(x.until) ? x.until! : "",
       action,

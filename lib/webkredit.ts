@@ -50,7 +50,8 @@ export class Session {
   private cookies = new Map<string, string>();
   account: Account = { name: "", canteen: "", balance: null, currency: "Kč" };
   canteenId = 1;
-  constructor(public base: string) {}
+  public base: string;
+  constructor(base: string) { this.base = base.replace(/^http:/i, "https:"); }
 
   private headers(extra: Record<string, string> = {}) {
     const h: Record<string, string> = { "User-Agent": UA, Accept: "application/json, text/plain, */*", "Accept-Language": "cs-CZ,cs;q=0.9", "X-Requested-With": "XMLHttpRequest", ...extra };

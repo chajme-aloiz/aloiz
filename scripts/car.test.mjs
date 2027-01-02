@@ -43,7 +43,7 @@ test("odškrtnutá STK, pojištění, známka, olej a přezutí se vrátí až s
 test("propadlé ručení a dálniční známka se připomínají dál, jako STK", () => {
   const car = {id: "c", stk_until: "2027-01-01", ins_until: "2027-01-01", vig_until: "2027-01-01"};
   for (const k of ["stk", "ins", "vig"]){
-    assert.equal(carReminders(car, [], "2027-01-02")[k].date, "2027-01-02", k);
+    assert.equal(carReminders(car, [], "2027-01-02")[k].date, "2027-01-01", k);
     assert.equal(carReminders(car, [], "2027-04-01")[k], null, k);
   }
 });

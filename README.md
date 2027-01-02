@@ -68,6 +68,9 @@ npm run dev
 - `supabase/kapesne.sql`: modul Kapesné a Táta Banka (výpočty a tarif `lib/pocket.js`, server `lib/pocket-server.ts`, testy `scripts/pocket.test.mjs`). Spouští se i v novém projektu po `schema.sql`; bez něj se modul v aplikaci neukáže.
 - `supabase/rozvrh.sql`: modul Rozvrh (pravidla `lib/timetable.js`, stažení ze školy a upozornění `lib/timetable-server.ts`, zápis `app/api/timetable`). Spouští se i v novém projektu po `schema.sql`; bez něj se modul v aplikaci neukáže.
 - `supabase/zmeny-rodiny.sql` a `supabase/soubeh-a-email.sql`: odchod, připojení a zrušení účtu bez ztráty dat, souběžné úpravy, návrat změny od AI a ověření dalších e-mailových adres (testy `scripts/merge-row.test.mjs`, `scripts/mail-auth.test.mjs`). Spouští se **jako poslední**, i v novém projektu a po každém opakovaném spuštění starších souborů pro rodinu.
+- `supabase/rychlost-a-prava.sql`: rychlejší pravidla přístupu (podmínky jednou za dotaz, indexy), zákaz zápisu do `ai_usage` z aplikace a Auto jen ke čtení po konci tarifu (`module_access`). Spouští se až za dvěma předchozími, jde spustit opakovaně.
+- Testy: `.github/workflows/testy.yml` při každé změně pustí `scripts/*.test.mjs`, typy, sestavení a zkoušku rodiny na čisté databázi (`scripts/db/zkouska.sh`, pořadí SQL v `scripts/db/poradi.txt`; nový SQL soubor tam připište).
+- `REVIEW_CODE` (Vercel, Secret): kód k účtu recenzenta Google Play (`REVIEW_EMAILS`). Bez něj se účet otevře jen zadáním e-mailu; stejný kód patří do Play Console > Přístup k aplikaci.
 - `supabase/schema.sql`: tabulky a pravidla, aby každý viděl jen data své rodiny.
 - `supabase/rodina.sql`: společná rodina pro víc účtů, pozvánky, vlastní pojmenování členů. V novém projektu už je obsažené ve `schema.sql`.
 - `supabase/stridava-pece.sql`: střídavá péče, společné děti dvou rodin. V novém projektu už je obsažené ve `schema.sql`.

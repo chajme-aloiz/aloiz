@@ -1,0 +1,49 @@
+# Kontrola každé změny: testy, typy, sestavení a databáze postavená ze supabase/*.sql se zkouškou rodiny.
+name: Testy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apka:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test scripts/*.test.mjs
+      - run: npx tsc --noEmit
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://localhost:8000
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: zkouska
+          SUPABASE_SERVICE_ROLE_KEY: zkouska
+  databaze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: supabase/postgres:17.6.1.054
+        env:
+          POSTGRES_PASSWORD: zkouska
+        ports: ["54322:5432"]
+        options: --health-cmd "pg_isready -U postgres -h localhost" --health-interval 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: scripts/db/zkouska.sh
+        env:
+          DATABASE_URL: postgresql://supabase_admin:zkouska@localhost:54322/postgres

@@ -52,3 +52,7 @@ export async function sendToUserDetailed(db: SupabaseClient, userId: string, msg
   }));
   return { ok, total: list.length, results };
 }
+
+/** Nedošlo to na žádné zařízení jen kvůli výpadku (síť, přetížená služba prohlížeče)? Pak má smysl to zkusit znovu. */
+export const pushRetry = (r: { ok: number; results: PushResult[] }) =>
+  !r.ok && r.results.some((x) => x.status === "fail" && (!x.code || x.code === 408 || x.code === 429 || x.code >= 500));
