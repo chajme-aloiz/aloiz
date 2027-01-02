@@ -1411,8 +1411,10 @@ html.hasbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .drawerin{padding:26px 10px 14px}
 .drawgrid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px;border-radius:20px}
 @media (max-height:520px){.drawgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.drawmod{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:0;border:none;background:transparent;color:var(--ink);font-size:14px;font-weight:500;line-height:1.2;text-align:center}
+.drawmod{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:0;border:none;background:transparent;color:var(--ink);font-size:14px;font-weight:500;line-height:1.2;text-align:center}
 .drawmod .modic,.modghost{position:relative;width:56px;height:56px;border-radius:18px;transition:transform .15s,box-shadow .15s}
+/* Klepnout jde i do mezery mezi ikonami */
+.drawmod::after{content:"";position:absolute;inset:-8px -3px}
 .drawmod:active .modic{transform:scale(.94)}
 .drawmod .tabn{top:-5px;inset-inline-start:auto;inset-inline-end:-5px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
 .drawmod .tabdot{top:0;inset-inline-end:0}
