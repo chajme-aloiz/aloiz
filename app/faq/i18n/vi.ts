@@ -270,7 +270,7 @@ const FAQ: FaqCat[] = [
     "id": "navyky",
     "q": "Thói quen hoạt động thế nào?",
     "a": [
-     "Ở màn hình Hôm nay, chạm **Hôm nay** ở dưới thêm lần nữa và trong ngăn kéo, mở **Thói quen**. Với **+** bạn thêm thói quen mới: **Hoàn thành** (tập thể dục, đọc sách), **Số lượng** (8 cốc nước) hoặc **Giảm bớt** (đồ ngọt tối đa hai lần một tuần). Chọn ngày hoặc số lần mỗi tuần và giờ nhắc nếu muốn. Trong thông báo chỉ cần chạm Đã xong.",
+     "Ở màn hình Hôm nay, chạm **Hôm nay** ở dưới thêm lần nữa và trong ngăn kéo, mở **Thói quen**. Với **+** bạn thêm thói quen mới: **Hoàn thành** (tập thể dục, đọc sách), **Số lượng** (8 cốc nước) hoặc **Giảm bớt** (đồ ngọt tối đa hai lần một tuần). Chọn ngày hoặc số lần mỗi tuần và giờ nhắc nếu muốn. Trong thông báo chỉ cần chạm Đã xong. Với **Tránh**, bạn theo dõi điều mình không muốn làm trong một thời gian, ví dụ một tháng không mua đồ ngọt, và chỉ ghi lại ngày không giữ được.",
      "Mỗi ngày bạn chỉ cần đánh dấu. Trong thói quen bạn thấy tỷ lệ hoàn thành, chuỗi dài nhất và từng ngày trong tháng, trong menu **≡** còn có tổng kết năm. Ngày ốm không tính, còn kỳ nghỉ thì bỏ qua bằng **Không tính những ngày**. Bạn cũng có thể viết “hôm nay đã tập thể dục” vào **+** hoặc qua WhatsApp, mình sẽ ghi lại (1 Lojzík). Bạn cũng có thể tạo thói quen mới như vậy, ví dụ “thói quen: tập thể dục ba lần một tuần”.",
      "Bạn cũng có thể theo dõi thói quen của con và thêm phần thưởng cho một tuần hoàn thành trong Tiền tiêu vặt (Tiền tiêu vặt có từ gói Gia đình). Ở Hôm nay chỉ có một dòng nhắc ngắn rằng hôm đó có thói quen. **Thói quen** có trong mọi gói trả phí, ngay từ gói Tiêu chuẩn."
     ]

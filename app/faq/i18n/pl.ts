@@ -270,7 +270,7 @@ const FAQ: FaqCat[] = [
     "id": "navyky",
     "q": "Jak działają Nawyki?",
     "a": [
-     "Na ekranie Dziś stuknij na dole jeszcze raz **Dziś** i w szufladzie otwórz **Nawyki**. Przez **+** dodasz nowy: **Wykonać** (ćwiczyć, czytać), **Ilość** (8 szklanek wody) albo **Ograniczyć** (słodycze najwyżej dwa razy w tygodniu). Wybierasz dni albo ile razy w tygodniu, a jeśli chcesz, także godzinę przypomnienia. W powiadomieniu wystarczy stuknąć Zrobione.",
+     "Na ekranie Dziś stuknij na dole jeszcze raz **Dziś** i w szufladzie otwórz **Nawyki**. Przez **+** dodasz nowy: **Wykonać** (ćwiczyć, czytać), **Ilość** (8 szklanek wody) albo **Ograniczyć** (słodycze najwyżej dwa razy w tygodniu). Wybierasz dni albo ile razy w tygodniu, a jeśli chcesz, także godzinę przypomnienia. W powiadomieniu wystarczy stuknąć Zrobione. Przez **Unikać** pilnujesz tego, czego przez jakiś czas nie chcesz robić, na przykład miesiąc bez kupowania słodyczy, i zapisujesz tylko dzień, w którym się nie uda.",
      "Codziennie tylko odhaczasz. W nawyku zobaczysz skuteczność, najdłuższą serię i miesiąc dzień po dniu, a w menu **≡** także przegląd roku. Dni choroby się nie liczą, a urlop pominiesz przez **Nie licz dni**. Możesz też napisać w **+** albo na WhatsAppie „dziś był trening”, a ja to zapiszę (1 Lojzík). Tak samo założysz nowy, na przykład „nawyk: ćwiczyć trzy razy w tygodniu”.",
      "Nawyki możesz prowadzić także dzieciom i w Kieszonkowym dodać im nagrodę za zaliczony tydzień (Kieszonkowe jest od planu Rodzina). Na Dziś jest tylko krótka wzmianka, że na ten dzień są jakieś nawyki. **Nawyki** należą do każdego płatnego planu, już od planu Standard."
     ]
