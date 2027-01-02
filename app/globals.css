@@ -1557,6 +1557,10 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .carlostbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .carkmbtn{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
 .carkmbtn .btn{flex:1 1 150px;justify-content:center}
+.fuelfull{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.fuelfull .rclinechk{border:0;min-height:44px}
+.fuelfull .info{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}
+.fuelfull .tip{top:42px}
 .fuelchart{display:flex;gap:8px;padding:14px 0 8px}
 .fuelscale{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:20px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;text-align:end}
 .fuelplot{flex:1;min-width:0}
