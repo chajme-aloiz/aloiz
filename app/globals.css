@@ -2374,6 +2374,8 @@ html.hashero .fab:not(.open){z-index:2}
 /* ---------- Návyky (1. 1. 2027) ---------- */
 /* Dnes: jen tenký řádek, že na dnešek nějaké návyky jsou */
 .hbline{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin:0 0 10px;padding:0 4px;border:0;background:none;color:var(--muted);font:inherit;font-size:15px;text-align:start;cursor:pointer}
+.todaycard .hbline{min-height:44px;margin:4px 0 0;padding:0}
+.todaycard .hbline + .sec{margin-top:2px}
 .hbline>span{flex:1;min-width:0}
 .hbline>svg{flex:none}
 .hbline>svg:first-child{color:var(--rasp)}
