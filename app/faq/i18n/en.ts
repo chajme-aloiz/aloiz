@@ -442,7 +442,7 @@ const FAQ: FaqCat[] = [
     "id": "email",
     "q": "How do I send Aloiz an email?",
     "a": [
-     "Forward it to **aloiz@aloiz.eu** from the address you use in Aloiz. You can add your other addresses in Settings > Forwarding emails. In a moment, the entries appear in the app. Personal things from a forwarded email belong to the person it was originally meant for."
+     "Forward it to **aloiz@aloiz.eu** from the address you use in Aloiz. You can add your other addresses in Settings > Forwarding emails. You confirm each one with a link that Aloiz sends to it. In a moment, the entries appear in the app. Personal things from a forwarded email belong to the person it was originally meant for."
     ]
    },
    {

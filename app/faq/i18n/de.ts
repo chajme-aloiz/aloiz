@@ -442,7 +442,7 @@ const FAQ: FaqCat[] = [
     "id": "email",
     "q": "Wie schicke ich Aloiz eine E-Mail?",
     "a": [
-     "Leite sie an **aloiz@aloiz.eu** weiter, von der Adresse, die du in Aloiz hast. Weitere eigene Adressen fügst du unter Einstellungen > E-Mails weiterleiten hinzu. Kurz darauf erscheinen die Einträge in der App. Persönliches aus einer weitergeleiteten E-Mail gehört der Person, für die sie ursprünglich bestimmt war."
+     "Leite sie an **aloiz@aloiz.eu** weiter, von der Adresse, die du in Aloiz hast. Weitere eigene Adressen fügst du unter Einstellungen > E-Mails weiterleiten hinzu. Jede bestätigst du über einen Link, den Aloiz dorthin schickt. Kurz darauf erscheinen die Einträge in der App. Persönliches aus einer weitergeleiteten E-Mail gehört der Person, für die sie ursprünglich bestimmt war."
     ]
    },
    {

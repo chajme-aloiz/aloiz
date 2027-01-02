@@ -442,7 +442,7 @@ const FAQ: FaqCat[] = [
     "id": "email",
     "q": "Aloiz’e nasıl e-posta gönderirim?",
     "a": [
-     "Aloiz’de kayıtlı adresinden **aloiz@aloiz.eu** adresine ilet. Diğer adreslerini Ayarlar > E-posta iletme’de eklersin. Kısa süre içinde kayıtlar uygulamada görünür. İletilen bir e-postadaki kişisel şeyler, e-postanın başlangıçta kime gönderildiyse ona aittir."
+     "Aloiz’de kayıtlı adresinden **aloiz@aloiz.eu** adresine ilet. Diğer adreslerini Ayarlar > E-posta iletme’de eklersin. Her birini, Aloiz’in o adrese gönderdiği bağlantıyla onaylarsın. Kısa süre içinde kayıtlar uygulamada görünür. İletilen bir e-postadaki kişisel şeyler, e-postanın başlangıçta kime gönderildiyse ona aittir."
     ]
    },
    {

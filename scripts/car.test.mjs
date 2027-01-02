@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { carReminders, readTaskLink, reminderAgain, taskLink, tireState } from "../lib/car.js";
+import { carReminders, readTaskLink, reminderAgain, taskLink, taskUpdate, tireState } from "../lib/car.js";
 
 test("pneumatiky bez údajů nemají stav, rok koupě nahradí rok výroby", () => {
   assert.equal(tireState({size: "205/55 R16", dot: null, depth: null, bought: ""}, "summer", "2026-12-31"), "");
@@ -38,4 +38,21 @@ test("odškrtnutá STK, pojištění, známka, olej a přezutí se vrátí až s
   const next = {...car, stk_until: "2029-01-20", ins_until: "2028-01-20", vig_until: "2028-01-10"}, oil = [...logs, {car_id: "c", kind: "servis", oil: true, day: "2027-01-05"}];
   for (const k of ["stk", "ins", "vig", "oil"]) assert.equal(again(k, next, oil, taskLink("x", was[k]), "2027-01-02", "2027-01-06"), true, k);
   assert.equal(again("swap", car, logs, taskLink("x", was.swap), "2027-01-02", "2027-10-16"), true);
+});
+
+test("propadlé ručení a dálniční známka se připomínají dál, jako STK", () => {
+  const car = {id: "c", stk_until: "2027-01-01", ins_until: "2027-01-01", vig_until: "2027-01-01"};
+  for (const k of ["stk", "ins", "vig"]){
+    assert.equal(carReminders(car, [], "2027-01-02")[k].date, "2027-01-02", k);
+    assert.equal(carReminders(car, [], "2027-04-01")[k], null, k);
+  }
+});
+test("co si člověk u úkolu auta upravil, zůstane do nového termínu", () => {
+  const want = {date: "2027-01-05", cycle: "2027-02-01"}, link = readTaskLink("x|2027-01-04|2027-02-01"), title = "Zaplatit ručení (Fabia) do 1. 2. 2027";
+  const up = (task, w = want, n = "") => taskUpdate({id: "x", date: "2027-01-04", title, note: "", ...task}, w, link, title, n);
+  assert.deepEqual(up({}), {date: "2027-01-05"});
+  assert.equal(up({date: "2027-01-20"}), null);
+  assert.equal(up({date: "2027-01-05", note: "volat Petrovi", title: "Ručení, volat Petrovi"}), null);
+  assert.deepEqual(up({date: "2027-01-05", note: "nejpozději při 12 000 km"}, want, "nejpozději při 15 000 km"), {note: "nejpozději při 15 000 km"});
+  assert.deepEqual(up({date: "2027-01-20", note: "volat Petrovi"}, {date: "2028-01-02", cycle: "2028-02-01"}), {date: "2028-01-02"});
 });

@@ -442,7 +442,7 @@ const FAQ: FaqCat[] = [
     "id": "email",
     "q": "Làm sao để gửi email cho Aloiz?",
     "a": [
-     "Chuyển tiếp đến **aloiz@aloiz.eu** từ địa chỉ bạn dùng trong Aloiz. Bạn thêm các địa chỉ khác của mình trong Cài đặt > Chuyển tiếp email. Lát sau các mục sẽ hiện trong ứng dụng. Việc cá nhân trong email chuyển tiếp thuộc về người nhận ban đầu của email đó."
+     "Chuyển tiếp đến **aloiz@aloiz.eu** từ địa chỉ bạn dùng trong Aloiz. Bạn thêm các địa chỉ khác của mình trong Cài đặt > Chuyển tiếp email. Bạn xác nhận từng địa chỉ bằng liên kết mà Aloiz gửi đến đó. Lát sau các mục sẽ hiện trong ứng dụng. Việc cá nhân trong email chuyển tiếp thuộc về người nhận ban đầu của email đó."
     ]
    },
    {

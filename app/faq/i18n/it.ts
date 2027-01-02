@@ -442,7 +442,7 @@ const FAQ: FaqCat[] = [
     "id": "email",
     "q": "Come mando un’email ad Aloiz?",
     "a": [
-     "Inoltrala a **aloiz@aloiz.eu** dall’indirizzo che usi in Aloiz. Altri tuoi indirizzi li aggiungi in Impostazioni > Inoltro email. Dopo poco le voci compaiono nell’app. Le cose personali di un’email inoltrata appartengono alla persona a cui era destinata in origine."
+     "Inoltrala a **aloiz@aloiz.eu** dall’indirizzo che usi in Aloiz. Altri tuoi indirizzi li aggiungi in Impostazioni > Inoltro email. Ognuno lo confermi con un link che Aloiz gli invia. Dopo poco le voci compaiono nell’app. Le cose personali di un’email inoltrata appartengono alla persona a cui era destinata in origine."
     ]
    },
    {

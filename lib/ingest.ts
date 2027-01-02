@@ -96,6 +96,8 @@ type IngestInput = {
   target?: Target;
   /** „Kam s tím?“ po čtení, které nic nenašlo: jeho Lojzík platí i pro toto čtení (lib/lojzik.ts, freeAgain) */
   again?: string;
+  /** E-mail, u kterého se nepotvrdilo, že opravdu přišel z uvedené schránky (lib/mail-auth.js): nic se neuloží ani nezmění bez schválení */
+  unverified?: boolean;
   /** Poznat i školní rozvrh hodin (jen z aplikace, která ho pak pošle ke čtení modulu Rozvrh) */
   timetable?: boolean;
 };
@@ -108,13 +110,13 @@ export async function ingest(db: Db, profile: Profile, input: IngestInput): Prom
   // Otevřená aplikace si záznamy znovu načte; a ukáže okno Nové záznamy.
   const n = r.direct.length + r.updated.length + r.review.length;
   const rc = r.receipts?.length || 0, sb = r.subs?.length || 0, car = r.cars || 0;
-  const autoTypes: string[] = Array.isArray(profile.auto_types) ? profile.auto_types : [];
-  const approvalTypes: string[] = Array.isArray(profile.approval_types) ? profile.approval_types : [];
+  const autoTypes: string[] = !input.unverified && Array.isArray(profile.auto_types) ? profile.auto_types : [];
+  const approvalTypes: string[] = input.unverified ? ["receipt", "sub", "car"] : Array.isArray(profile.approval_types) ? profile.approval_types : [];
   const moduleApproval = (!!rc && approvalTypes.includes("receipt") && !autoTypes.includes("receipt"))
     || (!!sb && approvalTypes.includes("sub") && !autoTypes.includes("sub"))
     || (!!car && approvalTypes.includes("car") && !autoTypes.includes("car"));
   const needsApproval = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind)
-    || !!moduleApproval
+    || !!moduleApproval || (!!input.unverified && r.review.length > 0)
     || r.review.some((i) => i.action === "new" && approvalTypes.includes(i.type));
   const needsCheck = !!r.needsCheck || (!!rc && !autoTypes.includes("receipt"))
     || (!!sb && !autoTypes.includes("sub")) || (!!car && !autoTypes.includes("car"));
@@ -209,10 +211,10 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   // Celostátní prázdniny a státní svátky Aloiz ukazuje sám, ze zprávy je neukládáme (ani ke schválení)
   // Účtenky: správci a placené tarify (lib/receipts.ts), ze školních systémů nikdy
   const school0 = ["bakalari", "edupage", "skolaonline", "twigsee"].includes(input.kind);
-  const autoTypes: string[] = Array.isArray(profile.auto_types) ? profile.auto_types : [];
+  const autoTypes: string[] = !input.unverified && Array.isArray(profile.auto_types) ? profile.auto_types : [];
   const approvalTypes: string[] = Array.isArray(profile.approval_types) ? profile.approval_types : [];
   const captureMode = (type: string): "direct" | "dot" | "approval" =>
-    school0 ? "approval" : autoTypes.includes(type) ? "direct" : approvalTypes.includes(type) ? "approval" : "dot";
+    school0 || input.unverified ? "approval" : autoTypes.includes(type) ? "direct" : approvalTypes.includes(type) ? "approval" : "dot";
   let found: FoundReceipt[] = [];
   const onReceipts = !school0 && await receiptsFor(db, profile) ? (r: FoundReceipt[]) => { found = r; } : undefined;
   // Předplatné: tarif Zlatá klasika a vyšší (lib/subs-server.ts), ze školních systémů nikdy
@@ -389,6 +391,8 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
     const direct: Found[] = [], updated: Found[] = [], review: Found[] = [];
     const approval = fresh.filter((i) => !school && captureMode(i.type) === "approval");
     const stored = fresh.filter((i) => !approval.includes(i));
+    if (input.unverified) approval.push(...rest.filter((i) => i.action !== "new" && byId.has(i.matchId)));
+    const changes = input.unverified ? [] : rest;
     const certainDirect = stored.filter((i) => auto.includes(i.type) && isCertain(i) && !findDup(i, existing));
     const rows = stored.map((i) => {
       // Kde není poznat, pro koho to je, patří záznam tomu, kdo ho zadal („Já“), bez upozornění
@@ -411,13 +415,13 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
       if (r.error) throw new Error("approval inbox insert failed: " + r.error.message);
       review.push(...approval);
     }
-    for (const i of rest.filter((x) => x.action === "update" && byId.has(x.matchId))) {
+    for (const i of changes.filter((x) => x.action === "update" && byId.has(x.matchId))) {
       const id = await applyUpdate(db, i, byId.get(i.matchId)!, profile.id, input.label, sourceId, now, L.untitled);
       if (!id) continue;
       await db.from("items").update({ review: mark("change", i.change) }).eq("id", id);
       updated.push(i);
     }
-    for (const i of rest.filter((x) => x.action === "cancel" && byId.has(x.matchId))) {
+    for (const i of changes.filter((x) => x.action === "cancel" && byId.has(x.matchId))) {
       const row = byId.get(i.matchId)!;
       const occ = isRepeat(row.repeat_rule) && i.occurrence ? i.occurrence : "";
       const r = await db.from("items").update({ review: mark("cancel", i.change, occ) }).eq("id", row.id);
@@ -472,6 +476,10 @@ const mark = (k: string, text?: string, occ?: string) =>
 /** Provede změnu uložené položky (přesun, jiné místo...). U jednoho termínu opakované akce ho vynechá a založí samostatnou položku.
  *  Vrací id záznamu, který se změnil nebo vznikl, nebo false. */
 async function applyUpdate(db: Db, i: Found, row: Row, userId: string, label: string, sourceId: string | null, now: number, untitled: string) {
+  // Původní podoba, ať jde změna vrátit (Ke kontrole > Vrátit původní); bez soubeh-a-email.sql sloupec prev není
+  const { data: full } = await db.from("items").select("*").eq("id", row.id).maybeSingle();
+  if (!full) return false;
+  const keepPrev = "prev" in full, before = /^change/.test(full.review || "") ? full.prev?.was : null;
   const plan = planChange(i, rowShape(row));
   if (plan.patch) {
     const p = plan.patch;
@@ -480,10 +488,12 @@ async function applyUpdate(db: Db, i: Found, row: Row, userId: string, label: st
       ...(p.endDate || p.endTime || row.end_date || row.end_time ? { end_date: p.endDate, end_time: p.endTime } : {}),
       ...(p.until ? { repeat_until: p.until } : {}), ...(sourceId ? { source_id: sourceId } : {}),
     };
+    const was = Object.fromEntries([...Object.keys(upd), "for_parents", "for_kids"].filter((k) => k in full).map((k) => [k, full[k]]));
+    const prev = keepPrev ? { review: mark("change", i.change), prev: { of: row.id, was: { ...was, ...before } } } : {};
     // Pro koho podle AI (Rodiče, Děti, Celá rodina); bez spuštěných dospeli.sql / deti-spolecne.sql jen člen
     const decided = !!(i.childId || i.forParents || i.forKids);
-    let r = await db.from("items").update(decided ? { ...upd, for_parents: !!p.forParents, for_kids: !!p.forKids } : upd).eq("id", row.id);
-    if (r.error && decided) r = await db.from("items").update(upd).eq("id", row.id);
+    let r = await db.from("items").update(decided ? { ...upd, ...prev, for_parents: !!p.forParents, for_kids: !!p.forKids } : { ...upd, ...prev }).eq("id", row.id);
+    if (r.error && decided) r = await db.from("items").update({ ...upd, ...prev }).eq("id", row.id);
     if (r.error) { console.error("ingest update failed", r.error.message); return false; }
   }
   if (plan.skip) {
@@ -492,7 +502,8 @@ async function applyUpdate(db: Db, i: Found, row: Row, userId: string, label: st
   }
   if (plan.add) {
     const a = plan.add;
-    const r = await db.from("items").insert(toRow({ ...i, ...a, id: i.id, type: row.type === "donest" ? "ukol" : row.type, repeat: "", until: "" }, userId, label, sourceId, now, untitled));
+    const added: Row = toRow({ ...i, ...a, id: i.id, type: row.type === "donest" ? "ukol" : row.type, repeat: "", until: "" }, userId, label, sourceId, now, untitled);
+    const r = await db.from("items").insert(keepPrev ? { ...added, review: mark("change", i.change), prev: { of: row.id, was: { skip_dates: full.skip_dates || [] } } } : added);
     if (r.error) { console.error("ingest add failed", r.error.message); return false; }
     if (plan.patch || plan.skip) await markAuthor(db, row.id as string, userId, "edited");
     return i.id;

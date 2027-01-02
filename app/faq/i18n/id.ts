@@ -442,7 +442,7 @@ const FAQ: FaqCat[] = [
     "id": "email",
     "q": "Bagaimana cara mengirim email ke Aloiz?",
     "a": [
-     "Teruskan ke **aloiz@aloiz.eu** dari alamat yang kamu pakai di Aloiz. Alamatmu yang lain bisa ditambahkan di Setelan > Meneruskan email. Sebentar kemudian catatannya muncul di aplikasi. Hal-hal pribadi dari email yang diteruskan menjadi milik orang yang semula dituju."
+     "Teruskan ke **aloiz@aloiz.eu** dari alamat yang kamu pakai di Aloiz. Alamatmu yang lain bisa ditambahkan di Setelan > Meneruskan email. Setiap alamat kamu konfirmasi lewat tautan yang dikirim Aloiz ke sana. Sebentar kemudian catatannya muncul di aplikasi. Hal-hal pribadi dari email yang diteruskan menjadi milik orang yang semula dituju."
     ]
    },
    {

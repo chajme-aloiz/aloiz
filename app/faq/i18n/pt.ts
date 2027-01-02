@@ -442,7 +442,7 @@ const FAQ: FaqCat[] = [
     "id": "email",
     "q": "Como mando um e-mail para o Aloiz?",
     "a": [
-     "Encaminhe para **aloiz@aloiz.eu** do endereço que você usa no Aloiz. Seus outros endereços você adiciona em Configurações > Encaminhar e-mails. Em instantes, os itens aparecem no app. As coisas pessoais de um e-mail encaminhado ficam para quem era o destinatário original."
+     "Encaminhe para **aloiz@aloiz.eu** do endereço que você usa no Aloiz. Seus outros endereços você adiciona em Configurações > Encaminhar e-mails. Cada um você confirma com um link que o Aloiz envia para ele. Em instantes, os itens aparecem no app. As coisas pessoais de um e-mail encaminhado ficam para quem era o destinatário original."
     ]
    },
    {

@@ -180,10 +180,17 @@ async function statementTask(db: SupabaseClient, userId: string, month: string, 
 const catsKey = (family: string) => "cats:" + family;
 async function loadCats(db: SupabaseClient, family: string): Promise<Cats> {
   const none = { cats: [], names: {}, gone: {} };
-  const r = await db.from("expense_rules").select("id,data").eq("family_id", family).eq("key", catsKey(family)).maybeSingle();
+  // Kdo se připojil i s vlastními kategoriemi, přinesl druhý řádek (supabase/zmeny-rodiny.sql): sečtou se, u sporu platí rodinné
+  const r = await db.from("expense_rules").select("id,key,data").eq("family_id", family).like("key", "cats:%");
   if (r.error) { if (missing(r.error)) return none; throw fail("cats", r.error); }
-  if (!r.data) return none;
-  try { const d = JSON.parse(open(r.data.data, bind(r.data.id))) as { list?: OwnCat[] } & Partial<Cats>; return { cats: d.list || [], names: d.names || {}, gone: d.gone || {} }; } catch { throw new Error("expense cats unreadable"); }
+  const rows = (r.data || []).sort((a, b) => Number(b.key === catsKey(family)) - Number(a.key === catsKey(family)));
+  try {
+    return rows.reduce<Cats>((sum, row) => {
+      const d = JSON.parse(open(row.data, bind(row.id))) as { list?: OwnCat[] } & Partial<Cats>;
+      const gone = Object.fromEntries(Object.entries(d.gone || {}).filter(([id]) => row === rows[0] || !FIXED.includes(id)));
+      return { cats: [...sum.cats, ...(d.list || []).filter((c) => !sum.cats.some((x) => x.id === c.id))], names: { ...d.names, ...sum.names }, gone: { ...gone, ...sum.gone } };
+    }, none);
+  } catch { throw new Error("expense cats unreadable"); }
 }
 async function storeCats(db: SupabaseClient, userId: string, family: string, c: Cats) {
   const old = await db.from("expense_rules").select("id").eq("family_id", family).eq("key", catsKey(family)).maybeSingle();
@@ -191,6 +198,9 @@ async function storeCats(db: SupabaseClient, userId: string, family: string, c: 
   const id = (old.data?.id as string) || randomUUID(), data = seal(JSON.stringify({ list: c.cats, names: c.names, gone: c.gone }), bind(id));
   const r = old.data ? await db.from("expense_rules").update({ data }).eq("id", id) : await db.from("expense_rules").insert({ id, user_id: userId, family_id: family, key: catsKey(family), data });
   if (r.error) throw fail("cats", r.error);
+  // Přinesené kategorie už jsou sečtené v rodinném řádku
+  const rest = await db.from("expense_rules").delete().eq("family_id", family).like("key", "cats:%").neq("key", catsKey(family));
+  if (rest.error) throw fail("cats", rest.error);
 }
 const FIXED = [...EX_CATS, ...EX_INS];
 /** Kategorie, které má rodina právě teď */
@@ -245,10 +255,13 @@ async function loadBook(db: SupabaseClient, family: string): Promise<Book> {
   return { ...book, rules: Object.fromEntries(Object.entries(all).filter(([, r]) => !lostCat(r.c, book)).map(([k, r]) => [k, { ...r, c: liveCat(r.c, book) }])) };
 }
 export async function loadRules(db: SupabaseClient, family: string): Promise<Rules> {
-  const rows = await all<{ id: string; data: string }>("rules", (a, b) => db.from("expense_rules").select("id,data").eq("family_id", family).neq("key", limitKey(family)).neq("key", catsKey(family)).order("id").range(a, b));
+  const rows = await all<{ id: string; key: string; data: string }>("rules", (a, b) => db.from("expense_rules").select("id,key,data").eq("family_id", family).not("key", "like", "limit:%").not("key", "like", "cats:%").order("id").range(a, b));
   const out: Rules = {};
   for (const r of rows) {
-    try { const d = JSON.parse(open(r.data, bind(r.id))) as { n: string; c: string; ai?: boolean }; out[d.n] = { c: nowCat(d.c), ...(d.ai ? { ai: true } : {}) }; } catch { console.error("expense rule unreadable", r.id); }
+    try { const d = JSON.parse(open(r.data, bind(r.id))) as { n: string; c: string; ai?: boolean };
+      // Zařazení, které přinesl nový člen, nepřepíše to rodinné
+      if (Object.hasOwn(out, d.n) && r.key !== fingerprint("rule|" + family + "|" + d.n)) continue;
+      out[d.n] = { c: nowCat(d.c), ...(d.ai ? { ai: true } : {}) }; } catch { console.error("expense rule unreadable", r.id); }
   }
   return out;
 }
@@ -671,18 +684,6 @@ export async function exportExpenses(db: SupabaseClient, userId: string) {
       return !d || d.hide || r.src === "auto" ? [] : [{ day: r.day, amount: d.amount, currency: d.cur, name: d.name, category: named(book).find((c) => c.id === liveCat(d.cat, book))?.name || liveCat(d.cat, book), member_id: d.kid || "", note: d.note || "", from: r.src, cash: !!d.cash, private: r.private }];
     });
   } catch (e) { console.error((e as Error).message); return null; }
-}
-
-/** Zrušení účtu: rodinné pohyby převezme jiný dospělý s plným přístupem, soukromé zmizí s účtem. */
-export async function releaseExpenses(db: SupabaseClient, userId: string) {
-  const heir = await heirOf(db, userId);
-  if (!heir) return true;
-  for (const table of ["expenses", "expense_rules"]) {
-    const q = db.from(table).update({ user_id: heir.id }).eq("user_id", userId).eq("family_id", heir.family);
-    const r = await (table === "expenses" ? q.eq("private", false) : q);
-    if (r.error && !missing(r.error)) { console.error("expenses handover failed", r.error.message); return false; }
-  }
-  return true;
 }
 export const validIds = (x: unknown): x is string[] => Array.isArray(x) && x.length > 0 && x.length <= 20 && x.every((s) => typeof s === "string" && s.length <= 140 && s.split(":").every((p) => ID.test(p)));
 
