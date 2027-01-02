@@ -38,9 +38,15 @@ test("množství", () => {
   assert.equal(H.dayState(h, recs({ "09": 8 }), "2027-01-09", T), "done");
   assert.deepEqual(H.tapped(h, { n: 3 }), { n: 4, skip: false });
 });
-test("třikrát týdně: po týdnech, zkrácený týden má menší cíl", () => {
-  const h = { ...base, freq: "week", times: 3, start_day: "2027-01-01" };
-  // 1.–3. 1. (pá–ne) = 3 dny ze 7 → cíl 1
+test("třikrát týdně: po týdnech, v kratším prvním týdnu platí zvolený cíl", () => {
+  const full = { ...base, freq: "week", times: 3, start_day: "2027-01-01" }, h = { ...full, days: [1] };
+  // 1.–3. 1. (pá–ne): bez volby celý cíl, nejvýš ale tolik, kolik zbývá dnů
+  assert.deepEqual(H.firstPeriod(full), { to: "2027-01-03", max: 3 });
+  assert.equal(H.firstPeriod({ ...full, start_day: "2027-01-04" }), null);
+  assert.equal(H.periodState(full, recs({ "02": 1 }), "2027-01-02", T).need, 3);
+  assert.equal(H.periodState({ ...full, start_day: "2027-01-02" }, recs({}), "2027-01-02", T).need, 2);
+  assert.equal(H.periodState({ ...full, end_day: "2027-01-05" }, recs({}), "2027-01-04", T).need, 2);
+  assert.equal(H.periodState(h, recs({}), "2027-01-05", T).need, 3);
   assert.equal(H.periodState(h, recs({ "02": 1 }), "2027-01-02", T).need, 1);
   const r = recs({ "02": 1, "04": 1, "06": 1 });
   assert.equal(H.periodState(h, r, T, T).state, "open");
