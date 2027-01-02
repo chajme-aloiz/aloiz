@@ -1,13 +1,15 @@
-// GET /api/push/setup: jednorázový pomocník pro nastavení upozornění.
+// GET /api/push/setup (jen pro správce, otevírá se z /admin): jednorázový pomocník pro nastavení upozornění.
 // Pokaždé vyrobí NOVÉ náhodné klíče (nastavené klíče nikdy neukazuje), takže je bezpečné ho otevřít.
 import webpush from "web-push";
 import { randomBytes } from "crypto";
+import { setupAllowed, setupDenied } from "@/lib/admin-setup";
 
 export const dynamic = "force-dynamic";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export function GET(req: Request) {
+  if (!setupAllowed(req)) return setupDenied();
   const { publicKey, privateKey } = webpush.generateVAPIDKeys();
   const cron = randomBytes(24).toString("hex").replace(/[^a-z0-9]/g, "");
   const origin = new URL(req.url).origin;

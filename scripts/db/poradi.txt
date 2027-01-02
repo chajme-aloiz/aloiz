@@ -67,3 +67,4 @@ navyky.sql
 zmeny-rodiny.sql
 soubeh-a-email.sql
 rychlost-a-prava.sql
+opravy-34-48.sql

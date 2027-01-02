@@ -1,7 +1,8 @@
-// /api/messenger/setup?key=<MESSENGER_VERIFY_TOKEN>: pomocník pro stránku Aloiz na Facebooku.
+// /api/messenger/setup (jen pro správce, otevírá se z /admin): pomocník pro stránku Aloiz na Facebooku.
 // Ukáže, ke které stránce patří klíč MESSENGER_PAGE_TOKEN, a jedním klepnutím zapne příjem zpráv
 // (subscribed_apps) a uvítací tlačítko Začít (aby šlo připojit účet i odkazem s kódem).
 import { GRAPH } from "@/lib/messenger";
+import { setupAllowed, setupDenied } from "@/lib/admin-setup";
 
 export const dynamic = "force-dynamic";
 
@@ -17,13 +18,8 @@ async function graph(path: string, init?: RequestInit) {
   return { ok: r.ok, body } as { ok: boolean; body: Record<string, unknown> & { error?: { message?: string } } };
 }
 
-function allowed(req: Request) {
-  const key = new URL(req.url).searchParams.get("key");
-  return !!process.env.MESSENGER_VERIFY_TOKEN && key === process.env.MESSENGER_VERIFY_TOKEN;
-}
-
 export async function POST(req: Request) {
-  if (!allowed(req)) return new Response("forbidden", { status: 403 });
+  if (!setupAllowed(req)) return setupDenied();
   const f = await req.formData();
   const action = String(f.get("action") || "");
   const pageId = /^\d+$/.test(String(f.get("page") || "")) ? String(f.get("page")) : "me";
@@ -42,13 +38,13 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
-  if (!allowed(req)) return new Response("forbidden", { status: 403 });
+  if (!setupAllowed(req)) return setupDenied();
   return page(req, "");
 }
 
 async function page(req: Request, msg: string) {
   const url = new URL(req.url);
-  const self = url.pathname + "?key=" + encodeURIComponent(url.searchParams.get("key") || "");
+  const self = url.pathname;
   let content = "";
   if (!process.env.MESSENGER_PAGE_TOKEN) content = "<p>Chybí MESSENGER_PAGE_TOKEN ve Vercelu.</p>";
   else {

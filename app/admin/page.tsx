@@ -82,6 +82,7 @@ export default function Semafor() {
       <Kalkulacka />
       <BalancFold />
       <LetakyFold />
+      <Sluzby />
       <Fold title="Semafor připojení">
       <p style={{ color: "var(--muted)", margin: "0 0 14px", fontSize: 14 }}>
         Podle výsledků běžných stažení za posledních 24 h. Nic se kvůli tomu nestahuje navíc.
@@ -190,6 +191,27 @@ function Aktivita() {
 }
 
 /** Akční letáky pro Nákup (zkouška jen pro správce); načtou se až po rozbalení. */
+/** Pomocné stránky k nastavení služeb. Otevřou se jen přihlášenému správci (cookie na hodinu z /api/admin/vstup). */
+function Sluzby() {
+  const [err, setErr] = useState("");
+  const open = async (path: string) => {
+    setErr("");
+    const { data } = await browserClient().auth.getSession();
+    const r = await fetch("/api/admin/vstup", { method: "POST", headers: { Authorization: "Bearer " + (data.session?.access_token || "") } }).catch(() => null);
+    if (r?.ok) location.href = path; else setErr("Nepodařilo se otevřít. Zkus to znovu.");
+  };
+  return (
+    <Fold title="Nastavení služeb">
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {[["Upozornění", "push"], ["Školní systémy", "school"], ["Telegram", "telegram"], ["WhatsApp", "whatsapp"], ["Messenger", "messenger"]].map(([name, k]) => (
+          <button key={k} type="button" className="btn ghost small" onClick={() => open("/api/" + k + "/setup")}>{name}</button>
+        ))}
+      </div>
+      {err && <p role="status">{err}</p>}
+    </Fold>
+  );
+}
+
 function LetakyFold() {
   const [open, setOpen] = useState(false);
   return <Fold title="Akční letáky" onOpen={() => setOpen(true)}>{open && <Letaky />}</Fold>;

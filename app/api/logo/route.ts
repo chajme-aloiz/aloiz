@@ -15,7 +15,9 @@ async function genericFavicon(d: string): Promise<boolean> {
     if (/wp-includes\/images\/w-logo/i.test(loc)) return true;
     const next = new URL(loc, url);
     const host = next.hostname.replace(/^www\./, "");
-    if (host !== own && !host.endsWith("." + own) && !/\.(ico|png|svg|jpe?g|gif|webp)$/i.test(next.pathname)) return true;
+    // Cizí adresu z přesměrování server nikdy neotevírá: obrázek jinde (CDN) je v pořádku, jiná stránka = zaparkovaná doména
+    if (host !== own && !host.endsWith("." + own)) return !/\.(ico|png|svg|jpe?g|gif|webp)$/i.test(next.pathname);
+    if (next.protocol !== "https:" || next.port) return false;
     url = next.toString();
   }
   return false;
@@ -61,6 +63,10 @@ async function fetchIcon(d: string): Promise<{ body: ArrayBuffer; type: string }
 }
 
 export async function GET(req: Request) {
+  // Jen pro apku: obrázek si nemůže poslat přihlášení, prohlížeč ale řekne, že o něj žádá cizí stránka nebo že ho někdo otevřel přímo
+  // (starší iPhony to neposílají, tam rozhodne adresa stránky, ze které žádost přišla)
+  const site = req.headers.get("sec-fetch-site"), from = req.headers.get("referer") || "";
+  if (site ? site !== "same-origin" : !from.startsWith(new URL(req.url).origin + "/")) return new Response(null, { status: 403 });
   const d = cleanDomain(new URL(req.url).searchParams.get("d") || "");
   if (!d) return new Response(null, { status: 400 });
   if (await genericFavicon(d).catch(() => false)) return new Response(null, NONE);
