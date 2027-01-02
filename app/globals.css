@@ -2416,6 +2416,11 @@ html.hashero .fab:not(.open){z-index:2}
 .hbtick.on{border-color:var(--rasp-btn);background:var(--rasp-btn);color:var(--on-rasp)}
 .hbtick.on>svg{width:20px;height:20px}
 .hbtick.bad{color:var(--rasp)}
+.hbbroke{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.hbbroke.on{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.hbstat>.hbbroke{width:100%;min-height:50px;margin-top:16px;border-radius:25px;font-size:16px}
+.hbd.miss>i{color:var(--muted)}
+.hero .hbkinds button{padding-inline:2px;font-size:clamp(12px,3.5vw,15px)}
 .hbfreq{margin:6px 0 0}
 .hbend{margin-top:16px}
 .hbend .note{margin:4px 0 12px}

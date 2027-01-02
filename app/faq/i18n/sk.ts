@@ -270,7 +270,7 @@ const FAQ: FaqCat[] = [
     "id": "navyky",
     "q": "Ako fungujú Návyky?",
     "a": [
-     "Na obrazovke Dnes ťukni dole ešte raz na **Dnes** a v zásuvke otvor **Návyky**. Cez **+** pridáš nový: **Splniť** (cvičiť, čítať si), **Množstvo** (8 pohárov vody) alebo **Obmedziť** (sladké najviac dvakrát týždenne). Vyberieš dni alebo koľkokrát týždenne, a ak chceš, aj čas pripomienky. V upozornení stačí ťuknúť na Hotovo.",
+     "Na obrazovke Dnes ťukni dole ešte raz na **Dnes** a v zásuvke otvor **Návyky**. Cez **+** pridáš nový: **Splniť** (cvičiť, čítať si), **Množstvo** (8 pohárov vody) alebo **Obmedziť** (sladké najviac dvakrát týždenne). Vyberieš dni alebo koľkokrát týždenne, a ak chceš, aj čas pripomienky. V upozornení stačí ťuknúť na Hotovo. Cez **Nerobiť** si strážiš, čo nejaký čas robiť nechceš, napríklad mesiac nekupovať sladké, a zapíšeš len deň, keď to nevyjde.",
      "Každý deň len odškrtneš. V návyku uvidíš úspešnosť, najdlhší rad a mesiac po dňoch, v ponuke **≡** aj ročný prehľad. Dni choroby sa nepočítajú a dovolenku vynecháš cez **Nepočítať dni**. Môžeš aj napísať do **+** alebo na WhatsApp „dnes som cvičil“ a ja to zapíšem (1 Lojzík). Rovnako založíš aj nový, napríklad „návyk cvičiť trikrát týždenne“.",
      "Návyky môžeš viesť aj deťom a vo Vreckovom im za splnený týždeň pridať odmenu (Vreckové je od Zlatej klasiky). Na Dnes je len krátka zmienka, že na dnes nejaké návyky sú. **Návyky** patria ku každému platenému tarifu, už od Pohodindy."
     ]

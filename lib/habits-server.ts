@@ -1,7 +1,7 @@
 // Návyky na serveru: příznaky pro aplikaci, připomínky a večerní řádek, Hotovo z upozornění, zápis větou a předání při zrušení účtu.
 // Zápisy a výpočty dělá aplikace podle lib/habits.js, k tabulkám ji pouští databáze (supabase/navyky.sql).
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { HABIT_MAX, HABIT_TIER, byPeriod, ended, goalOf, isDone, periodOf, periodState, readNewHabits, waiting } from "@/lib/habits.js";
+import { HABIT_MAX, HABIT_TIER, byPeriod, ended, goalOf, holds, isAvoid, isDone, periodOf, periodState, readNewHabits, waiting } from "@/lib/habits.js";
 import { schoolOff, memberDistrict } from "@/lib/holidays.js";
 import { fullModules, paidPlan } from "@/lib/lojzik";
 import { modulesOpen } from "@/lib/open-modules";
@@ -57,10 +57,11 @@ async function recsOf(db: SupabaseClient, habits: Habit[], today: string) {
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 /** Návyky, kterým právě přišel čas připomínky (okno pokryje zpoždění plánovače). */
 export const habitsDue = (list: Habit[], local: { date: string; time: string }, windowMin = 20) =>
-  list.filter((h) => { if (!h.remind || h.kind === "limit" || ended(h, local.date)) return false; const d = minutes(local.time) - minutes(h.remind); return d >= 0 && d < windowMin; });
+  list.filter((h) => { if (!h.remind || (h.kind === "limit" && !isAvoid(h)) || ended(h, local.date)) return false; const d = minutes(local.time) - minutes(h.remind); return d >= 0 && d < windowMin; });
 
 /** Co k návyku napsat do připomínky: kolik už je a kolik zbývá. */
 function bodyOf(h: Habit, recs: Recs, today: string, ctx: ReturnType<typeof ctxOf>, lang: Lang) {
+  if (isAvoid(h)) return dictText(lang, "hb.askB");
   if (h.kind === "count") return dictText(lang, "hb.of", recs.get(today)?.n || 0, goalOf(h), h.unit);
   if (byPeriod(h)) { const p = periodState(h, recs, today, today, ctx); return dictText(lang, h.freq === "week" ? "hb.weekOf" : "hb.monthOf", p.done, p.need); }
   return dictText(lang, "hb.notYet");
@@ -81,12 +82,14 @@ export async function habitsNow(db: SupabaseClient, input: {
   const ctx = (h: Habit) => ctxOf(items, h.child_id, memberDistrict(input.district, kidOf(h).district || ""));
   const open = (h: Habit) => waiting(h, recs.get(h.id)!, today, ctx(h));
   const label = (h: Habit) => (kidOf(h).self ? "" : kidOf(h).name + ": ") + h.name;
-  const note = (h: Habit, key: string) => habitNote(h.id, today, key, label(h), bodyOf(h, recs.get(h.id)!, today, ctx(h), lang));
-  const late = woken.flatMap((key) => { const s = parseSnooze(key), h = s && mine.find((x) => x.id === s.item); return h && open(h) ? [note(h, key)] : []; });
+  // Nedělat: večer se zeptá, jestli to vyšlo; Hotovo v upozornění nemá, zapisuje se jen porušení
+  const asks = (h: Habit) => open(h) || holds(h, recs.get(h.id)!, today, ctx(h));
+  const note = (h: Habit, key: string) => habitNote(h.id, today, key, label(h), bodyOf(h, recs.get(h.id)!, today, ctx(h), lang), !isAvoid(h));
+  const late = woken.flatMap((key) => { const s = parseSnooze(key), h = s && mine.find((x) => x.id === s.item); return h && asks(h) ? [note(h, key)] : []; });
   // Večer jedním řádkem, co na dnešek ještě chybí; kdo má vlastní připomínku později, toho ještě nehlásit
   const left = input.evening ? mine.filter(open) : [];
   return {
-    notes: due.filter((h) => mine.includes(h) && open(h)).map((h) => note(h, `habit:${h.id}:${today}:${h.remind}`)), snoozed: late,
+    notes: due.filter((h) => mine.includes(h) && asks(h)).map((h) => note(h, `habit:${h.id}:${today}:${h.remind}`)), snoozed: late,
     ...(left.length ? { evening: { head: dictText(lang, "hb.eveH").toLocaleUpperCase(lang), morning: () => [], evening: () => ["· " + left.slice(0, 6).map(label).join(", ") + (left.length > 6 ? " +" + (left.length - 6) : "")] } } : {}),
   };
 }
@@ -122,6 +125,7 @@ export type RawHabit = { name: string; kid: string; kind: string; target: number
 /** Jak často, jedním slovem jako v aplikaci (hbFreq v lib/aloiz-app.js) */
 function freqText(h: Habit, lang: Lang) {
   const x = (n: number) => dictText(lang, h.freq === "week" ? "hb.xWeek" : h.freq === "month" ? "hb.xMonth" : "hb.xDay", n);
+  if (isAvoid(h)) return dictText(lang, "hb.k.avoid");
   if (h.kind === "limit") return h.target ? dictText(lang, "hb.max", x(h.target)) : dictText(lang, "hb.never");
   if (h.freq === "days") return h.days.map((d) => new Intl.DateTimeFormat(lang, { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2027, 0, 3 + d)))).join(", ");
   return byPeriod(h) ? x(h.times) : dictText(lang, h.freq === "school" ? "hb.f.school" : "hb.f.day");

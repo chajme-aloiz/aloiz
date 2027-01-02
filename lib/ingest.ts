@@ -9,6 +9,7 @@ import { carFor, familyCars, saveCarEntries } from "@/lib/cars";
 import { chronicleFor, saveChronEntries } from "@/lib/chronicle-server";
 import { expensesFor, hasConsent, ownCats, saveFound } from "@/lib/expenses-server";
 import { saveNotes, timetableFor, workTables, type FoundWork } from "@/lib/timetable-server";
+import { isAvoid } from "@/lib/habits.js";
 import { createHabits, habitsFor, saveHabitDays, type FoundHabit, type RawHabit } from "@/lib/habits-server";
 import { ownCount, ownFor, saveDone, saveOwn, splitOwn, type OwnAsk, type Place } from "@/lib/own-server";
 import { placesOf } from "@/lib/own-entries.js";
@@ -247,7 +248,7 @@ async function ingestCore(db: Db, profile: Profile, input: IngestInput): Promise
   const habitList = habitSet && habitSet !== "plan" ? habitSet.list : null;
   if (habitSet === "plan") offered.push("habits");
   let habitFound: FoundHabit[] = [], habitNew: RawHabit[] = [];
-  const habits = habitList ? { list: habitList.map((h) => ({ id: h.id, name: h.name, kind: h.kind, unit: h.unit, childId: h.child_id })), on: (r: FoundHabit[], created: RawHabit[]) => { habitFound = r; habitNew = created; } } : undefined;
+  const habits = habitList ? { list: habitList.map((h) => ({ id: h.id, name: h.name, kind: isAvoid(h) ? "avoid" : h.kind, unit: h.unit, childId: h.child_id })), on: (r: FoundHabit[], created: RawHabit[]) => { habitFound = r; habitNew = created; } } : undefined;
   // Narozeniny, nápady na dárky, nemoc, Hlídač termínů a Kapesné (lib/own-server.ts) a odškrtnutí úkolu
   const setup = own && kids.length ? await ownFor(db, profile, scope, kids) : null;
   let ownRaw: OwnRaw = {}, doneFound: { id: string }[] = [];

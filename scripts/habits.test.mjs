@@ -108,12 +108,12 @@ test("nový návyk z vlastní věty", () => {
   assert.equal(one({ kid: "ema" }).is_private, false);
   assert.equal(one({ kid: "x" }).child_id, "ja");
   assert.equal(one({ name: " " }), undefined);
-  // Množství jen s číslem, omezení může být i „vůbec“ a připomínku nemá
+  // Množství jen s číslem, omezení na nulu je Nedělat a smí se večer zeptat
   const water = one({ kind: "count", target: 8, unit: "sklenic", freq: "day", remind: "18:30" });
   assert.deepEqual([water.kind, water.target, water.unit, water.remind, water.times], ["count", 8, "sklenic", "18:30", 1]);
   assert.equal(one({ kind: "count", target: 0 }).kind, "done");
   const smoke = one({ kind: "limit", target: 0, freq: "days", days: [1], remind: "08:00" });
-  assert.deepEqual([smoke.kind, smoke.target, smoke.freq, smoke.days, smoke.remind], ["limit", 0, "day", [], ""]);
+  assert.deepEqual([smoke.kind, smoke.target, smoke.freq, smoke.days, smoke.remind], ["limit", 0, "day", [], "08:00"]);
   // Dny: bez výběru nebo všech sedm = každý den; školní dny jen u dítěte; sedmkrát týdně = denně
   assert.deepEqual(one({ freq: "days", days: [5, 1, 5, 9] }).days, [1, 5]);
   assert.equal(one({ freq: "days", days: [] }).freq, "day");
@@ -127,4 +127,19 @@ test("nový návyk z vlastní věty", () => {
   assert.equal(one({ end: "2026-12-31" }).end_day, null);
   assert.equal(one({ end: "2027-02-31" }).end_day, null);
   assert.deepEqual(H.readNewHabits(undefined, about), []);
+});
+
+test("nedělat: zapisuje se jen porušení", () => {
+  const h = { ...base, kind: "limit", target: 0, freq: "day", end_day: "2027-01-10" };
+  assert.ok(H.isAvoid(h) && !H.isAvoid({ ...h, freq: "week" }) && !H.isAvoid({ ...h, target: 1 }));
+  // Bez zápisu vychází každý den, dnešek se počítá až po půlnoci
+  assert.equal(H.stats(h, new Map(), T).streak, 9);
+  const r = recs({ "04": 1 });
+  assert.deepEqual(H.stats(h, r, T), { pct: 88, done: 8, total: 9, streak: 5, best: 5, skipped: 0, unit: "day" });
+  assert.deepEqual([H.stats(h, r, "2027-01-15").done, H.stats(h, r, "2027-01-15").total], [9, 10]);
+  // Porušeno jde vrátit, večer se ptá, jen dokud není dnešek porušený
+  assert.deepEqual([H.tapped(h, undefined).n, H.tapped(h, { n: 1 }).n], [1, 0]);
+  assert.ok(H.holds(h, r, T) && !H.holds(h, recs({ 10: 1 }), T) && !H.holds(h, r, "2027-01-15") && !H.isToday(h, r, T));
+  const made = H.readNewHabits([{ name: "Nekupovat sladké", kind: "limit", target: 0, freq: "week", times: 1, end: "2027-02-01", remind: "20:00" }], { today: "2027-01-02", self: "ja", kids: [{ id: "ja", adult: true }] })[0];
+  assert.deepEqual([H.isAvoid(made), made.remind, made.end_day], [true, "20:00", "2027-02-01"]);
 });

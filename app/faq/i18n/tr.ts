@@ -270,7 +270,7 @@ const FAQ: FaqCat[] = [
     "id": "navyky",
     "q": "Alışkanlıklar nasıl çalışır?",
     "a": [
-     "Bugün ekranında aşağıdaki **Bugün**’e bir kez daha dokun ve çekmecede **Alışkanlıklar**’ı aç. **+** ile yenisini eklersin: **Yap** (spor, kitap), **Miktar** (8 bardak su) veya **Azalt** (tatlı haftada en fazla iki kez). Günleri ya da haftada kaç kez olacağını, istersen hatırlatma saatini de seçersin. Bildirimde Tamam’a dokunman yeter.",
+     "Bugün ekranında aşağıdaki **Bugün**’e bir kez daha dokun ve çekmecede **Alışkanlıklar**’ı aç. **+** ile yenisini eklersin: **Yap** (spor, kitap), **Miktar** (8 bardak su) veya **Azalt** (tatlı haftada en fazla iki kez). Günleri ya da haftada kaç kez olacağını, istersen hatırlatma saatini de seçersin. Bildirimde Tamam’a dokunman yeter. **Yapma** ile bir süre yapmak istemediğin şeyi takip edersin, örneğin bir ay tatlı almamak, ve yalnızca olmadığı günü kaydedersin.",
      "Her gün sadece işaretlersin. Alışkanlıkta başarı oranını, en uzun seriyi ve ayı gün gün, **≡** menüsünde yıllık özeti de görürsün. Hastalık günleri sayılmaz, tatili de **Günleri sayma** ile atlarsın. **+** içine veya WhatsApp’tan “bugün spor yaptım” da yazabilirsin, ben kaydederim (1 Lojzík). Yenisini de aynı şekilde eklersin, örneğin “alışkanlık: haftada üç kez spor yapmak”.",
      "Çocuklar için de alışkanlık tutabilir, Harçlık’ta tamamlanan hafta için ödül ekleyebilirsin (Harçlık, Aile planından itibaren var). Bugün ekranında yalnızca o gün için alışkanlık olduğuna dair kısa bir not vardır. **Alışkanlıklar**, Standart’tan başlayarak her ücretli planda var."
     ]

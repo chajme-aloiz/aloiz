@@ -255,9 +255,9 @@ function dayText(date: string, today: string, lang: Lang) {
   return L.inUnits(n, "day");
 }
 
-/** Připomínka návyku (lib/habits-server.ts), s Hotovo a Odložit jako u úkolu. */
-export const habitNote = (id: string, day: string, key: string, title: string, body: string): Note =>
-  withAct({ key, title, body, tag: "habit-" + id + "-" + day }, { kind: "h", item: id, occ: day, task: true });
+/** Připomínka návyku (lib/habits-server.ts), s Hotovo a Odložit jako u úkolu; done = false u druhu Nedělat, kde se jen ptá. */
+export const habitNote = (id: string, day: string, key: string, title: string, body: string, done = true): Note =>
+  withAct({ key, title, body, tag: "habit-" + id + "-" + day }, { kind: "h", item: id, occ: day, task: done });
 
 /** Připomínka jednoho záznamu. */
 function itemNote(it: Item & { occ: string }, key: string, body: string, kids: Map<string, string>, lang: Lang): Note {
