@@ -252,7 +252,8 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Mô-đun Ô tô làm được gì?",
     "a": [
-     "Nó ghi nhớ việc bảo dưỡng, đăng kiểm, dầu và lốp, theo dõi các mốc thời gian và cộng xem ô tô tốn của bạn bao nhiêu. Chỉ cần chụp hóa đơn sửa xe hoặc biên bản đăng kiểm, hoặc tự nhập tất cả. Bạn tìm thấy ở thanh dưới cùng hoặc khi kéo thanh đó lên. Có từ gói Gia đình."
+     "Nó ghi nhớ việc bảo dưỡng, đăng kiểm, dầu và lốp, theo dõi các mốc thời gian và cộng xem ô tô tốn của bạn bao nhiêu. Chỉ cần chụp hóa đơn sửa xe hoặc biên bản đăng kiểm, hoặc tự nhập tất cả. Bạn tìm thấy ở thanh dưới cùng hoặc khi kéo thanh đó lên. Có từ gói Gia đình.",
+     "Trong mục **Mức tiêu thụ** bạn ghi lần đổ xăng hoặc sạc, hoặc gửi biên lai của trạm. Từ hai lần đổ đầy và số km, tôi tính mức tiêu thụ và chi phí nhiên liệu mỗi 1 km."
     ]
    },
    {

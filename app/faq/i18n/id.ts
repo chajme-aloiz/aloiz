@@ -252,7 +252,8 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Apa yang bisa dilakukan modul Mobil?",
     "a": [
-     "Modul ini mengingat servis, inspeksi, oli, dan ban, menjaga tanggalnya, dan menghitung berapa biaya mobilmu. Cukup foto nota bengkel atau laporan inspeksi, atau catat semuanya secara manual. Ada di bilah bawah, atau dengan menarik bilah itu ke atas. Termasuk mulai paket Keluarga."
+     "Modul ini mengingat servis, inspeksi, oli, dan ban, menjaga tanggalnya, dan menghitung berapa biaya mobilmu. Cukup foto nota bengkel atau laporan inspeksi, atau catat semuanya secara manual. Ada di bilah bawah, atau dengan menarik bilah itu ke atas. Termasuk mulai paket Keluarga.",
+     "Di bagian **Konsumsi** kamu mencatat pengisian bensin atau daya, atau mengirim nota dari SPBU. Dari dua pengisian penuh dan kilometernya aku menghitung konsumsi dan biaya bahan bakar per 1 km."
     ]
    },
    {

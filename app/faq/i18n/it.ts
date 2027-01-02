@@ -252,7 +252,8 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Cosa fa il modulo Auto?",
     "a": [
-     "Ricorda tagliandi, revisione, olio e gomme, tiene d’occhio le scadenze e calcola quanto ti costa l’auto. Basta fotografare la fattura dell’officina o il referto della revisione, oppure scrivere tutto a mano. Lo trovi nella barra in basso o trascinando la barra verso l’alto. È incluso dal piano Famiglia."
+     "Ricorda tagliandi, revisione, olio e gomme, tiene d’occhio le scadenze e calcola quanto ti costa l’auto. Basta fotografare la fattura dell’officina o il referto della revisione, oppure scrivere tutto a mano. Lo trovi nella barra in basso o trascinando la barra verso l’alto. È incluso dal piano Famiglia.",
+     "In **Consumo** scrivi un rifornimento o una ricarica, oppure mandi lo scontrino del distributore. Da due pieni e dai chilometri calcolo il consumo e il costo del carburante per 1 km."
     ]
    },
    {

@@ -252,7 +252,8 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Co potrafi moduł Samochód?",
     "a": [
-     "Pamięta serwis, przegląd, olej i opony, pilnuje terminów i liczy, ile kosztuje cię samochód. Wystarczy zrobić zdjęcie rachunku z warsztatu lub protokołu z przeglądu albo wpisać wszystko ręcznie. Znajdziesz go na dolnym pasku albo po pociągnięciu paska w górę. Należy do planów od Rodziny wzwyż."
+     "Pamięta serwis, przegląd, olej i opony, pilnuje terminów i liczy, ile kosztuje cię samochód. Wystarczy zrobić zdjęcie rachunku z warsztatu lub protokołu z przeglądu albo wpisać wszystko ręcznie. Znajdziesz go na dolnym pasku albo po pociągnięciu paska w górę. Należy do planów od Rodziny wzwyż.",
+     "W części **Zużycie** wpiszesz tankowanie lub ładowanie albo wyślesz paragon ze stacji. Z dwóch tankowań do pełna i przebiegu policzę zużycie i koszt paliwa na 1 km."
     ]
    },
    {

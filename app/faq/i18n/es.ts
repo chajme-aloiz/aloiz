@@ -252,7 +252,8 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "¿Qué hace el módulo Coche?",
     "a": [
-     "Recuerda el taller, la inspección técnica, el aceite y los neumáticos, vigila las fechas y calcula cuánto te cuesta el coche. Basta con hacer una foto de la factura del taller o del informe de la inspección, o apuntarlo todo a mano. Lo encuentras en la barra inferior o deslizando la barra hacia arriba. Está incluido desde el plan Familia."
+     "Recuerda el taller, la inspección técnica, el aceite y los neumáticos, vigila las fechas y calcula cuánto te cuesta el coche. Basta con hacer una foto de la factura del taller o del informe de la inspección, o apuntarlo todo a mano. Lo encuentras en la barra inferior o deslizando la barra hacia arriba. Está incluido desde el plan Familia.",
+     "En **Consumo** apuntas un repostaje o una carga, o envías el recibo de la gasolinera. Con dos llenados completos y los kilómetros calculo el consumo y el coste del combustible por 1 km."
     ]
    },
    {

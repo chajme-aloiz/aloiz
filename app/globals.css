@@ -1557,6 +1557,13 @@ html .app:has(.car-form){padding-bottom:calc(88px + env(safe-area-inset-bottom,0
 .carlostbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .carkmbtn{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
 .carkmbtn .btn{flex:1 1 150px;justify-content:center}
+.fuelchart{display:flex;gap:8px;padding:14px 0 8px}
+.fuelscale{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:20px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;text-align:end}
+.fuelplot{flex:1;min-width:0}
+.fuelplot svg{display:block;width:100%;height:auto;overflow:visible}
+.fuelplot path{fill:none;stroke:var(--rasp);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.fuelplot circle{fill:var(--rasp)}
+.fuelaxis{display:flex;justify-content:space-between;margin-top:6px;color:var(--muted);font-size:12px}
 .cartiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cartile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;min-height:112px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer;transition:background .15s}
 .cartile:active{background:var(--soft)}
