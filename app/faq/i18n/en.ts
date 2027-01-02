@@ -252,7 +252,8 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "What can the Car module do?",
     "a": [
-     "It remembers servicing, inspections, oil and tyres, watches the dates and adds up what your car costs you. Just take a photo of a garage bill or an inspection report, or enter everything by hand. You’ll find it in the bottom bar, or by pulling the bar up. It’s included from the Family plan up."
+     "It remembers servicing, inspections, oil and tyres, watches the dates and adds up what your car costs you. Just take a photo of a garage bill or an inspection report, or enter everything by hand. You’ll find it in the bottom bar, or by pulling the bar up. It’s included from the Family plan up.",
+     "Under **Fuel consumption** you enter a refill or a charge, or send the receipt from the station. From two full refills and the mileage I work out the consumption and the fuel cost per 1 km."
     ]
    },
    {

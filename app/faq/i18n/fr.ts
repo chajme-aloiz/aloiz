@@ -252,7 +252,8 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Que fait le module Voiture ?",
     "a": [
-     "Il retient l’entretien, le contrôle technique, l’huile et les pneus, surveille les échéances et calcule ce que te coûte ta voiture. Il suffit de photographier la facture du garage ou le procès-verbal du contrôle technique, ou de tout saisir à la main. Tu le trouves dans la barre du bas, ou en tirant la barre vers le haut. Il est inclus à partir de la formule Famille."
+     "Il retient l’entretien, le contrôle technique, l’huile et les pneus, surveille les échéances et calcule ce que te coûte ta voiture. Il suffit de photographier la facture du garage ou le procès-verbal du contrôle technique, ou de tout saisir à la main. Tu le trouves dans la barre du bas, ou en tirant la barre vers le haut. Il est inclus à partir de la formule Famille.",
+     "Dans **Consommation**, tu notes un plein ou une recharge, ou tu envoies le ticket de la station. Avec deux pleins complets et le kilométrage, je calcule la consommation et le coût du carburant par km."
     ]
    },
    {

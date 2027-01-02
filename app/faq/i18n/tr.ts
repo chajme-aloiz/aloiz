@@ -252,7 +252,8 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Araba modülü ne yapar?",
     "a": [
-     "Servisi, muayeneyi, yağı ve lastikleri hatırlar, tarihleri takip eder ve arabanın sana kaça mal olduğunu hesaplar. Servis faturasının veya muayene raporunun fotoğrafını çekmen ya da her şeyi elle yazman yeterli. alt çubukta ya da çubuğu yukarı çekince bulursun. Aile planından itibaren dahildir."
+     "Servisi, muayeneyi, yağı ve lastikleri hatırlar, tarihleri takip eder ve arabanın sana kaça mal olduğunu hesaplar. Servis faturasının veya muayene raporunun fotoğrafını çekmen ya da her şeyi elle yazman yeterli. alt çubukta ya da çubuğu yukarı çekince bulursun. Aile planından itibaren dahildir.",
+     "**Tüketim** bölümünde yakıt alımını veya şarjı yazarsın ya da istasyon fişini gönderirsin. İki tam dolum ve kilometreden tüketimi ve 1 km başına yakıt maliyetini hesaplarım."
     ]
    },
    {

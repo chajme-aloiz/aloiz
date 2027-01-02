@@ -123,7 +123,7 @@ const CarSchema = z.object({
   carId: z.string(),
   plate: z.string(),
   model: z.string(),
-  kind: z.enum(["servis", "oprava", "stk", "prezuti", "pneu", "pojisteni", "znamka", "km", "jine", "doklad"]),
+  kind: z.enum(["servis", "oprava", "stk", "prezuti", "pneu", "pojisteni", "znamka", "tank", "km", "jine", "doklad"]),
   vin: z.string(),
   carYear: z.number(),
   carBought: z.string(),
@@ -144,6 +144,9 @@ const CarSchema = z.object({
   stkUntil: z.string(),
   validUntil: z.string(),
   dash: z.string(),
+  liters: z.number(),
+  fuelUnit: z.enum(["", "l", "kWh"]),
+  notFull: z.boolean(),
 });
 export type FoundCar = {
   carId: string; plate: string; model: string;
@@ -153,6 +156,8 @@ export type FoundCar = {
   part: string;
   price: number | null; currency: string; shop: string; shopDomain: string; shopPhone: string; shopAddress: string;
   season: string; tireSize: string; tireYear: number | null; stkUntil: string; validUntil: string; dash: string;
+  /** Tankování a nabíjení: kolik, v čem, a jestli rodič řekl, že to nebylo do plna */
+  liters: number | null; fuelUnit: string; notFull: boolean;
 };
 /** Auto rodiny, jak ho dostane AI k poznání */
 export type KnownCar = { id: string; name: string; plate: string; model: string; dash: string; vin?: string };
@@ -327,7 +332,7 @@ Pravidla:
 
 const moreRule = (mods: Mod[]) => `${mods.includes("subs") ? `
 Z faktury s rozpisem budoucích záloh (energie, voda, služby) vytvoř v items nejvýš jeden úkol "pay" na to, co se má zaplatit teď. Na další zálohy úkoly nedělej, rozpis patří do subs.` : ""}
-Pole more: tato pole v této odpovědi NEVYPLŇUJEŠ, vyplní se v dalším kroku: ${mods.join(", ")}. Do more jen napiš názvy těch z nich, které by podle pravidel výše měly obsah (např. ["${mods[0]}"]), jinak [].${mods.includes("receipts") && mods.includes("car") ? ' Nákup dílu nebo věci do auta s dokladem patří do obou: ["receipts", "car"].' : ""}`;
+Pole more: tato pole v této odpovědi NEVYPLŇUJEŠ, vyplní se v dalším kroku: ${mods.join(", ")}. Do more jen napiš názvy těch z nich, které by podle pravidel výše měly obsah (např. ["${mods[0]}"]), jinak [].${mods.includes("receipts") && mods.includes("car") ? ' Nákup dílu nebo věci do auta a tankování s dokladem patří do obou: ["receipts", "car"].' : ""}`;
 
 /** Pokyny pro druhý krok: čte se jen jeden modul */
 const CHOSEN = "\nRodič v aplikaci sám vybral, kam zpráva patří, proto pravidla výše o tom, co sem nepatří, teď neplatí.";
@@ -335,7 +340,7 @@ const CHOSEN_RULES: Partial<Record<ReadMod, string>> = {
   chron: `${CHOSEN} Zapiš ji do kroniky vždy, i když nejde o vzpomínku ani pokyn (třeba nemoc, útrata, plán nebo přeposlaný text). Do text dej celý text rodiče.`,
   expenses: `${CHOSEN} Vyplň do expenses každou útratu nebo příjem, který zpráva nebo její příloha uvádí, i z účtenky (jedna položka s celkovou částkou). Jen když v ní žádná částka není, vrať prázdný seznam.`,
   work: `${CHOSEN} Vyplň do work aspoň jednu položku, i když ze zprávy není jasný předmět nebo den.`,
-  car: `${CHOSEN} Vyplň do car aspoň jednu položku, i když jde o tankování, mytí, parkování nebo jen poznámku k autu; když žádný druh nesedí, dej kind "jine". title vyplň vždy. Když rodič událost popisuje sám svými slovy a den neříká, date je dnešní datum.`,
+  car: `${CHOSEN} Vyplň do car aspoň jednu položku, i když jde o mytí, parkování nebo jen poznámku k autu; když žádný druh nesedí, dej kind "jine". title vyplň vždy. Když rodič událost popisuje sám svými slovy a den neříká, date je dnešní datum.`,
 };
 
 function modPrompt(mod: ReadMod, lang: Lang, about: { cars?: KnownCar[]; kids: Kid[]; books: KnownBook[]; cats: { id: string; name: string }[]; school: WorkKid[]; pocket: PocketKid[]; habits: KnownHabit[] }, chosen = false, tz?: string): string {
@@ -462,7 +467,7 @@ const CHRON_FIELDS = `
 - photos: čísla přiložených fotek (první je 1), které k zápisu patří; u jediného zápisu všechny. Bez fotek [].`;
 const EXPENSE_RULES = `
 Výdaje a příjmy (pole expenses):
-- Když rodič sám napíše nebo nadiktuje, že už něco utratil, zaplatil, koupil nebo dostal, a uvede částku, a není k tomu doklad ("dnes výdaj 128 Kč kafe", "kafe 65", "koupil jsem Kubíkovi boty za 900", "tankování 1500", "přišla výplata 32000"), patří to do expenses. Napsaná věta není doklad o nákupu, do receipts ani subs taková útrata nepatří. Pravidelná platba ("Netflix 259 měsíčně", "za internet platíme 500 každý měsíc") ale patří do subs (když se čte), ne do expenses. Výjimka: servis, oprava, pneumatiky nebo díl do auta patří do car (když se čte), ne do expenses. Účtenky, faktury a jiné doklady do expenses nepatří, ani když rodič píše "přidej do výdajů"; ty mají vlastní pole.
+- Když rodič sám napíše nebo nadiktuje, že už něco utratil, zaplatil, koupil nebo dostal, a uvede částku, a není k tomu doklad ("dnes výdaj 128 Kč kafe", "kafe 65", "koupil jsem Kubíkovi boty za 900", "parkování 80", "přišla výplata 32000"), patří to do expenses. Napsaná věta není doklad o nákupu, do receipts ani subs taková útrata nepatří. Pravidelná platba ("Netflix 259 měsíčně", "za internet platíme 500 každý měsíc") ale patří do subs (když se čte), ne do expenses. Výjimka: servis, oprava, pneumatiky nebo díl do auta patří do car (když se čte), ne do expenses. Tankování patří do car, jen když to výslovně říkají pravidla pro Auto, jinak do expenses. Účtenky, faktury a jiné doklady do expenses nepatří, ani když rodič píše "přidej do výdajů"; ty mají vlastní pole.
 - Co se teprve má zaplatit nebo koupit ("zaplatit 350 za výlet", "zítra koupit…"), do expenses nepatří, to je úkol. Ceny v přeposlané zprávě, nabídce nebo zprávě ze školy taky ne.
 - Napsaný výdaj ani příjem sám nevytváří žádnou položku v items.`;
 const EXPENSE_FIELDS = `
@@ -497,11 +502,12 @@ Předplatné a smlouvy (pole subs):
 const carRules = (cars: KnownCar[]) => `
 Auto (pole car):
 - Auta rodiny (JSON): ${JSON.stringify(cars.map((c) => ({ id: c.id, nazev: c.name, spz: c.plate, model: c.model, ...(c.vin ? { vin: c.vin } : {}), palubni_deska: c.dash })))}
-- Přidej jednu položku do car za každou věc kolem auta ve zprávě: doklad nebo zprávu z autoservisu (servis, prohlídka, oprava, výměna oleje), pneuservisu (přezutí, nákup pneumatik), STK nebo emisí (protokol), povinné ručení nebo havarijní pojištění, dálniční známku, a fotku tachometru nebo palubní desky se stavem kilometrů. Patří sem i doklady o autě samém (technický průkaz, osvědčení o registraci, kupní smlouva, faktura za auto) a NÁKUP dílů, náplní a příslušenství do auta v obchodě nebo e-shopu (stěrače, žárovky, motorový olej, kapaliny, autobaterie, filtry, brzdové destičky, autokosmetika, koberečky, nosiče, sněhové řetězy, autosedačky…), i potvrzení objednávky. Tankování, mytí a parkování NE. Jinak je car prázdné.
+- Přidej jednu položku do car za každou věc kolem auta ve zprávě: doklad nebo zprávu z autoservisu (servis, prohlídka, oprava, výměna oleje), pneuservisu (přezutí, nákup pneumatik), STK nebo emisí (protokol), povinné ručení nebo havarijní pojištění, dálniční známku, a fotku tachometru nebo palubní desky se stavem kilometrů. Patří sem i doklady o autě samém (technický průkaz, osvědčení o registraci, kupní smlouva, faktura za auto) a NÁKUP dílů, náplní a příslušenství do auta v obchodě nebo e-shopu (stěrače, žárovky, motorový olej, kapaliny, autobaterie, filtry, brzdové destičky, autokosmetika, koberečky, nosiče, sněhové řetězy, autosedačky…), i potvrzení objednávky. ${cars.length ? "Patří sem i TANKOVÁNÍ a NABÍJENÍ auta: účtenka z čerpací nebo nabíjecí stanice i věta, kterou rodič napsal sám (\"tankování 1500\", \"natankoval jsem 42 litrů za 1600, tachometr 123 400\"). Takové tankování nepatří do expenses. Mytí a parkování NE." : "Tankování, nabíjení, mytí a parkování NE."} Jinak je car prázdné.
 - Doklad o placení patří i do receipts (když se účtenky čtou), do car ho dej navíc.
 - carId: id auta z rodiny podle SPZ, VIN nebo modelu na dokladu, u fotky tachometru podle vzhledu palubní desky (palubni_deska). Když si nejsi jistý, "". Když je v rodině jen jedno auto a nic tomu neodporuje, jeho id.
 - plate: SPZ, když je vidět, jinak "". model: značka a model auta (např. "Škoda Octavia"), když je poznat, jinak "".
-- kind: "servis" (servisní prohlídka, výměna oleje a filtrů), "oprava", "stk" (STK nebo emise; z protokolu o technické prohlídce opiš datum kontroly, stav počítadla ujeté vzdálenosti do km a datum příští prohlídky do stkUntil), "prezuti" (přezutí, uskladnění pneu), "pneu" (nákup pneumatik), "pojisteni", "znamka" (dálniční známka), "km" (jen stav kilometrů, např. fotka tachometru), "jine" (nákup dílů, náplní a příslušenství), "doklad" (technický průkaz, osvědčení o registraci, kupní smlouva nebo faktura za auto).
+- kind: "servis" (servisní prohlídka, výměna oleje a filtrů), "oprava", "stk" (STK nebo emise; z protokolu o technické prohlídce opiš datum kontroly, stav počítadla ujeté vzdálenosti do km a datum příští prohlídky do stkUntil), "prezuti" (přezutí, uskladnění pneu), "pneu" (nákup pneumatik), "pojisteni", "znamka" (dálniční známka), "tank" (tankování nebo nabíjení), "km" (jen stav kilometrů, např. fotka tachometru), "jine" (nákup dílů, náplní a příslušenství), "doklad" (technický průkaz, osvědčení o registraci, kupní smlouva nebo faktura za auto).
+- Tankování nebo nabíjení má kind "tank": liters množství (litry nebo kWh), fuelUnit "l" nebo "kWh", notFull true jen když rodič výslovně řekne, že to nebylo do plna, price celková částka za palivo (ne cena za litr ani jiné zboží na účtence), title "Tankování" nebo "Nabíjení" v jazyce výstupu a druh paliva, když je uvedený, shop název stanice. Když ho rodič popisuje sám a den neříká, date je dnešní datum. Stav tachometru ze stejné zprávy (fotka, věta, účtenka) dej do km téhle položky a zvláštní položku "km" k němu nepřidávej. U ostatních druhů je liters 0, fuelUnit "" a notFull false.
 - vin: VIN (17 znaků, kolonka E v osvědčení o registraci), když je vidět, jinak "". carYear: rok výroby auta (nebo rok první registrace, když rok výroby není), jinak 0. carBought: u kupní smlouvy nebo faktury za auto den koupě (YYYY-MM-DD), jinak "".
 - Model auta poznáš i z názvu zboží (např. "Stěrače pro Peugeot 5008" = model "Peugeot 5008", carId toho auta, když ho rodina má).
 - part: u nákupu dílu nebo věci do auta krátký obecný název v jednotném tvaru, podle kterého se nákupy téže věci seskupí (např. "Stěrače", "Žárovky", "Motorový olej", "Autobaterie", "Pneumatiky", "Brzdové destičky", "Kapalina do ostřikovačů"); u služby bez nákupu dílu "".
@@ -693,6 +699,7 @@ export async function extractItems(input: {
       shopPhone: c.shopPhone.replace(/[^\d+ ]/g, "").trim().slice(0, 20), shopAddress: c.shopAddress.trim().slice(0, 200), season: c.season,
       tireSize: c.tireSize.trim().slice(0, 30), tireYear: num(c.tireYear) && c.tireYear! > 1990 && c.tireYear! < 2100 ? Math.round(c.tireYear!) : null,
       stkUntil: isDate(c.stkUntil) ? c.stkUntil! : "", validUntil: isDate(c.validUntil) ? c.validUntil! : "", dash: c.dash.trim().slice(0, 300),
+      liters: num(c.liters) && c.liters! > 0 && c.liters! < 2000 ? Math.round(c.liters! * 100) / 100 : null, fuelUnit: c.fuelUnit === "kWh" ? "kWh" : "l", notFull: !!c.notFull,
     })));
   }
 

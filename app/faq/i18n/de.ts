@@ -252,7 +252,8 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Was kann das Modul Auto?",
     "a": [
-     "Es merkt sich Werkstatt, Hauptuntersuchung, Öl und Reifen, behält die Termine im Blick und rechnet aus, was dich dein Auto kostet. Fotografiere einfach die Werkstattrechnung oder den Prüfbericht oder trage alles von Hand ein. Du findest es in der unteren Leiste oder wenn du die Leiste nach oben ziehst. Es gehört zu den Tarifen ab Familie."
+     "Es merkt sich Werkstatt, Hauptuntersuchung, Öl und Reifen, behält die Termine im Blick und rechnet aus, was dich dein Auto kostet. Fotografiere einfach die Werkstattrechnung oder den Prüfbericht oder trage alles von Hand ein. Du findest es in der unteren Leiste oder wenn du die Leiste nach oben ziehst. Es gehört zu den Tarifen ab Familie.",
+     "Unter **Verbrauch** trägst du Tanken oder Laden ein oder schickst den Beleg von der Tankstelle. Aus zwei vollen Tankfüllungen und dem Kilometerstand berechne ich den Verbrauch und die Kraftstoffkosten pro 1 km."
     ]
    },
    {

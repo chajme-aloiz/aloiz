@@ -77,6 +77,7 @@ export async function saveCarEntries(db: SupabaseClient, userId: string, list: F
     if (c.carYear) info.carYear = c.carYear;
     if (c.carBought) info.carBought = c.carBought;
     if (c.model) info.model = c.model;
+    if (c.kind === "tank") { info.unit = c.fuelUnit; if (c.liters) info.liters = c.liters; if (c.notFull) info.full = false; }
     const row = {
       user_id: userId, car_id: id || null, source_id: sourceId, kind: c.kind, oil: c.oil, day: c.date || null, km: c.km,
       title: c.title, price: c.kind === "km" ? null : c.price, currency: c.currency, shop: c.shop, web: c.shopDomain, phone: c.shopPhone,

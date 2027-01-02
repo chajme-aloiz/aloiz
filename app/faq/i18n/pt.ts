@@ -252,7 +252,8 @@ const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "O que o módulo Carro faz?",
     "a": [
-     "Ele lembra da revisão, da inspeção, do óleo e dos pneus, fica de olho nas datas e calcula quanto o carro custa para você. Basta fotografar a nota da oficina ou o laudo da inspeção, ou anotar tudo à mão. Ele fica na barra inferior ou puxando a barra para cima. Está incluído a partir do plano Família."
+     "Ele lembra da revisão, da inspeção, do óleo e dos pneus, fica de olho nas datas e calcula quanto o carro custa para você. Basta fotografar a nota da oficina ou o laudo da inspeção, ou anotar tudo à mão. Ele fica na barra inferior ou puxando a barra para cima. Está incluído a partir do plano Família.",
+     "Em **Consumo** você anota um abastecimento ou uma recarga, ou envia o recibo do posto. Com dois tanques cheios e a quilometragem eu calculo o consumo e o custo do combustível por 1 km."
     ]
    },
    {

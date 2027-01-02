@@ -1,5 +1,6 @@
 // Dotazy rodiče nad vlastním kalendářem („Kdy má Ema příště tělocvik?“, „Co mám tento týden zaplatit?“).
 // Stejná cesta pro aplikaci (/api/ask) i WhatsApp. Běží jen na serveru.
+import { fuelStats } from "@/lib/fuel.js";
 import { safeTz } from "./tz.js";
 import { measure, type Meter } from "@/lib/lojzik";
 import Anthropic from "@anthropic-ai/sdk";
@@ -133,6 +134,7 @@ async function modulesContext(db: SupabaseClient, scope: { col: string; val: str
   });
   const carRows = rows(cars);
   const carName = new Map(carRows.map((c) => [String(c.id), cut(c.name) || cut(c.model) || cut(c.plate) || "auto"]));
+  const fuelText = (id: string) => Object.entries(fuelStats(rows(log), id).units as Record<string, { avg: number }>).filter(([, x]) => x.avg).map(([u, x]) => "průměrná spotřeba " + x.avg.toFixed(1) + " " + u + "/100 km");
   const carLines = carRows.map((c) => {
     const tires = (c.tires && typeof c.tires === "object" ? c.tires : {}) as Record<string, Row>;
     const tireText = Object.entries(tires).filter(([, t]) => t && typeof t === "object")
@@ -143,7 +145,7 @@ async function modulesContext(db: SupabaseClient, scope: { col: string; val: str
       c.made ? "rok výroby " + c.made : "", c.bought ? "koupeno " + c.bought : "",
       c.stk_until ? "STK do " + c.stk_until : "", c.ins_until ? "povinné ručení do " + c.ins_until : "", c.vig_until ? "dálniční známka do " + c.vig_until : "",
       c.mounted ? "teď na autě " + (SEASON[String(c.mounted)] || c.mounted) + " pneu" : "",
-      ...tireText,
+      ...tireText, ...fuelText(String(c.id)),
     ].filter(Boolean).join(" | ");
   });
   const logLines = rows(log).map((l) => {

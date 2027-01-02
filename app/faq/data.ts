@@ -255,7 +255,8 @@ export const FAQ: FaqCat[] = [
     "id": "auto",
     "q": "Co umí modul Auto?",
     "a": [
-     "Zapamatuje si servis, STK, olej i pneumatiky, pohlídá termíny a spočítá, kolik tě auto stojí. Stačí vyfotit účet ze servisu nebo protokol z STK, nebo všechno zapsat ručně. Najdeš ho ve spodní liště, nebo když lištu vytáhneš nahoru. Patří k tarifům od Zlaté klasiky."
+     "Zapamatuje si servis, STK, olej i pneumatiky, pohlídá termíny a spočítá, kolik tě auto stojí. Stačí vyfotit účet ze servisu nebo protokol z STK, nebo všechno zapsat ručně. Najdeš ho ve spodní liště, nebo když lištu vytáhneš nahoru. Patří k tarifům od Zlaté klasiky.",
+     "V oddílu **Spotřeba** zapíšeš tankování nebo nabíjení, nebo pošleš účtenku z pumpy. Ze dvou tankování do plna a stavu km spočítám spotřebu a cenu paliva na 1 km."
     ]
    },
    {
